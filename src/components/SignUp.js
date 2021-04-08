@@ -144,7 +144,7 @@ export default function SignUp() {
           </Button>
           <Grid container>
             <Grid item xs>
-              <Link href="https://live.energyprint.com/password_resets/new" variant="body2">
+              <Link target="_blank" rel="noopener noreferrer" href="https://live.energyprint.com/password_resets/new" variant="body2">
                 Forgot password?
               </Link>
             </Grid>

@@ -34,7 +34,7 @@ export default function PropertiesList() {
                         <Typography>Status: {p.status}</Typography>
                         </CardContent>
                         <CardActions>
-                            <Button variant={p.status === "User action required" ? 'outlined' : "text"} size="small">
+                            <Button variant={p.status === "User action required" ? 'contained' : "text"} size="small">
                                 Update 
                                 { p.status === "User action required" && <span style={{ marginLeft: "3px"}}>!</span> } 
                                 </Button>
