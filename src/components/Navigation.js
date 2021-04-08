@@ -3,7 +3,7 @@ import {Tabs, Tab, AppBar} from "@material-ui/core";
 import {Link} from "react-router-dom";
 
 export default function Navigation() {
-    const [activeTab, setActiveTab] = React.useState(0)
+    const [activeTab, setActiveTab] = React.useState(window.location.href.includes("link1") ? 1 : 0)
     return(
         <AppBar position="static">
              <Tabs
@@ -14,7 +14,7 @@ export default function Navigation() {
               style={{color: "white"}}
               centered>
               <Tab style={{color: 'white'}} className="nav-tab" label="Home" to="/" component={Link} />
-              <Tab style={{color: 'white'}} className="nav-tab" label="Link 1" to="/link1" component={Link} />
+              <Tab style={{color: 'white'}} className="nav-tab" label="My Properties" to="/myproperties" component={Link} />
             </Tabs>
         </AppBar>
     )

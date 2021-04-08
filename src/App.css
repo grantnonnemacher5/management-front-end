@@ -49,3 +49,24 @@
     transform: rotate(360deg);
   }
 }
+
+a {
+  text-decoration: none;
+
+}
+a:hover {
+  text-decoration: underline;
+}
+
+.card-container {
+  padding: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  
+}
+
+.card-container > div {
+  width: 300px;
+  margin: 10px 10px 0px 0px;
+}
