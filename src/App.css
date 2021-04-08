@@ -12,6 +12,19 @@
     animation: App-logo-spin infinite 20s linear;
   }
 }
+.css-19kwsvv-MuiButtonBase-root-MuiTab-root.Mui-selected.nav-tab {
+  color: black;
+  opacity: 1;
+  border-bottom: 2px solid white;
+}
+.MuiTabs-flexContainer .PrivateTabIndicator-colorSecondary-3 {
+  background-color: white;
+}
+
+.css-19kwsvv-MuiButtonBase-root-MuiTab-root.Mui-selected.nav-tab {
+  color: black;
+  opacity: .7;
+}
 
 .App-header {
   background-color: #282c34;
