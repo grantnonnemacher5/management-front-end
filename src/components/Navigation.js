@@ -3,11 +3,11 @@ import {Tabs, Tab, AppBar} from "@material-ui/core";
 import {Link} from "react-router-dom";
 
 export default function Navigation() {
-    const [activeTab, setActiveTab] = React.useState(window.location.href.includes("link1") ? 1 : 0)
+    const [activeTab, setActiveTab] = React.useState(window.location.href.includes("myproperties") ? 1 : 0)
     return(
         <AppBar position="static">
              <Tabs
-             TabIndicatorProps={{style: {background: "white"} }}
+              TabIndicatorProps={{style: {background: "white"} }}
               value={activeTab}
               onChange={(e, v) => setActiveTab(v)}
               indicatorColor={"secondary"}

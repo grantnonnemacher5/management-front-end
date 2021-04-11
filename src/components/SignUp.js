@@ -13,8 +13,9 @@ import Typography from '@material-ui/core/Typography';
 import { makeStyles } from '@material-ui/core/styles';
 import Container from '@material-ui/core/Container';
 import axios from "axios";
+import UserContext from "../contexts/UserContext";
 
-const baseUrl = process.env.EP_API_URL;
+const baseUrl = process.env.REACT_APP_EP_API_URL;
 
 const useStyles = makeStyles((theme) => ({
   paper: {
@@ -37,22 +38,28 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 
-export default function SignUp() {
+export default function SignUp({history}) {
   const classes = useStyles();
   const [creds, setCreds] = useState({
+    full_name: "",
     email: "",
     password: "",
-    remember: false
+    company_name: ""
   })
-  const toggleRemember = _ => setCreds({...creds, remember: !creds.remember })
+  const {user, setUser} = React.useContext(UserContext);
+
   const handleChange = e => setCreds({...creds, [e.target.name] : e.target.value })
 
 
   const handleSubmit = e => {
     e.preventDefault()
     console.log(creds)
-    axios.post(`${baseUrl}/create-user-endpoint`, creds)
-      .then(r => console.log(r))
+    axios.post(`${baseUrl}/auth/signup`, creds)
+      .then(r => {
+        localStorage.setItem("jwt", r.data.token)
+        setUser({...user, loggedIn: true})
+        history.push("/myproperties")
+      })
       .catch(err => console.log(err))
   }
   
@@ -75,11 +82,11 @@ export default function SignUp() {
               fullWidth
               name="full_name"
               label="Full Name"
-              type="password"
               id="full_name"
               value={creds.full_name}
               onChange={handleChange}
               autoComplete="current-password"
+              autoFocus
           />
           <TextField
             variant="outlined"
@@ -88,7 +95,6 @@ export default function SignUp() {
             fullWidth
             name="company_name"
             label="Company"
-            type="password"
             id="company_name"
             value={creds.company_name}
             onChange={handleChange}
@@ -105,7 +111,6 @@ export default function SignUp() {
             value={creds.email}
             onChange={handleChange}
             autoComplete="email"
-            autoFocus
           />
           <TextField
             variant="outlined"

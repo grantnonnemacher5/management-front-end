@@ -22,7 +22,7 @@ import UserContext from "./contexts/UserContext";
 
 
 function App() {
-  const [user, setUser] = useState({loggedIn: false})
+  const [user, setUser] = useState({loggedIn: !!localStorage.getItem("jwt")})
   return (
     <ThemeProvider theme={eptheme}>
       <UserContext.Provider value={{user, setUser}}>

@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useContext} from 'react';
 import Avatar from '@material-ui/core/Avatar';
 import Button from '@material-ui/core/Button';
 import CssBaseline from '@material-ui/core/CssBaseline';
@@ -13,8 +13,10 @@ import Typography from '@material-ui/core/Typography';
 import { makeStyles } from '@material-ui/core/styles';
 import Container from '@material-ui/core/Container';
 import axios from "axios";
+import UserContext from "../contexts/UserContext";
+import LoggedIn from "./LoggedIn";
 
-const baseUrl = process.env.EP_API_URL;
+const baseUrl = process.env.REACT_APP_EP_API_URL;
 
 const useStyles = makeStyles((theme) => ({
   paper: {
@@ -37,8 +39,11 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 
+
+
 export default function SignIn() {
   const classes = useStyles();
+  const {user, setUser} = useContext(UserContext);
   const [creds, setCreds] = useState({
     email: "",
     password: "",
@@ -47,17 +52,21 @@ export default function SignIn() {
   const toggleRemember = _ => setCreds({...creds, remember: !creds.remember })
   const handleChange = e => setCreds({...creds, [e.target.name] : e.target.value })
 
-
   const handleSubmit = e => {
     e.preventDefault()
     console.log(creds)
-    axios.post(`${baseUrl}/create-user-endpoint`, creds)
-      .then(r => console.log(r))
+    axios.post(`${baseUrl}/auth/login`, creds)
+      .then(r => {
+        console.log(r)
+        localStorage.setItem("jwt", r.data.token)
+        setUser({...user, loggedIn: true})
+      })
       .catch(err => console.log(err))
   }
   
 
   return (
+    !user.loggedIn ? 
     <Container component="main" maxWidth="xs">
       <CssBaseline />
       <div className={classes.paper}>
@@ -128,5 +137,7 @@ export default function SignIn() {
         </form>
       </div>
     </Container>
+    : 
+    <LoggedIn />
   );
 }
