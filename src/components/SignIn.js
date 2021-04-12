@@ -128,7 +128,7 @@ export default function SignIn() {
             </Grid>
             <Grid item>
               <RouterLink to="/signup">
-                <Link variant="body2">
+                <Link component="span" variant="body2">
                   {"Don't have an account? Sign Up"}
                 </Link>
               </RouterLink> 

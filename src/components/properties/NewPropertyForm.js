@@ -7,14 +7,14 @@ export default function NewPropertyForm({history}) {
     const [energystarEnabled, setEnergystarEnabled] = useState(false)
     const [formInfo, setFormInfo] = useState({
         name: "",
-        sq_ft: null,
+        sq_ft: "",
         street1: "",
         city: "",
         state: "",
         zip_code: "",
         tax_id: "",
-        number_of_floors: null,
-        year_built: null,
+        number_of_floors: "",
+        year_built: "",
         heating_energy_type_id: 2,
         cooling_energy_type_id: 1,
         is_energystar_property: false,
@@ -43,7 +43,6 @@ export default function NewPropertyForm({history}) {
                 <TextField
                     variant="outlined"
                     margin="normal"
-                
                     fullWidth
                     name="name"
                     label="Property Name"
@@ -149,7 +148,6 @@ export default function NewPropertyForm({history}) {
                         <TextField
                             variant="outlined"
                             margin="normal"
-                        
                             fullWidth
                             name="year_built"
                             type="number"
@@ -158,8 +156,6 @@ export default function NewPropertyForm({history}) {
                             value={formInfo.year_built}
                             onChange={handleChange}
                             autoComplete="current-password"
-                            
-                            inputProps={ {inputProps: { min: 1800 } } }
                             min={1800}
                         />
                     </Grid>
@@ -186,7 +182,7 @@ export default function NewPropertyForm({history}) {
                         <InputLabel id="primary-use-type-select-label">Primary Use</InputLabel>
                         <Select
                             variant='outlined' 
-                            labelId="primary-use-type-select-label"
+                            labelid="primary-use-type-select-label"
                             id="primary-use-type-select"
                             fullWidth
                             value={formInfo.primary_use_id}>
@@ -197,7 +193,7 @@ export default function NewPropertyForm({history}) {
                         <InputLabel id="primary-construction-type-select-label">Primary Construction Type</InputLabel>
                         <Select
                             variant='outlined' 
-                            labelId="primary-construction-type-select-label"
+                            labelid="primary-construction-type-select-label"
                             id="primary-construction-type-select"
                             fullWidth
                             value={formInfo.primary_construction_type_id}>
@@ -208,7 +204,7 @@ export default function NewPropertyForm({history}) {
                         <InputLabel id="heating-energy-type-select-label">Heating Energy Type</InputLabel>
                         <Select
                             variant='outlined' 
-                            labelId="heating-energy-type-select-label"
+                            labelid="heating-energy-type-select-label"
                             id="heating-energy-type-select"
                             fullWidth
                             value={formInfo.heating_energy_type_id}>
@@ -219,7 +215,7 @@ export default function NewPropertyForm({history}) {
                         <InputLabel id="cooling-energy-type-select-label">Cooling Energy Type</InputLabel>
                         <Select
                             variant='outlined'
-                            labelId="cooling-energy-type-select-label"
+                            labelid="cooling-energy-type-select-label"
                             id="cooling-energy-type-select"
                             fullWidth
                             value={formInfo.primary_construction_type_id}>
@@ -232,7 +228,7 @@ export default function NewPropertyForm({history}) {
                     <FormControlLabel 
                     control={<Checkbox
                         variant='outlined'
-                        labelId="cooling-energy-type-select-label"
+                        labelid="cooling-energy-type-select-label"
                         id="cooling-energy-type-select"
                         onChange={_ => setEnergystarEnabled(!energystarEnabled)}
                         checked={energystarEnabled} />}
@@ -256,7 +252,6 @@ export default function NewPropertyForm({history}) {
                             value={formInfo.energystar_username}
                             onChange={handleChange}
                             autoComplete="current-password"
-                            inputProps={ {inputProps: { min: 1800 } } }
                             min={1800}
                         />
                     </Grid>

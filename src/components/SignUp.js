@@ -41,6 +41,7 @@ export default function SignUp({history}) {
     full_name: "",
     email: "",
     password: "",
+    password_confirmation: "",
     company_name: ""
   })
   const {user, setUser} = React.useContext(UserContext);
