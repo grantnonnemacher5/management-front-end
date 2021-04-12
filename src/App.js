@@ -1,5 +1,5 @@
 import {useState} from "react";
-import './App.css';
+import './App.scss';
 import { ThemeProvider } from '@material-ui/core';
 import SignIn from "./components/SignIn";
 import SignUp from "./components/SignUp";
@@ -9,16 +9,18 @@ import PropertiesList from "./components/properties/PropertiesList";
 import { Route, BrowserRouter } from "react-router-dom";
 import eptheme from "./themes/eptheme";
 import UserContext from "./contexts/UserContext";
-
-
-// LOGIN
-// SIGNUP
-//  - CREATE PERSON
-//  - CREATE USER
-//  - CREATE COMPANY
-// (USE LIVE DEMO PERSON CONTROLLER FOR EXAMPLE)
-// CREATE PROPERTY form (use current onboarding form)
-// Set password reset to point at EP's pw reset form
+import NewPropertyForm from "./components/properties/NewPropertyForm";
+// TODOS:
+// LOGIN x
+// SIGNUP x
+//  - CREATE PERSON x 
+//  - CREATE USER x 
+//  - CREATE COMPANY x 
+// CREATE PROPERTY form (use current onboarding form) x 
+// CREATE UTILITY ACCOUNTS
+// DOCUMENT UPLOAD
+// EDIT PROPERTY form
+// Set password reset to point at EP's pw reset form x
 
 
 function App() {
@@ -32,7 +34,8 @@ function App() {
               <Route exact path="/" component={SignIn} />
               <Route exact path="/login" component={SignIn} />
               <Route exact path="/signup" component={SignUp} />
-              <Route exact path="/myproperties" component={PropertiesList} />
+              <Route exact path="/properties" component={PropertiesList} />
+              <Route exact path="/properties/new" component={NewPropertyForm} />
               <Copyright />
             </div>
         </BrowserRouter>

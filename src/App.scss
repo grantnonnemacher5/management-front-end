@@ -40,7 +40,13 @@
 .App-link {
   color: #61dafb;
 }
-
+.unstyled-link {
+  color: inherit;
+  text-decoration: inherit;
+  &:hover {
+    text-decoration: inherit;
+  }
+}
 @keyframes App-logo-spin {
   from {
     transform: rotate(0deg);
