@@ -1,11 +1,12 @@
 import React, {useState, useEffect} from "react";
-import { Button, Typography, capitalize} from "@material-ui/core";
+import { Container, Button, Typography, capitalize} from "@material-ui/core";
 import {DataGrid} from '@material-ui/data-grid';
 import {Link} from 'react-router-dom';
 import './PropertiesList.scss';
 import axiosWithAuth from "../../utils/axiosWithAuth";
 
 export default function PropertiesList() {
+    
 
     const columns = [
         {
@@ -40,23 +41,28 @@ export default function PropertiesList() {
       ];
 
     const [properties, setProperties] = useState([])
+    const [loaded, setLoaded] = useState(false)
     useEffect(_ => {
         axiosWithAuth().get(`/properties/onboarding`)
         .then(r => {
+            // lots more data here, can populate edit form!
             console.log(r.data)    
             setProperties(r.data)
+            setLoaded(true)
         })
         .catch(err => console.log(err))
     }, [])
     return(
         <>
-            <Typography variant='h5' style={{margin: 10}}>
+            <Typography variant='h4' style={{marginTop: 30, marginBottom: 10}}>
                 My Properties
                 <Link className="unstyled-link" to="/properties/new"><Button id='add-property-button' variant='contained'>+</Button></Link>
             </Typography>
 
             <div style={{height: 400, width: "100%"}}>
-                {!!properties.length && <DataGrid rows={properties} columns={columns} pageSize={10} />}
+                {!properties.length && loaded
+                  ? <Typography variant='h5' >You haven't added any properties yet.</Typography> 
+                  : <DataGrid rows={properties} columns={columns} pageSize={10} />}
             </div>
         </>
     )
