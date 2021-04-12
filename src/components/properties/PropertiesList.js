@@ -56,7 +56,7 @@ export default function PropertiesList() {
             </Typography>
 
             <div style={{height: 400, width: "100%"}}>
-                <DataGrid rows={properties} columns={columns} pageSize={10} />
+                {!!properties.length && <DataGrid rows={properties} columns={columns} pageSize={10} />}
             </div>
         </>
     )

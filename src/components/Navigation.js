@@ -3,7 +3,7 @@ import {Tabs, Tab, AppBar} from "@material-ui/core";
 import {Link} from "react-router-dom";
 
 export default function Navigation() {
-    const [activeTab, setActiveTab] = React.useState(window.location.href.includes("myproperties") ? 1 : 0)
+    const [activeTab, setActiveTab] = React.useState(window.location.href.includes("properties") ? 1 : 0)
     return(
         <AppBar position="static">
              <Tabs
