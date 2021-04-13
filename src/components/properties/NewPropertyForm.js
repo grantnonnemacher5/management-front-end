@@ -17,9 +17,10 @@ export default function NewPropertyForm({history}) {
             .then(r => setEPFormData(r.data))
             .catch(err => console.log(err))
     },[])
+
     
     const [accounts, setAccounts] = useState([])
-
+    
     const [formInfo, setFormInfo] = useState({
         name: "",
         sq_ft: "",
@@ -38,15 +39,16 @@ export default function NewPropertyForm({history}) {
         primary_construction_type_id: 1,
         primary_use_id: ""
     })
-
+    
+    useEffect(_ => console.log(formInfo), [formInfo])
     const handleChange  = e => setFormInfo({ ...formInfo, [e.target.name]: e.target.value })
-
+    
     const handleEsCredChange = e => setEsCreds({...esCreds, [e.target.name]: e.target.value})
     
     const handleSubmit = e => {
         e.preventDefault();
         console.log(formInfo)
-        axiosWithAuth().post(`/properties/create`, {property: formInfo, accounts: accounts.slice(1)} )
+        axiosWithAuth().post(`/properties/create`, {property: formInfo, accounts: accounts} )
         .then(r => history.push('/properties'))
         .catch(err => console.log(err))
     }
@@ -207,6 +209,8 @@ export default function NewPropertyForm({history}) {
                             id="primary-use-type-select"
                             fullWidth
                             native
+                            name="primary_use_id"
+                            value={formInfo.primary_use_id}
                             onChange={handleChange}>
                             {EPFormData.primary_use_types.map(pu => 
                                 <option key={pu.id} value={pu.id}>{pu.display_name}</option>    
@@ -221,6 +225,8 @@ export default function NewPropertyForm({history}) {
                             id="primary-construction-type-select"
                             fullWidth
                             native
+                            name="primary_construction_type_id"
+                            value={formInfo.primary_construction_type_id}
                             onChange={handleChange}>
                             <option value="1">Brick/Mortar</option>
                             {EPFormData.primary_construction_types.map(pct => 
@@ -234,7 +240,10 @@ export default function NewPropertyForm({history}) {
                             variant='outlined' 
                             labelid="heating-energy-type-select-label"
                             id="heating-energy-type-select"
+                            name="heating_energy_type_id"
+                            value={formInfo.heating_energy_type_id}
                             fullWidth
+                            onChange={handleChange}
                             native>
                             {EPFormData.heating_energy_types.map(pct => 
                                 <option key={pct.id} value={pct.id}>{pct.display_name}</option>    
@@ -247,6 +256,9 @@ export default function NewPropertyForm({history}) {
                             variant='outlined'
                             labelid="cooling-energy-type-select-label"
                             id="cooling-energy-type-select"
+                            name="cooling_energy_type_id"
+                            value={formInfo.cooling_energy_type_id}
+                            onChange={handleChange}
                             fullWidth
                             native>
                             {EPFormData.cooling_energy_types.map(pct => 
