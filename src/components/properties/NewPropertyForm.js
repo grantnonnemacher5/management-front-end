@@ -58,6 +58,8 @@ export default function NewPropertyForm({history}) {
         return str.replace(/[^\d]/g, "").replace( /(\d{2})(\d{1,7})\w*/, "$1" + "-" + "$2")
     }
 
+    const range = (s, e, length = e - s) => Array.from({length}, (_,i) => s + i)
+
     return(
         <div className="add-property-form-container">
             <Typography variant='h5' style={{margin: 10}}>
@@ -169,6 +171,22 @@ export default function NewPropertyForm({history}) {
                         />
                     </Grid>
                     <Grid item xs>
+                        <TextField
+                            variant="outlined"
+                            margin="normal"
+                        
+                            fullWidth
+                            name="number_of_floors"
+                            type="number"
+                            label="Number of Floors"
+                            id="property_number_of_floors"
+                            value={formInfo.number_of_floors}
+                            onChange={handleChange}
+                            autoComplete="current-password"
+                            
+                        />
+                    </Grid>
+                    <Grid item xs>
                         {/* <TextField
                             variant="outlined"
                             margin="normal"
@@ -193,27 +211,11 @@ export default function NewPropertyForm({history}) {
                             name="year_built"
                             value={formInfo.year_built}
                             onChange={handleChange}>   
-                            {Array.from({length: 221}, (_, i) => 1800 + i).reverse().map(year => 
+                            {range(1800, +new Date().getFullYear()).reverse().map(year => 
                                 <MenuItem key={year} value={year}>{year}</MenuItem>    
                             )}
                         </Select>
                         
-                    </Grid>
-                    <Grid item xs>
-                        <TextField
-                            variant="outlined"
-                            margin="normal"
-                        
-                            fullWidth
-                            name="number_of_floors"
-                            type="number"
-                            label="Number of Floors"
-                            id="property_number_of_floors"
-                            value={formInfo.number_of_floors}
-                            onChange={handleChange}
-                            autoComplete="current-password"
-                            
-                        />
                     </Grid>
 
                 </Grid>
@@ -229,7 +231,6 @@ export default function NewPropertyForm({history}) {
                             name="primary_use_id"
                             value={formInfo.primary_use_id}
                             onChange={handleChange}>
-                            <MenuItem value="">None</MenuItem>
                             {EPFormData.primary_use_types.map(pu => 
                                 <MenuItem key={pu.id} value={pu.id}>{pu.display_name}</MenuItem>    
                             )}
@@ -245,7 +246,6 @@ export default function NewPropertyForm({history}) {
                             name="primary_construction_type_id"
                             value={formInfo.primary_construction_type_id}
                             onChange={handleChange}>
-                            <MenuItem value="">None</MenuItem>
                             {EPFormData.primary_construction_types.map(pct => 
                                 <MenuItem key={pct.id} value={pct.id}>{pct.display_name}</MenuItem>    
                             )}
