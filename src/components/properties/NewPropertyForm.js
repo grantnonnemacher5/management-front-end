@@ -42,6 +42,7 @@ export default function NewPropertyForm({history}) {
     
     useEffect(_ => console.log(formInfo), [formInfo])
     const handleChange  = e => setFormInfo({ ...formInfo, [e.target.name]: e.target.value })
+    const handleTaxIdChange  = e => setFormInfo({ ...formInfo, tax_id: formatTaxId(e.target.value) })
     
     const handleEsCredChange = e => setEsCreds({...esCreds, [e.target.name]: e.target.value})
     
@@ -53,8 +54,8 @@ export default function NewPropertyForm({history}) {
         .catch(err => console.log(err))
     }
 
-    const handleSelectChange = (e,i) => {
-        console.log(e)
+    const formatTaxId = str => {
+        return str.replace(/[^\d]/g, "").replace( /(\d{2})(\d{7})\w*/, "$1" + "-" + "$2")
     }
 
     return(
@@ -146,7 +147,7 @@ export default function NewPropertyForm({history}) {
                             label="Tax ID"
                             id="property_tax_id"
                             value={formInfo.tax_id}
-                            onChange={handleChange}
+                            onChange={handleTaxIdChange}
                             autoComplete="current-password"
                             
                         />
