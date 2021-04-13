@@ -1,5 +1,5 @@
 import React, {useState, useEffect} from "react";
-import {Divider,InputLabel, Select, Grid, TextField, FormControlLabel, Checkbox, Typography, Button} from '@material-ui/core';
+import {MenuItem, Divider,InputLabel, Select, Grid, TextField, FormControlLabel, Checkbox, Typography, Button} from '@material-ui/core';
 import './NewPropertyForm.scss';
 import UtilityAccountsForm from "./UtilityAccountsForm";
 import axiosWithAuth from "../../utils/axiosWithAuth";
@@ -37,7 +37,7 @@ export default function NewPropertyForm({history}) {
         // energystar_username: "", 
         // figure out energystar password encryption scheme
         primary_construction_type_id: 1,
-        primary_use_id: ""
+        primary_use_id: 133
     })
     
     useEffect(_ => console.log(formInfo), [formInfo])
@@ -208,12 +208,13 @@ export default function NewPropertyForm({history}) {
                             labelid="primary-use-type-select-label"
                             id="primary-use-type-select"
                             fullWidth
-                            native
+                            displayEmpty
                             name="primary_use_id"
                             value={formInfo.primary_use_id}
                             onChange={handleChange}>
+                            <MenuItem value="">None</MenuItem>
                             {EPFormData.primary_use_types.map(pu => 
-                                <option key={pu.id} value={pu.id}>{pu.display_name}</option>    
+                                <MenuItem key={pu.id} value={pu.id}>{pu.display_name}</MenuItem>    
                             )}
                         </Select>
                     </Grid>
@@ -224,13 +225,12 @@ export default function NewPropertyForm({history}) {
                             labelid="primary-construction-type-select-label"
                             id="primary-construction-type-select"
                             fullWidth
-                            native
                             name="primary_construction_type_id"
                             value={formInfo.primary_construction_type_id}
                             onChange={handleChange}>
-                            <option value="1">Brick/Mortar</option>
+                            <MenuItem value="">None</MenuItem>
                             {EPFormData.primary_construction_types.map(pct => 
-                                <option key={pct.id} value={pct.id}>{pct.display_name}</option>    
+                                <MenuItem key={pct.id} value={pct.id}>{pct.display_name}</MenuItem>    
                             )}
                         </Select>
                     </Grid>

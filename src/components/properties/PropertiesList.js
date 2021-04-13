@@ -59,7 +59,7 @@ export default function PropertiesList() {
                 <Link className="unstyled-link" to="/properties/new"><Button id='add-property-button' variant='contained'>+</Button></Link>
             </Typography>
 
-            <div style={{height: 400, width: "100%"}}>
+            <div style={{height: "80vh", width: "100%"}}>
                 {!properties.length && loaded
                   ? <Typography variant='h5' >You haven't added any properties yet.</Typography> 
                   : <DataGrid rows={properties} columns={columns} pageSize={10} />}
