@@ -5,6 +5,10 @@ import axiosWithAuth from "../../utils/axiosWithAuth";
 
 export default function NewPropertyForm({history}) {
     const [energystarEnabled, setEnergystarEnabled] = useState(false)
+    const [esCreds, setEsCreds] = useState({
+        energystar_username: "",
+        energystar_password: ""
+    })
     const [formInfo, setFormInfo] = useState({
         name: "",
         sq_ft: "",
@@ -18,13 +22,15 @@ export default function NewPropertyForm({history}) {
         heating_energy_type_id: 2,
         cooling_energy_type_id: 1,
         is_energystar_property: false,
-        energystar_username: "", 
+        // energystar_username: "", 
         // figure out energystar password encryption scheme
         primary_construction_type_id: 1,
         primary_use_id: 1
     })
 
     const handleChange  = e => setFormInfo({ ...formInfo, [e.target.name]: e.target.value })
+
+    const handleEsCredChange = e => setEsCreds({...esCreds, [e.target.name]: e.target.value})
     
     const handleSubmit = e => {
         e.preventDefault();
@@ -246,11 +252,10 @@ export default function NewPropertyForm({history}) {
                             margin="normal"
                             fullWidth
                             name="energystar_username"
-                            type="number"
                             label="ENERGY STAR username"
                             id="property_energystar_username"
-                            value={formInfo.energystar_username}
-                            onChange={handleChange}
+                            value={esCreds.energystar_username}
+                            onChange={handleEsCredChange}
                             autoComplete="current-password"
                             min={1800}
                         />
@@ -262,11 +267,10 @@ export default function NewPropertyForm({history}) {
                         
                             fullWidth
                             name="energystar_password"
-                            type="number"
                             label="Energystar Password"
                             id="property_energystar_password"
-                            value={formInfo.energystar_password}
-                            onChange={handleChange}
+                            value={esCreds.energystar_password}
+                            onChange={handleEsCredChange}
                             autoComplete="current-password"
                             
                         />
