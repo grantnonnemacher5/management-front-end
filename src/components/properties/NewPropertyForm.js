@@ -23,13 +23,13 @@ export default function NewPropertyForm({history}) {
     
     const [formInfo, setFormInfo] = useState({
         name: "",
-        sq_ft: "",
+        sq_ft: 0,
         street1: "",
         city: "",
         state: "",
         zip_code: "",
         tax_id: "",
-        number_of_floors: "",
+        number_of_floors: 1,
         year_built: "",
         heating_energy_type_id: 2,
         cooling_energy_type_id: 1,
@@ -169,7 +169,7 @@ export default function NewPropertyForm({history}) {
                         />
                     </Grid>
                     <Grid item xs>
-                        <TextField
+                        {/* <TextField
                             variant="outlined"
                             margin="normal"
                             fullWidth
@@ -181,7 +181,23 @@ export default function NewPropertyForm({history}) {
                             onChange={handleChange}
                             autoComplete="current-password"
                             min={1800}
-                        />
+                        /> */}
+                        <InputLabel id="year-built-type-select-label">Year Built</InputLabel>
+                        <Select
+                            variant='outlined' 
+                            labelid="year-built-type-select-label"
+                            id="year-built-type-select"
+                            placeholder="Year built"
+                            fullWidth
+                            displayEmpty
+                            name="year_built"
+                            value={formInfo.year_built}
+                            onChange={handleChange}>   
+                            {Array.from({length: 221}, (_, i) => 1800 + i).reverse().map(year => 
+                                <MenuItem key={year} value={year}>{year}</MenuItem>    
+                            )}
+                        </Select>
+                        
                     </Grid>
                     <Grid item xs>
                         <TextField
