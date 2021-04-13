@@ -1,14 +1,25 @@
-import React, {useState} from "react";
-import {InputLabel, Select, Grid, TextField, FormControlLabel, Checkbox, Typography, Button} from '@material-ui/core';
+import React, {useState, useEffect} from "react";
+import {Divider,InputLabel, Select, Grid, TextField, FormControlLabel, Checkbox, Typography, Button} from '@material-ui/core';
 import './NewPropertyForm.scss';
+import UtilityAccountsForm from "./UtilityAccountsForm";
 import axiosWithAuth from "../../utils/axiosWithAuth";
 
 export default function NewPropertyForm({history}) {
     const [energystarEnabled, setEnergystarEnabled] = useState(false)
+    const [EPFormData, setEPFormData] = useState({utility_accounts: [], primary_construction_types: [], cooling_energy_types: [], heating_energy_types: [], primary_use_types: []})
     const [esCreds, setEsCreds] = useState({
         energystar_username: "",
         energystar_password: ""
     })
+
+    useEffect(_ => {
+        axiosWithAuth().get("/properties/new")
+            .then(r => setEPFormData(r.data))
+            .catch(err => console.log(err))
+    },[])
+    
+    const [accounts, setAccounts] = useState([])
+
     const [formInfo, setFormInfo] = useState({
         name: "",
         sq_ft: "",
@@ -25,7 +36,7 @@ export default function NewPropertyForm({history}) {
         // energystar_username: "", 
         // figure out energystar password encryption scheme
         primary_construction_type_id: 1,
-        primary_use_id: 1
+        primary_use_id: ""
     })
 
     const handleChange  = e => setFormInfo({ ...formInfo, [e.target.name]: e.target.value })
@@ -35,9 +46,13 @@ export default function NewPropertyForm({history}) {
     const handleSubmit = e => {
         e.preventDefault();
         console.log(formInfo)
-        axiosWithAuth().post(`/properties/create`, formInfo)
+        axiosWithAuth().post(`/properties/create`, {property: formInfo, accounts: accounts.slice(1)} )
         .then(r => history.push('/properties'))
         .catch(err => console.log(err))
+    }
+
+    const handleSelectChange = (e,i) => {
+        console.log(e)
     }
 
     return(
@@ -184,15 +199,18 @@ export default function NewPropertyForm({history}) {
 
                 </Grid>
                 <Grid container spacing={4}>
-                    <Grid item xs>
+                    <Grid item lg>
                         <InputLabel id="primary-use-type-select-label">Primary Use</InputLabel>
                         <Select
                             variant='outlined' 
                             labelid="primary-use-type-select-label"
                             id="primary-use-type-select"
                             fullWidth
-                            value={formInfo.primary_use_id}>
-                            <option value="1">Education</option>
+                            native
+                            onChange={handleChange}>
+                            {EPFormData.primary_use_types.map(pu => 
+                                <option key={pu.id} value={pu.id}>{pu.display_name}</option>    
+                            )}
                         </Select>
                     </Grid>
                     <Grid item xs>
@@ -202,8 +220,12 @@ export default function NewPropertyForm({history}) {
                             labelid="primary-construction-type-select-label"
                             id="primary-construction-type-select"
                             fullWidth
-                            value={formInfo.primary_construction_type_id}>
+                            native
+                            onChange={handleChange}>
                             <option value="1">Brick/Mortar</option>
+                            {EPFormData.primary_construction_types.map(pct => 
+                                <option key={pct.id} value={pct.id}>{pct.display_name}</option>    
+                            )}
                         </Select>
                     </Grid>
                     <Grid item xs>
@@ -213,8 +235,10 @@ export default function NewPropertyForm({history}) {
                             labelid="heating-energy-type-select-label"
                             id="heating-energy-type-select"
                             fullWidth
-                            value={formInfo.heating_energy_type_id}>
-                            <option value="2">Gas</option>
+                            native>
+                            {EPFormData.heating_energy_types.map(pct => 
+                                <option key={pct.id} value={pct.id}>{pct.display_name}</option>    
+                            )}
                         </Select>
                     </Grid>
                     <Grid item xs>
@@ -224,25 +248,25 @@ export default function NewPropertyForm({history}) {
                             labelid="cooling-energy-type-select-label"
                             id="cooling-energy-type-select"
                             fullWidth
-                            value={formInfo.primary_construction_type_id}>
-                            <option value="1">Electric</option>
+                            native>
+                            {EPFormData.cooling_energy_types.map(pct => 
+                                <option key={pct.id} value={pct.id}>{pct.display_name}</option>    
+                            )}
                         </Select>
                     </Grid>
-                </Grid>
-                <Grid container spacing={4}>
-                <Grid item xs>
-                    <FormControlLabel 
-                    control={<Checkbox
-                        variant='outlined'
-                        labelid="cooling-energy-type-select-label"
-                        id="cooling-energy-type-select"
-                        onChange={_ => setEnergystarEnabled(!energystarEnabled)}
-                        checked={energystarEnabled} />}
-                    label="Enable ENERGY STAR"
-                    id="cooling-energy-type-select-label">ENERGY STAR Enabled</FormControlLabel>
-                    
-                    
-                </Grid>
+                    <Grid item xs>
+                        <FormControlLabel 
+                        control={<Checkbox
+                            variant='outlined'
+                            labelid="cooling-energy-type-select-label"
+                            id="cooling-energy-type-select"
+                            onChange={_ => setEnergystarEnabled(!energystarEnabled)}
+                            checked={energystarEnabled} />}
+                        label="Enable ENERGY STAR"
+                        id="cooling-energy-type-select-label">ENERGY STAR Enabled</FormControlLabel>
+                        
+                        
+                    </Grid>
                 </Grid>
                 {energystarEnabled && 
                 <Grid container spacing={4}>
@@ -278,12 +302,18 @@ export default function NewPropertyForm({history}) {
 
                 </Grid>}
 
+                <UtilityAccountsForm 
+                    accounts={accounts}
+                    setAccounts={setAccounts}
+                />
+                <Divider />
                 <Button
-                    className="save-property-button" 
+                    id="save-property-button" 
                     type="submit"
                     variant='contained'>
                         Submit
                 </Button>
+                
             </form>
         </div>
     )
