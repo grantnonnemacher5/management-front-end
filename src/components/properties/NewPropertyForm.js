@@ -55,7 +55,7 @@ export default function NewPropertyForm({history}) {
     }
 
     const formatTaxId = str => {
-        return str.replace(/[^\d]/g, "").replace( /(\d{2})(\d{7})\w*/, "$1" + "-" + "$2")
+        return str.replace(/[^\d]/g, "").replace( /(\d{2})(\d{1,7})\w*/, "$1" + "-" + "$2")
     }
 
     return(
