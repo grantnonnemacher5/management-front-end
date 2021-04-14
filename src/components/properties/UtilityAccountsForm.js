@@ -1,12 +1,8 @@
 import React, {useEffect, useState} from 'react';
 import {FormControl, InputLabel, Select, Grid, TextField, FormControlLabel, Checkbox, Typography, Button} from '@material-ui/core';
 
-export default function UtilityAccountsForm({accounts, setAccounts}) {
+export default function UtilityAccountsForm({accounts, setAccounts, utilityCompanies}) {
 
-    const [utilityCompanies, setUtilityCompanies] = useState([
-        {id: 22, name: "NRG Co"},
-        {id: 23, name: "Solar Fieldsssssssssssssss"}
-    ])
     useEffect(_ => {
         setAccounts([])
     },[])
@@ -44,8 +40,10 @@ export default function UtilityAccountsForm({accounts, setAccounts}) {
                                 
                                 native
                                 >
-                                <option value={22}>NRG Co</option>
-                                <option value={23}>Solar Fieldsssssssssssssss</option>
+                                {utilityCompanies.sort((a,b) => a.name - b.name).map(uc => 
+                                    <option key={uc.id}>{uc.name}</option> 
+                                )}
+
                             </Select>
                         </Grid>
                         <Grid item xs>

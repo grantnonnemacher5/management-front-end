@@ -6,7 +6,7 @@ import axiosWithAuth from "../../utils/axiosWithAuth";
 
 export default function NewPropertyForm({history}) {
     const [energystarEnabled, setEnergystarEnabled] = useState(false)
-    const [EPFormData, setEPFormData] = useState({utility_accounts: [], primary_construction_types: [], cooling_energy_types: [], heating_energy_types: [], primary_use_types: []})
+    const [EPFormData, setEPFormData] = useState({utility_companies: [], utility_accounts: [], primary_construction_types: [], cooling_energy_types: [], heating_energy_types: [], primary_use_types: []})
     const [esCreds, setEsCreds] = useState({
         energystar_username: "",
         energystar_password: ""
@@ -40,16 +40,16 @@ export default function NewPropertyForm({history}) {
         primary_use_id: 133
     })
     
-    useEffect(_ => console.log(formInfo), [formInfo])
     const handleChange  = e => setFormInfo({ ...formInfo, [e.target.name]: e.target.value })
     const handleTaxIdChange  = e => setFormInfo({ ...formInfo, tax_id: formatTaxId(e.target.value) })
     
     const handleEsCredChange = e => setEsCreds({...esCreds, [e.target.name]: e.target.value})
     
+
     const handleSubmit = e => {
         e.preventDefault();
         console.log(formInfo)
-        axiosWithAuth().post(`/properties/create`, {property: formInfo, accounts: accounts} )
+        axiosWithAuth().post(`/properties/create`, {property: formInfo, accounts: accounts, esCreds} )
         .then(r => history.push('/properties'))
         .catch(err => console.log(err))
     }
@@ -171,20 +171,38 @@ export default function NewPropertyForm({history}) {
                         />
                     </Grid>
                     <Grid item xs>
-                        <TextField
+
+                    <InputLabel id="number-of-floors-select-label">Number of Floors</InputLabel>
+                        <Select
+                            variant='outlined' 
+                            labelid="number-of-floors-select-label"
+                            id="number-of-floors-select"
+                            placeholder="Number of Floors"
+                            fullWidth
+                            displayEmpty
+                            name="number_of_floors"
+                            value={formInfo.number_of_floors}
+                            onChange={handleChange}>   
+                            {range(1, 51).map(num => 
+                                <MenuItem key={num} value={num}>{num}</MenuItem>    
+                                )}
+                                <MenuItem key={"51+"} value={"51+"}>{"51+"}</MenuItem>    
+                        </Select>
+                        {/* <TextField
                             variant="outlined"
                             margin="normal"
                         
                             fullWidth
                             name="number_of_floors"
                             type="number"
+                            InputProps={{inputProps: {max: 51}}}
                             label="Number of Floors"
                             id="property_number_of_floors"
                             value={formInfo.number_of_floors}
                             onChange={handleChange}
                             autoComplete="current-password"
                             
-                        />
+                        /> */}
                     </Grid>
                     <Grid item xs>
                         {/* <TextField
@@ -332,6 +350,7 @@ export default function NewPropertyForm({history}) {
                 </Grid>}
 
                 <UtilityAccountsForm 
+                    utilityCompanies={EPFormData.utility_companies}
                     accounts={accounts}
                     setAccounts={setAccounts}
                 />
