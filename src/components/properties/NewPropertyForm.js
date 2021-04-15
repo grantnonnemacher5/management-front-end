@@ -111,7 +111,7 @@ export default function NewPropertyForm({history}) {
                         <TextField
                             variant="outlined"
                             margin="normal"
-                        
+
                             fullWidth
                             name="state"
                             label="State"
@@ -162,6 +162,7 @@ export default function NewPropertyForm({history}) {
                             fullWidth
                             name="sq_ft"
                             type="number"
+                            InputProps={{ inputProps: { min: 0, max: 2147483647 } }}
                             label="Square Footage"
                             id="property_sq_ft"
                             value={formInfo.sq_ft}
@@ -260,10 +261,9 @@ export default function NewPropertyForm({history}) {
                             name="heating_energy_type_id"
                             value={formInfo.heating_energy_type_id}
                             fullWidth
-                            onChange={handleChange}
-                            native>
+                            onChange={handleChange}>
                             {EPFormData.heating_energy_types.map(pct => 
-                                <option key={pct.id} value={pct.id}>{pct.display_name}</option>    
+                                <MenuItem key={pct.id} value={pct.id}>{pct.display_name}</MenuItem>    
                             )}
                         </Select>
                     </Grid>
@@ -276,10 +276,9 @@ export default function NewPropertyForm({history}) {
                             name="cooling_energy_type_id"
                             value={formInfo.cooling_energy_type_id}
                             onChange={handleChange}
-                            fullWidth
-                            native>
+                            fullWidth>
                             {EPFormData.cooling_energy_types.map(pct => 
-                                <option key={pct.id} value={pct.id}>{pct.display_name}</option>    
+                                <MenuItem key={pct.id} value={pct.id}>{pct.display_name}</MenuItem>    
                             )}
                         </Select>
                     </Grid>
