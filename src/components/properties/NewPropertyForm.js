@@ -114,10 +114,12 @@ export default function NewPropertyForm({history}) {
 
                             fullWidth
                             name="state"
+                            InputProps={{ inputProps: { maxLength: 2 } }}
                             label="State"
                             id="property_state"
                             value={formInfo.state}
                             onChange={handleChange}
+                            onInput={(e) => e.target.value = ("" + e.target.value).toUpperCase()}
                             autoComplete="current-password"
                             
                         />
@@ -129,6 +131,7 @@ export default function NewPropertyForm({history}) {
                         
                             fullWidth
                             name="zip_code"
+                            InputProps={{ inputProps: { maxLength: 6 } }}
                             label="Zip"
                             id="property_zip_code"
                             value={formInfo.zip_code}
