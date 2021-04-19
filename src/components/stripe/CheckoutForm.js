@@ -2,7 +2,7 @@ import {useState} from "react";
 import { CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
 import { Typography } from "@material-ui/core";
 import './CheckoutForm.scss'
-import axios from 'axios'
+import axiosWithAuth from '../../utils/axiosWithAuth';
 // https://stripe.com/docs/ach ach has stricter reqs
 const CheckoutForm = ({buildingCount}) => {
   const stripe = useStripe();
@@ -30,10 +30,11 @@ const CheckoutForm = ({buildingCount}) => {
       try {
         const {id} = paymentMethod
         console.log(`Creating a charge request for ${amount} from ${id}`)
-        const response = await axios.post("node-url/pay", {
+        const response = await axiosWithAuth().post("/payments/pay", {
             // pass in amount based on building count, do math here - subscription?
-            amount,
-            id
+            number_of_buildings: NUM_BUILDINGS,
+            currency: "USD",
+            payment_method_id: id
         })
         if(response.data.success) {
             console.log("Successful payment")

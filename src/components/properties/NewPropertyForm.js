@@ -33,8 +33,8 @@ export default function NewPropertyForm({history}) {
         .then(r => {
             // if successful
             // append file data to our list of uploaded files
-            e.target.value = ""; // clears file input
             setUploadedFiles([...uploadedFiles, e.target.files[0].name])
+            e.target.value = ""; // clears file input
         }).catch(err => console.log(err))
     }
 
