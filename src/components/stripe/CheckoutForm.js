@@ -9,7 +9,9 @@ const CheckoutForm = ({buildingCount}) => {
   const elements = useElements();
   const NUM_BUILDINGS = buildingCount || 3; // temporary constant
   const [amount, setAmount] = useState(+(NUM_BUILDINGS * 99.99).toFixed(2))
+  const [submitting, setSubmitting] = useState(false)
   const handleSubmit = async (e) => {
+    setSubmitting(true)
     e.preventDefault();
 
     if (!stripe || !elements) {
@@ -68,11 +70,11 @@ const CheckoutForm = ({buildingCount}) => {
             }}
         />
         </div>
-      <button type="submit" disabled={!stripe}>
+      <button type="submit" disabled={submitting}>
         Pay
       </button>
     </form>
   );
 };
-
+// test card number 378282246310005
 export default CheckoutForm;
