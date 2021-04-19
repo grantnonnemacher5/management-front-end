@@ -1,6 +1,8 @@
-import React, {useState, useContext} from 'react';
+import React, {useState, useContext, useEffect} from 'react';
+import {useHistory, useLocation} from "react-router-dom";
 import Avatar from '@material-ui/core/Avatar';
 import Button from '@material-ui/core/Button';
+import Alert from "@material-ui/core/Alert";
 import CssBaseline from '@material-ui/core/CssBaseline';
 import TextField from '@material-ui/core/TextField';
 import FormControlLabel from '@material-ui/core/FormControlLabel';
@@ -15,6 +17,7 @@ import Container from '@material-ui/core/Container';
 import axios from "axios";
 import UserContext from "../contexts/UserContext";
 import LoggedIn from "./LoggedIn";
+import "./AuthForm.scss"
 
 const baseUrl = process.env.REACT_APP_EP_API_URL;
 
@@ -44,6 +47,7 @@ const useStyles = makeStyles((theme) => ({
 export default function SignIn() {
   const classes = useStyles();
   const {user, setUser} = useContext(UserContext);
+  const [expired, setExpired] = useState(false);
   const [creds, setCreds] = useState({
     email: "",
     password: "",
@@ -51,7 +55,8 @@ export default function SignIn() {
   })
   const toggleRemember = _ => setCreds({...creds, remember: !creds.remember })
   const handleChange = e => setCreds({...creds, [e.target.name] : e.target.value })
-
+  const history = useHistory();
+  const location = useLocation();
   const handleSubmit = e => {
     e.preventDefault()
     console.log(creds)
@@ -63,6 +68,13 @@ export default function SignIn() {
       })
       .catch(err => console.log(err))
   }
+
+  useEffect(_ => {
+    if (new URLSearchParams(location.search).get('expired')) {
+      setExpired(true);
+      history.push('/login')
+    }
+  },[location])
   
 
   return (
@@ -70,6 +82,7 @@ export default function SignIn() {
     <Container component="main" maxWidth="xs">
       <CssBaseline />
       <div className={classes.paper}>
+        {expired && <Alert variant='outlined' className="expired-token-alert" severity="warning">Your session has expired. Please log in again.</Alert> }
         <Avatar className={classes.avatar}>
           <LockOutlinedIcon />
         </Avatar>
