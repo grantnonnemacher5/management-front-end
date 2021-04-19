@@ -11,6 +11,7 @@ import eptheme from "./themes/eptheme";
 import UserContext from "./contexts/UserContext";
 import NewPropertyForm from "./components/properties/NewPropertyForm";
 import PrivateRoute from "./utils/PrivateRoute";
+import StripeContainer from "./components/stripe/StripeContainer";
 // TODOS:
 // LOGIN x
 // SIGNUP x
@@ -35,6 +36,7 @@ function App() {
               <Route exact path="/" component={SignIn} />
               <Route exact path="/login" component={SignIn} />
               <Route exact path="/signup" component={SignUp} />
+              <Route exact path="/pay" component={StripeContainer} />
               <PrivateRoute exact path="/properties" component={PropertiesList} />
               <PrivateRoute exact path="/properties/new" component={NewPropertyForm} />
               <Copyright />
