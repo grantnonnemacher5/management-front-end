@@ -65,6 +65,7 @@ export default function SignIn() {
         console.log(r)
         localStorage.setItem("jwt", r.data.token)
         setUser({...user, loggedIn: true})
+        history.push("/properties")
       })
       .catch(err => console.log(err))
   }

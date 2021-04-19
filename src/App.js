@@ -29,11 +29,11 @@ import CheckToken from "./components/CheckToken";
 
 function App() {
   const [user, setUser] = useState({loggedIn: !!localStorage.getItem("jwt")})
-
+  const [properties, setProperties] = useState([])
 
   return (
     <ThemeProvider theme={eptheme}>
-      <UserContext.Provider value={{user, setUser}}>
+      <UserContext.Provider value={{user, setUser, properties, setProperties}}>
         <BrowserRouter>
             <div className="App">
               <CheckToken />
@@ -41,7 +41,7 @@ function App() {
               <Route exact path="/" component={SignIn} />
               <Route path="/login" component={SignIn} />
               <Route path="/signup" component={SignUp} />
-              <Route exact path="/pay" component={StripeContainer} />
+              <Route exact path="/checkout" component={StripeContainer} />
               <PrivateRoute exact path="/properties" component={PropertiesList} />
               <PrivateRoute exact path="/properties/new" component={NewPropertyForm} />
               <Copyright />

@@ -1,15 +1,33 @@
-import {useState} from "react";
+import {useState, useContext, useEffect} from "react";
 import { CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
-import { Typography } from "@material-ui/core";
+import { Button, Typography } from "@material-ui/core";
 import './CheckoutForm.scss'
 import axiosWithAuth from '../../utils/axiosWithAuth';
+import UserContext from "../../contexts/UserContext";
 // https://stripe.com/docs/ach ach has stricter reqs
 const CheckoutForm = ({buildingCount}) => {
   const stripe = useStripe();
   const elements = useElements();
   const NUM_BUILDINGS = buildingCount || 3; // temporary constant
+  const {properties} = useContext(UserContext);
+  const [unpaidPropCount, setUnpaidPropCount] = useState(0)
   const [amount, setAmount] = useState(+(NUM_BUILDINGS * 99.99).toFixed(2))
   const [submitting, setSubmitting] = useState(false)
+  const [price, setPrice] = useState({subtotal: 0, tax: 0, total: 0})
+
+  useEffect(_ => {
+    setUnpaidPropCount(properties.filter(p => p.workflow_state === 'unsubmitted').length)
+  },[properties])
+
+  useEffect(_ => {
+    setPrice({
+      subtotal: `${(99.99 * unpaidPropCount).toFixed(2)}`,
+      tax: `${(99.99 * unpaidPropCount * .08).toFixed(2)}`,
+      total: (+(99.99 * unpaidPropCount * .08).toFixed(2) + +(99.99 * unpaidPropCount).toFixed(2)).toFixed(2)
+    })
+  },[unpaidPropCount])
+
+
   const handleSubmit = async (e) => {
     setSubmitting(true)
     e.preventDefault();
@@ -34,7 +52,7 @@ const CheckoutForm = ({buildingCount}) => {
         console.log(`Creating a charge request for ${amount} from ${id}`)
         const response = await axiosWithAuth().post("/payments/pay", {
             // pass in amount based on building count, do math here - subscription?
-            number_of_buildings: NUM_BUILDINGS,
+            number_of_buildings: unpaidPropCount,
             currency: "USD",
             payment_method_id: id
         })
@@ -51,8 +69,10 @@ const CheckoutForm = ({buildingCount}) => {
 
   return (
     <form className="checkout-form" onSubmit={handleSubmit}>
-      <Typography variant='h5'>You are about to start tracking for {NUM_BUILDINGS} buildings.</Typography><br/>
-      <Typography variant='p'>$99.99/month * {NUM_BUILDINGS} = ${`${(99.99 * NUM_BUILDINGS).toFixed(2)}`}</Typography><br/>
+      <Typography variant='h5'>You are about to start tracking for {unpaidPropCount} buildings.</Typography><br/>
+      <Typography variant='p'>$99.99/month x {unpaidPropCount} property = ${price.subtotal}</Typography><br/>
+      {/* <Typography variant='p'>Tax: ${price.tax}</Typography><br/>
+      <Typography variant='p'>Total: ${price.total}</Typography><br/> */}
       <div className="card-entry-container">
       <CardElement  options={{
             style: {
@@ -70,9 +90,10 @@ const CheckoutForm = ({buildingCount}) => {
             }}
         />
         </div>
-      <button type="submit" disabled={submitting}>
-        Pay
-      </button>
+      <br/>
+      <Button variant="contained" type="submit" disabled={submitting}>
+        Process Payment
+      </Button>
     </form>
   );
 };
