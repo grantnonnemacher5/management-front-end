@@ -6,17 +6,16 @@ export default function CheckToken() {
     const {user, setUser} = useContext(UserContext)
     const history = useHistory()
     const location = useLocation()
-    const jwt = localStorage.getItem("jwt")
+    const storedJwt = localStorage.getItem("jwt")
     useEffect(_ => {
-        const jwt = new URLSearchParams(location.search).get('jwt');
-        if (jwt) {
-            localStorage.setItem('jwt', jwt)
+        const urlJwt = new URLSearchParams(location.search).get('jwt');
+        if (urlJwt) {
+            localStorage.setItem('jwt', urlJwt)
+            setUser({...user, loggedIn: true})
             // right now just always redirect rails traffic to checkout
             history.push("/checkout")
-        }
-      
-        else if (jwt) {
-          const decodedJwt = decodeJwt(jwt)
+        } else if (storedJwt) {
+          const decodedJwt = decodeJwt(storedJwt)
           if (decodedJwt.exp < (Date.now() / 1000)) {
               localStorage.removeItem('jwt')
               setUser({...user, loggedIn: false})
