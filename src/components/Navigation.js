@@ -1,9 +1,10 @@
 import React from "react";
 import {Tabs, Tab, AppBar} from "@material-ui/core";
-import {Link} from "react-router-dom";
+import {Link, useLocation} from "react-router-dom";
 
 export default function Navigation() {
-    const [activeTab, setActiveTab] = React.useState(window.location.href.includes("properties") ? 1 : 0)
+    const location = useLocation()
+    const [activeTab, setActiveTab] = React.useState(location.pathname.includes("properties") ? 1 : 0)
     return(
         <AppBar position="static">
              <Tabs
@@ -13,8 +14,8 @@ export default function Navigation() {
               indicatorColor={"secondary"}
               style={{color: "white"}}
               centered>
-              <Tab style={{color: 'white'}} className="nav-tab" label="Profile" to="/" component={Link} />
-              <Tab style={{color: 'white'}} className="nav-tab" label="Properties" to="/properties" component={Link} />
+                    <Tab style={{color: 'white'}} className="nav-tab" label="Profile" to="/" component={Link} />
+                    <Tab style={{color: 'white'}} className="nav-tab" label="Properties" to="/properties" component={Link} />
             </Tabs>
         </AppBar>
     )

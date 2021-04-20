@@ -1,0 +1,26 @@
+.checkout-form {
+    max-width: 500px;
+    margin: 5% auto;
+    .card-entry-container {
+        margin-top: 5%;
+    }
+
+    
+    .checkout-form-body {
+        transition: .2s;
+    }
+    .transparent {
+        opacity: 0;
+    }
+    .form-validation-error {
+        margin-top: 15px;
+        margin-bottom: 20px;
+    }
+}
+
+.checkout-alert {
+    width: 60%;
+    max-width: 400px;
+    margin: 2% auto;
+
+}

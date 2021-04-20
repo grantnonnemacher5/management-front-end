@@ -1,20 +1,13 @@
-import React, {useState, useContext} from 'react';
-import Avatar from '@material-ui/core/Avatar';
-import Button from '@material-ui/core/Button';
-import CssBaseline from '@material-ui/core/CssBaseline';
-import TextField from '@material-ui/core/TextField';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Checkbox from '@material-ui/core/Checkbox';
-import Link from '@material-ui/core/Link';
-import Grid from '@material-ui/core/Grid';
-import {Link as RouterLink } from "react-router-dom";
+import React, {useState, useContext, useEffect} from 'react';
+import {useHistory, useLocation} from "react-router-dom";
+import {Avatar, Button, Alert, CssBaseline, TextField, FormControlLabel, Checkbox, Link, Grid, Typography, Container} from "@material-ui/core"
 import LockOutlinedIcon from '@material-ui/icons/LockOutlined';
-import Typography from '@material-ui/core/Typography';
+import {Link as RouterLink } from "react-router-dom";
 import { makeStyles } from '@material-ui/core/styles';
-import Container from '@material-ui/core/Container';
 import axios from "axios";
 import UserContext from "../contexts/UserContext";
 import LoggedIn from "./LoggedIn";
+import "./AuthForm.scss"
 
 const baseUrl = process.env.REACT_APP_EP_API_URL;
 
@@ -44,6 +37,8 @@ const useStyles = makeStyles((theme) => ({
 export default function SignIn() {
   const classes = useStyles();
   const {user, setUser} = useContext(UserContext);
+  const [expired, setExpired] = useState(false);
+  const [errors, setErrors] = useState([])
   const [creds, setCreds] = useState({
     email: "",
     password: "",
@@ -51,18 +46,42 @@ export default function SignIn() {
   })
   const toggleRemember = _ => setCreds({...creds, remember: !creds.remember })
   const handleChange = e => setCreds({...creds, [e.target.name] : e.target.value })
-
+  const history = useHistory();
+  const location = useLocation();
   const handleSubmit = e => {
     e.preventDefault()
+
+    // LOGIN FORM VALIDATIONS
+
+    if (!creds.email || !creds.password) {
+      setErrors(["Please provide an email and password."])
+      return
+    } else {
+      setErrors([])
+    }
+
     console.log(creds)
     axios.post(`${baseUrl}/auth/login`, creds)
       .then(r => {
         console.log(r)
         localStorage.setItem("jwt", r.data.token)
         setUser({...user, loggedIn: true})
+        history.push("/properties")
       })
-      .catch(err => console.log(err))
+      .catch(err => {
+        console.log(err)
+        if (err && err.status === 401) {
+          setErrors(["Invalid credentials."])
+        }
+      })
   }
+
+  useEffect(_ => {
+    if (new URLSearchParams(location.search).get('expired')) {
+      setExpired(true);
+      history.push('/login')
+    }
+  },[location])
   
 
   return (
@@ -70,6 +89,7 @@ export default function SignIn() {
     <Container component="main" maxWidth="xs">
       <CssBaseline />
       <div className={classes.paper}>
+        {expired && <Alert variant='outlined' className="expired-token-alert" severity="warning">Your session has expired. Please log in again.</Alert> }
         <Avatar className={classes.avatar}>
           <LockOutlinedIcon />
         </Avatar>
@@ -111,6 +131,7 @@ export default function SignIn() {
                     />}
             label="Remember me"
           />
+          {!!errors.length && <Alert variant='outlined' className="form-validation-error" severity="error">{errors.join(" \n")}</Alert>}
           <Button
             type="submit"
             fullWidth

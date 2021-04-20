@@ -1,16 +1,10 @@
 import React, {useState} from 'react';
-import Avatar from '@material-ui/core/Avatar';
-import Button from '@material-ui/core/Button';
-import CssBaseline from '@material-ui/core/CssBaseline';
-import TextField from '@material-ui/core/TextField';
-import Link from '@material-ui/core/Link';
-import Grid from '@material-ui/core/Grid';
+import {Avatar, Alert, Button, CssBaseline, TextField, Link, Grid, Typography, Container } from '@material-ui/core'
 import {Link as RouterLink } from "react-router-dom";
-import Typography from '@material-ui/core/Typography';
 import { makeStyles } from '@material-ui/core/styles';
-import Container from '@material-ui/core/Container';
 import axios from "axios";
 import UserContext from "../contexts/UserContext";
+import {passwordValidationRegex, emailValidationRegex} from "../helpers/formatters";
 
 const baseUrl = process.env.REACT_APP_EP_API_URL;
 
@@ -37,6 +31,7 @@ const useStyles = makeStyles((theme) => ({
 
 export default function SignUp({history}) {
   const classes = useStyles();
+  const [errors, setErrors] = useState([])
   const [creds, setCreds] = useState({
     full_name: "",
     email: "",
@@ -52,6 +47,26 @@ export default function SignUp({history}) {
   const handleSubmit = e => {
     e.preventDefault()
     console.log(creds)
+    const errorBuilder = []
+    // SIGN UP form validations
+    setErrors([])
+
+    if (Object.values(creds).filter(v => !v).length) {
+      errorBuilder.push("All fields are required.")
+    } if (creds.email && !emailValidationRegex.test(creds.email)) {
+      errorBuilder.push("Please enter a valid email.")
+    } if (creds.password && !passwordValidationRegex.test(creds.password)) {
+      errorBuilder.push("Your password must be 8 characters long, and include a lowercase letter, a capital letter, and a number.")
+    } if (creds.password && creds.password !== creds.password_confirmation) {
+      errorBuilder.push("Your passwords don't match.")
+    }
+
+    if (errorBuilder.length) {
+      setErrors(errorBuilder)
+      return
+    }
+
+
     axios.post(`${baseUrl}/auth/signup`, creds)
       .then(r => {
         localStorage.setItem("jwt", r.data.token)
@@ -118,6 +133,7 @@ export default function SignUp({history}) {
             name="password"
             label="Password"
             type="password"
+            helperText="Minimum 8 characters, 1 lowercase, 1 uppercase, 1 number"
             id="password"
             value={creds.password}
             onChange={handleChange}
@@ -128,14 +144,22 @@ export default function SignUp({history}) {
             margin="normal"
             required
             fullWidth
+            error={creds.password_confirmation && creds.password !== creds.password_confirmation}
             name="password_confirmation"
             label="Confirm Password"
             type="password"
             id="password_confirmation"
+            helperText="Passwords do not match."
             value={creds.password_confirmation}
             onChange={handleChange}
             autoComplete="current-password"
+            FormHelperTextProps={{
+              style: {
+                display: creds.password_confirmation && creds.password !== creds.password_confirmation ? "inline-block" : "none"
+              }
+            }}
           />
+          {!!errors.length && errors.map(e => <Alert variant='outlined' className="form-validation-error" severity="error">{e}</Alert>)}
           <Button
             type="submit"
             fullWidth
@@ -143,7 +167,7 @@ export default function SignUp({history}) {
             color="primary"
             className={classes.submit}
           >
-            Sign In
+            Create Account
           </Button>
           <Grid container>
             <Grid item xs>
