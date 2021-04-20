@@ -1,7 +1,7 @@
 import React, {useState, useContext, useEffect} from 'react';
 import {useHistory, useLocation} from "react-router-dom";
 import {Avatar, Button, Alert, CssBaseline, TextField, FormControlLabel, Checkbox, Link, Grid, Typography, Container} from "@material-ui/core"
-import {LockOutlinedIcon} from '@material-ui/icons';
+import LockOutlinedIcon from '@material-ui/icons/LockOutlined';
 import {Link as RouterLink } from "react-router-dom";
 import { makeStyles } from '@material-ui/core/styles';
 import axios from "axios";
@@ -38,6 +38,7 @@ export default function SignIn() {
   const classes = useStyles();
   const {user, setUser} = useContext(UserContext);
   const [expired, setExpired] = useState(false);
+  const [errors, setErrors] = useState([])
   const [creds, setCreds] = useState({
     email: "",
     password: "",
@@ -49,6 +50,16 @@ export default function SignIn() {
   const location = useLocation();
   const handleSubmit = e => {
     e.preventDefault()
+
+    // LOGIN FORM VALIDATIONS
+
+    if (!creds.email || !creds.password) {
+      setErrors(["Please provide an email and password."])
+      return
+    } else {
+      setErrors([])
+    }
+
     console.log(creds)
     axios.post(`${baseUrl}/auth/login`, creds)
       .then(r => {
@@ -57,7 +68,12 @@ export default function SignIn() {
         setUser({...user, loggedIn: true})
         history.push("/properties")
       })
-      .catch(err => console.log(err))
+      .catch(err => {
+        console.log(err)
+        if (err && err.status === 401) {
+          setErrors(["Invalid credentials."])
+        }
+      })
   }
 
   useEffect(_ => {
@@ -115,6 +131,7 @@ export default function SignIn() {
                     />}
             label="Remember me"
           />
+          {!!errors.length && <Alert variant='outlined' className="form-validation-error" severity="error">{errors.join(" \n")}</Alert>}
           <Button
             type="submit"
             fullWidth
