@@ -5,7 +5,7 @@ import './CheckoutForm.scss'
 import axiosWithAuth from '../../utils/axiosWithAuth';
 import UserContext from "../../contexts/UserContext";
 import { loadStripe } from "@stripe/stripe-js";
-import Loader from "react-loader-web";
+import Loader from "react-loader-spinner";
 // https://stripe.com/docs/ach ach has stricter reqs
 const CheckoutForm = ({buildingCount}) => {
   const stripe = useStripe();
@@ -31,7 +31,7 @@ const CheckoutForm = ({buildingCount}) => {
   },[unpaidPropCount])
 
   useEffect(_ => {
-    setTimeout(_ => setLoading(false), 750)
+    setTimeout(_ => setLoading(false), 1000)
     axiosWithAuth().get(`/properties/onboarding`)
     .then(r => {
         // lots more data here, can populate edit form!
@@ -84,7 +84,7 @@ const CheckoutForm = ({buildingCount}) => {
   return (
     <form className="checkout-form" onSubmit={handleSubmit}>
       {
-      !!unpaidPropCount && !loading
+      !loading && !!unpaidPropCount
       ? <>
         <Typography variant='h5'>You are about to start tracking for {unpaidPropCount} buildings.</Typography><br/>
         <Typography variant='p'>$99.99/month x {unpaidPropCount} property = ${price.subtotal}</Typography><br/>
@@ -113,7 +113,7 @@ const CheckoutForm = ({buildingCount}) => {
         </Button>
       </>
       : <Loader
-              type="Simple"
+              type="Oval"
               color="orange"
               height={100}
               width={100} />

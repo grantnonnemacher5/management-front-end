@@ -13,7 +13,7 @@ import NewPropertyForm from "./components/properties/NewPropertyForm";
 import PrivateRoute from "./utils/PrivateRoute";
 import StripeContainer from "./components/stripe/StripeContainer";
 import CheckToken from "./components/CheckToken";
-
+import "react-loader-spinner/dist/loader/css/react-spinner-loader.css";
 // TODOS:
 // LOGIN x
 // SIGNUP x
