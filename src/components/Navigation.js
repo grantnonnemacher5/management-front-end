@@ -14,8 +14,8 @@ export default function Navigation() {
               indicatorColor={"secondary"}
               style={{color: "white"}}
               centered>
-              <Tab style={{color: 'white'}} className="nav-tab" label="Profile" to="/" component={Link} />
-              <Tab style={{color: 'white'}} className="nav-tab" label="Properties" to="/properties" component={Link} />
+                    <Tab style={{color: 'white'}} className="nav-tab" label="Profile" to="/" component={Link} />
+                    <Tab style={{color: 'white'}} className="nav-tab" label="Properties" to="/properties" component={Link} />
             </Tabs>
         </AppBar>
     )
