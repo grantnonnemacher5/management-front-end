@@ -1,6 +1,6 @@
 import {useState, useContext, useEffect} from "react";
 import { CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
-import { Button, Typography } from "@material-ui/core";
+import { Alert, Button, Typography } from "@material-ui/core";
 import './CheckoutForm.scss'
 import axiosWithAuth from '../../utils/axiosWithAuth';
 import UserContext from "../../contexts/UserContext";
@@ -17,6 +17,8 @@ const CheckoutForm = ({buildingCount}) => {
   const [amount, setAmount] = useState(+(NUM_BUILDINGS * 99.99).toFixed(2))
   const [submitting, setSubmitting] = useState(false)
   const [price, setPrice] = useState({subtotal: 0, tax: 0, total: 0})
+  const [visibleForm, setVisibleForm] = useState(false)
+  const [error, setError] = useState("")
 
   useEffect(_ => {
     setUnpaidPropCount(properties.filter(p => p.workflow_state === 'unsubmitted').length)
@@ -32,6 +34,7 @@ const CheckoutForm = ({buildingCount}) => {
 
   useEffect(_ => {
     setTimeout(_ => setLoading(false), 1000)
+    setTimeout(_ => setVisibleForm(true), 1100)
     axiosWithAuth().get(`/properties/onboarding`)
     .then(r => {
         // lots more data here, can populate edit form!
@@ -59,6 +62,9 @@ const CheckoutForm = ({buildingCount}) => {
 
     if (error) {
       console.log("[error]", error);
+      
+      setError(error.message)
+      setSubmitting(false)
     } else {
       console.log("[PaymentMethod]", paymentMethod);
       try {
@@ -75,8 +81,7 @@ const CheckoutForm = ({buildingCount}) => {
         }
 
         } catch (error) {
-            console.log("Error", error)
-            // handle error, inform customer
+          console.log("Error", error)
         }
     }
   };
@@ -85,7 +90,7 @@ const CheckoutForm = ({buildingCount}) => {
     <form className="checkout-form" onSubmit={handleSubmit}>
       {
       !loading && !!unpaidPropCount
-      ? <>
+      ? <div className={`${!visibleForm ? "transparent" : ""} checkout-form-body`} >
         <Typography variant='h5'>You are about to start tracking for {unpaidPropCount} buildings.</Typography><br/>
         <Typography variant='p'>$99.99/month x {unpaidPropCount} property = ${price.subtotal}</Typography><br/>
         {/* <Typography variant='p'>Tax: ${price.tax}</Typography><br/>
@@ -108,10 +113,11 @@ const CheckoutForm = ({buildingCount}) => {
           />
           </div>
         <br/>
+        {!!error && <Alert className="form-validation-error" severity="warning">{error}</Alert>}
         <Button variant="contained" type="submit" disabled={submitting}>
           Process Payment
         </Button>
-      </>
+      </div>
       : <Loader
               type="Oval"
               color="orange"

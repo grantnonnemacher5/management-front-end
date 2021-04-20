@@ -4,6 +4,18 @@
     .card-entry-container {
         margin-top: 5%;
     }
+
+    
+    .checkout-form-body {
+        transition: .2s;
+    }
+    .transparent {
+        opacity: 0;
+    }
+    .form-validation-error {
+        margin-top: 15px;
+        margin-bottom: 20px;
+    }
 }
 
 .checkout-alert {
