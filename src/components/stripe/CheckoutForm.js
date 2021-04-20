@@ -9,7 +9,7 @@ const CheckoutForm = ({buildingCount}) => {
   const stripe = useStripe();
   const elements = useElements();
   const NUM_BUILDINGS = buildingCount || 3; // temporary constant
-  const {properties} = useContext(UserContext);
+  const {properties, setProperties} = useContext(UserContext);
   const [unpaidPropCount, setUnpaidPropCount] = useState(0)
   const [amount, setAmount] = useState(+(NUM_BUILDINGS * 99.99).toFixed(2))
   const [submitting, setSubmitting] = useState(false)
@@ -26,6 +26,16 @@ const CheckoutForm = ({buildingCount}) => {
       total: (+(99.99 * unpaidPropCount * .08).toFixed(2) + +(99.99 * unpaidPropCount).toFixed(2)).toFixed(2)
     })
   },[unpaidPropCount])
+
+  useEffect(_ => {
+    axiosWithAuth().get(`/properties/onboarding`)
+    .then(r => {
+        // lots more data here, can populate edit form!
+        console.log(r.data)    
+        setProperties(r.data)
+    })
+    .catch(err => console.log(err))
+}, [])
 
 
   const handleSubmit = async (e) => {

@@ -1,13 +1,21 @@
 import {useEffect, useContext} from "react";
-import {useHistory} from "react-router-dom";
+import {useHistory, useLocation} from "react-router-dom";
 import UserContext from "../contexts/UserContext";
 import decodeJwt from 'jwt-decode';
 export default function CheckToken() {
     const {user, setUser} = useContext(UserContext)
     const history = useHistory()
+    const location = useLocation()
     const jwt = localStorage.getItem("jwt")
     useEffect(_ => {
-      if (jwt) {
+        const jwt = new URLSearchParams(location.search).get('jwt');
+        if (jwt) {
+            localStorage.setItem('jwt', jwt)
+            // right now just always redirect rails traffic to checkout
+            history.push("/checkout")
+        }
+      
+        else if (jwt) {
           const decodedJwt = decodeJwt(jwt)
           if (decodedJwt.exp < (Date.now() / 1000)) {
               localStorage.removeItem('jwt')
@@ -15,6 +23,7 @@ export default function CheckToken() {
               history.push('/login?expired=true')
           }
       }
+      
   },[])
 
     return(
