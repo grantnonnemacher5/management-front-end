@@ -31,7 +31,7 @@ const CheckoutForm = ({buildingCount}) => {
   },[unpaidPropCount])
 
   useEffect(_ => {
-    setTimeout(_ => setLoading(false), 650)
+    setTimeout(_ => setLoading(false), 750)
     axiosWithAuth().get(`/properties/onboarding`)
     .then(r => {
         // lots more data here, can populate edit form!
