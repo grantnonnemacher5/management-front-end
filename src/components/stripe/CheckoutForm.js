@@ -91,7 +91,7 @@ const CheckoutForm = ({buildingCount}) => {
       {
       !loading && !!unpaidPropCount
       ? <div className={`${!visibleForm ? "transparent" : ""} checkout-form-body`} >
-        <Typography variant='h5'>You are about to start tracking for {unpaidPropCount} buildings.</Typography><br/>
+        <Typography variant='h5'>You are about to start tracking for {unpaidPropCount} building{unpaidPropCount === 1 ? "" : "s"}.</Typography><br/>
         <Typography variant='p'>$99.99/month x {unpaidPropCount} property = ${price.subtotal}</Typography><br/>
         {/* <Typography variant='p'>Tax: ${price.tax}</Typography><br/>
         <Typography variant='p'>Total: ${price.total}</Typography><br/> */}
