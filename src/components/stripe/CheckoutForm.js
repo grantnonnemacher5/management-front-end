@@ -6,8 +6,11 @@ import axiosWithAuth from '../../utils/axiosWithAuth';
 import UserContext from "../../contexts/UserContext";
 import { loadStripe } from "@stripe/stripe-js";
 import Loader from "react-loader-spinner";
+import {useHistory} from 'react-router-dom';
+
 // https://stripe.com/docs/ach ach has stricter reqs
 const CheckoutForm = ({buildingCount}) => {
+  const history = useHistory();
   const stripe = useStripe();
   const elements = useElements();
   const NUM_BUILDINGS = buildingCount || 3; // temporary constant
@@ -77,11 +80,15 @@ const CheckoutForm = ({buildingCount}) => {
             payment_method_id: id
         })
         if(response.data.success) {
+            setError("")
             console.log("Successful payment")
+            history.push("/properties")
         }
 
         } catch (error) {
           console.log("Error", error)
+          setError("Please check your card details and try again.")
+          setSubmitting(false)
         }
     }
   };
