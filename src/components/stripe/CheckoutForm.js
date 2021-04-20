@@ -4,6 +4,8 @@ import { Button, Typography } from "@material-ui/core";
 import './CheckoutForm.scss'
 import axiosWithAuth from '../../utils/axiosWithAuth';
 import UserContext from "../../contexts/UserContext";
+import { loadStripe } from "@stripe/stripe-js";
+import Loader from "react-loader-web";
 // https://stripe.com/docs/ach ach has stricter reqs
 const CheckoutForm = ({buildingCount}) => {
   const stripe = useStripe();
@@ -11,6 +13,7 @@ const CheckoutForm = ({buildingCount}) => {
   const NUM_BUILDINGS = buildingCount || 3; // temporary constant
   const {properties, setProperties} = useContext(UserContext);
   const [unpaidPropCount, setUnpaidPropCount] = useState(0)
+  const [loading, setLoading] = useState(true)
   const [amount, setAmount] = useState(+(NUM_BUILDINGS * 99.99).toFixed(2))
   const [submitting, setSubmitting] = useState(false)
   const [price, setPrice] = useState({subtotal: 0, tax: 0, total: 0})
@@ -28,6 +31,7 @@ const CheckoutForm = ({buildingCount}) => {
   },[unpaidPropCount])
 
   useEffect(_ => {
+    setTimeout(_ => setLoading(false), 650)
     axiosWithAuth().get(`/properties/onboarding`)
     .then(r => {
         // lots more data here, can populate edit form!
@@ -79,31 +83,41 @@ const CheckoutForm = ({buildingCount}) => {
 
   return (
     <form className="checkout-form" onSubmit={handleSubmit}>
-      <Typography variant='h5'>You are about to start tracking for {unpaidPropCount} buildings.</Typography><br/>
-      <Typography variant='p'>$99.99/month x {unpaidPropCount} property = ${price.subtotal}</Typography><br/>
-      {/* <Typography variant='p'>Tax: ${price.tax}</Typography><br/>
-      <Typography variant='p'>Total: ${price.total}</Typography><br/> */}
-      <div className="card-entry-container">
-      <CardElement  options={{
-            style: {
-                base: {
-                fontSize: '16px',
-                color: '#424770',
-                '::placeholder': {
-                    color: '#aab7c4',
-                },
-                },
-                invalid: {
-                color: '#9e2146',
-                },
-            },
-            }}
-        />
-        </div>
-      <br/>
-      <Button variant="contained" type="submit" disabled={submitting}>
-        Process Payment
-      </Button>
+      {
+      !!unpaidPropCount && !loading
+      ? <>
+        <Typography variant='h5'>You are about to start tracking for {unpaidPropCount} buildings.</Typography><br/>
+        <Typography variant='p'>$99.99/month x {unpaidPropCount} property = ${price.subtotal}</Typography><br/>
+        {/* <Typography variant='p'>Tax: ${price.tax}</Typography><br/>
+        <Typography variant='p'>Total: ${price.total}</Typography><br/> */}
+        <div className="card-entry-container">
+        <CardElement  options={{
+              style: {
+                  base: {
+                  fontSize: '16px',
+                  color: '#424770',
+                  '::placeholder': {
+                      color: '#aab7c4',
+                  },
+                  },
+                  invalid: {
+                  color: '#9e2146',
+                  },
+              },
+              }}
+          />
+          </div>
+        <br/>
+        <Button variant="contained" type="submit" disabled={submitting}>
+          Process Payment
+        </Button>
+      </>
+      : <Loader
+              type="Simple"
+              color="orange"
+              height={100}
+              width={100} />
+      }
     </form>
   );
 };
