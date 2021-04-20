@@ -133,6 +133,7 @@ export default function SignUp({history}) {
             name="password"
             label="Password"
             type="password"
+            helperText="Minimum 8 characters, 1 lowercase, 1 uppercase, 1 number"
             id="password"
             value={creds.password}
             onChange={handleChange}
@@ -143,13 +144,20 @@ export default function SignUp({history}) {
             margin="normal"
             required
             fullWidth
+            error={creds.password_confirmation && creds.password !== creds.password_confirmation}
             name="password_confirmation"
             label="Confirm Password"
             type="password"
             id="password_confirmation"
+            helperText="Passwords do not match."
             value={creds.password_confirmation}
             onChange={handleChange}
             autoComplete="current-password"
+            FormHelperTextProps={{
+              style: {
+                display: creds.password_confirmation && creds.password !== creds.password_confirmation ? "inline-block" : "none"
+              }
+            }}
           />
           {!!errors.length && errors.map(e => <Alert variant='outlined' className="form-validation-error" severity="error">{e}</Alert>)}
           <Button
