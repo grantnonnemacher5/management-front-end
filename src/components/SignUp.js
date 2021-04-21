@@ -48,7 +48,6 @@ export default function SignUp({history}) {
 
   const handleSubmit = e => {
     e.preventDefault()
-    console.log(creds)
     const errorBuilder = []
     // SIGN UP form validations
     setErrors([])

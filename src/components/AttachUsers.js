@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {Button, Typography, Paper, TextField} from '@material-ui/core';
+import {Grid, Button, Typography, Paper, TextField} from '@material-ui/core';
 const INITIAL_USER = {
     email: "",
     full_name: ""
@@ -28,15 +28,18 @@ export default function AttachUsers({attachedUsers, setAttachedUsers}) {
             <Typography variant='h4'>Add additional users to your company:</Typography>
             <div className="added-users-container">
                 {attachedUsers.map(au => 
-                    <Paper>
-                        <p>{au.full_name}</p>
-                        <p>{au.email}</p>
-                        <Button onClick={_ => removeUser(au.email)}>Remove User</Button>
+                    <Paper style={{display: 'flex', alignItems: 'center', justifyContent: "space-around"}}>
+                        <div>
+                            <p>{au.full_name}</p>
+                            <p>{au.email}</p>
+                        </div>
+                        <Button onClick={_ => removeUser(au.full_name)}>Remove User</Button>
                     </Paper>
                         
                 )}
             </div>
-            <div>
+            <Grid container spacing={3}>
+                <Grid item sm>
                 <TextField
                     variant="outlined"
                     margin="normal"
@@ -50,6 +53,8 @@ export default function AttachUsers({attachedUsers, setAttachedUsers}) {
                     autoComplete="full_name"
                     autoFocus
                 />
+                </Grid>
+                <Grid item sm>
                 <TextField
                     variant="outlined"
                     margin="normal"
@@ -63,15 +68,20 @@ export default function AttachUsers({attachedUsers, setAttachedUsers}) {
                     autoComplete="email"
                     autoFocus
                 />
+                </Grid>
+                <Grid item>
                 <Button
+                    id="add-user-button"
+                    className="add-button"
                     type="button"
                     onClick={addUser}
-                    fullWidth
                     variant="contained"
                     color="primary"
                     // className={classes.submit}
-                >Add User</Button>
-            </div>
+                >+</Button>
+                </Grid>
+        
+            </Grid>
         </div>
     )
 }
