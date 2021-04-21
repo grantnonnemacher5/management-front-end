@@ -60,7 +60,6 @@ export default function SignIn() {
       setErrors([])
     }
 
-    console.log(creds)
     axios.post(`${baseUrl}/auth/login`, creds)
       .then(r => {
         console.log(r)

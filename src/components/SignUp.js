@@ -5,6 +5,7 @@ import { makeStyles } from '@material-ui/core/styles';
 import axios from "axios";
 import UserContext from "../contexts/UserContext";
 import {passwordValidationRegex, emailValidationRegex} from "../helpers/formatters";
+import AttachUsers from './AttachUsers';
 
 const baseUrl = process.env.REACT_APP_EP_API_URL;
 
@@ -32,6 +33,7 @@ const useStyles = makeStyles((theme) => ({
 export default function SignUp({history}) {
   const classes = useStyles();
   const [errors, setErrors] = useState([])
+  const [attachedUsers, setAttachedUsers] = useState([])
   const [creds, setCreds] = useState({
     full_name: "",
     email: "",
@@ -67,7 +69,7 @@ export default function SignUp({history}) {
     }
 
 
-    axios.post(`${baseUrl}/auth/signup`, creds)
+    axios.post(`${baseUrl}/auth/signup`, {...creds, attached_users: attachedUsers} )
       .then(r => {
         localStorage.setItem("jwt", r.data.token)
         setUser({...user, loggedIn: true})
@@ -159,6 +161,11 @@ export default function SignUp({history}) {
               }
             }}
           />
+          <AttachUsers
+            attachedUsers={attachedUsers}
+            setAttachedUsers={setAttachedUsers}
+          />
+          
           {!!errors.length && errors.map(e => <Alert variant='outlined' className="form-validation-error" severity="error">{e}</Alert>)}
           <Button
             type="submit"
