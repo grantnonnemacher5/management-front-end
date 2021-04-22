@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {Avatar, Alert, Button, CssBaseline, TextField, Link, Grid, Typography, Container } from '@material-ui/core'
+import {Fab, Modal, Avatar, Alert, Button, CssBaseline, TextField, Link, Grid, Typography, Container } from '@material-ui/core'
 import {Link as RouterLink } from "react-router-dom";
 import { makeStyles } from '@material-ui/core/styles';
 import axios from "axios";
@@ -160,6 +160,7 @@ export default function SignUp({history}) {
               }
             }}
           />
+
           <AttachUsers
             attachedUsers={attachedUsers}
             setAttachedUsers={setAttachedUsers}
