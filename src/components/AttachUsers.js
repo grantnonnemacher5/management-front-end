@@ -97,6 +97,17 @@ export default function AttachUsers({attachedUsers, setAttachedUsers}) {
                 onClose={handleClose}
             >
                 <div className={styles.paper}>
+                    {!!attachedUsers.length && 
+                    attachedUsers.map(au => 
+                        <Paper style={{marginBottom: 10, padding: '10px 30px', display: 'flex', alignItems: 'center', justifyContent: "space-between"}}>
+                            <div>
+                                <strong>{au.full_name}</strong>
+                                <p>{au.email}</p>
+                            </div>
+                            <Button onClick={_ => removeUser(au.full_name)}>Remove User</Button>
+                        </Paper>
+                            
+                    )}
                     <Grid container spacing={3}>
                         <Grid item sm>
                         <TextField

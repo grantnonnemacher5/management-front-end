@@ -174,7 +174,7 @@ export default function SignUp({history}) {
             color="primary"
             className={classes.submit}
           >
-            Create Account
+            Create Account{!!attachedUsers.length && "s"}
           </Button>
           <Grid container>
             <Grid item xs>
