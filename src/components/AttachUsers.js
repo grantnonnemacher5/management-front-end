@@ -33,17 +33,22 @@ const columns = [
         }
     },
   ];
+  const top = 5;
+  const left = 50;
+
 
 const useStyles= makeStyles(theme => ({
+
     paper: {
         position: 'absolute',
-        width: '95%',
+        width: '50%',
         backgroundColor: 'white',
         border: '2px solid black',
         boxShadow: "2px 2px 2px #888888",
         padding: theme.spacing(2,4,3),
-        top: "20%",
-        left: "2.5%"
+        top: `${top}%`,
+        left: `${left}%`,
+        transform: `translate(-${left}%, 0%)`
     }
 }))
 
@@ -97,70 +102,69 @@ export default function AttachUsers({attachedUsers, setAttachedUsers}) {
                 onClose={handleClose}
             >
                 <div className={styles.paper}>
+                <Typography variant='h9'>Add up to 5 team members:</Typography>
                     {!!attachedUsers.length && 
                     attachedUsers.map(au => 
-                        <Paper style={{marginBottom: 10, padding: '10px 30px', display: 'flex', alignItems: 'center', justifyContent: "space-between"}}>
-                            <div>
-                                <strong>{au.full_name}</strong>
-                                <p>{au.email}</p>
+                        // todo: Make this a table
+                        <div style={{margin: 10, padding: '0px 30px', display: 'flex', alignItems: 'center', justifyContent: "space-between"}}>
+                            <div style={{width: '100%', display: 'flex', justifyContent: 'space-between'}}>
+                                <p style={{margin: 0, width: "150px"}}>{au.full_name}</p>
+                                <p style={{margin: 2}}>{au.email}</p>
+                                <Button onClick={_ => removeUser(au.full_name)}>Remove User</Button>
                             </div>
-                            <Button onClick={_ => removeUser(au.full_name)}>Remove User</Button>
-                        </Paper>
+                        </div>
                             
                     )}
-                    <Grid container spacing={3}>
-                        <Grid item sm>
-                        <TextField
-                            variant="outlined"
-                            margin="normal"
-                            required
-                            fullWidth
-                            id="full_name"
-                            label="Full Name"
-                            name="full_name"
-                            value={newUser.full_name}
-                            onChange={handleChange}
-                            autoComplete="full_name"
-                            autoFocus
-                        />
-                        </Grid>
-                        <Grid item sm>
-                        <TextField
-                            variant="outlined"
-                            margin="normal"
-                            required
-                            fullWidth
-                            id="email"
-                            label="Email Address"
-                            name="email"
-                            value={newUser.email}
-                            onChange={handleChange}
-                            autoComplete="email"
-                            autoFocus
-                        />
-                        </Grid>
-                        <Grid item style={{display: 'flex', flexDirection: 'column'}}>
-                        
-                        <Button
-                            id="add-user-button"
-                            type="button"
-                            onClick={addUser}
-                            style={{marginBottom: 20}}
-                            variant="contained"
-                            color="primary"
-                            // className={classes.submit}
-                        >Add User</Button>
-                        <Button
-                            id="close-modal-button"
-                            type="button"
-                            onClick={handleClose}
-                            variant='outlined'
-                            color="primary"
-                            // className={classes.submit}
-                        >Close X</Button>
-                        </Grid>
-                
-                    </Grid>
+
+                    <TextField
+                        variant="outlined"
+                        margin="normal"
+                        required
+                        fullWidth
+                        id="full_name"
+                        label="Full Name"
+                        name="full_name"
+                        value={newUser.full_name}
+                        onChange={handleChange}
+                        autoComplete="full_name"
+                        autoFocus
+                    />
+
+                    <TextField
+                        variant="outlined"
+                        margin="normal"
+                        required
+                        fullWidth
+                        id="email"
+                        label="Email Address"
+                        name="email"
+                        value={newUser.email}
+                        onChange={handleChange}
+                        autoComplete="email"
+                        autoFocus
+                    />
+
+                    
+                    <Button
+                        id="add-user-button"
+                        type="button"
+                        onClick={addUser}
+                        style={{margin: 20}}
+                        variant="contained"
+                        color="primary"
+                        fullwidth
+                        disabled={attachedUsers.length >= 5}
+                        // className={classes.submit}
+                    >Add User</Button>
+                    <Button
+                        id="close-modal-button"
+                        type="button"
+                        fullwidth
+                        onClick={handleClose}
+                        variant='outlined'
+                        color="primary"
+                        // className={classes.submit}
+                    >Done</Button>
                 </div>
             </Modal>
         </div>
