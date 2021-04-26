@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {Table, TableBody, TableCell, TableContainer, TableHead, Fab, Modal, Grid, Button, Typography, Paper, TextField} from '@material-ui/core';
+import {Divider, TableRow, Table, TableBody, TableCell, TableContainer, TableHead, Fab, Modal, Grid, Button, Typography, Paper, TextField} from '@material-ui/core';
 import {makeStyles} from "@material-ui/core/styles";
 import AddIcon from "@material-ui/icons/Add";
 import {DataGrid} from '@material-ui/data-grid';
@@ -86,16 +86,26 @@ export default function AttachUsers({attachedUsers, setAttachedUsers}) {
 
             <div className="added-users-container">
             {!!attachedUsers.length && 
-                 attachedUsers.map(au => 
-                    <Paper style={{marginBottom: 10, padding: '10px 30px', display: 'flex', alignItems: 'center', justifyContent: "space-between"}}>
-                        <div>
-                            <strong>{au.full_name}</strong>
-                            <p>{au.email}</p>
-                        </div>
-                        <Button onClick={_ => removeUser(au.full_name)}>Remove User</Button>
-                    </Paper>
+                <Table>
+                    <TableHead>
+
+                    </TableHead>
+                    <TableBody>
+                        {attachedUsers.map(au => 
+                            <>
+                            <TableRow>
+                                <TableCell>{au.full_name}</TableCell>
+                                <TableCell>{au.email}</TableCell>
+                                <TableCell><Button onClick={_ => removeUser(au.full_name)}>Remove User</Button></TableCell>
+                            </TableRow>
+                            <Divider />
+                            </>
+                        )}
+                    </TableBody>
                         
-                )}
+                
+                </Table>
+                }
             </div>
             <Modal
                 open={openModal}
@@ -104,17 +114,30 @@ export default function AttachUsers({attachedUsers, setAttachedUsers}) {
                 <div className={styles.paper}>
                 <Typography variant='h9'>Add up to 5 team members:</Typography>
                     {!!attachedUsers.length && 
-                    attachedUsers.map(au => 
-                        // todo: Make this a table
-                        <div style={{margin: 10, padding: '0px 30px', display: 'flex', alignItems: 'center', justifyContent: "space-between"}}>
-                            <div style={{width: '100%', display: 'flex', justifyContent: 'space-between'}}>
-                                <p style={{margin: 0, width: "150px"}}>{au.full_name}</p>
-                                <p style={{margin: 2}}>{au.email}</p>
-                                <Button onClick={_ => removeUser(au.full_name)}>Remove User</Button>
-                            </div>
-                        </div>
+                                    <Table>
+                                    <TableHead>
+                                        <TableRow>
+                                            <TableCell></TableCell>
+                                            <TableCell></TableCell>
+                                            <TableCell></TableCell>
+                                        </TableRow>
+                                    </TableHead>
+                                    <TableBody>
+                                        {attachedUsers.map(au => 
+                                            <>
+                                            <TableRow>
+                                                <TableCell>{au.full_name}</TableCell>
+                                                <TableCell>{au.email}</TableCell>
+                                                <TableCell align='right'><Button onClick={_ => removeUser(au.full_name)}>Remove User</Button></TableCell>
+                                            </TableRow>
+                                            </>
+                                        )}
+                                    </TableBody>
+                                        
+                                
+                                </Table>
                             
-                    )}
+                    }
 
                     <TextField
                         variant="outlined"

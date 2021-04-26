@@ -72,7 +72,7 @@ export default function SignUp({history}) {
       .then(r => {
         localStorage.setItem("jwt", r.data.token)
         setUser({...user, loggedIn: true})
-        history.push("/properties")
+        history.push("/confirm")
       })
       .catch(err => console.log(err))
   }
