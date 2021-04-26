@@ -4,7 +4,7 @@ import {Link, useLocation} from "react-router-dom";
 
 export default function Navigation() {
     const location = useLocation()
-    const [activeTab, setActiveTab] = React.useState(location.pathname.includes("properties") ? 1 : 0)
+    const [activeTab, setActiveTab] = React.useState(location.pathname.includes("confirm") ? 1 : 0)
     return(
         <AppBar position="static">
              <Tabs
@@ -15,7 +15,8 @@ export default function Navigation() {
               style={{color: "white"}}
               centered>
                     <Tab style={{color: 'white'}} className="nav-tab" label="Profile" to="/" component={Link} />
-                    <Tab style={{color: 'white'}} className="nav-tab" label="Properties" to="/properties" component={Link} />
+                    <Tab style={{color: 'white'}} className="nav-tab" label="Confirm Email" to="/confirm" component={Link} />
+                    {/* <Tab style={{color: 'white'}} className="nav-tab" label="Properties" to="/properties" component={Link} /> */}
             </Tabs>
         </AppBar>
     )
