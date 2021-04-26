@@ -71,6 +71,8 @@ export default function SignIn() {
         console.log(err)
         if (err && err.status === 401) {
           setErrors(["Invalid credentials."])
+        } else if (err && err.status === 400) {
+          setErrors(["That email is already registered."])
         }
       })
   }

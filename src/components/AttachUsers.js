@@ -150,6 +150,7 @@ export default function AttachUsers({attachedUsers, setAttachedUsers}) {
                         type="button"
                         onClick={addUser}
                         style={{margin: 20}}
+                        disabled={!newUser.email || !newUser.full_name}
                         variant="contained"
                         color="primary"
                         fullwidth
