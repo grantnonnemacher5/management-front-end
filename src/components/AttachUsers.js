@@ -173,12 +173,10 @@ export default function AttachUsers({attachedUsers, setAttachedUsers}) {
                         type="button"
                         onClick={addUser}
                         style={{margin: 20}}
-                        disabled={!newUser.email || !newUser.full_name}
+                        disabled={!newUser.email || !newUser.full_name || attachedUsers.length >= 5 }
                         variant="contained"
                         color="primary"
                         fullwidth
-                        disabled={attachedUsers.length >= 5}
-                        // className={classes.submit}
                     >Add User</Button>
                     <Button
                         id="close-modal-button"
