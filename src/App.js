@@ -38,8 +38,8 @@ function App() {
         <BrowserRouter>
             <div className="App">
               <CheckToken />
-              {user.loggedIn && <Navigation />}
-              <Route exact path="/" component={SignUp} />
+              <Navigation />
+              <PrivateRoute exact path="/" component={StripeContainer} />
               <Route exact path="/confirm" component={ConfirmEmail} />
               <Route path="/login" component={SignIn} />
               <Route path="/signup" component={SignUp} />

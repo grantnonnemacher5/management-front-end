@@ -127,7 +127,9 @@ const CheckoutForm = ({buildingCount}) => {
         </Button>
         {!!success && <Alert className="form-validation-error" severity="success">Payment successfully processed. You may close this window.</Alert>}
       </div>
-      : <Loader
+      : !loading ? 
+          <Typography variant='h5'>You have no onboarding properties that require payment.</Typography>
+        : <Loader
               type="Oval"
               color="orange"
               height={100}
