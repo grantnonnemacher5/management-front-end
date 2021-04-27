@@ -183,11 +183,14 @@ export default function SignUp({history}) {
               </Link>
             </Grid>
             <Grid item>
-              <RouterLink to="/login">
+              {/* <RouterLink to="/login">
                 <Link variant="body2">
                   {"Already have an account? Log in"}
                 </Link>
-              </RouterLink> 
+              </RouterLink>  */}
+              <Link target="_blank" rel="noopener noreferrer" href="https://live.energyprint.com/" variant="body2">
+                {"Already have an account? Log in"}
+              </Link>
             </Grid>
           </Grid>
         </form>
