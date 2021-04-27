@@ -24,7 +24,7 @@ const CheckoutForm = ({buildingCount}) => {
   const [error, setError] = useState("")
 
   useEffect(_ => {
-    setUnpaidPropCount(properties.filter(p => p.workflow_state === 'unsubmitted').length)
+    setUnpaidPropCount(properties.filter(p => p.service_tier_id === 1).length)
   },[properties])
 
   useEffect(_ => {
