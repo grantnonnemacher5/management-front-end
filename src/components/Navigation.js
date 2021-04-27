@@ -34,7 +34,7 @@ export default function Navigation() {
                     
                     {user.loggedIn ?
                      <Tab style={{color: 'white'}} onClick={logout} className="nav-tab" label="Log Out" />
-                    : <Tab style={{color: 'white'}} className="nav-tab" label="Energyprint Management" />}
+                    : <Tab style={{color: 'white'}} className="nav-tab" label="Energyprint" />}
                     {/* <Tab style={{color: 'white'}} className="nav-tab" label="Properties" to="/properties" component={Link} /> */}
             </Tabs>
         </AppBar>
