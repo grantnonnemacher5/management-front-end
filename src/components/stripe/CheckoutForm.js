@@ -22,6 +22,7 @@ const CheckoutForm = ({buildingCount}) => {
   const [price, setPrice] = useState({subtotal: 0, tax: 0, total: 0})
   const [visibleForm, setVisibleForm] = useState(false)
   const [error, setError] = useState("")
+  const [success, setSuccess] = useState(false)
 
   useEffect(_ => {
     setUnpaidPropCount(properties.filter(p => p.service_tier_id === 1).length)
@@ -72,7 +73,6 @@ const CheckoutForm = ({buildingCount}) => {
       console.log("[PaymentMethod]", paymentMethod);
       try {
         const {id} = paymentMethod
-        console.log(`Creating a charge request for ${amount} from ${id}`)
         const response = await axiosWithAuth().post("/payments/pay", {
             // pass in amount based on building count, do math here - subscription?
             number_of_buildings: unpaidPropCount,
@@ -82,7 +82,8 @@ const CheckoutForm = ({buildingCount}) => {
         if(response.data.success) {
             setError("")
             console.log("Successful payment")
-            history.push("/properties")
+            // history.push("/properties")
+            setSuccess(true)
         }
 
         } catch (error) {
@@ -124,6 +125,7 @@ const CheckoutForm = ({buildingCount}) => {
         <Button variant="contained" type="submit" disabled={submitting}>
           Process Payment
         </Button>
+        {!!success && <Alert className="form-validation-error" severity="success">Payment successfully processed. You may close this window.</Alert>}
       </div>
       : <Loader
               type="Oval"
