@@ -39,7 +39,7 @@ function App() {
             <div className="App">
               <CheckToken />
               {user.loggedIn && <Navigation />}
-              <Route exact path="/" component={SignIn} />
+              <Route exact path="/" component={SignUp} />
               <Route exact path="/confirm" component={ConfirmEmail} />
               <Route path="/login" component={SignIn} />
               <Route path="/signup" component={SignUp} />
