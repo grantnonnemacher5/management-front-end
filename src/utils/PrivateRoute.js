@@ -9,7 +9,7 @@ const PrivateRoute = ({ component: Component, ...rest }) => {
         if (localStorage.getItem('jwt')) {
           return <Component {...props} />
         }
-        return <Redirect to='/login' />
+        return <Redirect to='/signup' />
       }}
     />
   )
