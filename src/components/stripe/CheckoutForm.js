@@ -1,6 +1,6 @@
 import {useState, useContext, useEffect} from "react";
 import { CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
-import { Alert, Button, Typography } from "@material-ui/core";
+import { Divider, TableRow, Table, TableBody, TableCell, TableContainer, TableHead, Alert, Button, Typography } from "@material-ui/core";
 import './CheckoutForm.scss'
 import axiosWithAuth from '../../utils/axiosWithAuth';
 import UserContext from "../../contexts/UserContext";
@@ -15,7 +15,7 @@ const CheckoutForm = ({buildingCount}) => {
   const elements = useElements();
   const NUM_BUILDINGS = buildingCount || 3; // temporary constant
   const {properties, setProperties} = useContext(UserContext);
-  const [unpaidPropCount, setUnpaidPropCount] = useState(0)
+  const [unpaidProps, setUnpaidProps] = useState(0)
   const [loading, setLoading] = useState(true)
   const [amount, setAmount] = useState(+(NUM_BUILDINGS * 99.99).toFixed(2))
   const [submitting, setSubmitting] = useState(false)
@@ -25,16 +25,16 @@ const CheckoutForm = ({buildingCount}) => {
   const [success, setSuccess] = useState(false)
 
   useEffect(_ => {
-    setUnpaidPropCount(properties.filter(p => p.service_tier_id === 1).length)
+    setUnpaidProps(properties.filter(p => p.service_tier_id === 1))
   },[properties])
 
   useEffect(_ => {
     setPrice({
-      subtotal: `${(99.99 * unpaidPropCount).toFixed(2)}`,
-      tax: `${(99.99 * unpaidPropCount * .08).toFixed(2)}`,
-      total: (+(99.99 * unpaidPropCount * .08).toFixed(2) + +(99.99 * unpaidPropCount).toFixed(2)).toFixed(2)
+      subtotal: `${(99.99 * unpaidProps.length).toFixed(2)}`,
+      tax: `${(99.99 * unpaidProps.length * .08).toFixed(2)}`,
+      total: (+(99.99 * unpaidProps.length * .08).toFixed(2) + +(99.99 * unpaidProps.length).toFixed(2)).toFixed(2)
     })
-  },[unpaidPropCount])
+  },[unpaidProps])
 
   useEffect(_ => {
     setTimeout(_ => setLoading(false), 1000)
@@ -75,7 +75,7 @@ const CheckoutForm = ({buildingCount}) => {
         const {id} = paymentMethod
         const response = await axiosWithAuth().post("/payments/pay", {
             // pass in amount based on building count, do math here - subscription?
-            number_of_buildings: unpaidPropCount,
+            number_of_buildings: unpaidProps.length,
             currency: "USD",
             payment_method_id: id
         })
@@ -97,12 +97,34 @@ const CheckoutForm = ({buildingCount}) => {
   return (
     <form className="checkout-form" onSubmit={handleSubmit}>
       {
-      !loading && !!unpaidPropCount
+      !loading && !!unpaidProps.length
       ? <div className={`${!visibleForm ? "transparent" : ""} checkout-form-body`} >
-        <Typography variant='h5'>You are about to start tracking for {unpaidPropCount} building{unpaidPropCount === 1 ? "" : "s"}.</Typography><br/>
-        <Typography variant='p'>$99.99/month x {unpaidPropCount} property = ${price.subtotal}</Typography><br/>
+        <Typography variant='h5'>You are about to start tracking for {unpaidProps.length} building{unpaidProps.length === 1 ? "" : "s"}.</Typography><br/>
+        
         {/* <Typography variant='p'>Tax: ${price.tax}</Typography><br/>
         <Typography variant='p'>Total: ${price.total}</Typography><br/> */}
+        <Table>
+        <TableHead>
+            <TableRow>
+                <TableCell>Property</TableCell>
+                <TableCell>City</TableCell>
+                <TableCell style={{width: 30}}>State</TableCell>
+            </TableRow>
+            </TableHead>
+            <TableBody>
+            {unpaidProps.map(up => 
+                <>
+                <TableRow>
+                    <TableCell>{up.name}</TableCell>
+                    <TableCell>{up.city}</TableCell>
+                    <TableCell align='right'>{up.state}</TableCell>
+                </TableRow>
+                </>
+            )}
+        </TableBody>
+
+        </Table><br/>
+        <Typography variant='p'>$99.99/month x {unpaidProps.length} property = ${price.subtotal}</Typography><br/>
         <div className="card-entry-container">
         <CardElement  options={{
               style: {
