@@ -74,7 +74,11 @@ export default function SignUp({history}) {
         setUser({...user, loggedIn: true})
         history.push("/confirm")
       })
-      .catch(err => console.log(err))
+      .catch(err => {
+        if (err.response && err.response.status === 400) {
+          setErrors(["That email is already registered."])
+        }
+      })
   }
   
 
