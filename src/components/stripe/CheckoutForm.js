@@ -1,6 +1,6 @@
 import {useState, useContext, useEffect} from "react";
 import { CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
-import { Divider, TableRow, Table, TableBody, TableCell, TableContainer, TableHead, Alert, Button, Typography } from "@material-ui/core";
+import { Radio, FormControl, FormControlLabel, FormLabel, RadioGroup, Divider, TableRow, Table, TableBody, TableCell, TableContainer, TableHead, Alert, Button, Typography } from "@material-ui/core";
 import './CheckoutForm.scss'
 import axiosWithAuth from '../../utils/axiosWithAuth';
 import UserContext from "../../contexts/UserContext";
@@ -15,6 +15,10 @@ const CheckoutForm = ({buildingCount}) => {
   const elements = useElements();
   const NUM_BUILDINGS = buildingCount || 3; // temporary constant
   const {properties, setProperties} = useContext(UserContext);
+  const [propertyTiers, setPropertyTiers] = useState({
+    standard_properties: [],
+    deluxe_properties: []
+  })
   const [unpaidProps, setUnpaidProps] = useState(0)
   const [loading, setLoading] = useState(true)
   const [amount, setAmount] = useState(+(NUM_BUILDINGS * 99.99).toFixed(2))
@@ -47,6 +51,23 @@ const CheckoutForm = ({buildingCount}) => {
     })
     .catch(err => console.log(err))
 }, [])
+
+  const handlePriceTier = (id, tier) => {
+    if (tier === "S") {
+      if (propertyTiers.standard_properties.includes(id)) return
+      setPropertyTiers({
+        standard_properties: [...propertyTiers.standard_properties, id],
+        deluxe_properties: propertyTiers.deluxe_properties.filter(p => p !== id)
+      })
+    } else {
+      if (propertyTiers.deluxe_properties.includes(id)) return
+      setPropertyTiers({
+        deluxe_properties: [...propertyTiers.deluxe_properties, id],
+        standard_properties: propertyTiers.standard_properties.filter(p => p !== id)
+      })
+    }
+    console.log(propertyTiers)
+  }
 
 
   const handleSubmit = async (e) => {
@@ -108,16 +129,37 @@ const CheckoutForm = ({buildingCount}) => {
             <TableRow>
                 <TableCell>Property</TableCell>
                 <TableCell>City</TableCell>
-                <TableCell style={{width: 30}}>State</TableCell>
+                <TableCell >State</TableCell>
+                <TableCell>Service Tier (What's this?)</TableCell>
             </TableRow>
             </TableHead>
-            <TableBody>
+            <TableBody style={{borderCollapse: "separate"}}>
             {unpaidProps.map(up => 
                 <>
-                <TableRow>
+                <TableRow className={
+                  [...propertyTiers.standard_properties, ...propertyTiers.deluxe_properties].includes(up.new_property_id) 
+                    ? "highlighted-row checkout-row" 
+                    : "checkout-row"}>
                     <TableCell>{up.name}</TableCell>
                     <TableCell>{up.city}</TableCell>
                     <TableCell align='right'>{up.state}</TableCell>
+                    <TableCell align='right'>
+                      <Button 
+                      style={{borderRadius: "4px 0px 0px 4px"}}
+                      onClick={_ => handlePriceTier(up.new_property_id, "S")}
+                        className="button-pair-left-button" 
+                        variant={propertyTiers.standard_properties.includes(up.new_property_id) ? "contained" : "outlined"}>
+                        Standard
+                      </Button>
+                      <Button 
+                      style={{borderRadius: "0 4px 4px 0"}}
+                        onClick={_ => handlePriceTier(up.new_property_id, "D")}
+                        className="button-pair-right-button" 
+                        variant={propertyTiers.deluxe_properties.includes(up.new_property_id) ? "contained" : "outlined"}>
+                        Deluxe
+                      </Button>
+                    </TableCell>
+                    
                 </TableRow>
                 </>
             )}
