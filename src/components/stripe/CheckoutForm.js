@@ -1,12 +1,15 @@
 import {useState, useContext, useEffect} from "react";
 import { CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
-import { Radio, FormControl, FormControlLabel, FormLabel, RadioGroup, Divider, TableRow, Table, TableBody, TableCell, TableContainer, TableHead, Alert, Button, Typography } from "@material-ui/core";
+import { Box, TableRow, Table, TableBody, TableCell, TableContainer, TableHead, Alert, Button, Typography } from "@material-ui/core";
 import './CheckoutForm.scss'
 import axiosWithAuth from '../../utils/axiosWithAuth';
 import UserContext from "../../contexts/UserContext";
 import { loadStripe } from "@stripe/stripe-js";
 import Loader from "react-loader-spinner";
 import {useHistory} from 'react-router-dom';
+
+const DELUXE_MONTHLY_PRICE = 139.99;
+const STANDARD_MONTHLY_PRICE = 99.99;
 
 // https://stripe.com/docs/ach ach has stricter reqs
 const CheckoutForm = ({buildingCount}) => {
@@ -26,11 +29,18 @@ const CheckoutForm = ({buildingCount}) => {
   const [price, setPrice] = useState({subtotal: 0, tax: 0, total: 0})
   const [visibleForm, setVisibleForm] = useState(false)
   const [error, setError] = useState("")
+  const [totalPrice, setTotalPrice] = useState(0)
   const [success, setSuccess] = useState(false)
+  const [propertyCount, setPropertyCount] = useState(0)
 
   useEffect(_ => {
     setUnpaidProps(properties.filter(p => p.service_tier_id === 1))
   },[properties])
+
+  useEffect(_ => {
+    setPropertyCount((propertyTiers.standard_properties.length + propertyTiers.deluxe_properties.length))
+    setTotalPrice((+(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) + +(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)).toFixed(2))
+  }, [propertyTiers])
 
   useEffect(_ => {
     setPrice({
@@ -120,7 +130,8 @@ const CheckoutForm = ({buildingCount}) => {
       {
       !loading && !!unpaidProps.length
       ? <div className={`${!visibleForm ? "transparent" : ""} checkout-form-body`} >
-        <Typography variant='h5'>You are about to start tracking for {unpaidProps.length} building{unpaidProps.length === 1 ? "" : "s"}.</Typography><br/>
+        <Typography variant='h5'>Complete onboarding:</Typography><br/>
+
         
         {/* <Typography variant='p'>Tax: ${price.tax}</Typography><br/>
         <Typography variant='p'>Total: ${price.total}</Typography><br/> */}
@@ -130,7 +141,7 @@ const CheckoutForm = ({buildingCount}) => {
                 <TableCell>Property</TableCell>
                 <TableCell>City</TableCell>
                 <TableCell >State</TableCell>
-                <TableCell>Service Tier (What's this?)</TableCell>
+                <TableCell>Service Tier</TableCell>
             </TableRow>
             </TableHead>
             <TableBody style={{borderCollapse: "separate"}}>
@@ -166,7 +177,14 @@ const CheckoutForm = ({buildingCount}) => {
         </TableBody>
 
         </Table><br/>
-        <Typography variant='p'>$99.99/month x {unpaidProps.length} property = ${price.subtotal}</Typography><br/>
+        {!!propertyCount && <Typography>Onboard {propertyCount} properties:</Typography>}<br/>
+        {!!propertyCount && <Box style={{width: "90%"}} textAlign='right' >
+          {!!propertyTiers.standard_properties.length && <><Typography variant='p'>{`${propertyTiers.standard_properties.length}`} Standard: {STANDARD_MONTHLY_PRICE}/mo = {`$${(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2)}`}</Typography><br/></>}
+          {!!propertyTiers.deluxe_properties.length && <><Typography variant='p'>{`${propertyTiers.deluxe_properties.length}`} Deluxe: {DELUXE_MONTHLY_PRICE}/mo = {`$${(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)}`}</Typography><br/></>}
+
+          <Typography style={{fontWeight: 'bold'}} variant='p'>Total:</Typography><br/>
+          <Typography variant='p'>${totalPrice}</Typography><br/>
+        </Box>}
         <div className="card-entry-container">
         <CardElement  options={{
               style: {
