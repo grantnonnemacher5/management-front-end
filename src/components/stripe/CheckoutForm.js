@@ -106,7 +106,7 @@ const CheckoutForm = ({buildingCount}) => {
         const {id} = paymentMethod
         const response = await axiosWithAuth().post("/payments/pay", {
             // pass in amount based on building count, do math here - subscription?
-            number_of_buildings: unpaidProps.length,
+            properties: propertyTiers,
             currency: "USD",
             payment_method_id: id
         })
