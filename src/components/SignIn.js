@@ -6,6 +6,7 @@ import {Avatar, Button, Alert, CssBaseline, TextField, FormControlLabel, Checkbo
 import LockOutlinedIcon from '@material-ui/icons/LockOutlined';
 import {Link as RouterLink } from "react-router-dom";
 import { makeStyles } from '@material-ui/core/styles';
+import {redirectToRails} from "./helpers/rails-helpers";
 import axios from "axios";
 import UserContext from "../contexts/UserContext";
 import LoggedIn from "./LoggedIn";
@@ -67,7 +68,9 @@ export default function SignIn() {
         console.log(r)
         localStorage.setItem("jwt", r.data.token)
         setUser({...user, loggedIn: true})
-        history.push("/properties")
+        // will this need a confirmatoin message?
+        redirectToRails();
+        // history.push("/properties")
       })
       .catch(err => {
         console.log(err)

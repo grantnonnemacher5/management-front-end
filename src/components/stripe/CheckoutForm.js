@@ -7,7 +7,9 @@ import UserContext from "../../contexts/UserContext";
 import { loadStripe } from "@stripe/stripe-js";
 import Loader from "react-loader-spinner";
 import {useHistory} from 'react-router-dom';
+import {redirectToRails} from "../helpers/rails-helpers";
 
+const REDIRECT_URL = `${process.env.REACT_APP_EP_ENV_URL}`;
 const DELUXE_MONTHLY_PRICE = 139.99;
 const STANDARD_MONTHLY_PRICE = 99.99;
 
@@ -62,6 +64,8 @@ const CheckoutForm = ({buildingCount}) => {
     .catch(err => console.log(err))
 }, [])
 
+
+
   const handlePriceTier = (id, tier) => {
     if (tier === "S") {
       if (propertyTiers.standard_properties.includes(id)) return
@@ -115,6 +119,7 @@ const CheckoutForm = ({buildingCount}) => {
             console.log("Successful payment")
             // history.push("/properties")
             setSuccess(true)
+            setTimeout(redirectToRails, 500)
         }
 
         } catch (error) {
