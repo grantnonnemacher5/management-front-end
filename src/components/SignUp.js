@@ -192,9 +192,9 @@ export default function SignUp({history}) {
                   {"Already have an account? Log in"}
                 </Link>
               </RouterLink>  */}
-              <Link target="_blank" rel="noopener noreferrer" href={`https://live.energyprint.com/`} variant="body2">
+              <RouterLink className="login-link" to={`/login`} >
                 {"Already have an account? Log in"}
-              </Link>
+              </RouterLink>
             </Grid>
           </Grid>
         </form>

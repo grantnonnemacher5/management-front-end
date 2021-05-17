@@ -1,3 +1,5 @@
+// TODO: redirect logins to the live.energyprint.com onboarding tracker
+
 import React, {useState, useContext, useEffect} from 'react';
 import {useHistory, useLocation} from "react-router-dom";
 import {Avatar, Button, Alert, CssBaseline, TextField, FormControlLabel, Checkbox, Link, Grid, Typography, Container} from "@material-ui/core"
