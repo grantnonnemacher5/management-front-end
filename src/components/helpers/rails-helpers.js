@@ -1,3 +1,5 @@
+export const REDIRECT_URL = `${process.env.REACT_APP_EP_ENV_URL}`;
+
 export const redirectToRails = _ => {
     const jwt = localStorage.getItem("jwt")
     if (!jwt) return

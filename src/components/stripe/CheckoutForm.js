@@ -4,12 +4,11 @@ import { Box, TableRow, Table, TableBody, TableCell, TableContainer, TableHead, 
 import './CheckoutForm.scss'
 import axiosWithAuth from '../../utils/axiosWithAuth';
 import UserContext from "../../contexts/UserContext";
-import { loadStripe } from "@stripe/stripe-js";
 import Loader from "react-loader-spinner";
 import {useHistory} from 'react-router-dom';
 import {redirectToRails} from "../helpers/rails-helpers";
 
-const REDIRECT_URL = `${process.env.REACT_APP_EP_ENV_URL}`;
+
 const DELUXE_MONTHLY_PRICE = 139.99;
 const STANDARD_MONTHLY_PRICE = 99.99;
 
