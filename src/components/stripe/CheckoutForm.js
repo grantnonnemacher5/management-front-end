@@ -1,6 +1,6 @@
 import {useState, useContext, useEffect} from "react";
 import { CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
-import { Box, TableRow, Table, TableBody, TableCell, TableContainer, TableHead, Alert, Button, Typography } from "@material-ui/core";
+import { Box, TableRow, Table, TableBody, TableCell, TableHead, Alert, Button, Typography } from "@material-ui/core";
 import './CheckoutForm.scss'
 import axiosWithAuth from '../../utils/axiosWithAuth';
 import UserContext from "../../contexts/UserContext";
@@ -14,10 +14,8 @@ const STANDARD_MONTHLY_PRICE = 99.99;
 
 // https://stripe.com/docs/ach ach has stricter reqs
 const CheckoutForm = ({buildingCount}) => {
-  const history = useHistory();
   const stripe = useStripe();
   const elements = useElements();
-  const NUM_BUILDINGS = buildingCount || 3; // temporary constant
   const {properties, setProperties} = useContext(UserContext);
   const [propertyTiers, setPropertyTiers] = useState({
     standard_properties: [],
@@ -25,9 +23,7 @@ const CheckoutForm = ({buildingCount}) => {
   })
   const [unpaidProps, setUnpaidProps] = useState(0)
   const [loading, setLoading] = useState(true)
-  const [amount, setAmount] = useState(+(NUM_BUILDINGS * 99.99).toFixed(2))
   const [submitting, setSubmitting] = useState(false)
-  const [price, setPrice] = useState({subtotal: 0, tax: 0, total: 0})
   const [visibleForm, setVisibleForm] = useState(false)
   const [error, setError] = useState("")
   const [totalPrice, setTotalPrice] = useState(0)
@@ -43,20 +39,12 @@ const CheckoutForm = ({buildingCount}) => {
     setTotalPrice((+(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) + +(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)).toFixed(2))
   }, [propertyTiers])
 
-  useEffect(_ => {
-    setPrice({
-      subtotal: `${(99.99 * unpaidProps.length).toFixed(2)}`,
-      tax: `${(99.99 * unpaidProps.length * .08).toFixed(2)}`,
-      total: (+(99.99 * unpaidProps.length * .08).toFixed(2) + +(99.99 * unpaidProps.length).toFixed(2)).toFixed(2)
-    })
-  },[unpaidProps])
 
   useEffect(_ => {
     setTimeout(_ => setLoading(false), 1000)
     setTimeout(_ => setVisibleForm(true), 1100)
     axiosWithAuth().get(`/properties/onboarding`)
     .then(r => {
-        // lots more data here, can populate edit form!
         console.log(r.data)    
         setProperties(r.data)
     })
@@ -108,7 +96,6 @@ const CheckoutForm = ({buildingCount}) => {
       try {
         const {id} = paymentMethod
         const response = await axiosWithAuth().post("/payments/pay", {
-            // pass in amount based on building count, do math here - subscription?
             properties: propertyTiers,
             currency: "USD",
             payment_method_id: id
@@ -135,10 +122,6 @@ const CheckoutForm = ({buildingCount}) => {
       !loading && !!unpaidProps.length
       ? <div className={`${!visibleForm ? "transparent" : ""} checkout-form-body`} >
         <Typography variant='h5'>Complete onboarding:</Typography><br/>
-
-        
-        {/* <Typography variant='p'>Tax: ${price.tax}</Typography><br/>
-        <Typography variant='p'>Total: ${price.total}</Typography><br/> */}
         <Table>
         <TableHead>
             <TableRow>
@@ -224,5 +207,4 @@ const CheckoutForm = ({buildingCount}) => {
     </form>
   );
 };
-// test card number 378282246310005
 export default CheckoutForm;
