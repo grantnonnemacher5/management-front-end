@@ -1,6 +1,6 @@
 import {useState, useContext, useEffect} from "react";
 import { CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
-import { Box, TableRow, Table, TableBody, TableCell, TableHead, Alert, Button, Typography } from "@material-ui/core";
+import { TextField, Box, TableRow, Table, TableBody, TableCell, TableHead, Alert, Button, Typography } from "@material-ui/core";
 import './CheckoutForm.scss'
 import axiosWithAuth from '../../utils/axiosWithAuth';
 import UserContext from "../../contexts/UserContext";
@@ -9,6 +9,7 @@ import stripelogo from "../../images/branding/stripelogo.png"
 import cardlogos from "../../images/branding/credit_card_logos_10.gif"
 import {useHistory} from 'react-router-dom';
 import {redirectToRails} from "../helpers/rails-helpers";
+import {formatPhoneNumber} from "../../helpers/formatters";
 
 
 
@@ -32,6 +33,10 @@ const CheckoutForm = ({buildingCount}) => {
   const [totalPrice, setTotalPrice] = useState(0)
   const [success, setSuccess] = useState(false)
   const [propertyCount, setPropertyCount] = useState(0)
+  const [formData, setFormData] = useState({
+    phone: "",
+    name: ""
+  })
 
   useEffect(_ => {
     setUnpaidProps(properties.filter(p => p.service_tier_id === 1))
@@ -72,6 +77,9 @@ const CheckoutForm = ({buildingCount}) => {
     }
     console.log(propertyTiers)
   }
+
+  const handleChange = e => setFormData({...formData, [e.target.name]: e.target.value});
+  const handlePhoneChange = e => setFormData({...formData, phone: formatPhoneNumber(e.target.value)});
 
 
   const handleSubmit = async (e) => {
@@ -169,30 +177,64 @@ const CheckoutForm = ({buildingCount}) => {
         </Table><br/>
         {!!propertyCount && <Typography>Onboard {propertyCount} propert{propertyCount === 1 ? "y" : "ies"}:</Typography>}<br/>
         {!!propertyCount && <Box style={{width: "90%"}} textAlign='right' >
-          {!!propertyTiers.standard_properties.length && <><Typography variant='p'>{`${propertyTiers.standard_properties.length}`}x Standard: {STANDARD_MONTHLY_PRICE}/mo = {`$${(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2)}`}</Typography><br/></>}
-          {!!propertyTiers.deluxe_properties.length && <><Typography variant='p'>{`${propertyTiers.deluxe_properties.length}`}x Deluxe: {DELUXE_MONTHLY_PRICE}/mo = {`$${(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)}`}</Typography><br/></>}
+          {!!propertyTiers.standard_properties.length && <><Typography variant='p'>{`${propertyTiers.standard_properties.length}`}x Standard: ${STANDARD_MONTHLY_PRICE}/mo = {`$${(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2)}`}</Typography><br/></>}
+          {!!propertyTiers.deluxe_properties.length && <><Typography variant='p'>{`${propertyTiers.deluxe_properties.length}`}x Deluxe: ${DELUXE_MONTHLY_PRICE}/mo = {`$${(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)}`}</Typography><br/></>}
 
           <Typography style={{fontWeight: 'bold'}} variant='p'>Total:</Typography><br/>
           <Typography variant='p'>${totalPrice}</Typography><br/>
         </Box>}
         <div className="card-entry-container">
-        <Typography style={{marginBottom: 20}} variant="h5">Billing Details</Typography>  
+        <Typography style={{marginBottom: 20}} variant="h5">Billing Details</Typography>
+        <div className="form-input-pair">
+          <label style={{display: "none"}}>Name on Card:</label>  
+          <input
+              variant="standard"
+              margin="normal"
+              required
+              fullWidth
+              id="name"
+              label="Name on Card"
+              name="name"
+              placeholder="Name on Card"
+              value={formData.name}
+              onChange={handleChange}
+              autoComplete="name"
+              />
+          <label style={{display: "none"}}>Phone Number:</label>  
+          <input
+              variant="standard"
+              margin="normal"
+              required
+              fullWidth
+              id="phone"
+              label="Phone Number"
+              name="phone"
+              placeholder="Phone Number"
+              value={formData.phone}
+              onChange={handlePhoneChange}
+              autoComplete="phone"
+          />
+        </div>
+        <hr/>
 
+
+        
         <CardElement  options={{
               style: {
                   base: {
                   fontSize: '16px',
                   color: '#424770',
                   '::placeholder': {
-                      color: '#666',
+                    color: '#666',
                   },
                   },
                   invalid: {
-                  color: '#9e2146',
+                    color: '#9e2146',
                   },
               },
               }}
           />
+          <hr/>
           <h5 className="payment-info" style={{textAlign: "left", margin: '20px 0px 0px 0'}}>Powered by 
             <img className='payment-icon stripe-icon'
               src={stripelogo}/> 
@@ -204,7 +246,7 @@ const CheckoutForm = ({buildingCount}) => {
         <Button 
         variant="contained" 
         type="submit" 
-        disabled={( propertyTiers.standard_properties.length || propertyTiers.deluxe_properties.length) || 
+        disabled={( !propertyTiers.standard_properties.length && !propertyTiers.deluxe_properties.length) || 
                     submitting
         }>
           Process Payment
