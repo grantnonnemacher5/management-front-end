@@ -1,6 +1,6 @@
 import {useState, useContext, useEffect} from "react";
 import { CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
-import { TextField, Box, TableRow, Table, TableBody, TableCell, TableHead, Alert, Button, Typography } from "@material-ui/core";
+import { Link, TextField, Box, TableRow, Table, TableBody, TableCell, TableHead, Alert, Button, Typography } from "@material-ui/core";
 import './CheckoutForm.scss'
 import axiosWithAuth from '../../utils/axiosWithAuth';
 import UserContext from "../../contexts/UserContext";
@@ -251,7 +251,7 @@ const CheckoutForm = ({buildingCount}) => {
         }>
           Process Payment
         </Button>
-        {!!success && <Alert className="form-validation-error" severity="success">Payment successfully processed. You may close this window.</Alert>}
+        {!!success && <Alert className="form-validation-error" severity="success">Payment successfully processed. <Link onClick={redirectToRails} >Redirecting you...</Link></Alert>}
       </div>
       : !loading ? 
           <Typography variant='h5'>You have no onboarding properties that require payment.</Typography>
