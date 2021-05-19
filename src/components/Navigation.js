@@ -3,6 +3,7 @@ import {Tabs, Tab, AppBar} from "@material-ui/core";
 import {Link, useLocation, useHistory} from "react-router-dom";
 import { SettingsInputSvideoRounded } from "@material-ui/icons";
 import UserContext from '../contexts/UserContext';
+import logo from "../images/branding/logo.png";
 
 export default function Navigation() {
     const location = useLocation()
@@ -22,6 +23,7 @@ export default function Navigation() {
     
     return(
         <AppBar position="static">
+            
              <Tabs
               TabIndicatorProps={{style: {background: "white"} }}
               value={activeTab}

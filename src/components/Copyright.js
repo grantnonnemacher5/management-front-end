@@ -1,5 +1,5 @@
 import {Typography, Link, Box} from '@material-ui/core'
-
+import logo from "../images/branding/logo.png";
 
 export default function Copyright() {
     return (
@@ -10,8 +10,9 @@ export default function Copyright() {
                 Energyprint
                 </Link>{' '}
                 {new Date().getFullYear()}
-                {'.'}
+                {''}
             </Typography>
+            <img style={{marginTop: 20, height: 20, width: 100}}src={logo} />
         </Box>
     );
   }

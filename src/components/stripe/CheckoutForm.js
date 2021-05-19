@@ -9,6 +9,7 @@ import {useHistory} from 'react-router-dom';
 import {redirectToRails} from "../helpers/rails-helpers";
 
 
+
 const DELUXE_MONTHLY_PRICE = 139.99;
 const STANDARD_MONTHLY_PRICE = 99.99;
 
@@ -164,15 +165,16 @@ const CheckoutForm = ({buildingCount}) => {
         </TableBody>
 
         </Table><br/>
-        {!!propertyCount && <Typography>Onboard {propertyCount} properties:</Typography>}<br/>
+        {!!propertyCount && <Typography>Onboard {propertyCount} propert{propertyCount === 1 ? "y" : "ies"}:</Typography>}<br/>
         {!!propertyCount && <Box style={{width: "90%"}} textAlign='right' >
-          {!!propertyTiers.standard_properties.length && <><Typography variant='p'>{`${propertyTiers.standard_properties.length}`} Standard: {STANDARD_MONTHLY_PRICE}/mo = {`$${(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2)}`}</Typography><br/></>}
-          {!!propertyTiers.deluxe_properties.length && <><Typography variant='p'>{`${propertyTiers.deluxe_properties.length}`} Deluxe: {DELUXE_MONTHLY_PRICE}/mo = {`$${(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)}`}</Typography><br/></>}
+          {!!propertyTiers.standard_properties.length && <><Typography variant='p'>{`${propertyTiers.standard_properties.length}`}x Standard: {STANDARD_MONTHLY_PRICE}/mo = {`$${(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2)}`}</Typography><br/></>}
+          {!!propertyTiers.deluxe_properties.length && <><Typography variant='p'>{`${propertyTiers.deluxe_properties.length}`}x Deluxe: {DELUXE_MONTHLY_PRICE}/mo = {`$${(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)}`}</Typography><br/></>}
 
           <Typography style={{fontWeight: 'bold'}} variant='p'>Total:</Typography><br/>
           <Typography variant='p'>${totalPrice}</Typography><br/>
         </Box>}
         <div className="card-entry-container">
+        <h5 style={{margin: '0 0px 20px 0'}}>Powered by STRIPE_LOGO, CARD_LOGOS</h5> 
         <CardElement  options={{
               style: {
                   base: {

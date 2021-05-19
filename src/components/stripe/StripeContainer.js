@@ -7,8 +7,10 @@ const stripePromise = loadStripe(
 
 export default function StripeContainer() {
   return (
-    <Elements stripe={stripePromise}>
-      <CheckoutForm />
-    </Elements>
+
+      <Elements stripe={stripePromise}>
+        <CheckoutForm />
+      </Elements>
+
   );
 }

@@ -1,6 +1,6 @@
 .checkout-form {
     max-width: 500px;
-    margin: 5% auto;
+    margin: 30px auto;
     .card-entry-container {
         margin-top: 5%;
     }
@@ -16,6 +16,10 @@
         margin-top: 15px;
         margin-bottom: 20px;
     }
+}
+.card-entry-container {
+    border: 1px solid black;
+    padding: 10px;
 }
 
 .checkout-alert {
