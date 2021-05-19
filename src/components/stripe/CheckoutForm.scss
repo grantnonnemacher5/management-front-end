@@ -1,9 +1,21 @@
 .checkout-form {
     max-width: 500px;
     margin: 30px auto;
+    .payment-info {
+        display: flex;
+        align-items:center;
+    }
+    .stripe-icon {
+        height: 2rem;
+    }
+    .card-icons {
+        margin-left: .5rem;
+        height: 1.2rem;
+    }
     .card-entry-container {
         margin-top: 5%;
     }
+
 
     
     .checkout-form-body {
@@ -18,7 +30,7 @@
     }
 }
 .card-entry-container {
-    border: 1px solid black;
+    border: 1px solid rgb(185, 185, 185);
     padding: 10px;
 }
 

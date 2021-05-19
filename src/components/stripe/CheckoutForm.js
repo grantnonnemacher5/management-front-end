@@ -5,6 +5,8 @@ import './CheckoutForm.scss'
 import axiosWithAuth from '../../utils/axiosWithAuth';
 import UserContext from "../../contexts/UserContext";
 import Loader from "react-loader-spinner";
+import stripelogo from "../../images/branding/stripelogo.png"
+import cardlogos from "../../images/branding/credit_card_logos_10.gif"
 import {useHistory} from 'react-router-dom';
 import {redirectToRails} from "../helpers/rails-helpers";
 
@@ -174,14 +176,15 @@ const CheckoutForm = ({buildingCount}) => {
           <Typography variant='p'>${totalPrice}</Typography><br/>
         </Box>}
         <div className="card-entry-container">
-        <h5 style={{margin: '0 0px 20px 0'}}>Powered by STRIPE_LOGO, CARD_LOGOS</h5> 
+        <Typography style={{marginBottom: 20}} variant="h5">Billing Details</Typography>  
+
         <CardElement  options={{
               style: {
                   base: {
                   fontSize: '16px',
                   color: '#424770',
                   '::placeholder': {
-                      color: '#aab7c4',
+                      color: '#666',
                   },
                   },
                   invalid: {
@@ -190,10 +193,20 @@ const CheckoutForm = ({buildingCount}) => {
               },
               }}
           />
+          <h5 className="payment-info" style={{textAlign: "left", margin: '20px 0px 0px 0'}}>Powered by 
+            <img className='payment-icon stripe-icon'
+              src={stripelogo}/> 
+            <img className='payment-icon card-icons' src={cardlogos}/>
+          </h5> 
           </div>
         <br/>
         {!!error && <Alert className="form-validation-error" severity="warning">{error}</Alert>}
-        <Button variant="contained" type="submit" disabled={submitting}>
+        <Button 
+        variant="contained" 
+        type="submit" 
+        disabled={( propertyTiers.standard_properties.length || propertyTiers.deluxe_properties.length) || 
+                    submitting
+        }>
           Process Payment
         </Button>
         {!!success && <Alert className="form-validation-error" severity="success">Payment successfully processed. You may close this window.</Alert>}
