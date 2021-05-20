@@ -38,6 +38,8 @@ const CheckoutForm = ({buildingCount}) => {
     name: ""
   })
 
+  const isValidPhone = str => !!str.replace(/[^\d]/, "").match(/\d{10}/)
+
   useEffect(_ => {
     setUnpaidProps(properties.filter(p => p.service_tier_id === 1))
   },[properties])
@@ -109,7 +111,8 @@ const CheckoutForm = ({buildingCount}) => {
         const response = await axiosWithAuth().post("/payments/pay", {
             properties: propertyTiers,
             currency: "USD",
-            payment_method_id: id
+            payment_method_id: id,
+            formData,
         })
         if(response.data.success) {
             setError("")
@@ -246,7 +249,9 @@ const CheckoutForm = ({buildingCount}) => {
         <Button 
         variant="contained" 
         type="submit" 
-        disabled={( !propertyTiers.standard_properties.length && !propertyTiers.deluxe_properties.length) || 
+        disabled={!isValidPhone(formData.phone) || 
+                  !formData.name.match(/\w \w/g) || 
+                  ( !propertyTiers.standard_properties.length && !propertyTiers.deluxe_properties.length) || 
                     submitting
         }>
           Process Payment
