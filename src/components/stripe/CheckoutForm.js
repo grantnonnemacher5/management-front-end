@@ -35,7 +35,10 @@ const CheckoutForm = ({buildingCount}) => {
   const [propertyCount, setPropertyCount] = useState(0)
   const [formData, setFormData] = useState({
     phone: "",
-    name: ""
+    name: "",
+    street: "",
+    city: "",
+    state: ""
   })
 
   const isValidPhone = str => !!str.replace(/[^\d]/g, "").match(/\d{10}/)
