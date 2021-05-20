@@ -18,17 +18,40 @@
 
     .form-input-pair {
         padding-left: 30px;
+        width: 90%;
         display: flex;
         justify-content: space-between;
         margin-bottom: 12px;
         input {
             width: 45%;
             border: none;
-            border-bottom: 1px solid #333;
             font-size: 16px;
             color: #424770;
+            &:focus {
+                outline: none;
+            }
         }
     }
+
+    .StripeElement {
+        margin-bottom: 12px;
+    }
+    hr {
+        margin-bottom: 12px;
+    }
+    .form-input-pair.street-line-2 {
+        .street-input {
+            width: 44%;
+        }
+        .city-input {
+            width: 36%;
+        }
+        .state-input {
+            width: 12%;
+        }
+    }
+
+
 
     
     .checkout-form-body {

@@ -38,7 +38,7 @@ const CheckoutForm = ({buildingCount}) => {
     name: ""
   })
 
-  const isValidPhone = str => !!str.replace(/[^\d]/, "").match(/\d{10}/)
+  const isValidPhone = str => !!str.replace(/[^\d]/g, "").match(/\d{10}/)
 
   useEffect(_ => {
     setUnpaidProps(properties.filter(p => p.service_tier_id === 1))
@@ -220,6 +220,56 @@ const CheckoutForm = ({buildingCount}) => {
         </div>
         <hr/>
 
+        <div className="form-input-pair street-line-2">
+        <label style={{display: "none"}}>Street Address:</label>  
+          <input
+              className="street-input"
+              variant="standard"
+              margin="normal"
+              required
+              fullWidth
+              id="street"
+              label="Street Address"
+              name="street"
+              placeholder="Street Address"
+              value={formData.street}
+              onChange={handleChange}
+              autoComplete="street"
+            />
+          <label style={{display: "none"}}>City:</label>  
+          <input
+            className="city-input"
+              variant="standard"
+              margin="normal"
+              required
+              fullWidth
+              id="city"
+              label="City"
+              name="city"
+              placeholder="City"
+              value={formData.city}
+              onChange={handleChange}
+              autoComplete="city"
+              />
+          <label style={{display: "none"}}>State:</label>  
+          <input
+              className="state-input"
+              variant="standard"
+              margin="normal"
+              required
+              fullWidth
+              id="state"
+              label="State"
+              name="state"
+              placeholder="State"
+              value={formData.state}
+              onChange={handleChange}
+              autoComplete="state"
+              />
+
+        </div>
+        <hr/>
+
 
         
         <CardElement  options={{
@@ -237,7 +287,6 @@ const CheckoutForm = ({buildingCount}) => {
               },
               }}
           />
-          <hr/>
           <h5 className="payment-info" style={{textAlign: "left", margin: '20px 0px 0px 0'}}>Powered by 
             <img className='payment-icon stripe-icon'
               src={stripelogo}/> 
@@ -250,7 +299,10 @@ const CheckoutForm = ({buildingCount}) => {
         variant="contained" 
         type="submit" 
         disabled={!isValidPhone(formData.phone) || 
-                  !formData.name.match(/\w \w/g) || 
+                  !formData.name || 
+                  !formData.street ||
+                  !formData.city ||
+                  !formData.state ||
                   ( !propertyTiers.standard_properties.length && !propertyTiers.deluxe_properties.length) || 
                     submitting
         }>
