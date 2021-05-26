@@ -138,14 +138,15 @@ const CheckoutForm = ({buildingCount}) => {
       {
       !loading && !!unpaidProps.length
       ? <div className={`${!visibleForm ? "transparent" : ""} checkout-form-body`} >
-        <Typography variant='h5'>Complete onboarding:</Typography><br/>
+        <Alert style={{margin: '0 auto', width: '90%', textAlign: 'left'}} severity='info'>Almost done! Complete this step, and we'll start entering your historical bill data.</Alert><br/>
+        <Typography style={{fontWeight: 600}} variant='p'>Select Standard or Deluxe service: (<Link href="#link-to-new-pricing-without-economy">What's this?</Link>)</Typography><br/>
         <Table>
         <TableHead>
             <TableRow>
                 <TableCell>Property</TableCell>
                 <TableCell>City</TableCell>
                 <TableCell >State</TableCell>
-                <TableCell>Service Tier</TableCell>
+                <TableCell>Service Level</TableCell>
             </TableRow>
             </TableHead>
             <TableBody style={{borderCollapse: "separate"}}>
