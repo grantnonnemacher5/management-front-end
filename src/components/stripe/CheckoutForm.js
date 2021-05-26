@@ -290,6 +290,7 @@ const CheckoutForm = ({buildingCount}) => {
               },
               }}
           />
+          <hr/>
           <h5 className="payment-info" style={{textAlign: "left", margin: '20px 0px 0px 0'}}>Powered by 
             <img className='payment-icon stripe-icon'
               src={stripelogo}/> 
