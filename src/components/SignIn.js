@@ -13,6 +13,7 @@ import LoggedIn from "./LoggedIn";
 import "./AuthForm.scss"
 
 const baseUrl = process.env.REACT_APP_EP_API_URL;
+const CREDENTIAL_ERROR = "Please provide an email and password.";
 
 const useStyles = makeStyles((theme) => ({
   paper: {
@@ -57,14 +58,15 @@ export default function SignIn() {
     // LOGIN FORM VALIDATIONS
 
     if (!creds.email || !creds.password) {
-      setErrors(["Please provide an email and password."])
+      setErrors([CREDENTIAL_ERROR])
       return
     } else {
-      setErrors([])
+      setErrors(errors.filter(e => e !== CREDENTIAL_ERROR))
     }
-
+    
     axios.post(`${baseUrl}/auth/login`, creds)
-      .then(r => {
+    .then(r => {
+        setErrors([])
         console.log(r)
         localStorage.setItem("jwt", r.data.token)
         setUser({...user, loggedIn: true})
@@ -74,10 +76,10 @@ export default function SignIn() {
       })
       .catch(err => {
         console.log(err)
-        if (err && err.status === 401) {
+        if (err && err.response.status === 401) {
           setErrors(["Invalid credentials."])
-        } else if (err && err.status === 400) {
-          setErrors(["That email is already registered."])
+        } else if (err && err.response.status === 400) {
+          setErrors(["That account is not registered."])
         }
       })
   }
@@ -100,7 +102,7 @@ export default function SignIn() {
           <LockOutlinedIcon />
         </Avatar>
         <Typography component="h1" variant="h5">
-          Sign in
+          Log in
         </Typography>
         <form onSubmit={handleSubmit} className={classes.form} noValidate>
 
