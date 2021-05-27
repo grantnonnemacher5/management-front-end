@@ -44,7 +44,7 @@ const CheckoutForm = ({buildingCount}) => {
   const isValidPhone = str => !!str.replace(/[^\d]/g, "").match(/\d{10}/)
 
   useEffect(_ => {
-    setUnpaidProps(properties.filter(p => p.service_tier_id === 1))
+    setUnpaidProps(properties.filter(p => p.service_tier_id === 1 /* && p.workflow_state !== "rejected" */ ))
   },[properties])
 
   useEffect(_ => {
