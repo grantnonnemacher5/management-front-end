@@ -13,7 +13,8 @@ import LoggedIn from "./LoggedIn";
 import "./AuthForm.scss"
 
 const baseUrl = process.env.REACT_APP_EP_API_URL;
-const CREDENTIAL_ERROR = "Please provide an email and password.";
+// TODO: move these to another file - LOCALIZATION MATTERS
+const VALIDATION_ERROR = "Please provide an email and password.";
 
 const useStyles = makeStyles((theme) => ({
   paper: {
@@ -58,10 +59,8 @@ export default function SignIn() {
     // LOGIN FORM VALIDATIONS
 
     if (!creds.email || !creds.password) {
-      setErrors([CREDENTIAL_ERROR])
+      setErrors([VALIDATION_ERROR])
       return
-    } else {
-      setErrors(errors.filter(e => e !== CREDENTIAL_ERROR))
     }
     
     axios.post(`${baseUrl}/auth/login`, creds)
