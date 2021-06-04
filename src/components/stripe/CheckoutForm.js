@@ -147,6 +147,7 @@ const CheckoutForm = ({buildingCount}) => {
                 <TableCell>City</TableCell>
                 <TableCell >State</TableCell>
                 <TableCell>Service Level</TableCell>
+                <TableCell>Meter Count</TableCell>
             </TableRow>
             </TableHead>
             <TableBody style={{borderCollapse: "separate"}}>
@@ -175,6 +176,7 @@ const CheckoutForm = ({buildingCount}) => {
                         Deluxe
                       </Button>
                     </TableCell>
+                    <TableCell align='right'>{up.meter_count}</TableCell>
                     
                 </TableRow>
                 </>
