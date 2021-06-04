@@ -15,6 +15,7 @@ import {formatPhoneNumber} from "../../helpers/formatters";
 
 const DELUXE_MONTHLY_PRICE = 139.99;
 const STANDARD_MONTHLY_PRICE = 99.99;
+const ADDITIONAL_METER_PRICE = 19.99;
 
 // https://stripe.com/docs/ach ach has stricter reqs
 const CheckoutForm = ({buildingCount}) => {
@@ -33,6 +34,7 @@ const CheckoutForm = ({buildingCount}) => {
   const [totalPrice, setTotalPrice] = useState(0)
   const [success, setSuccess] = useState(false)
   const [propertyCount, setPropertyCount] = useState(0)
+  const [totalAdditionalMeters, setTotalAdditionalMeters] = useState(0)
   const [formData, setFormData] = useState({
     phone: "",
     name: "",
@@ -45,12 +47,29 @@ const CheckoutForm = ({buildingCount}) => {
 
   useEffect(_ => {
     setUnpaidProps(properties.filter(p => p.service_tier_id === 1 /* && p.workflow_state !== "rejected" */ ))
+    console.log(properties)
+    setTotalAdditionalMeters(properties.reduce((t, i) => i.additionalMeters + t, 0))
+
   },[properties])
+
 
   useEffect(_ => {
     setPropertyCount((propertyTiers.standard_properties.length + propertyTiers.deluxe_properties.length))
     setTotalPrice((+(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) + +(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)).toFixed(2))
+
+    setProperties(properties.map(p => {
+      return {
+        ...p, 
+        additionalMeters: propertyTiers.deluxe_properties.includes(p.new_property_id) && p.meter_count > 6
+          ? p.meter_count - 6
+          :  propertyTiers.standard_properties.includes(p.new_property_id) & p.meter_count > 4
+            ? p.meter_count - 4
+            : 0
+      }
+    }))
   }, [propertyTiers])
+
+ 
 
 
   useEffect(_ => {
@@ -116,6 +135,7 @@ const CheckoutForm = ({buildingCount}) => {
             currency: "USD",
             payment_method_id: id,
             formData,
+            additionalMeterCount: totalAdditionalMeters
         })
         if(response.data.success) {
             setError("")
@@ -145,9 +165,9 @@ const CheckoutForm = ({buildingCount}) => {
             <TableRow>
                 <TableCell>Property</TableCell>
                 <TableCell>City</TableCell>
-                <TableCell >State</TableCell>
-                <TableCell>Service Level</TableCell>
-                <TableCell>Meter Count</TableCell>
+                <TableCell style={{width: 32}} align='right' >State</TableCell>
+                <TableCell align='right'>Meter Count</TableCell>
+                <TableCell align='center'>Service Level</TableCell>
             </TableRow>
             </TableHead>
             <TableBody style={{borderCollapse: "separate"}}>
@@ -160,6 +180,7 @@ const CheckoutForm = ({buildingCount}) => {
                     <TableCell>{up.name}</TableCell>
                     <TableCell>{up.city}</TableCell>
                     <TableCell align='right'>{up.state}</TableCell>
+                      <TableCell align='right'>{up.meter_count}</TableCell>
                     <TableCell align='right'>
                       <Button 
                       style={{borderRadius: "4px 0px 0px 4px"}}
@@ -176,7 +197,6 @@ const CheckoutForm = ({buildingCount}) => {
                         Deluxe
                       </Button>
                     </TableCell>
-                    <TableCell align='right'>{up.meter_count}</TableCell>
                     
                 </TableRow>
                 </>
@@ -188,6 +208,7 @@ const CheckoutForm = ({buildingCount}) => {
         {!!propertyCount && <Box style={{width: "90%"}} textAlign='right' >
           {!!propertyTiers.standard_properties.length && <><Typography variant='p'>{`${propertyTiers.standard_properties.length}`}x Standard: ${STANDARD_MONTHLY_PRICE}/mo = {`$${(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2)}`}</Typography><br/></>}
           {!!propertyTiers.deluxe_properties.length && <><Typography variant='p'>{`${propertyTiers.deluxe_properties.length}`}x Deluxe: ${DELUXE_MONTHLY_PRICE}/mo = {`$${(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)}`}</Typography><br/></>}
+          {!!totalAdditionalMeters && <><Typography variant='p'>{`${totalAdditionalMeters}`} Additional Meters: ${ADDITIONAL_METER_PRICE}/mo = {`$${(totalAdditionalMeters * 20).toFixed(2)}`}</Typography><br/></>}
 
           <Typography style={{fontWeight: 'bold'}} variant='p'>Total:</Typography><br/>
           <Typography variant='p'>${totalPrice}</Typography><br/>

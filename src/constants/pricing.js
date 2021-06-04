@@ -2,5 +2,6 @@
 
 const pricing = {
     STANDARD_MONTHLY: 110,
-    DELUXE_MONTHLY: 150
+    DELUXE_MONTHLY: 150,
+    ADDITIONAL_METER: 20,
 }
