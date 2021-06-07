@@ -16,6 +16,7 @@ import {formatPhoneNumber} from "../../helpers/formatters";
 const DELUXE_MONTHLY_PRICE = 139.99;
 const STANDARD_MONTHLY_PRICE = 99.99;
 const ADDITIONAL_METER_PRICE = 19.99;
+const PER_METER_ONE_TIME_ONBOARDING_FEE = 15.00;
 
 // https://stripe.com/docs/ach ach has stricter reqs
 const CheckoutForm = ({buildingCount}) => {
@@ -35,6 +36,7 @@ const CheckoutForm = ({buildingCount}) => {
   const [success, setSuccess] = useState(false)
   const [propertyCount, setPropertyCount] = useState(0)
   const [totalAdditionalMeters, setTotalAdditionalMeters] = useState(0)
+  const [totalMeters, setTotalMeters] = useState(0);
   const [formData, setFormData] = useState({
     phone: "",
     name: "",
@@ -44,6 +46,10 @@ const CheckoutForm = ({buildingCount}) => {
   })
 
   const isValidPhone = str => !!str.replace(/[^\d]/g, "").match(/\d{10}/)
+
+  const countMeters = arr => {
+    return arr.reduce((acc, prop) => acc + properties.find(p => p.new_property_id === prop).meter_count , 0)
+  }
 
   useEffect(_ => {
     setUnpaidProps(properties.filter(p => p.service_tier_id === 1 /* && p.workflow_state !== "rejected" */ ))
@@ -67,6 +73,8 @@ const CheckoutForm = ({buildingCount}) => {
             : 0
       }
     }))
+    setTotalMeters(countMeters(propertyTiers.standard_properties) + countMeters(propertyTiers.deluxe_properties))
+    console.log(totalMeters)
   }, [propertyTiers])
 
  
