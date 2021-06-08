@@ -67,10 +67,6 @@ const CheckoutForm = ({buildingCount}) => {
     console.log(+(totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) )
     console.log(+(totalMeters * PER_METER_ONE_TIME_ONBOARDING_FEE).toFixed(2))
 
-    setTotalPrice(+(+(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) 
-    + +(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)
-    + +(totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) 
-    + +(totalMeters * PER_METER_ONE_TIME_ONBOARDING_FEE).toFixed(2)).toFixed(2))
 
     setProperties(properties.map(p => {
       return {
@@ -83,6 +79,12 @@ const CheckoutForm = ({buildingCount}) => {
       }
     }))
     setTotalMeters(countMeters(propertyTiers.standard_properties) + countMeters(propertyTiers.deluxe_properties))
+
+    setTotalPrice(+(+(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) 
+                  + +(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)
+                  + +(totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) 
+                  + +((countMeters(propertyTiers.standard_properties) + countMeters(propertyTiers.deluxe_properties)) * PER_METER_ONE_TIME_ONBOARDING_FEE).toFixed(2)).toFixed(2))
+
     console.log(totalMeters)
   }, [propertyTiers])
 
