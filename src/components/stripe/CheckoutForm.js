@@ -13,10 +13,10 @@ import {formatPhoneNumber} from "../../helpers/formatters";
 
 
 
-const DELUXE_MONTHLY_PRICE = 139.99;
-const STANDARD_MONTHLY_PRICE = 99.99;
-const ADDITIONAL_METER_PRICE = 19.99;
-const PER_METER_ONE_TIME_ONBOARDING_FEE = 15.00;
+const DELUXE_MONTHLY_PRICE = 150;
+const STANDARD_MONTHLY_PRICE = 100;
+const ADDITIONAL_METER_PRICE = 20;
+const PER_METER_ONE_TIME_ONBOARDING_FEE = 15;
 
 // https://stripe.com/docs/ach ach has stricter reqs
 const CheckoutForm = ({buildingCount}) => {
@@ -54,14 +54,23 @@ const CheckoutForm = ({buildingCount}) => {
   useEffect(_ => {
     setUnpaidProps(properties.filter(p => p.service_tier_id === 1 /* && p.workflow_state !== "rejected" */ ))
     console.log(properties)
-    setTotalAdditionalMeters(properties.reduce((t, i) => i.additionalMeters + t, 0))
+    setTotalAdditionalMeters(properties.reduce((t, i) => i.additionalMeters + t, 0) || 0)
 
   },[properties])
 
 
   useEffect(_ => {
     setPropertyCount((propertyTiers.standard_properties.length + propertyTiers.deluxe_properties.length))
-    setTotalPrice((+(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) + +(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)).toFixed(2))
+    console.log(+(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) )
+    console.log(+(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2))
+    console.log(totalAdditionalMeters)
+    console.log(+(totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) )
+    console.log(+(totalMeters * PER_METER_ONE_TIME_ONBOARDING_FEE).toFixed(2))
+
+    setTotalPrice(+(+(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) 
+    + +(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)
+    + +(totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) 
+    + +(totalMeters * PER_METER_ONE_TIME_ONBOARDING_FEE).toFixed(2)).toFixed(2))
 
     setProperties(properties.map(p => {
       return {
@@ -143,7 +152,8 @@ const CheckoutForm = ({buildingCount}) => {
             currency: "USD",
             payment_method_id: id,
             formData,
-            additionalMeterCount: totalAdditionalMeters
+            additionalMeterCount: totalAdditionalMeters,
+            totalMeterCount: totalMeters
         })
         if(response.data.success) {
             setError("")
@@ -217,9 +227,10 @@ const CheckoutForm = ({buildingCount}) => {
           {!!propertyTiers.standard_properties.length && <><Typography variant='p'>{`${propertyTiers.standard_properties.length}`}x Standard: ${STANDARD_MONTHLY_PRICE}/mo = {`$${(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2)}`}</Typography><br/></>}
           {!!propertyTiers.deluxe_properties.length && <><Typography variant='p'>{`${propertyTiers.deluxe_properties.length}`}x Deluxe: ${DELUXE_MONTHLY_PRICE}/mo = {`$${(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)}`}</Typography><br/></>}
           {!!totalAdditionalMeters && <><Typography variant='p'>{`${totalAdditionalMeters}`} Additional Meters: ${ADDITIONAL_METER_PRICE}/mo = {`$${(totalAdditionalMeters * 20).toFixed(2)}`}</Typography><br/></>}
+          {!!totalMeters && <><Typography variant='p'>Bill history import (one-time charge): {`${totalMeters}`} Meters x ${PER_METER_ONE_TIME_ONBOARDING_FEE} = {`$${(totalMeters * PER_METER_ONE_TIME_ONBOARDING_FEE).toFixed(2)}`}</Typography><br/></>}
 
           <Typography style={{fontWeight: 'bold'}} variant='p'>Total:</Typography><br/>
-          <Typography variant='p'>${totalPrice}</Typography><br/>
+          <Typography variant='p'>${totalPrice.toFixed(2)}</Typography><br/>
         </Box>}
         <div className="card-entry-container">
         <Typography style={{marginBottom: 20}} variant="h5">Billing Details</Typography>
