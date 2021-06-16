@@ -13,10 +13,10 @@ import {formatPhoneNumber} from "../../helpers/formatters";
 
 
 
-const DELUXE_MONTHLY_PRICE = 150;
-const STANDARD_MONTHLY_PRICE = 100;
+const DELUXE_MONTHLY_PRICE = 160;
+const STANDARD_MONTHLY_PRICE = 110;
 const ADDITIONAL_METER_PRICE = 20;
-const PER_METER_ONE_TIME_ONBOARDING_FEE = 15;
+const PER_METER_ONE_TIME_ONBOARDING_FEE = 16;
 
 // https://stripe.com/docs/ach ach has stricter reqs
 const CheckoutForm = ({buildingCount}) => {
