@@ -224,16 +224,56 @@ const CheckoutForm = ({buildingCount}) => {
         </TableBody>
 
         </Table><br/>
-        {!!propertyCount && <Typography>Onboard {propertyCount} propert{propertyCount === 1 ? "y" : "ies"}:</Typography>}<br/>
-        {!!propertyCount && <Box style={{width: "90%"}} textAlign='right' >
-          {!!propertyTiers.standard_properties.length && <><Typography variant='p'>{`${propertyTiers.standard_properties.length}`}x Standard: ${STANDARD_MONTHLY_PRICE}/mo = {`$${(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2)}`}</Typography><br/></>}
-          {!!propertyTiers.deluxe_properties.length && <><Typography variant='p'>{`${propertyTiers.deluxe_properties.length}`}x Deluxe: ${DELUXE_MONTHLY_PRICE}/mo = {`$${(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)}`}</Typography><br/></>}
-          {!!totalAdditionalMeters && <><Typography variant='p'>{`${totalAdditionalMeters}`} Additional Meters: ${ADDITIONAL_METER_PRICE}/mo = {`$${(totalAdditionalMeters * 20).toFixed(2)}`}</Typography><br/></>}
-          {!!totalMeters && <><Typography variant='p'>Bill history import (one-time charge): {`${totalMeters}`} Meters x ${PER_METER_ONE_TIME_ONBOARDING_FEE} = {`$${(totalMeters * PER_METER_ONE_TIME_ONBOARDING_FEE).toFixed(2)}`}</Typography><br/></>}
+        {!!propertyCount && 
+        <>
+          <Typography>Onboard {propertyCount} propert{propertyCount === 1 ? "y" : "ies"}:</Typography><br/>
+          <Table>
+          <TableHead>
+              <TableRow>
+                  <TableCell>Product</TableCell>
+                  <TableCell>Quantity</TableCell>
+                  <TableCell style={{width: 32}} align='right' >Price</TableCell>
+                  <TableCell align='right'>Charge</TableCell>
+              </TableRow>
+              </TableHead>
+              <TableBody style={{borderCollapse: "separate"}}>
+          
+                  {!!propertyTiers.standard_properties.length && <TableRow className="checkout-row">
+                      <TableCell>Standard Property</TableCell>
+                      <TableCell align='right'>{propertyTiers.standard_properties.length}</TableCell>
+                      <TableCell align='right'>${STANDARD_MONTHLY_PRICE.toFixed(2)}</TableCell>
+                      <TableCell align='right'>${(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) }</TableCell>
+                  </TableRow>}
+                  {!!propertyTiers.deluxe_properties.length && <TableRow className="checkout-row">
+                      <TableCell>Deluxe Properties</TableCell>
+                      <TableCell align='right'>{propertyTiers.deluxe_properties.length}</TableCell>
+                      <TableCell align='right'>${DELUXE_MONTHLY_PRICE.toFixed(2)}</TableCell>
+                      <TableCell align='right'>${(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2) }</TableCell>
+                  </TableRow>}
+                  {!!totalAdditionalMeters && <TableRow className="checkout-row">
+                      <TableCell>Additional Meter Tracking</TableCell>
+                      <TableCell align='right'>{totalAdditionalMeters}</TableCell>
+                      <TableCell align='right'>${ADDITIONAL_METER_PRICE.toFixed(2)}</TableCell>
+                      <TableCell align='right'>${ (totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) }</TableCell>
+                  </TableRow>}
+                  {!!totalMeters && <TableRow className="checkout-row">
+                      <TableCell>Bill history import (one-time, per meter)</TableCell>
+                      <TableCell align='right'>{totalMeters}</TableCell>
+                      <TableCell align='right'>${PER_METER_ONE_TIME_ONBOARDING_FEE.toFixed(2)}</TableCell>
+                      <TableCell align='right'>${ (totalMeters * PER_METER_ONE_TIME_ONBOARDING_FEE).toFixed(2) }</TableCell>
+                  </TableRow>}
+                  {!!totalMeters && <TableRow className="checkout-row">
+                      <TableCell><strong>Total</strong></TableCell>
+                      <TableCell align='right'></TableCell>
+                      <TableCell align='right'></TableCell>
+                      <TableCell align='right'>${ totalPrice.toFixed(2) }</TableCell>
+                  </TableRow>}
+        
+              </TableBody>
 
-          <Typography style={{fontWeight: 'bold'}} variant='p'>Total:</Typography><br/>
-          <Typography variant='p'>${totalPrice.toFixed(2)}</Typography><br/>
-        </Box>}
+          </Table>
+        </>}
+        
         <div className="card-entry-container">
         <Typography style={{marginBottom: 20}} variant="h5">Billing Details</Typography>
         <div className="form-input-pair">
