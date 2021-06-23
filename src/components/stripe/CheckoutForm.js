@@ -57,7 +57,6 @@ const CheckoutForm = ({buildingCount}) => {
 
   useEffect(_ => {
     setUnpaidProps(properties.filter(p => p.service_tier_id === 1 /* && p.workflow_state !== "rejected" */ ))
-    console.log(properties)
     setTotalAdditionalMeters(properties.reduce((t, i) => i.additionalMeters + t, 0) || 0)
 
   },[properties])
@@ -73,18 +72,20 @@ const CheckoutForm = ({buildingCount}) => {
         ...p, 
         additionalMeters: deluxe_properties.includes(p.new_property_id) && p.meter_count > 6
           ? p.meter_count - 6
-          :  standard_properties.includes(p.new_property_id) & p.meter_count > 4
-            ? p.meter_count - 4
+          : standard_properties.includes(p.new_property_id) & p.meter_count > 4
+          ? p.meter_count - 4
+            : economy_properties.includes(p.new_property_id) & p.meter_count > 2
+            ? p.meter_count - 2
             : 0
       }
     }))
-    setTotalMeters(countMeters(standard_properties) + countMeters(deluxe_properties))
+    setTotalMeters(countMeters(economy_properties) + countMeters(standard_properties) + countMeters(deluxe_properties))
 
     setTotalPrice(+(+(standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) 
                   + +(deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)
                   + +(economy_properties.length * ECONOMY_MONTHLY_PRICE).toFixed(2)
                   + +(totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) 
-                  + +((countMeters(standard_properties) + countMeters(deluxe_properties)) * PER_METER_ONBOARDING_FEE).toFixed(2)).toFixed(2))
+                  + +((countMeters(economy_properties) + countMeters(standard_properties) + countMeters(deluxe_properties)) * PER_METER_ONBOARDING_FEE).toFixed(2)).toFixed(2))
     setAllSelectedPropertyIds([...standard_properties, ...economy_properties, ...deluxe_properties])
     console.log(totalMeters)
   }, [propertyTiers])
@@ -284,7 +285,7 @@ const CheckoutForm = ({buildingCount}) => {
                       <TableCell align='right'>${ (totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) }</TableCell>
                   </TableRow>}
                   {!!totalMeters && <TableRow className="checkout-row">
-                      <TableCell>Bill history import (one-time, per meter)</TableCell>
+                      <TableCell>Bill history import (first 12 months only)</TableCell>
                       <TableCell align='right'>{totalMeters}</TableCell>
                       <TableCell align='right'>${PER_METER_ONBOARDING_FEE.toFixed(2)}</TableCell>
                       <TableCell align='right'>${ (totalMeters * PER_METER_ONBOARDING_FEE).toFixed(2) }</TableCell>
@@ -420,7 +421,7 @@ const CheckoutForm = ({buildingCount}) => {
                   !formData.street ||
                   !formData.city ||
                   !formData.state ||
-                  ( !propertyTiers.standard_properties.length && !propertyTiers.deluxe_properties.length) || 
+                  ( !propertyTiers.economy_properties.length && !propertyTiers.standard_properties.length && !propertyTiers.deluxe_properties.length) || 
                     submitting
         }>
           Process Payment
