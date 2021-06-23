@@ -56,6 +56,8 @@
     
     .checkout-form-body {
         transition: .2s;
+        margin: 0 2vw;
+        min-width: 600px;
     }
     .transparent {
         opacity: 0;
@@ -77,16 +79,23 @@
 
 }
 
-.button-pair-left-button {
-    width: 50%;
-    
-}
 
-.button-pair-right-button {
-    width: 50%;
-    border-radius: 0px 4px 4px 0px;
-}
+.button-group {
+    display:flex;
+    width:100%;
+    margin-right: 0;
+    .button-group-left-button {
+        width: 33%;    
+    }
+    .button-group-center-button {
+        width: 33%;
+        
+    }
 
+    .button-group-right-button {
+        width: 33%;
+    }
+}
 .checkout-row td {
     margin-bottom: 5px;
     transition: .4s;

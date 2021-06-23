@@ -10,6 +10,7 @@ import cardlogos from "../../images/branding/credit_card_logos_10.gif"
 import {useHistory} from 'react-router-dom';
 import {redirectToRails} from "../helpers/rails-helpers";
 import {formatPhoneNumber} from "../../helpers/formatters";
+import {getDateInOneMonth} from "../helpers/date-helpers";
 
 import {
   DELUXE_MONTHLY_PRICE,
@@ -63,31 +64,28 @@ const CheckoutForm = ({buildingCount}) => {
 
 
   useEffect(_ => {
-    setPropertyCount((propertyTiers.standard_properties.length + propertyTiers.deluxe_properties.length))
-    console.log(+(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) )
-    console.log(+(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2))
-    console.log(totalAdditionalMeters)
-    console.log(+(totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) )
-    console.log(+(totalMeters * PER_METER_ONBOARDING_FEE).toFixed(2))
+    const {standard_properties, economy_properties, deluxe_properties} = propertyTiers
+    setPropertyCount((standard_properties.length + deluxe_properties.length))
 
 
     setProperties(properties.map(p => {
       return {
         ...p, 
-        additionalMeters: propertyTiers.deluxe_properties.includes(p.new_property_id) && p.meter_count > 6
+        additionalMeters: deluxe_properties.includes(p.new_property_id) && p.meter_count > 6
           ? p.meter_count - 6
-          :  propertyTiers.standard_properties.includes(p.new_property_id) & p.meter_count > 4
+          :  standard_properties.includes(p.new_property_id) & p.meter_count > 4
             ? p.meter_count - 4
             : 0
       }
     }))
-    setTotalMeters(countMeters(propertyTiers.standard_properties) + countMeters(propertyTiers.deluxe_properties))
+    setTotalMeters(countMeters(standard_properties) + countMeters(deluxe_properties))
 
-    setTotalPrice(+(+(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) 
-                  + +(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)
+    setTotalPrice(+(+(standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) 
+                  + +(deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)
+                  + +(economy_properties.length * ECONOMY_MONTHLY_PRICE).toFixed(2)
                   + +(totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) 
-                  + +((countMeters(propertyTiers.standard_properties) + countMeters(propertyTiers.deluxe_properties)) * PER_METER_ONBOARDING_FEE).toFixed(2)).toFixed(2))
-    setAllSelectedPropertyIds([...propertyTiers.standard_properties, ...propertyTiers.economy_properties, ...propertyTiers.deluxe_properties])
+                  + +((countMeters(standard_properties) + countMeters(deluxe_properties)) * PER_METER_ONBOARDING_FEE).toFixed(2)).toFixed(2))
+    setAllSelectedPropertyIds([...standard_properties, ...economy_properties, ...deluxe_properties])
     console.log(totalMeters)
   }, [propertyTiers])
 
@@ -216,27 +214,29 @@ const CheckoutForm = ({buildingCount}) => {
                     <TableCell align='right'>{up.state}</TableCell>
                       <TableCell align='right'>{up.meter_count}</TableCell>
                     <TableCell align='right'>
-                      <Button 
-                      style={{borderRadius: "4px 0px 0px 4px"}}
-                      onClick={_ => handlePriceTier(up.new_property_id, "E")}
-                        className="button-pair-left-button" 
-                        variant={propertyTiers.economy_properties.includes(up.new_property_id) ? "contained" : "outlined"}>
-                        Economy
-                      </Button>
-                      <Button 
-                      style={{borderRadius: "4px 0px 0px 4px"}}
-                      onClick={_ => handlePriceTier(up.new_property_id, "S")}
-                        className="button-pair-center-button" 
-                        variant={propertyTiers.standard_properties.includes(up.new_property_id) ? "contained" : "outlined"}>
-                        Standard
-                      </Button>
-                      <Button 
-                      style={{borderRadius: "0 4px 4px 0"}}
-                        onClick={_ => handlePriceTier(up.new_property_id, "D")}
-                        className="button-pair-right-button" 
-                        variant={propertyTiers.deluxe_properties.includes(up.new_property_id) ? "contained" : "outlined"}>
-                        Deluxe
-                      </Button>
+                      <div className="button-group">
+                        <Button 
+                        style={{borderRadius: "4px 0px 0px 4px"}}
+                        onClick={_ => handlePriceTier(up.new_property_id, "E")}
+                          className="button-group-left-button" 
+                          variant={propertyTiers.economy_properties.includes(up.new_property_id) ? "contained" : "outlined"}>
+                          Economy
+                        </Button>
+                        <Button 
+                        style={{borderRadius: "0px 0px 0px 0px"}}
+                        onClick={_ => handlePriceTier(up.new_property_id, "S")}
+                          className="button-group-center-button" 
+                          variant={propertyTiers.standard_properties.includes(up.new_property_id) ? "contained" : "outlined"}>
+                          Standard
+                        </Button>
+                        <Button 
+                        style={{borderRadius: "0 4px 4px 0"}}
+                          onClick={_ => handlePriceTier(up.new_property_id, "D")}
+                          className="button-group-right-button" 
+                          variant={propertyTiers.deluxe_properties.includes(up.new_property_id) ? "contained" : "outlined"}>
+                          Deluxe
+                        </Button>
+                      </div>
                     </TableCell>
                     
                 </TableRow>
@@ -290,11 +290,11 @@ const CheckoutForm = ({buildingCount}) => {
                       <TableCell align='right'>${ (totalMeters * PER_METER_ONBOARDING_FEE).toFixed(2) }</TableCell>
                   </TableRow>}
                   <Divider />
-                  {!!totalMeters && <TableRow className="checkout-row">
+                  {totalPrice > 0 && <TableRow className="checkout-row">
                       <TableCell><strong>Total</strong></TableCell>
                       <TableCell align='right'></TableCell>
                       <TableCell align='right'></TableCell>
-                      <TableCell align='right'>${ totalPrice.toFixed(2) }</TableCell>
+                      <TableCell align='right'>${ totalPrice.toFixed(2) }/month<br/>Beginning {getDateInOneMonth()} </TableCell>
                   </TableRow>}
         
               </TableBody>
