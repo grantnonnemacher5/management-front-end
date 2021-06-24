@@ -40,6 +40,7 @@ const CheckoutForm = ({buildingCount}) => {
   const [propertyCount, setPropertyCount] = useState(0)
   const [totalAdditionalMeters, setTotalAdditionalMeters] = useState(0)
   const [totalMeters, setTotalMeters] = useState(0);
+  const [existingBillablePropertyCount, setExistingBillablePropertyCount] = useState(0);
   const [allSelectedPropertyIds, setAllSelectedPropertyIds] = useState([])
   const [formData, setFormData] = useState({
     phone: "",
@@ -58,13 +59,13 @@ const CheckoutForm = ({buildingCount}) => {
   useEffect(_ => {
     setUnpaidProps(properties.filter(p => p.service_tier_id === 1 /* && p.workflow_state !== "rejected" */ ))
     setTotalAdditionalMeters(properties.reduce((t, i) => i.additionalMeters + t, 0) || 0)
-
+    console.log("existing", propertyCount)
   },[properties])
 
 
   useEffect(_ => {
     const {standard_properties, economy_properties, deluxe_properties} = propertyTiers
-    setPropertyCount((standard_properties.length + deluxe_properties.length))
+    setPropertyCount((economy_properties.length + standard_properties.length + deluxe_properties.length + existingBillablePropertyCount))
 
 
     setProperties(properties.map(p => {
@@ -100,6 +101,9 @@ const CheckoutForm = ({buildingCount}) => {
     .then(r => {
         console.log(r.data)    
         setProperties(r.data)
+        if (r.data && r.data[0] && r.data[0].billable_property_count) {
+          setExistingBillablePropertyCount(r.data[0].billable_property_count)
+        }
     })
     .catch(err => console.log(err))
 }, [])
