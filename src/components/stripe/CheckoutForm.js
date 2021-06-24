@@ -64,8 +64,9 @@ const CheckoutForm = ({buildingCount}) => {
 
 
   useEffect(_ => {
-    const {standard_properties, economy_properties, deluxe_properties} = propertyTiers
-    setPropertyCount((economy_properties.length + standard_properties.length + deluxe_properties.length + existingBillablePropertyCount))
+    const { standard_properties, economy_properties, deluxe_properties}  = propertyTiers
+    const count = Object.keys(propertyTiers).map(key => propertyTiers[key].length ).reduce( (a,v) => a+v , 0 )
+    setPropertyCount( count + existingBillablePropertyCount )
 
 
     setProperties(properties.map(p => {
@@ -253,45 +254,45 @@ const CheckoutForm = ({buildingCount}) => {
         {!!allSelectedPropertyIds.length && 
         <>
           <Typography>Onboard {allSelectedPropertyIds.length} propert{allSelectedPropertyIds.length === 1 ? "y" : "ies"}:</Typography><br/>
-          <Table>
+          <Table style={{maxWidth: 600, margin: "0 auto", border: '1px solid black', borderCollapse: 'separate'}}>
           <TableHead>
               <TableRow>
                   <TableCell>Product</TableCell>
-                  <TableCell>Quantity</TableCell>
-                  <TableCell style={{width: 32}} align='right' >Price</TableCell>
-                  <TableCell align='right'>Charge</TableCell>
+                  <TableCell style={{width: 80}} align='right' >Price</TableCell>
+                  <TableCell style={{width: 80 }} align='right'>Quantity</TableCell>
+                  <TableCell style={{width: 120}} align='right'>Charge</TableCell>
               </TableRow>
               </TableHead>
               <TableBody style={{borderCollapse: "separate"}}>
           
                   {!!propertyTiers.economy_properties.length && <TableRow className="checkout-row">
                       <TableCell>Economy Property</TableCell>
-                      <TableCell align='right'>{propertyTiers.economy_properties.length}</TableCell>
                       <TableCell align='right'>${ECONOMY_MONTHLY_PRICE.toFixed(2)}</TableCell>
+                      <TableCell align='right'>{propertyTiers.economy_properties.length}</TableCell>
                       <TableCell align='right'>${(propertyTiers.economy_properties.length * ECONOMY_MONTHLY_PRICE).toFixed(2) }</TableCell>
                   </TableRow>}
                   {!!propertyTiers.standard_properties.length && <TableRow className="checkout-row">
                       <TableCell>Standard Property</TableCell>
-                      <TableCell align='right'>{propertyTiers.standard_properties.length}</TableCell>
                       <TableCell align='right'>${STANDARD_MONTHLY_PRICE.toFixed(2)}</TableCell>
+                      <TableCell align='right'>{propertyTiers.standard_properties.length}</TableCell>
                       <TableCell align='right'>${(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) }</TableCell>
                   </TableRow>}
                   {!!propertyTiers.deluxe_properties.length && <TableRow className="checkout-row">
                       <TableCell>Deluxe Properties</TableCell>
-                      <TableCell align='right'>{propertyTiers.deluxe_properties.length}</TableCell>
                       <TableCell align='right'>${DELUXE_MONTHLY_PRICE.toFixed(2)}</TableCell>
+                      <TableCell align='right'>{propertyTiers.deluxe_properties.length}</TableCell>
                       <TableCell align='right'>${(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2) }</TableCell>
                   </TableRow>}
                   {!!totalAdditionalMeters && <TableRow className="checkout-row">
                       <TableCell>Additional Meter Tracking</TableCell>
-                      <TableCell align='right'>{totalAdditionalMeters}</TableCell>
                       <TableCell align='right'>${ADDITIONAL_METER_PRICE.toFixed(2)}</TableCell>
+                      <TableCell align='right'>{totalAdditionalMeters}</TableCell>
                       <TableCell align='right'>${ (totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) }</TableCell>
                   </TableRow>}
                   {!!totalMeters && <TableRow className="checkout-row">
                       <TableCell>Bill history import (first 12 months only)</TableCell>
-                      <TableCell align='right'>{totalMeters}</TableCell>
                       <TableCell align='right'>${PER_METER_ONBOARDING_FEE.toFixed(2)}</TableCell>
+                      <TableCell align='right'>{totalMeters}</TableCell>
                       <TableCell align='right'>${ (totalMeters * PER_METER_ONBOARDING_FEE).toFixed(2) }</TableCell>
                   </TableRow>}
                   <Divider />
