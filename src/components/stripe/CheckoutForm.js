@@ -36,6 +36,7 @@ const CheckoutForm = ({buildingCount}) => {
   const [visibleForm, setVisibleForm] = useState(false)
   const [error, setError] = useState("")
   const [totalPrice, setTotalPrice] = useState(0)
+  const [priceAfter12Months, setPriceAfter12Months] = useState(0)
   const [success, setSuccess] = useState(false)
   const [propertyCount, setPropertyCount] = useState(0)
   const [totalAdditionalMeters, setTotalAdditionalMeters] = useState(0)
@@ -83,16 +84,16 @@ const CheckoutForm = ({buildingCount}) => {
     }))
     setTotalMeters(countMeters(economy_properties) + countMeters(standard_properties) + countMeters(deluxe_properties))
 
-    setTotalPrice(+(+(standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) 
-                  + +(deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)
-                  + +(economy_properties.length * ECONOMY_MONTHLY_PRICE).toFixed(2)
-                  + +(totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) 
-                  + +((countMeters(economy_properties) + countMeters(standard_properties) + countMeters(deluxe_properties)) * PER_METER_ONBOARDING_FEE).toFixed(2)).toFixed(2))
+    const priceWithoutOnboardingFee = +(+(standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) 
+    + +(deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)
+    + +(economy_properties.length * ECONOMY_MONTHLY_PRICE).toFixed(2)
+    + +(totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) )
+    setPriceAfter12Months(priceWithoutOnboardingFee)
+    setTotalPrice(priceWithoutOnboardingFee + +((countMeters(economy_properties) + countMeters(standard_properties) + countMeters(deluxe_properties)) * PER_METER_ONBOARDING_FEE).toFixed(2))
     setAllSelectedPropertyIds([...standard_properties, ...economy_properties, ...deluxe_properties])
     console.log(totalMeters)
   }, [propertyTiers])
 
- 
 
 
   useEffect(_ => {
@@ -300,7 +301,12 @@ const CheckoutForm = ({buildingCount}) => {
                       <TableCell><strong>Total</strong></TableCell>
                       <TableCell align='right'></TableCell>
                       <TableCell align='right'></TableCell>
-                      <TableCell align='right'>${ totalPrice.toFixed(2) }/month<br/>Beginning {getDateInOneMonth()} </TableCell>
+                      <TableCell align='right'>
+                        ${ totalPrice.toFixed(2) }/month<br/>
+                        Beginning {getDateInOneMonth()},<br/>
+                        (${priceAfter12Months.toFixed(2)}/month after 12 months)
+                      
+                      </TableCell>
                   </TableRow>}
         
               </TableBody>
