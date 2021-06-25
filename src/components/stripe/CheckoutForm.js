@@ -60,7 +60,6 @@ const CheckoutForm = ({buildingCount}) => {
   useEffect(_ => {
     setUnpaidProps(properties.filter(p => p.service_tier_id === 1 /* && p.workflow_state !== "rejected" */ ))
     setTotalAdditionalMeters(properties.reduce((t, i) => i.additionalMeters + t, 0) || 0)
-    console.log("existing", propertyCount)
   },[properties])
 
 
@@ -91,7 +90,6 @@ const CheckoutForm = ({buildingCount}) => {
     setPriceAfter12Months(priceWithoutOnboardingFee)
     setTotalPrice(priceWithoutOnboardingFee + +((countMeters(economy_properties) + countMeters(standard_properties) + countMeters(deluxe_properties)) * PER_METER_ONBOARDING_FEE).toFixed(2))
     setAllSelectedPropertyIds([...standard_properties, ...economy_properties, ...deluxe_properties])
-    console.log(totalMeters)
   }, [propertyTiers])
 
 
@@ -101,7 +99,6 @@ const CheckoutForm = ({buildingCount}) => {
     setTimeout(_ => setVisibleForm(true), 1100)
     axiosWithAuth().get(`/properties/onboarding`)
     .then(r => {
-        console.log(r.data)    
         setProperties(r.data)
         if (r.data && r.data[0] && r.data[0].billable_property_count) {
           setExistingBillablePropertyCount(r.data[0].billable_property_count)
@@ -137,7 +134,6 @@ const CheckoutForm = ({buildingCount}) => {
         economy_properties: economy_properties.filter(p => p !== id)
       })
     }
-    console.log(propertyTiers)
   }
 
   const handleChange = e => setFormData({...formData, [e.target.name]: e.target.value});
@@ -165,7 +161,6 @@ const CheckoutForm = ({buildingCount}) => {
       setError(error.message)
       setSubmitting(false)
     } else {
-      console.log("[PaymentMethod]", paymentMethod);
       try {
         const {id} = paymentMethod
         const response = await axiosWithAuth().post("/payments/pay", {
@@ -179,7 +174,6 @@ const CheckoutForm = ({buildingCount}) => {
         if(response.data.success) {
             setError("")
             console.log("Successful payment")
-            // history.push("/properties")
             setSuccess(true)
             setTimeout(redirectToRails, 500)
         }
