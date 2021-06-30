@@ -12,6 +12,7 @@ import {redirectToRails} from "../helpers/rails-helpers";
 import {formatPhoneNumber} from "../../helpers/formatters";
 import {getDateInOneMonth} from "../helpers/date-helpers";
 
+
 import {
   DELUXE_MONTHLY_PRICE,
   STANDARD_MONTHLY_PRICE,
@@ -35,6 +36,7 @@ const CheckoutForm = ({buildingCount}) => {
   const [submitting, setSubmitting] = useState(false)
   const [visibleForm, setVisibleForm] = useState(false)
   const [error, setError] = useState("")
+  const [totalPriceBeforeDiscount, setTotalPriceBeforeDiscount] = useState(0)
   const [totalPrice, setTotalPrice] = useState(0)
   const [priceAfter12Months, setPriceAfter12Months] = useState(0)
   const [success, setSuccess] = useState(false)
@@ -43,6 +45,7 @@ const CheckoutForm = ({buildingCount}) => {
   const [totalMeters, setTotalMeters] = useState(0);
   const [existingBillablePropertyCount, setExistingBillablePropertyCount] = useState(0);
   const [allSelectedPropertyIds, setAllSelectedPropertyIds] = useState([])
+  const [activeDiscount, setActiveDiscount] = useState(1);
   const [formData, setFormData] = useState({
     phone: "",
     name: "",
@@ -57,10 +60,29 @@ const CheckoutForm = ({buildingCount}) => {
     return arr.reduce((acc, prop) => acc + properties.find(p => p.new_property_id === prop).meter_count , 0)
   }
 
+  const getDiscountMultiplicandFromPropertyCount = c => {
+    return +c < 10 
+              ? 1
+              : c < 50 
+                ? .95
+                : c < 100
+                  ? .9
+                  : .85
+  }
+
   useEffect(_ => {
     setUnpaidProps(properties.filter(p => p.service_tier_id === 1 /* && p.workflow_state !== "rejected" */ ))
     setTotalAdditionalMeters(properties.reduce((t, i) => i.additionalMeters + t, 0) || 0)
   },[properties])
+
+  useEffect(_ => {
+    setActiveDiscount(getDiscountMultiplicandFromPropertyCount(propertyCount))
+  }, [propertyCount])
+
+  useEffect(_ => {
+    setTotalPrice( +(totalPriceBeforeDiscount * activeDiscount).toFixed(2) )
+
+  }, [totalPriceBeforeDiscount, activeDiscount])
 
 
   useEffect(_ => {
@@ -88,7 +110,7 @@ const CheckoutForm = ({buildingCount}) => {
     + +(economy_properties.length * ECONOMY_MONTHLY_PRICE).toFixed(2)
     + +(totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) )
     setPriceAfter12Months(priceWithoutOnboardingFee)
-    setTotalPrice(priceWithoutOnboardingFee + +((countMeters(economy_properties) + countMeters(standard_properties) + countMeters(deluxe_properties)) * PER_METER_ONBOARDING_FEE).toFixed(2))
+    setTotalPriceBeforeDiscount(priceWithoutOnboardingFee + +((countMeters(economy_properties) + countMeters(standard_properties) + countMeters(deluxe_properties)) * PER_METER_ONBOARDING_FEE).toFixed(2))
     setAllSelectedPropertyIds([...standard_properties, ...economy_properties, ...deluxe_properties])
   }, [propertyTiers])
 
@@ -291,17 +313,41 @@ const CheckoutForm = ({buildingCount}) => {
                       <TableCell align='right'>${ (totalMeters * PER_METER_ONBOARDING_FEE).toFixed(2) }</TableCell>
                   </TableRow>}
                   <Divider />
-                  {totalPrice > 0 && <TableRow className="checkout-row">
-                      <TableCell><strong>Total</strong></TableCell>
+                  {activeDiscount !== 1 
+                    && 
+                    <>
+                    <TableRow className="checkout-row">
+                      <TableCell>Subtotal</TableCell>
                       <TableCell align='right'></TableCell>
                       <TableCell align='right'></TableCell>
-                      <TableCell align='right'>
-                        ${ totalPrice.toFixed(2) }/month<br/>
-                        Beginning {getDateInOneMonth()},<br/>
-                        (${priceAfter12Months.toFixed(2)}/month after 12 months)
-                      
-                      </TableCell>
-                  </TableRow>}
+                      <TableCell align='right'>${ totalPriceBeforeDiscount.toFixed(2) }</TableCell>
+                    </TableRow>
+                    <TableRow style={{background: '#a8d6a8'}} className="checkout-row">
+                      <TableCell>Discount</TableCell>
+                      <TableCell align='right'></TableCell>
+                      <TableCell align='right'>{ Math.round( (1 - activeDiscount) * 100 ) }% off</TableCell>
+                      <TableCell align='right'>-${ (totalPriceBeforeDiscount - (totalPriceBeforeDiscount * activeDiscount) ).toFixed(2) }</TableCell>
+                    </TableRow>
+                  </>
+                  }
+                  {totalPriceBeforeDiscount > 0 && 
+                  <>
+                    <TableRow className="checkout-row">
+                        <TableCell><strong>Total</strong></TableCell>
+                        <TableCell align='right'></TableCell>
+                        <TableCell align='right'></TableCell>
+                        <TableCell align='right'>
+                          ${ totalPrice.toFixed(2) }/month<br/>
+                          
+                        </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell align='right' colspan={4}>First charge on {getDateInOneMonth()}<br/>
+                          {priceAfter12Months != totalPriceBeforeDiscount && `$${(priceAfter12Months * activeDiscount).toFixed(2)}/month after 12 months` } 
+                        </TableCell>
+                    </TableRow>
+                  </>  
+                  }
         
               </TableBody>
 
