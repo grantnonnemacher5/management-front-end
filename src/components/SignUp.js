@@ -1,10 +1,11 @@
 import React, {useState} from 'react';
-import {Avatar, Alert, Button, CssBaseline, TextField, Link, Grid, Typography, Container } from '@material-ui/core'
+import {Fab, Modal, Avatar, Alert, Button, CssBaseline, TextField, Link, Grid, Typography, Container } from '@material-ui/core'
 import {Link as RouterLink } from "react-router-dom";
 import { makeStyles } from '@material-ui/core/styles';
 import axios from "axios";
 import UserContext from "../contexts/UserContext";
 import {passwordValidationRegex, emailValidationRegex} from "../helpers/formatters";
+import AttachUsers from './AttachUsers';
 
 const baseUrl = process.env.REACT_APP_EP_API_URL;
 
@@ -32,6 +33,7 @@ const useStyles = makeStyles((theme) => ({
 export default function SignUp({history}) {
   const classes = useStyles();
   const [errors, setErrors] = useState([])
+  const [attachedUsers, setAttachedUsers] = useState([])
   const [creds, setCreds] = useState({
     full_name: "",
     email: "",
@@ -46,7 +48,6 @@ export default function SignUp({history}) {
 
   const handleSubmit = e => {
     e.preventDefault()
-    console.log(creds)
     const errorBuilder = []
     // SIGN UP form validations
     setErrors([])
@@ -67,13 +68,17 @@ export default function SignUp({history}) {
     }
 
 
-    axios.post(`${baseUrl}/auth/signup`, creds)
+    axios.post(`${baseUrl}/auth/signup`, {...creds, attached_users: attachedUsers} )
       .then(r => {
         localStorage.setItem("jwt", r.data.token)
         setUser({...user, loggedIn: true})
-        history.push("/properties")
+        history.push("/confirm")
       })
-      .catch(err => console.log(err))
+      .catch(err => {
+        if (err.response && err.response.status === 400) {
+          setErrors(["That email is already registered."])
+        }
+      })
   }
   
 
@@ -159,6 +164,12 @@ export default function SignUp({history}) {
               }
             }}
           />
+
+          <AttachUsers
+            attachedUsers={attachedUsers}
+            setAttachedUsers={setAttachedUsers}
+          />
+          
           {!!errors.length && errors.map(e => <Alert variant='outlined' className="form-validation-error" severity="error">{e}</Alert>)}
           <Button
             type="submit"
@@ -167,7 +178,7 @@ export default function SignUp({history}) {
             color="primary"
             className={classes.submit}
           >
-            Create Account
+            Create Account{!!attachedUsers.length && "s"}
           </Button>
           <Grid container>
             <Grid item xs>
@@ -176,11 +187,14 @@ export default function SignUp({history}) {
               </Link>
             </Grid>
             <Grid item>
-              <RouterLink to="/login">
+              {/* <RouterLink to="/login">
                 <Link variant="body2">
                   {"Already have an account? Log in"}
                 </Link>
-              </RouterLink> 
+              </RouterLink>  */}
+              <RouterLink className="login-link" to={`/login`} >
+                {"Already have an account? Log in"}
+              </RouterLink>
             </Grid>
           </Grid>
         </form>

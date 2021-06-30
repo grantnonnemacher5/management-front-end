@@ -1,15 +1,20 @@
+// TODO: redirect logins to the live.energyprint.com onboarding tracker
+
 import React, {useState, useContext, useEffect} from 'react';
 import {useHistory, useLocation} from "react-router-dom";
 import {Avatar, Button, Alert, CssBaseline, TextField, FormControlLabel, Checkbox, Link, Grid, Typography, Container} from "@material-ui/core"
 import LockOutlinedIcon from '@material-ui/icons/LockOutlined';
 import {Link as RouterLink } from "react-router-dom";
 import { makeStyles } from '@material-ui/core/styles';
+import {redirectToRails} from "./helpers/rails-helpers";
 import axios from "axios";
 import UserContext from "../contexts/UserContext";
 import LoggedIn from "./LoggedIn";
 import "./AuthForm.scss"
 
 const baseUrl = process.env.REACT_APP_EP_API_URL;
+// TODO: move these to another file - LOCALIZATION MATTERS
+const VALIDATION_ERROR = "Please provide an email and password.";
 
 const useStyles = makeStyles((theme) => ({
   paper: {
@@ -54,24 +59,26 @@ export default function SignIn() {
     // LOGIN FORM VALIDATIONS
 
     if (!creds.email || !creds.password) {
-      setErrors(["Please provide an email and password."])
+      setErrors([VALIDATION_ERROR])
       return
-    } else {
-      setErrors([])
     }
-
-    console.log(creds)
+    
     axios.post(`${baseUrl}/auth/login`, creds)
-      .then(r => {
+    .then(r => {
+        setErrors([])
         console.log(r)
         localStorage.setItem("jwt", r.data.token)
         setUser({...user, loggedIn: true})
-        history.push("/properties")
+        // will this need a confirmatoin message?
+        redirectToRails();
+        // history.push("/properties")
       })
       .catch(err => {
         console.log(err)
-        if (err && err.status === 401) {
+        if (err && err.response.status === 401) {
           setErrors(["Invalid credentials."])
+        } else if (err && err.response.status === 400) {
+          setErrors(["That account is not registered."])
         }
       })
   }
@@ -94,9 +101,10 @@ export default function SignIn() {
           <LockOutlinedIcon />
         </Avatar>
         <Typography component="h1" variant="h5">
-          Sign in
+          Log in
         </Typography>
         <form onSubmit={handleSubmit} className={classes.form} noValidate>
+
           <TextField
             variant="outlined"
             margin="normal"

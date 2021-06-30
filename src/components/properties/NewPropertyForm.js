@@ -8,8 +8,14 @@ import axiosWithAuth from "../../utils/axiosWithAuth";
 
 export default function NewPropertyForm({history}) {
     const [energystarEnabled, setEnergystarEnabled] = useState(false)
-    const [EPFormData, setEPFormData] = useState({utility_companies: [], utility_accounts: [], primary_construction_types: [], cooling_energy_types: [], heating_energy_types: [], primary_use_types: []})
+    const [EPFormData, setEPFormData] = useState({  utility_companies: [], 
+                                                    utility_accounts: [], 
+                                                    primary_construction_types: [{id: 1, display_name: "Brick & Mortar"}], 
+                                                    cooling_energy_types: [{id: 1, display_name: "Electric"}], 
+                                                    heating_energy_types: [{id: 2, display_name: "Gas"}], 
+                                                    primary_use_types: [{id: 133, display_name: "K-12 School"}]})
     const [uploadedFiles, setUploadedFiles] = useState([])
+    const [loading, setLoading] = useState(true)
     const [esCreds, setEsCreds] = useState({
         energystar_username: "",
         energystar_password: ""
@@ -83,7 +89,7 @@ export default function NewPropertyForm({history}) {
     const range = (s, e, length = e - s) => Array.from({length}, (_,i) => s + i)
 
     return(
-        <div className="add-property-form-container">
+        <div className={`add-property-form-container`}>
             <Typography variant='h5' style={{margin: 10}}>
             Add a Property
             </Typography>
