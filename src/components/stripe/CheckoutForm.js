@@ -214,7 +214,7 @@ const CheckoutForm = ({buildingCount}) => {
       !loading && !!unpaidProps.length
       ? <div className={`${!visibleForm ? "transparent" : ""} checkout-form-body`} >
         <Alert style={{margin: '0 auto', width: '90%', textAlign: 'left'}} severity='info'><strong>Almost done!</strong> After this step, we'll begin entering your historical bill data.</Alert><br/>
-        <Typography style={{fontWeight: 600}} variant='p'>Select Standard or Deluxe service: (<Link href="#link-to-new-pricing-without-economy">What's this?</Link>)</Typography><br/>
+        <Typography style={{fontWeight: 600}} variant='p'>Select Services: (<Link href="https://energyprint.com/wp-content/uploads/2021/06/ep-pricing.pdf">What's this?</Link>)</Typography><br/>
         <Table>
         <TableHead>
             <TableRow>
