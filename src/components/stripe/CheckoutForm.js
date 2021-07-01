@@ -430,6 +430,7 @@ const CheckoutForm = ({buildingCount}) => {
               value={formData.state}
               onChange={handleChange}
               autoComplete="state"
+              maxlength={2}
               />
 
         </div>
