@@ -337,8 +337,7 @@ const CheckoutForm = ({buildingCount}) => {
                         <TableCell align='right'></TableCell>
                         <TableCell align='right'></TableCell>
                         <TableCell align='right'>
-                          ${ totalPrice.toFixed(2) }/month<br/>
-                          
+                          ${ totalPrice.toFixed(2) }/month (first 12 months only)
                         </TableCell>
                     </TableRow>
                     <TableRow>
