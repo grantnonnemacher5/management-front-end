@@ -465,7 +465,8 @@ const CheckoutForm = ({buildingCount}) => {
         <Button 
         variant="contained" 
         type="submit" 
-        disabled={!isValidPhone(formData.phone) || 
+        disabled={submitting || 
+                  !isValidPhone(formData.phone) || 
                   !formData.name || 
                   !formData.street ||
                   !formData.city ||
@@ -476,6 +477,12 @@ const CheckoutForm = ({buildingCount}) => {
           Process Payment
         </Button>
         {!!success && <Alert className="form-validation-error" severity="success">Payment successfully processed. <Link onClick={redirectToRails} >Redirecting you...</Link></Alert>}
+        <Loader
+            style={{transition: '.2s', opacity: submitting ? 1 : 0, position: 'relative', display: 'inline', top: 16, left: 10}}
+            type="Grid"
+            color="orange"
+            height={40}
+            width={40} /> 
       </div>
       : !loading ? 
           <Typography variant='h5'>You have no onboarding properties that require payment.</Typography>
