@@ -72,7 +72,7 @@ const CheckoutForm = ({buildingCount}) => {
 
   useEffect(_ => {
     setUnpaidProps(properties.filter(p => p.service_tier_id === 1 /* && p.workflow_state !== "rejected" */ ))
-    setTotalAdditionalMeters(properties.reduce((t, i) => i.additionalMeters + t, 0) || 0)
+    
   },[properties])
 
   useEffect(_ => {
@@ -103,16 +103,21 @@ const CheckoutForm = ({buildingCount}) => {
             : 0
       }
     }))
-    setTotalMeters(countMeters(economy_properties) + countMeters(standard_properties) + countMeters(deluxe_properties))
+    setTotalAdditionalMeters(properties.reduce((t, i) => i.additionalMeters + t, 0) || 0)
+    setTotalMeters(countMeters(economy_properties) + countMeters(standard_properties) + countMeters(deluxe_properties)) 
 
+    setAllSelectedPropertyIds([...standard_properties, ...economy_properties, ...deluxe_properties])
+  }, [propertyTiers])
+
+  useEffect(_ => {
+    const { standard_properties, economy_properties, deluxe_properties}  = propertyTiers;
     const priceWithoutOnboardingFee = +(+(standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) 
     + +(deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)
     + +(economy_properties.length * ECONOMY_MONTHLY_PRICE).toFixed(2)
     + +(totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) )
     setPriceAfter12Months(priceWithoutOnboardingFee)
     setTotalPriceBeforeDiscount(priceWithoutOnboardingFee + +((countMeters(economy_properties) + countMeters(standard_properties) + countMeters(deluxe_properties)) * PER_METER_ONBOARDING_FEE).toFixed(2))
-    setAllSelectedPropertyIds([...standard_properties, ...economy_properties, ...deluxe_properties])
-  }, [propertyTiers])
+  }, [totalAdditionalMeters])
 
 
 
