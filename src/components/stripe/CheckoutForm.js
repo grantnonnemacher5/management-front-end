@@ -90,8 +90,7 @@ const CheckoutForm = ({buildingCount}) => {
     const count = Object.keys(propertyTiers).map(key => propertyTiers[key].length ).reduce( (a,v) => a+v , 0 )
     setPropertyCount( count + existingBillablePropertyCount )
 
-
-    setProperties(properties.map(p => {
+    const newProperties = properties.map(p => {
       return {
         ...p, 
         additionalMeters: deluxe_properties.includes(p.new_property_id) && p.meter_count > 6
@@ -102,13 +101,15 @@ const CheckoutForm = ({buildingCount}) => {
             ? p.meter_count - 2
             : 0
       }
-    }))
-    setTotalAdditionalMeters(properties.reduce((t, i) => i.additionalMeters + t, 0) || 0)
+    }) 
+    setProperties(newProperties)
+    const newAdditionalMeters = newProperties.reduce((t, i) => i.additionalMeters + t, 0) || 0;
+    setTotalAdditionalMeters(newAdditionalMeters)
     setTotalMeters(countMeters(economy_properties) + countMeters(standard_properties) + countMeters(deluxe_properties)) 
     const priceWithoutOnboardingFee = +(+(standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) 
     + +(deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)
     + +(economy_properties.length * ECONOMY_MONTHLY_PRICE).toFixed(2)
-    + +((properties.reduce((t, i) => i.additionalMeters + t, 0) || 0) * ADDITIONAL_METER_PRICE).toFixed(2) )
+    + +(newAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) )
     setPriceAfter12Months(priceWithoutOnboardingFee)
     setTotalPriceBeforeDiscount(priceWithoutOnboardingFee + +((countMeters(economy_properties) + countMeters(standard_properties) + countMeters(deluxe_properties)) * PER_METER_ONBOARDING_FEE).toFixed(2))
     setAllSelectedPropertyIds([...standard_properties, ...economy_properties, ...deluxe_properties])
