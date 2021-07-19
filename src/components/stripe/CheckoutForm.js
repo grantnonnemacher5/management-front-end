@@ -308,7 +308,7 @@ const CheckoutForm = ({buildingCount}) => {
                       <TableCell align='right'>${ (totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) }</TableCell>
                   </TableRow>}
                   {!!totalMeters && <TableRow className="checkout-row">
-                      <TableCell>Bill history import (first 12 months only)</TableCell>
+                      <TableCell>Bill history import <br/>(Per meter, first 12 months only)</TableCell>
                       <TableCell align='right'>${PER_METER_ONBOARDING_FEE.toFixed(2)}</TableCell>
                       <TableCell align='right'>{totalMeters}</TableCell>
                       <TableCell align='right'>${ (totalMeters * PER_METER_ONBOARDING_FEE).toFixed(2) }</TableCell>
