@@ -478,7 +478,7 @@ const CheckoutForm = ({buildingCount}) => {
         </Button>
         {!!success && <Alert className="form-validation-error" severity="success">Payment successfully processed. <Link onClick={redirectToRails} >Redirecting you...</Link></Alert>}
         <Loader
-            style={{transition: '.2s', opacity: submitting ? 1 : 0, position: 'relative', display: 'inline', top: 16, left: 10}}
+            style={{transition: '.2s', opacity: submitting && !success ? 1 : 0, position: 'relative', display: 'inline', top: 16, left: 10}}
             type="Grid"
             color="orange"
             height={40}
