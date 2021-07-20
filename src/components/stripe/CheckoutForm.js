@@ -334,8 +334,8 @@ const CheckoutForm = ({buildingCount}) => {
                   {totalPriceBeforeDiscount > 0 && 
                   <>
                     <TableRow className="checkout-row">
-                        <TableCell colspan={2}><strong>Total</strong></TableCell>
-                        <TableCell colspan={2} align='left'>
+                        <TableCell colspan={1}><strong>Total</strong></TableCell>
+                        <TableCell colspan={3} align='left'>
                           ${ totalPrice.toFixed(2) }/month (first 12 months only)
                           <br/>
                           {priceAfter12Months != totalPriceBeforeDiscount && `$${(priceAfter12Months * activeDiscount).toFixed(2)}/month` } starting on {getDateInOneMonth()}
