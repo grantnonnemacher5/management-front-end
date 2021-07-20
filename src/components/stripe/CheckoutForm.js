@@ -341,12 +341,6 @@ const CheckoutForm = ({buildingCount}) => {
                           {priceAfter12Months != totalPriceBeforeDiscount && `$${(priceAfter12Months * activeDiscount).toFixed(2)}/month` } starting on {getDateInOneMonth()}
                         </TableCell>
                     </TableRow>
-                    <TableRow>
-                      {/* Left align different charges */}
-                      <TableCell colspan={2}></TableCell>
-                      <TableCell align='left' colspan={2}>
-                      </TableCell>
-                    </TableRow>
                   </>  
                   }
         
