@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {Divider, TableRow, Table, TableBody, TableCell, TableContainer, TableHead, Fab, Modal, Grid, Button, Typography, Paper, TextField} from '@material-ui/core';
-import {makeStyles} from "@material-ui/styles";
+import {makeStyles} from "@material-ui/core/styles";
 import AddIcon from "@material-ui/icons/Add";
 import {DataGrid} from '@material-ui/data-grid';
 const INITIAL_USER = {

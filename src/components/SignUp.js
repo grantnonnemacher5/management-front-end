@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {Fab, Modal, Avatar, Alert, Button, CssBaseline, TextField, Link, Grid, Typography, Container } from '@material-ui/core'
 import {Link as RouterLink } from "react-router-dom";
-import { makeStyles } from '@material-ui/styles';
+import { makeStyles } from '@material-ui/core/styles';
 import axios from "axios";
 import UserContext from "../contexts/UserContext";
 import {passwordValidationRegex, emailValidationRegex} from "../helpers/formatters";
