@@ -185,14 +185,23 @@ const CheckoutForm = ({buildingCount}) => {
       setSubmitting(false)
     } else {
       try {
-        const {id} = paymentMethod
+        const {id} = paymentMethod;
+        const receiptData = {
+          additional_meter_count:  totalAdditionalMeters,
+          total_meter_count: totalMeters,
+          total_price_before_discount: totalPriceBeforeDiscount,
+          active_discount: activeDiscount,
+          total_price: totalPrice,
+          price_after_12_months: priceAfter12Months,
+        }
         const response = await axiosWithAuth().post("/payments/pay", {
             properties: propertyTiers,
             currency: "USD",
             payment_method_id: id,
             formData,
             additionalMeterCount: totalAdditionalMeters,
-            totalMeterCount: totalMeters
+            totalMeterCount: totalMeters,
+            receiptData
         })
         if(response.data.success) {
             setError("")
@@ -334,7 +343,7 @@ const CheckoutForm = ({buildingCount}) => {
                   {totalPriceBeforeDiscount > 0 && 
                   <>
                     <TableRow className="checkout-row">
-                        <TableCell colspan={1}><strong>Total</strong></TableCell>
+                        <TableCell colspan={1}><strong>Total:</strong></TableCell>
                         <TableCell colspan={3} align='left'>
                           ${ totalPrice.toFixed(2) }/month (first 12 months only)
                           <br/>
