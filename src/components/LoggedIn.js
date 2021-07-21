@@ -11,8 +11,8 @@ export default function LoggedIn() {
 
     return (
         <Container>
-            <Typography style={{marginTop: "30px"}} variant='h4'>You are logged in.</Typography>
-            <Button onClick={logOut} style={{marginTop: "30px"}} variant="contained">Log Out</Button>
+            <Typography style={{marginTop: "30px"}} variant='h4'>You are logged in. Redirecting you...</Typography>
+            {/* <Button onClick={logOut} style={{marginTop: "30px"}} variant="contained">Log Out</Button> */}
         </Container>
     )   
 }

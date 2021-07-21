@@ -72,7 +72,7 @@ const CheckoutForm = ({buildingCount}) => {
 
   useEffect(_ => {
     setUnpaidProps(properties.filter(p => p.service_tier_id === 1 /* && p.workflow_state !== "rejected" */ ))
-    setTotalAdditionalMeters(properties.reduce((t, i) => i.additionalMeters + t, 0) || 0)
+    
   },[properties])
 
   useEffect(_ => {
@@ -90,8 +90,7 @@ const CheckoutForm = ({buildingCount}) => {
     const count = Object.keys(propertyTiers).map(key => propertyTiers[key].length ).reduce( (a,v) => a+v , 0 )
     setPropertyCount( count + existingBillablePropertyCount )
 
-
-    setProperties(properties.map(p => {
+    const newProperties = properties.map(p => {
       return {
         ...p, 
         additionalMeters: deluxe_properties.includes(p.new_property_id) && p.meter_count > 6
@@ -102,13 +101,15 @@ const CheckoutForm = ({buildingCount}) => {
             ? p.meter_count - 2
             : 0
       }
-    }))
-    setTotalMeters(countMeters(economy_properties) + countMeters(standard_properties) + countMeters(deluxe_properties))
-
+    }) 
+    setProperties(newProperties)
+    const newAdditionalMeters = newProperties.reduce((t, i) => i.additionalMeters + t, 0) || 0;
+    setTotalAdditionalMeters(newAdditionalMeters)
+    setTotalMeters(countMeters(economy_properties) + countMeters(standard_properties) + countMeters(deluxe_properties)) 
     const priceWithoutOnboardingFee = +(+(standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) 
     + +(deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2)
     + +(economy_properties.length * ECONOMY_MONTHLY_PRICE).toFixed(2)
-    + +(totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) )
+    + +(newAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) )
     setPriceAfter12Months(priceWithoutOnboardingFee)
     setTotalPriceBeforeDiscount(priceWithoutOnboardingFee + +((countMeters(economy_properties) + countMeters(standard_properties) + countMeters(deluxe_properties)) * PER_METER_ONBOARDING_FEE).toFixed(2))
     setAllSelectedPropertyIds([...standard_properties, ...economy_properties, ...deluxe_properties])
@@ -184,14 +185,23 @@ const CheckoutForm = ({buildingCount}) => {
       setSubmitting(false)
     } else {
       try {
-        const {id} = paymentMethod
+        const {id} = paymentMethod;
+        const receiptData = {
+          additional_meter_count:  totalAdditionalMeters,
+          total_meter_count: totalMeters,
+          total_price_before_discount: totalPriceBeforeDiscount,
+          active_discount: activeDiscount,
+          total_price: totalPrice,
+          price_after_12_months: priceAfter12Months,
+        }
         const response = await axiosWithAuth().post("/payments/pay", {
             properties: propertyTiers,
             currency: "USD",
             payment_method_id: id,
             formData,
             additionalMeterCount: totalAdditionalMeters,
-            totalMeterCount: totalMeters
+            totalMeterCount: totalMeters,
+            receiptData
         })
         if(response.data.success) {
             setError("")
@@ -214,7 +224,7 @@ const CheckoutForm = ({buildingCount}) => {
       !loading && !!unpaidProps.length
       ? <div className={`${!visibleForm ? "transparent" : ""} checkout-form-body`} >
         <Alert style={{margin: '0 auto', width: '90%', textAlign: 'left'}} severity='info'><strong>Almost done!</strong> After this step, we'll begin entering your historical bill data.</Alert><br/>
-        <Typography style={{fontWeight: 600}} variant='p'>Select Services: (<Link href="https://energyprint.com/wp-content/uploads/2021/06/ep-pricing.pdf">What's this?</Link>)</Typography><br/>
+        <Typography style={{fontWeight: 600}} variant='p'>Select Services: (<Link target="_blank" rel="noopener noreferrer" href="https://energyprint.com/wp-content/uploads/2021/06/ep-pricing.pdf">What's this?</Link>)</Typography><br/>
         <Table>
         <TableHead>
             <TableRow>
@@ -307,7 +317,7 @@ const CheckoutForm = ({buildingCount}) => {
                       <TableCell align='right'>${ (totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) }</TableCell>
                   </TableRow>}
                   {!!totalMeters && <TableRow className="checkout-row">
-                      <TableCell>Bill history import (first 12 months only)</TableCell>
+                      <TableCell>Bill history import <br/>(Per meter, first 12 months only)</TableCell>
                       <TableCell align='right'>${PER_METER_ONBOARDING_FEE.toFixed(2)}</TableCell>
                       <TableCell align='right'>{totalMeters}</TableCell>
                       <TableCell align='right'>${ (totalMeters * PER_METER_ONBOARDING_FEE).toFixed(2) }</TableCell>
@@ -333,17 +343,11 @@ const CheckoutForm = ({buildingCount}) => {
                   {totalPriceBeforeDiscount > 0 && 
                   <>
                     <TableRow className="checkout-row">
-                        <TableCell><strong>Total</strong></TableCell>
-                        <TableCell align='right'></TableCell>
-                        <TableCell align='right'></TableCell>
-                        <TableCell align='right'>
-                          ${ totalPrice.toFixed(2) }/month<br/>
-                          
-                        </TableCell>
-                    </TableRow>
-                    <TableRow>
-                      <TableCell align='right' colspan={4}>First charge on {getDateInOneMonth()}<br/>
-                          {priceAfter12Months != totalPriceBeforeDiscount && `$${(priceAfter12Months * activeDiscount).toFixed(2)}/month after 12 months` } 
+                        <TableCell colspan={1}><strong>Total:</strong></TableCell>
+                        <TableCell colspan={3} align='left'>
+                          ${ totalPrice.toFixed(2) }/month (first 12 months only)
+                          <br/>
+                          {priceAfter12Months != totalPriceBeforeDiscount && `$${(priceAfter12Months * activeDiscount).toFixed(2)}/month` } starting on {getDateInOneMonth()}
                         </TableCell>
                     </TableRow>
                   </>  
@@ -433,6 +437,7 @@ const CheckoutForm = ({buildingCount}) => {
               value={formData.state}
               onChange={handleChange}
               autoComplete="state"
+              maxlength={2}
               />
 
         </div>
@@ -467,7 +472,8 @@ const CheckoutForm = ({buildingCount}) => {
         <Button 
         variant="contained" 
         type="submit" 
-        disabled={!isValidPhone(formData.phone) || 
+        disabled={submitting || 
+                  !isValidPhone(formData.phone) || 
                   !formData.name || 
                   !formData.street ||
                   !formData.city ||
@@ -478,6 +484,12 @@ const CheckoutForm = ({buildingCount}) => {
           Process Payment
         </Button>
         {!!success && <Alert className="form-validation-error" severity="success">Payment successfully processed. <Link onClick={redirectToRails} >Redirecting you...</Link></Alert>}
+        <Loader
+            style={{transition: '.2s', opacity: submitting && !success ? 1 : 0, position: 'relative', display: 'inline', top: 16, left: 10}}
+            type="Grid"
+            color="orange"
+            height={40}
+            width={40} /> 
       </div>
       : !loading ? 
           <Typography variant='h5'>You have no onboarding properties that require payment.</Typography>
