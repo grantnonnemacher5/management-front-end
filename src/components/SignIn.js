@@ -5,7 +5,7 @@ import {useHistory, useLocation} from "react-router-dom";
 import {Avatar, Button, Alert, CssBaseline, TextField, FormControlLabel, Checkbox, Link, Grid, Typography, Container} from "@material-ui/core"
 import LockOutlinedIcon from '@material-ui/icons/LockOutlined';
 import {Link as RouterLink } from "react-router-dom";
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from '@material-ui/styles';
 import {redirectToRails} from "./helpers/rails-helpers";
 import axios from "axios";
 import UserContext from "../contexts/UserContext";
