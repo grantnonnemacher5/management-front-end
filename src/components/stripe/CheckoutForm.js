@@ -294,9 +294,9 @@ const CheckoutForm = ({buildingCount}) => {
               <TableHead>
                 <TableRow>
                   <TableCell>Subscription</TableCell>
-                  <TableCell style={{width: 70}} align='right' >Price</TableCell>
-                  <TableCell style={{width: 80 }} align='right'>Quantity</TableCell>
-                  <TableCell style={{width: 120}} align='right'>Charge</TableCell>
+                  <TableCell style={{width: 75}} align='right' >Price</TableCell>
+                  <TableCell style={{width: 60}} align='right'>Quantity</TableCell>
+                  <TableCell style={{width: 75}} align='right'>Charge</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody style={{borderCollapse: "separate"}}>
