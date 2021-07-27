@@ -69,11 +69,12 @@ const CheckoutForm = ({buildingCount}) => {
                   ? .9
                   : .85
   }
-
+  
+  // default props to standard
   useEffect(_ => {
-    setUnpaidProps(properties.filter(p => p.service_tier_id === 1 /* && p.workflow_state !== "rejected" */ ))
-    
-  },[properties])
+    console.log(unpaidProps)
+    setPropertyTiers({...propertyTiers, standard_properties: unpaidProps.map(p => p.new_property_id)})
+  }, [unpaidProps])
 
   useEffect(_ => {
     setActiveDiscount(getDiscountMultiplicandFromPropertyCount(propertyCount))
@@ -123,6 +124,7 @@ const CheckoutForm = ({buildingCount}) => {
     axiosWithAuth().get(`/properties/onboarding`)
     .then(r => {
         setProperties(r.data)
+        setUnpaidProps(r.data.filter(p => p.service_tier_id === 1 /* && p.workflow_state !== "rejected" */ ))
         if (r.data && r.data[0] && r.data[0].billable_property_count) {
           setExistingBillablePropertyCount(r.data[0].billable_property_count)
         }
