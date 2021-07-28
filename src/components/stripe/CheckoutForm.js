@@ -316,13 +316,13 @@ const CheckoutForm = ({buildingCount}) => {
                       <TableCell align='right'>${(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) }</TableCell>
                   </TableRow>}
                   {!!propertyTiers.deluxe_properties.length && <TableRow className="checkout-row">
-                      <TableCell>Deluxe Properties</TableCell>
+                      <TableCell>Deluxe Property</TableCell>
                       <TableCell align='right'>${DELUXE_MONTHLY_PRICE.toFixed(2)}</TableCell>
                       <TableCell align='right'>{propertyTiers.deluxe_properties.length}</TableCell>
                       <TableCell align='right'>${(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2) }</TableCell>
                   </TableRow>}
                   {!!totalAdditionalMeters && <TableRow className="checkout-row">
-                      <TableCell>Additional Meters</TableCell>
+                      <TableCell>Additional Meter</TableCell>
                       <TableCell align='right'>${ADDITIONAL_METER_PRICE.toFixed(2)}</TableCell>
                       <TableCell align='right'>{totalAdditionalMeters}</TableCell>
                       <TableCell align='right'>${ (totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) }</TableCell>
