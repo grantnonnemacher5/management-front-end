@@ -48,6 +48,7 @@ const CheckoutForm = ({buildingCount}) => {
   const [existingBillablePropertyCount, setExistingBillablePropertyCount] = useState(0);
   const [allSelectedPropertyIds, setAllSelectedPropertyIds] = useState([])
   const [activeDiscount, setActiveDiscount] = useState(1);
+  const [newPaidPropCount, setNewPaidPropCount] = useState(0)
   const [openCart, setOpenCart] = useState(false)
   const [isGreen, setIsGreen] = useState("")
   const [formData, setFormData] = useState({
@@ -92,6 +93,8 @@ const CheckoutForm = ({buildingCount}) => {
 
   useEffect(_ => {
     const { standard_properties, economy_properties, deluxe_properties}  = propertyTiers
+    var paidProps = standard_properties.length + economy_properties.length + deluxe_properties.length;
+    setNewPaidPropCount(paidProps)
     const count = Object.keys(propertyTiers).map(key => propertyTiers[key].length ).reduce( (a,v) => a+v , 0 )
     setPropertyCount( count + existingBillablePropertyCount )
 
@@ -137,8 +140,6 @@ const CheckoutForm = ({buildingCount}) => {
     })
     .catch(err => console.log(err))
 }, [])
-
-
 
   const handlePriceTier = (id, tier) => {
     const {deluxe_properties, standard_properties, economy_properties} = propertyTiers;
@@ -215,7 +216,8 @@ const CheckoutForm = ({buildingCount}) => {
             setError("")
             console.log("Successful payment")
             setSuccess(true)
-            setTimeout(redirectToRails, 500)
+              
+            setTimeout(redirectToRails(`&paid=${newPaidPropCount}`), 500)
         }
 
         } catch (error) {
@@ -496,7 +498,7 @@ const CheckoutForm = ({buildingCount}) => {
         }>
           Process Payment
         </Button>
-        {!!success && <Alert className="form-validation-error" severity="success">Payment successfully processed. <Link onClick={redirectToRails} >Redirecting you...</Link></Alert>}
+        {!!success && <Alert className="form-validation-error" severity="success">Payment successfully processed. <Link onClick={_ => redirectToRails(`&paid=${newPaidPropCount}`)} >Redirecting you...</Link></Alert>}
         <Loader
             style={{transition: '.2s', opacity: submitting && !success ? 1 : 0, position: 'relative', display: 'inline', top: 16, left: 10}}
             type="Grid"
