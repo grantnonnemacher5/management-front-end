@@ -15,7 +15,7 @@ export default function ConfirmEmail() {
                 Please confirm your email to begin onboarding properties. Check your email for instructions. 
             </Typography>
             <Typography variant='h7' style={{marginTop: 30, marginBottom: 10}}>
-                After confirming, <Link href={`${process.env.REACT_APP_EP_BASE_URL}`}>login here.</Link>
+                After confirming, <Link href={`${process.env.REACT_APP_EP_ENV_URL.split("/api/get_rails_session").join("")}`}>login here.</Link>
             </Typography>
             
         </div>
