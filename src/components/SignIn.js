@@ -75,10 +75,12 @@ export default function SignIn() {
       })
       .catch(err => {
         console.log(err)
-        if (err && err.response.status === 401) {
+        if (err && err.response && err.response.status === 401) {
           setErrors(["Invalid credentials."])
-        } else if (err && err.response.status === 400) {
+        } else if (err && err.response && err.response.status === 400) {
           setErrors(["That account is not registered."])
+        } else {
+          setErrors(["Something went wrong. Try again in a minute."])
         }
       })
   }

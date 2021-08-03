@@ -10,7 +10,8 @@ import cardlogos from "../../images/branding/credit_card_logos_10.gif"
 import {useHistory} from 'react-router-dom';
 import {redirectToRails} from "../helpers/rails-helpers";
 import {formatPhoneNumber} from "../../helpers/formatters";
-import {getDateInOneMonth} from "../helpers/date-helpers";
+import {getDateInOneMonth, getDateInTwelveMonths} from "../helpers/date-helpers";
+import Collapse from '@material-ui/core/Collapse';
 
 
 import {
@@ -23,15 +24,16 @@ import {
 
 // https://stripe.com/docs/ach ach has stricter reqs
 const CheckoutForm = ({buildingCount}) => {
-  const stripe = useStripe();
-  const elements = useElements();
-  const {properties, setProperties} = useContext(UserContext);
-  const [propertyTiers, setPropertyTiers] = useState({
+  const INITIAL_PROPERTY_TIERS = {
     economy_properties: [],
     standard_properties: [],
     deluxe_properties: []
-  })
-  const [unpaidProps, setUnpaidProps] = useState(0)
+  };
+  const stripe = useStripe();
+  const elements = useElements();
+  const {properties, setProperties} = useContext(UserContext);
+  const [propertyTiers, setPropertyTiers] = useState(INITIAL_PROPERTY_TIERS)
+  const [unpaidProps, setUnpaidProps] = useState([])
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [visibleForm, setVisibleForm] = useState(false)
@@ -46,6 +48,9 @@ const CheckoutForm = ({buildingCount}) => {
   const [existingBillablePropertyCount, setExistingBillablePropertyCount] = useState(0);
   const [allSelectedPropertyIds, setAllSelectedPropertyIds] = useState([])
   const [activeDiscount, setActiveDiscount] = useState(1);
+  const [newPaidPropCount, setNewPaidPropCount] = useState(0)
+  const [openCart, setOpenCart] = useState(false)
+  const [isGreen, setIsGreen] = useState("")
   const [formData, setFormData] = useState({
     phone: "",
     name: "",
@@ -69,11 +74,12 @@ const CheckoutForm = ({buildingCount}) => {
                   ? .9
                   : .85
   }
-
+  
+  // default props to standard
   useEffect(_ => {
-    setUnpaidProps(properties.filter(p => p.service_tier_id === 1 /* && p.workflow_state !== "rejected" */ ))
-    
-  },[properties])
+    console.log(unpaidProps)
+    setPropertyTiers({...INITIAL_PROPERTY_TIERS, standard_properties: unpaidProps.map(p => p.new_property_id)})
+  }, [unpaidProps])
 
   useEffect(_ => {
     setActiveDiscount(getDiscountMultiplicandFromPropertyCount(propertyCount))
@@ -87,6 +93,8 @@ const CheckoutForm = ({buildingCount}) => {
 
   useEffect(_ => {
     const { standard_properties, economy_properties, deluxe_properties}  = propertyTiers
+    var paidProps = standard_properties.length + economy_properties.length + deluxe_properties.length;
+    setNewPaidPropCount(paidProps)
     const count = Object.keys(propertyTiers).map(key => propertyTiers[key].length ).reduce( (a,v) => a+v , 0 )
     setPropertyCount( count + existingBillablePropertyCount )
 
@@ -120,17 +128,18 @@ const CheckoutForm = ({buildingCount}) => {
   useEffect(_ => {
     setTimeout(_ => setLoading(false), 1000)
     setTimeout(_ => setVisibleForm(true), 1100)
+    setTimeout(_ => setOpenCart(true), 1400)
+    setTimeout(_ => setIsGreen("green-row"), 1500)
     axiosWithAuth().get(`/properties/onboarding`)
     .then(r => {
         setProperties(r.data)
+        setUnpaidProps(r.data.filter(p => p.service_tier_id === 1 /* && p.workflow_state !== "rejected" */ ))
         if (r.data && r.data[0] && r.data[0].billable_property_count) {
           setExistingBillablePropertyCount(r.data[0].billable_property_count)
         }
     })
     .catch(err => console.log(err))
 }, [])
-
-
 
   const handlePriceTier = (id, tier) => {
     const {deluxe_properties, standard_properties, economy_properties} = propertyTiers;
@@ -207,7 +216,8 @@ const CheckoutForm = ({buildingCount}) => {
             setError("")
             console.log("Successful payment")
             setSuccess(true)
-            setTimeout(redirectToRails, 500)
+              
+            setTimeout(redirectToRails(`&paid=${newPaidPropCount}`), 500)
         }
 
         } catch (error) {
@@ -221,10 +231,10 @@ const CheckoutForm = ({buildingCount}) => {
   return (
     <form className="checkout-form" onSubmit={handleSubmit}>
       {
-      !loading && !!unpaidProps.length
-      ? <div className={`${!visibleForm ? "transparent" : ""} checkout-form-body`} >
+        !loading && !!unpaidProps.length
+        ? <div className={`${!visibleForm ? "transparent" : ""} checkout-form-body`} >
         <Alert style={{margin: '0 auto', width: '90%', textAlign: 'left'}} severity='info'><strong>Almost done!</strong> After this step, we'll begin entering your historical bill data.</Alert><br/>
-        <Typography style={{fontWeight: 600}} variant='p'>Select Services: (<Link target="_blank" rel="noopener noreferrer" href="https://energyprint.com/wp-content/uploads/2021/06/ep-pricing.pdf">What's this?</Link>)</Typography><br/>
+        <Typography style={{fontWeight: 600}} variant='p'>Select Subscription Levels: (<Link target="_blank" rel="noopener noreferrer" href="https://energyprint.com/pricing">What's this?</Link>)</Typography><br/>
         <Table>
         <TableHead>
             <TableRow>
@@ -232,7 +242,7 @@ const CheckoutForm = ({buildingCount}) => {
                 <TableCell>City</TableCell>
                 <TableCell style={{width: 32}} align='right' >State</TableCell>
                 <TableCell align='right'>Meter Count</TableCell>
-                <TableCell align='center'>Service Level</TableCell>
+                <TableCell align='center'>Subscription Level</TableCell>
             </TableRow>
             </TableHead>
             <TableBody style={{borderCollapse: "separate"}}>
@@ -281,14 +291,15 @@ const CheckoutForm = ({buildingCount}) => {
         {!!allSelectedPropertyIds.length && 
         <>
           <Typography>Onboard {allSelectedPropertyIds.length} propert{allSelectedPropertyIds.length === 1 ? "y" : "ies"}:</Typography><br/>
-          <Table style={{maxWidth: 600, margin: "0 auto", border: '1px solid black', borderCollapse: 'separate'}}>
-          <TableHead>
-              <TableRow>
-                  <TableCell>Product</TableCell>
-                  <TableCell style={{width: 80}} align='right' >Price</TableCell>
-                  <TableCell style={{width: 80 }} align='right'>Quantity</TableCell>
-                  <TableCell style={{width: 120}} align='right'>Charge</TableCell>
-              </TableRow>
+          <Collapse in={openCart} >
+            <Table style={{maxWidth: 700, margin: "0 auto", border: '1px solid black', borderCollapse: 'separate'}}>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Subscription</TableCell>
+                  <TableCell style={{width: 75}} align='right' >Price</TableCell>
+                  <TableCell style={{width: 60}} align='right'>Quantity</TableCell>
+                  <TableCell style={{width: 75}} align='right'>Charge</TableCell>
+                </TableRow>
               </TableHead>
               <TableBody style={{borderCollapse: "separate"}}>
           
@@ -305,19 +316,23 @@ const CheckoutForm = ({buildingCount}) => {
                       <TableCell align='right'>${(propertyTiers.standard_properties.length * STANDARD_MONTHLY_PRICE).toFixed(2) }</TableCell>
                   </TableRow>}
                   {!!propertyTiers.deluxe_properties.length && <TableRow className="checkout-row">
-                      <TableCell>Deluxe Properties</TableCell>
+                      <TableCell>Deluxe Property</TableCell>
                       <TableCell align='right'>${DELUXE_MONTHLY_PRICE.toFixed(2)}</TableCell>
                       <TableCell align='right'>{propertyTiers.deluxe_properties.length}</TableCell>
                       <TableCell align='right'>${(propertyTiers.deluxe_properties.length * DELUXE_MONTHLY_PRICE).toFixed(2) }</TableCell>
                   </TableRow>}
                   {!!totalAdditionalMeters && <TableRow className="checkout-row">
-                      <TableCell>Additional Meter Tracking</TableCell>
+                      <TableCell>Additional Meter</TableCell>
                       <TableCell align='right'>${ADDITIONAL_METER_PRICE.toFixed(2)}</TableCell>
                       <TableCell align='right'>{totalAdditionalMeters}</TableCell>
                       <TableCell align='right'>${ (totalAdditionalMeters * ADDITIONAL_METER_PRICE).toFixed(2) }</TableCell>
                   </TableRow>}
                   {!!totalMeters && <TableRow className="checkout-row">
-                      <TableCell>Bill history import <br/>(Per meter, first 12 months only)</TableCell>
+                      <TableCell>
+                        History Retrieval Fee - Per meter<br/>
+                        Per month, for 12 months<br/>
+                        <em>(fee drops off after {getDateInTwelveMonths()})</em>
+                      </TableCell>
                       <TableCell align='right'>${PER_METER_ONBOARDING_FEE.toFixed(2)}</TableCell>
                       <TableCell align='right'>{totalMeters}</TableCell>
                       <TableCell align='right'>${ (totalMeters * PER_METER_ONBOARDING_FEE).toFixed(2) }</TableCell>
@@ -332,7 +347,7 @@ const CheckoutForm = ({buildingCount}) => {
                       <TableCell align='right'></TableCell>
                       <TableCell align='right'>${ totalPriceBeforeDiscount.toFixed(2) }</TableCell>
                     </TableRow>
-                    <TableRow style={{background: '#a8d6a8'}} className="checkout-row">
+                    <TableRow className={`checkout-row ${isGreen}`}>
                       <TableCell>Discount</TableCell>
                       <TableCell align='right'></TableCell>
                       <TableCell align='right'>{ Math.round( (1 - activeDiscount) * 100 ) }% off</TableCell>
@@ -344,10 +359,9 @@ const CheckoutForm = ({buildingCount}) => {
                   <>
                     <TableRow className="checkout-row">
                         <TableCell colspan={1}><strong>Total:</strong></TableCell>
-                        <TableCell colspan={3} align='left'>
-                          ${ totalPrice.toFixed(2) }/month (first 12 months only)
-                          <br/>
-                          {priceAfter12Months != totalPriceBeforeDiscount && `$${(priceAfter12Months * activeDiscount).toFixed(2)}/month` } starting on {getDateInOneMonth()}
+                        <TableCell colspan={3} align='right'>
+                          ${ totalPrice.toFixed(2) }/month<br/>
+                          First charge on {getDateInOneMonth()}
                         </TableCell>
                     </TableRow>
                   </>  
@@ -356,6 +370,7 @@ const CheckoutForm = ({buildingCount}) => {
               </TableBody>
 
           </Table>
+         </Collapse>
         </>}
         
         <div className="card-entry-container">
@@ -483,7 +498,7 @@ const CheckoutForm = ({buildingCount}) => {
         }>
           Process Payment
         </Button>
-        {!!success && <Alert className="form-validation-error" severity="success">Payment successfully processed. <Link onClick={redirectToRails} >Redirecting you...</Link></Alert>}
+        {!!success && <Alert className="form-validation-error" severity="success">Payment successfully processed. <Link onClick={_ => redirectToRails(`&paid=${newPaidPropCount}`)} >Redirecting you...</Link></Alert>}
         <Loader
             style={{transition: '.2s', opacity: submitting && !success ? 1 : 0, position: 'relative', display: 'inline', top: 16, left: 10}}
             type="Grid"

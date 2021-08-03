@@ -17,7 +17,7 @@ export default function Navigation() {
     const logout = _ => {
         setUser({...user, loggedIn: false})
         localStorage.removeItem("jwt")
-        history.push("/")
+        history.push("/login")
     }
 
     
