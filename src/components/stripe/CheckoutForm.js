@@ -234,7 +234,7 @@ const CheckoutForm = ({buildingCount}) => {
         !loading && !!unpaidProps.length
         ? <div className={`${!visibleForm ? "transparent" : ""} checkout-form-body`} >
         <Alert style={{margin: '0 auto', width: '90%', textAlign: 'left'}} severity='info'><strong>Almost done!</strong> After this step, we'll begin entering your historical bill data.</Alert><br/>
-        <Typography style={{fontWeight: 600}} variant='p'>Select Subscription Levels: (<Link target="_blank" rel="noopener noreferrer" href="https://energyprint.com/wp-content/uploads/2021/06/ep-pricing.pdf">What's this?</Link>)</Typography><br/>
+        <Typography style={{fontWeight: 600}} variant='p'>Select Subscription Levels: (<Link target="_blank" rel="noopener noreferrer" href="https://energyprint.com/pricing">What's this?</Link>)</Typography><br/>
         <Table>
         <TableHead>
             <TableRow>
@@ -329,8 +329,8 @@ const CheckoutForm = ({buildingCount}) => {
                   </TableRow>}
                   {!!totalMeters && <TableRow className="checkout-row">
                       <TableCell>
-                        History Retrieval Fee - First Year Only<br/>
-                        Per meter, per month, for 12 months<br/>
+                        History Retrieval Fee - Per meter<br/>
+                        Per month, for 12 months<br/>
                         <em>(fee drops off after {getDateInTwelveMonths()})</em>
                       </TableCell>
                       <TableCell align='right'>${PER_METER_ONBOARDING_FEE.toFixed(2)}</TableCell>
