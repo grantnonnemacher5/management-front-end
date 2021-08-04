@@ -308,7 +308,7 @@ const CheckoutForm = ({buildingCount}) => {
               <TableHead>
                 <TableRow>
                   <TableCell>Subscription</TableCell>
-                  <TableCell style={{width: 75}} align='right' >Price</TableCell>
+                  <TableCell style={{width: 90}} align='right' >Price</TableCell>
                   <TableCell style={{width: 60}} align='right'>Quantity</TableCell>
                   <TableCell style={{width: 75}} align='right'>Charge</TableCell>
                 </TableRow>
@@ -361,8 +361,7 @@ const CheckoutForm = ({buildingCount}) => {
                     </TableRow>
                     <TableRow className={`checkout-row ${isGreen}`}>
                       <TableCell>Discount</TableCell>
-                      <TableCell align='right'></TableCell>
-                      <TableCell align='right'>{ activeCoupon ? activeCoupon.name : "" }</TableCell>
+                      <TableCell colspan={2} align='right'>{ activeCoupon ? activeCoupon.name : "" }</TableCell>
                       <TableCell align='right'>-${ (totalPriceBeforeDiscount - (totalPriceBeforeDiscount * activeDiscount) ).toFixed(2) }</TableCell>
                     </TableRow>
                   </>
