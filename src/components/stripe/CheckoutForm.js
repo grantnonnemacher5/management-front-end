@@ -196,6 +196,7 @@ const CheckoutForm = ({buildingCount}) => {
       try {
         const {id} = paymentMethod;
         const receiptData = {
+          first_charge_date: getDateInOneMonth(),
           additional_meter_count:  totalAdditionalMeters,
           total_meter_count: totalMeters,
           total_price_before_discount: totalPriceBeforeDiscount,
