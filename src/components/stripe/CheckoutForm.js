@@ -86,7 +86,6 @@ const CheckoutForm = ({buildingCount}) => {
   useEffect(_ => {
     setActiveDiscount(getDiscountMultiplicandFromPropertyCount(propertyCount))
     const percentOff = +(1 - getDiscountMultiplicandFromPropertyCount(propertyCount)).toFixed(2) * 100
-    console.log('percentOff', percentOff)
     setActiveCoupon(coupons.find(c => c.percent_off === percentOff))
 
   }, [propertyCount, coupons])
@@ -138,7 +137,6 @@ const CheckoutForm = ({buildingCount}) => {
     setTimeout(_ => setTimedLoading(false), 1000)
     axiosWithAuth().get("/payments/coupons")
     .then(r => {
-      console.log("coupons", r)
       setCoupons(r.data)
     }).catch(err => console.log(err))
     axiosWithAuth().get(`/properties/onboarding`)
@@ -259,8 +257,7 @@ const CheckoutForm = ({buildingCount}) => {
             </TableHead>
             <TableBody style={{borderCollapse: "separate"}}>
             {unpaidProps.map(up => 
-                <>
-                <TableRow className={
+                <TableRow key={up.id} className={
                   allSelectedPropertyIds.includes(up.new_property_id) 
                     ? "highlighted-row checkout-row" 
                     : "checkout-row"}>
@@ -292,10 +289,8 @@ const CheckoutForm = ({buildingCount}) => {
                           Deluxe
                         </Button>
                       </div>
-                    </TableCell>
-                    
+                    </TableCell>  
                 </TableRow>
-                </>
             )}
         </TableBody>
 
@@ -349,7 +344,6 @@ const CheckoutForm = ({buildingCount}) => {
                       <TableCell align='right'>{totalMeters}</TableCell>
                       <TableCell align='right'>${ (totalMeters * PER_METER_ONBOARDING_FEE).toFixed(2) }</TableCell>
                   </TableRow>}
-                  <Divider />
                   {activeDiscount !== 1 
                     && 
                     <>
@@ -361,7 +355,7 @@ const CheckoutForm = ({buildingCount}) => {
                     </TableRow>
                     <TableRow className={`checkout-row ${isGreen}`}>
                       <TableCell>Discount</TableCell>
-                      <TableCell colspan={2} align='right'>{ activeCoupon ? activeCoupon.name : "" }</TableCell>
+                      <TableCell colSpan={2} align='right'>{ activeCoupon ? activeCoupon.name : "" }</TableCell>
                       <TableCell align='right'>-${ (totalPriceBeforeDiscount - (totalPriceBeforeDiscount * activeDiscount) ).toFixed(2) }</TableCell>
                     </TableRow>
                   </>
@@ -369,8 +363,8 @@ const CheckoutForm = ({buildingCount}) => {
                   {totalPriceBeforeDiscount > 0 && 
                   <>
                     <TableRow className="checkout-row">
-                        <TableCell colspan={1}><strong>Total:</strong></TableCell>
-                        <TableCell colspan={3} align='right'>
+                        <TableCell colSpan={1}><strong>Total:</strong></TableCell>
+                        <TableCell colSpan={3} align='right'>
                           ${ totalPrice.toFixed(2) }/month<br/>
                           First charge on {getDateInOneMonth()}
                         </TableCell>
@@ -392,7 +386,6 @@ const CheckoutForm = ({buildingCount}) => {
               variant="standard"
               margin="normal"
               required
-              fullWidth
               id="name"
               label="Name on Card"
               name="name"
@@ -406,7 +399,6 @@ const CheckoutForm = ({buildingCount}) => {
               variant="standard"
               margin="normal"
               required
-              fullWidth
               id="phone"
               label="Phone Number"
               name="phone"
@@ -425,7 +417,6 @@ const CheckoutForm = ({buildingCount}) => {
               variant="standard"
               margin="normal"
               required
-              fullWidth
               id="street"
               label="Street Address"
               name="street"
@@ -440,7 +431,6 @@ const CheckoutForm = ({buildingCount}) => {
               variant="standard"
               margin="normal"
               required
-              fullWidth
               id="city"
               label="City"
               name="city"
@@ -455,7 +445,6 @@ const CheckoutForm = ({buildingCount}) => {
               variant="standard"
               margin="normal"
               required
-              fullWidth
               id="state"
               label="State"
               name="state"
@@ -463,7 +452,7 @@ const CheckoutForm = ({buildingCount}) => {
               value={formData.state}
               onChange={handleChange}
               autoComplete="state"
-              maxlength={2}
+              maxLength={2}
               />
 
         </div>
@@ -511,7 +500,7 @@ const CheckoutForm = ({buildingCount}) => {
         </Button>
         {!!success && <Alert className="form-validation-error" severity="success">Payment successfully processed. <Link onClick={_ => redirectToRails(`&paid=${newPaidPropCount}`)} >Redirecting you...</Link></Alert>}
         <Loader
-            style={{transition: '.2s', opacity: submitting && !success ? 1 : 0, position: 'relative', display: 'inline', top: 16, left: 10}}
+            style={{transition: '.2s', opacity: submitting && !success ? '1' : '0', position: 'relative', display: 'inline', top: '16px', left: '10px'}}
             type="Grid"
             color="orange"
             height={40}
