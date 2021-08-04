@@ -32,6 +32,7 @@ const CheckoutForm = ({buildingCount}) => {
   const stripe = useStripe();
   const elements = useElements();
   const {properties, setProperties} = useContext(UserContext);
+  const [coupons, setCoupons] = useState([])
   const [propertyTiers, setPropertyTiers] = useState(INITIAL_PROPERTY_TIERS)
   const [unpaidProps, setUnpaidProps] = useState([])
   const [loading, setLoading] = useState(true)
@@ -49,6 +50,7 @@ const CheckoutForm = ({buildingCount}) => {
   const [existingBillablePropertyCount, setExistingBillablePropertyCount] = useState(0);
   const [allSelectedPropertyIds, setAllSelectedPropertyIds] = useState([])
   const [activeDiscount, setActiveDiscount] = useState(1);
+  const [activeCoupon, setActiveCoupon] = useState(null)
   const [newPaidPropCount, setNewPaidPropCount] = useState(0)
   const [openCart, setOpenCart] = useState(false)
   const [isGreen, setIsGreen] = useState("")
@@ -83,7 +85,11 @@ const CheckoutForm = ({buildingCount}) => {
 
   useEffect(_ => {
     setActiveDiscount(getDiscountMultiplicandFromPropertyCount(propertyCount))
-  }, [propertyCount])
+    const percentOff = +(1 - getDiscountMultiplicandFromPropertyCount(propertyCount)).toFixed(2) * 100
+    console.log('percentOff', percentOff)
+    setActiveCoupon(coupons.find(c => c.percent_off === percentOff))
+
+  }, [propertyCount, coupons])
 
   useEffect(_ => {
     setTotalPrice( +(totalPriceBeforeDiscount * activeDiscount).toFixed(2) )
@@ -130,6 +136,11 @@ const CheckoutForm = ({buildingCount}) => {
     setTimeout(_ => setOpenCart(true), 1400)
     setTimeout(_ => setIsGreen("green-row"), 1500)
     setTimeout(_ => setTimedLoading(false), 1000)
+    axiosWithAuth().get("/payments/coupons")
+    .then(r => {
+      console.log("coupons", r)
+      setCoupons(r.data)
+    }).catch(err => console.log(err))
     axiosWithAuth().get(`/properties/onboarding`)
     .then(r => {
       setProperties(r.data)
@@ -351,7 +362,7 @@ const CheckoutForm = ({buildingCount}) => {
                     <TableRow className={`checkout-row ${isGreen}`}>
                       <TableCell>Discount</TableCell>
                       <TableCell align='right'></TableCell>
-                      <TableCell align='right'>{ Math.round( (1 - activeDiscount) * 100 ) }% off</TableCell>
+                      <TableCell align='right'>{ activeCoupon ? activeCoupon.name : "" }</TableCell>
                       <TableCell align='right'>-${ (totalPriceBeforeDiscount - (totalPriceBeforeDiscount * activeDiscount) ).toFixed(2) }</TableCell>
                     </TableRow>
                   </>
