@@ -35,8 +35,9 @@ const CheckoutForm = ({buildingCount}) => {
   const [propertyTiers, setPropertyTiers] = useState(INITIAL_PROPERTY_TIERS)
   const [unpaidProps, setUnpaidProps] = useState([])
   const [loading, setLoading] = useState(true)
+  const [timedLoading, setTimedLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
-  const [visibleForm, setVisibleForm] = useState(false)
+  const [visibleForm, setVisibleForm] = useState(true)
   const [error, setError] = useState("")
   const [totalPriceBeforeDiscount, setTotalPriceBeforeDiscount] = useState(0)
   const [totalPrice, setTotalPrice] = useState(0)
@@ -77,7 +78,6 @@ const CheckoutForm = ({buildingCount}) => {
   
   // default props to standard
   useEffect(_ => {
-    console.log(unpaidProps)
     setPropertyTiers({...INITIAL_PROPERTY_TIERS, standard_properties: unpaidProps.map(p => p.new_property_id)})
   }, [unpaidProps])
 
@@ -126,17 +126,18 @@ const CheckoutForm = ({buildingCount}) => {
 
 
   useEffect(_ => {
-    setTimeout(_ => setLoading(false), 1000)
     setTimeout(_ => setVisibleForm(true), 1100)
     setTimeout(_ => setOpenCart(true), 1400)
     setTimeout(_ => setIsGreen("green-row"), 1500)
+    setTimeout(_ => setTimedLoading(false), 1000)
     axiosWithAuth().get(`/properties/onboarding`)
     .then(r => {
-        setProperties(r.data)
-        setUnpaidProps(r.data.filter(p => p.service_tier_id === 1 /* && p.workflow_state !== "rejected" */ ))
+      setProperties(r.data)
+      setUnpaidProps(r.data.filter(p => p.service_tier_id === 1 /* && p.workflow_state !== "rejected" */ ))
         if (r.data && r.data[0] && r.data[0].billable_property_count) {
           setExistingBillablePropertyCount(r.data[0].billable_property_count)
         }
+      setLoading(false)
     })
     .catch(err => console.log(err))
 }, [])
@@ -188,7 +189,6 @@ const CheckoutForm = ({buildingCount}) => {
     });
 
     if (error) {
-      console.log("[error]", error);
       
       setError(error.message)
       setSubmitting(false)
@@ -221,7 +221,7 @@ const CheckoutForm = ({buildingCount}) => {
         }
 
         } catch (error) {
-          console.log("Error", error)
+          console.log("Error on Stripe Payment:", error)
           setError("Please check your card details and try again.")
           setSubmitting(false)
         }
@@ -231,7 +231,7 @@ const CheckoutForm = ({buildingCount}) => {
   return (
     <form className="checkout-form" onSubmit={handleSubmit}>
       {
-        !loading && !!unpaidProps.length
+        !loading && !timedLoading && !!unpaidProps.length
         ? <div className={`${!visibleForm ? "transparent" : ""} checkout-form-body`} >
         <Alert style={{margin: '0 auto', width: '90%', textAlign: 'left'}} severity='info'><strong>Almost done!</strong> After this step, we'll begin entering your historical bill data.</Alert><br/>
         <Typography style={{fontWeight: 600}} variant='p'>Select Subscription Levels: (<Link target="_blank" rel="noopener noreferrer" href="https://energyprint.com/pricing">What's this?</Link>)</Typography><br/>
@@ -506,7 +506,7 @@ const CheckoutForm = ({buildingCount}) => {
             height={40}
             width={40} /> 
       </div>
-      : !loading ? 
+      : !loading && !timedLoading ? 
           <Typography variant='h5'>You have no onboarding properties that require payment.</Typography>
         : <Loader
               type="Oval"

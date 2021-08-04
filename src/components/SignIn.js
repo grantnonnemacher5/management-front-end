@@ -66,7 +66,6 @@ export default function SignIn() {
     axios.post(`${baseUrl}/auth/login`, creds)
     .then(r => {
         setErrors([])
-        console.log(r)
         localStorage.setItem("jwt", r.data.token)
         setUser({...user, loggedIn: true})
         // will this need a confirmatoin message?

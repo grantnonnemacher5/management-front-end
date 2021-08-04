@@ -65,7 +65,6 @@ export default function AttachUsers({attachedUsers, setAttachedUsers}) {
     const handleClose = e => setOpenModal(false)
 
     const addUser = e => {
-        console.log("HELLO")
         e.preventDefault();
         setAttachedUsers([...attachedUsers, newUser])
         setNewUser(INITIAL_USER)
