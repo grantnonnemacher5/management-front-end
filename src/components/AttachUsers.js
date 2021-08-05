@@ -77,7 +77,7 @@ export default function AttachUsers({attachedUsers, setAttachedUsers}) {
     return(
         <div>
             <div style={{margin: 20, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-                <Typography variant='h9'>Add team members:</Typography>
+                <Typography variant='h9'>Invite team members:</Typography>
                 <Fab style={{marginLeft: 15}} onClick={_ => setOpenModal(true)} color="primary">
                     <AddIcon />
                 </Fab>
