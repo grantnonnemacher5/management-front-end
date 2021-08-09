@@ -44,8 +44,8 @@ function App() {
               <Route path="/login" component={SignIn} />
               <Route path="/signup" component={SignUp} />
               <Route exact path="/checkout" component={StripeContainer} />
-              <PrivateRoute exact path="/properties" component={PropertiesList} />
-              <PrivateRoute exact path="/properties/new" component={NewPropertyForm} />
+              {/* <PrivateRoute exact path="/properties" component={PropertiesList} />
+              <PrivateRoute exact path="/properties/new" component={NewPropertyForm} /> */}
               <Copyright />
             </div>
         </BrowserRouter>
