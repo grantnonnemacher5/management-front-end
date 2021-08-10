@@ -48,7 +48,6 @@ export default function PropertiesList({history}) {
         axiosWithAuth().get(`/properties/onboarding`)
         .then(r => {
             // lots more data here, can populate edit form!
-            console.log(r.data)    
             setProperties(r.data)
             setLoaded(true)
         })

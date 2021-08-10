@@ -29,11 +29,9 @@ export default function NewPropertyForm({history}) {
     },[])
 
     const onFileLoad = e => {
-        console.log(e.target.files[0].name)
         const formData = new FormData();
         formData.append("uploaded_file", e.target.files[0])
         formData.append("name", e.target.files[0].name)
-        console.log(formData.getAll('uploaded_file'))
         // axios post to rails here ?
         axiosWithAuth().post("properties/upload_file", formData)
         .then(r => {
@@ -76,7 +74,6 @@ export default function NewPropertyForm({history}) {
 
     const handleSubmit = e => {
         e.preventDefault();
-        console.log(formInfo)
         axiosWithAuth().post(`/properties/create`, {property: formInfo, accounts: accounts, esCreds} )
         .then(r => history.push('/properties'))
         .catch(err => console.log(err))

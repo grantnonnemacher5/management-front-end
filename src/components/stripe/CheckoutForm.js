@@ -32,11 +32,13 @@ const CheckoutForm = ({buildingCount}) => {
   const stripe = useStripe();
   const elements = useElements();
   const {properties, setProperties} = useContext(UserContext);
+  const [coupons, setCoupons] = useState([])
   const [propertyTiers, setPropertyTiers] = useState(INITIAL_PROPERTY_TIERS)
   const [unpaidProps, setUnpaidProps] = useState([])
   const [loading, setLoading] = useState(true)
+  const [timedLoading, setTimedLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
-  const [visibleForm, setVisibleForm] = useState(false)
+  const [visibleForm, setVisibleForm] = useState(true)
   const [error, setError] = useState("")
   const [totalPriceBeforeDiscount, setTotalPriceBeforeDiscount] = useState(0)
   const [totalPrice, setTotalPrice] = useState(0)
@@ -48,6 +50,7 @@ const CheckoutForm = ({buildingCount}) => {
   const [existingBillablePropertyCount, setExistingBillablePropertyCount] = useState(0);
   const [allSelectedPropertyIds, setAllSelectedPropertyIds] = useState([])
   const [activeDiscount, setActiveDiscount] = useState(1);
+  const [activeCoupon, setActiveCoupon] = useState(null)
   const [newPaidPropCount, setNewPaidPropCount] = useState(0)
   const [openCart, setOpenCart] = useState(false)
   const [isGreen, setIsGreen] = useState("")
@@ -77,13 +80,15 @@ const CheckoutForm = ({buildingCount}) => {
   
   // default props to standard
   useEffect(_ => {
-    console.log(unpaidProps)
     setPropertyTiers({...INITIAL_PROPERTY_TIERS, standard_properties: unpaidProps.map(p => p.new_property_id)})
   }, [unpaidProps])
 
   useEffect(_ => {
     setActiveDiscount(getDiscountMultiplicandFromPropertyCount(propertyCount))
-  }, [propertyCount])
+    const percentOff = +(1 - getDiscountMultiplicandFromPropertyCount(propertyCount)).toFixed(2) * 100
+    setActiveCoupon(coupons.find(c => c.percent_off === percentOff))
+
+  }, [propertyCount, coupons])
 
   useEffect(_ => {
     setTotalPrice( +(totalPriceBeforeDiscount * activeDiscount).toFixed(2) )
@@ -126,17 +131,22 @@ const CheckoutForm = ({buildingCount}) => {
 
 
   useEffect(_ => {
-    setTimeout(_ => setLoading(false), 1000)
     setTimeout(_ => setVisibleForm(true), 1100)
     setTimeout(_ => setOpenCart(true), 1400)
     setTimeout(_ => setIsGreen("green-row"), 1500)
+    setTimeout(_ => setTimedLoading(false), 1000)
+    axiosWithAuth().get("/payments/coupons")
+    .then(r => {
+      setCoupons(r.data)
+    }).catch(err => console.log(err))
     axiosWithAuth().get(`/properties/onboarding`)
     .then(r => {
-        setProperties(r.data)
-        setUnpaidProps(r.data.filter(p => p.service_tier_id === 1 /* && p.workflow_state !== "rejected" */ ))
+      setProperties(r.data)
+      setUnpaidProps(r.data.filter(p => p.service_tier_id === 1 /* && p.workflow_state !== "rejected" */ ))
         if (r.data && r.data[0] && r.data[0].billable_property_count) {
           setExistingBillablePropertyCount(r.data[0].billable_property_count)
         }
+      setLoading(false)
     })
     .catch(err => console.log(err))
 }, [])
@@ -188,7 +198,6 @@ const CheckoutForm = ({buildingCount}) => {
     });
 
     if (error) {
-      console.log("[error]", error);
       
       setError(error.message)
       setSubmitting(false)
@@ -196,6 +205,7 @@ const CheckoutForm = ({buildingCount}) => {
       try {
         const {id} = paymentMethod;
         const receiptData = {
+          first_charge_date: getDateInOneMonth(),
           additional_meter_count:  totalAdditionalMeters,
           total_meter_count: totalMeters,
           total_price_before_discount: totalPriceBeforeDiscount,
@@ -221,7 +231,7 @@ const CheckoutForm = ({buildingCount}) => {
         }
 
         } catch (error) {
-          console.log("Error", error)
+          console.log("Error on Stripe Payment:", error)
           setError("Please check your card details and try again.")
           setSubmitting(false)
         }
@@ -231,7 +241,7 @@ const CheckoutForm = ({buildingCount}) => {
   return (
     <form className="checkout-form" onSubmit={handleSubmit}>
       {
-        !loading && !!unpaidProps.length
+        !loading && !timedLoading && !!unpaidProps.length
         ? <div className={`${!visibleForm ? "transparent" : ""} checkout-form-body`} >
         <Alert style={{margin: '0 auto', width: '90%', textAlign: 'left'}} severity='info'><strong>Almost done!</strong> After this step, we'll begin entering your historical bill data.</Alert><br/>
         <Typography style={{fontWeight: 600}} variant='p'>Select Subscription Levels: (<Link target="_blank" rel="noopener noreferrer" href="https://energyprint.com/pricing">What's this?</Link>)</Typography><br/>
@@ -247,8 +257,7 @@ const CheckoutForm = ({buildingCount}) => {
             </TableHead>
             <TableBody style={{borderCollapse: "separate"}}>
             {unpaidProps.map(up => 
-                <>
-                <TableRow className={
+                <TableRow key={up.id} className={
                   allSelectedPropertyIds.includes(up.new_property_id) 
                     ? "highlighted-row checkout-row" 
                     : "checkout-row"}>
@@ -280,10 +289,8 @@ const CheckoutForm = ({buildingCount}) => {
                           Deluxe
                         </Button>
                       </div>
-                    </TableCell>
-                    
+                    </TableCell>  
                 </TableRow>
-                </>
             )}
         </TableBody>
 
@@ -296,7 +303,7 @@ const CheckoutForm = ({buildingCount}) => {
               <TableHead>
                 <TableRow>
                   <TableCell>Subscription</TableCell>
-                  <TableCell style={{width: 75}} align='right' >Price</TableCell>
+                  <TableCell style={{width: 90}} align='right' >Price</TableCell>
                   <TableCell style={{width: 60}} align='right'>Quantity</TableCell>
                   <TableCell style={{width: 75}} align='right'>Charge</TableCell>
                 </TableRow>
@@ -337,7 +344,6 @@ const CheckoutForm = ({buildingCount}) => {
                       <TableCell align='right'>{totalMeters}</TableCell>
                       <TableCell align='right'>${ (totalMeters * PER_METER_ONBOARDING_FEE).toFixed(2) }</TableCell>
                   </TableRow>}
-                  <Divider />
                   {activeDiscount !== 1 
                     && 
                     <>
@@ -349,8 +355,7 @@ const CheckoutForm = ({buildingCount}) => {
                     </TableRow>
                     <TableRow className={`checkout-row ${isGreen}`}>
                       <TableCell>Discount</TableCell>
-                      <TableCell align='right'></TableCell>
-                      <TableCell align='right'>{ Math.round( (1 - activeDiscount) * 100 ) }% off</TableCell>
+                      <TableCell colSpan={2} align='right'>{ activeCoupon ? activeCoupon.name : "" }</TableCell>
                       <TableCell align='right'>-${ (totalPriceBeforeDiscount - (totalPriceBeforeDiscount * activeDiscount) ).toFixed(2) }</TableCell>
                     </TableRow>
                   </>
@@ -358,8 +363,8 @@ const CheckoutForm = ({buildingCount}) => {
                   {totalPriceBeforeDiscount > 0 && 
                   <>
                     <TableRow className="checkout-row">
-                        <TableCell colspan={1}><strong>Total:</strong></TableCell>
-                        <TableCell colspan={3} align='right'>
+                        <TableCell colSpan={1}><strong>Total:</strong></TableCell>
+                        <TableCell colSpan={3} align='right'>
                           ${ totalPrice.toFixed(2) }/month<br/>
                           First charge on {getDateInOneMonth()}
                         </TableCell>
@@ -381,7 +386,6 @@ const CheckoutForm = ({buildingCount}) => {
               variant="standard"
               margin="normal"
               required
-              fullWidth
               id="name"
               label="Name on Card"
               name="name"
@@ -395,7 +399,6 @@ const CheckoutForm = ({buildingCount}) => {
               variant="standard"
               margin="normal"
               required
-              fullWidth
               id="phone"
               label="Phone Number"
               name="phone"
@@ -414,7 +417,6 @@ const CheckoutForm = ({buildingCount}) => {
               variant="standard"
               margin="normal"
               required
-              fullWidth
               id="street"
               label="Street Address"
               name="street"
@@ -429,7 +431,6 @@ const CheckoutForm = ({buildingCount}) => {
               variant="standard"
               margin="normal"
               required
-              fullWidth
               id="city"
               label="City"
               name="city"
@@ -444,7 +445,6 @@ const CheckoutForm = ({buildingCount}) => {
               variant="standard"
               margin="normal"
               required
-              fullWidth
               id="state"
               label="State"
               name="state"
@@ -452,7 +452,7 @@ const CheckoutForm = ({buildingCount}) => {
               value={formData.state}
               onChange={handleChange}
               autoComplete="state"
-              maxlength={2}
+              maxLength={2}
               />
 
         </div>
@@ -500,13 +500,13 @@ const CheckoutForm = ({buildingCount}) => {
         </Button>
         {!!success && <Alert className="form-validation-error" severity="success">Payment successfully processed. <Link onClick={_ => redirectToRails(`&paid=${newPaidPropCount}`)} >Redirecting you...</Link></Alert>}
         <Loader
-            style={{transition: '.2s', opacity: submitting && !success ? 1 : 0, position: 'relative', display: 'inline', top: 16, left: 10}}
+            style={{transition: '.2s', opacity: submitting && !success ? '1' : '0', position: 'relative', display: 'inline', top: '16px', left: '10px'}}
             type="Grid"
             color="orange"
             height={40}
             width={40} /> 
       </div>
-      : !loading ? 
+      : !loading && !timedLoading ? 
           <Typography variant='h5'>You have no onboarding properties that require payment.</Typography>
         : <Loader
               type="Oval"
