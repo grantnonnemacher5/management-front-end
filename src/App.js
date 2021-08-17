@@ -15,6 +15,7 @@ import StripeContainer from "./components/stripe/StripeContainer";
 import CheckToken from "./components/CheckToken";
 import "react-loader-spinner/dist/loader/css/react-spinner-loader.css";
 import ConfirmEmail from "./components/ConfirmEmail";
+import RequestEmail from "./components/request-emails/RequestEmail";
 // TODOS:
 // LOGIN x
 // SIGNUP x
@@ -40,12 +41,13 @@ function App() {
               <CheckToken />
               <Navigation />
               <PrivateRoute exact path="/" component={StripeContainer} />
+              <PrivateRoute exact path="/request" component={RequestEmail} />
               <Route exact path="/confirm" component={ConfirmEmail} />
               <Route path="/login" component={SignIn} />
               <Route path="/signup" component={SignUp} />
               <Route exact path="/checkout" component={StripeContainer} />
-              {/* <PrivateRoute exact path="/properties" component={PropertiesList} />
-              <PrivateRoute exact path="/properties/new" component={NewPropertyForm} /> */}
+              <PrivateRoute exact path="/properties" component={PropertiesList} />
+              <PrivateRoute exact path="/properties/new" component={NewPropertyForm} />
               <Copyright />
             </div>
         </BrowserRouter>
