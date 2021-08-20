@@ -1,82 +1,82 @@
 import {useState, useEffect} from "react";
 import "./RequestEmail.scss";
 import axiosAuth from "../../utils/axiosWithAuth";
-import { isNullableTypeAnnotation } from "@babel/types";
+import {TextField, Button} from "@material-ui/core"
 
 export default function RequestEmail() {
     const [templates, setTemplates] = useState([])
     const [selectedTemplate, setSelectedTemplate] = useState("")
     const [templateText, setTemplateText] = useState("")
-    const [outputText, setOutputText] = useState("")
-    const [dbData, setDbData] = useState(null)
     const [requestList, setRequestList] = useState([])
+    const [fullRequestList, setFullRequestList] = useState([])
+    const [showCompleted, setShowCompleted] = useState(false)
+    const [dateVisible, setDateVisible] = useState([])
 
     useEffect(_ => {
         axiosAuth().get("/request_emails/templates")
         .then(r => setTemplates(r.data.templates))
         .catch(err => console.log(err.response))
 
-        axiosAuth().get("/request_emails/24744")
-        .then(r => setDbData(r.data.response))
-        .catch(err => console.log(err))
-
         axiosAuth().get("/request_emails/no_loa_no_delivery_name")
         .then(r => {
             console.table(r.data.response)
-            setRequestList(r.data.response[0])
+            setFullRequestList(r.data.response)
         })
         .catch(err => console.log(err))
     },[])
 
     useEffect(_ => {
-        console.log(selectedTemplate)
         if (selectedTemplate) {
             setTemplateText(selectedTemplate.body)
         } else {
             setTemplateText("")
         }
-
-
     }, [selectedTemplate])
 
+    useEffect(_ => {
+        showCompleted ? setRequestList(fullRequestList) : setRequestList(fullRequestList.filter(r => !r.completed))
+    }, [showCompleted, fullRequestList])
+
     const handleTemplateChange = e => {
-        console.log(e.target.value)
-        console.log(templates)
-        console.log(templates.find(t => t.id === +e.target.value))
+
         setSelectedTemplate(templates.find(t => t.id === +e.target.value))
     }
     
-
-    const generateEmail = _ => {
-        const {address, utility_account, utility_company} = dbData
-        let outputTextBuilder = templateText;
-
-        outputTextBuilder = outputTextBuilder.replace(/{{UTILITY_COMPANY_NAME}}/g, dbData.utility_company.name)
-        outputTextBuilder = outputTextBuilder.replace(/{{ACCOUNT_NUMBER}}/g, dbData.utility_account.acct_num)
-        outputTextBuilder = outputTextBuilder.replace(/{{SERVICE_ADDRESS}}/g, `\n${address.street1}${address.street2 ? "\n" + address.street2 : ""}\n${address.city}, ${address.state} ${address.country}`)
-        console.log(outputTextBuilder)
-        setOutputText(outputTextBuilder)
+    const completeRequest = (request_id,complete) => {
+        axiosAuth().post("/request_emails/complete_request", {request_id, complete})
+        .then(r => {
+            const completedRequest = requestList.find(r => r.id === request_id)
+            setFullRequestList([...fullRequestList.filter(r => r.id !== request_id), {...completedRequest, completed: complete}])
+        })
+        .catch(err => console.log(err))
     }
 
+
     const generateMailToLink = request => {
-        if (!selectedTemplate) return `mailto:${request.Email.split("-")[0].trim()}`
+        if (!selectedTemplate) return `mailto:${request.delivery_email.split("-")[0].trim()}`
 
         let body = templateText;
-        body = body.replace(/{{UTILITY_COMPANY_NAME}}/g, request["Utility Company"])
-        body = body.replace(/{{PROPERTY_NAME}}/g, request["Property"])
-        body = body.replace(/{{ACCOUNT_NUMBER}}/g, request["Account #"])
-        body = body.replace(/{{CUSTOMER_COMPANY}}/, request["C2 Company"] && request["C1 Company"] ? `${request["C2 Company"]} and ${request["C1 Company"]}` : `${request["C2 Company"]}` || `${request["C1 Company"]}`)
-        console.log(request.Email.split("-")[0].trim())
-        let mailToText = `mailto:${request.Email.split("-")[0].trim()}?subject=${encodeURIComponent(selectedTemplate.subject + " - request #" + request["Account #"] + "-t" + Date.now())}&body=${encodeURIComponent(body)}`
+        body = body.replace(/{{UTILITY_COMPANY_NAME}}/g, request.utility_company_name)
+        body = body.replace(/{{PROPERTY_NAME}}/g, request.property_name)
+        body = body.replace(/{{ACCOUNT_NUMBER}}/g, request.acct_num)
+        body = body.replace(/{{CUSTOMER_COMPANY}}/, request.c2_name && request.c1_name ? `${request.c2_name} and ${request.c1_name}` : `${request.c2_name}` || `${request.c1_name}`)
+        let mailToText = `mailto:${request.delivery_email.split("-")[0].trim()}?subject=${encodeURIComponent(selectedTemplate.subject + " - request #" + request.acct_num + "-t" + String(Date.now()).substring(-6) )}&body=${encodeURIComponent(body)}`
 
         return mailToText
     }
 
-    const openAllEmails = _ => {
-        // this is prevented in chrome or firefox
-        requestList.slice(0,10).forEach(req => {
-            window.open(generateMailToLink(req),"_blank",'PopUp1');
-        })
+    const setFollowUpDate = (r, date) => {
+        axiosAuth().post("/request_emails/set_follow_up_date", {request_id: r.id, date})
+        .then(r => console.log(r))
+        .catch(err => console.log(err.response))
+        setFullRequestList([...fullRequestList.filter(req => req.id !== r.id), {...r, follow_up_date: null}])
+
+    }
+
+    const handleDateRemoval = r => {
+        setFollowUpDate(r.id, null)
+        setDateVisible(dateVisible.filter(id => id !== r.id))
+        setFullRequestList([...fullRequestList.filter(req => req.id !== r.id), {...r, follow_up_date: null}])
     }
     
     return (
@@ -97,7 +97,7 @@ export default function RequestEmail() {
                     
                 </textarea>
             </div>
-            <button onClick={generateEmail}>Generate Email</button>
+            {/* <button onClick={generateEmail}>Open in Outlook</button>
             <div className="request-email-input email-output">
                 <textarea 
                     onChange={e => setOutputText(e.target.value)}
@@ -105,7 +105,7 @@ export default function RequestEmail() {
                     id="email-output">
 
                 </textarea>
-            </div>
+            </div> */}
         </div>
         <div className="request-list">
             <h1>
@@ -115,14 +115,54 @@ export default function RequestEmail() {
             <select disabled>
                 <option>No LOAs, No Contact</option>
             </select>
-            {selectedTemplate && requestList.map(r => 
-            
-                <div className="request-container" key={r["Account #"]}>
-                    <h3 href={generateMailToLink(r)}>{r["Account #"]} - {r["Utility Company"]} - <a href={generateMailToLink(r)}>Compose Email</a></h3>
-                    
+            <label>Show Completed Requests</label>
+            <input 
+                type="checkbox"
+                checked={showCompleted}
+                onChange={_ => setShowCompleted(!showCompleted)} />
+            {selectedTemplate && requestList.sort((a,b) => a.id - b.id).map(r => 
+                <div className={`request-container ${r.completed ? 'completed_request' : ""}`} key={r.id}>
+
+                    <div className="request-title-bar">
+                        <h3 href={generateMailToLink(r)}>
+                            {r.acct_num} - {r.utility_company_name}
+                        </h3>
+                        <a href={generateMailToLink(r)}>
+                            <Button>Open in Outlook</Button>
+                        </a>
+                    </div>
+
                     <ul className="notes-container">
-                        {r["Notes"] && r["Notes"].split(";").map(note => <li>{note}</li>)}
+                        {r.notes && r.notes.split(";").map(note => <li key={`${r.id}` + note}>{note}</li>)}
                     </ul>
+                    <div className="form-row">
+                        {(dateVisible.includes(r.id) || r.follow_up_date)
+                        ? <Button onClick={_ => handleDateRemoval(r) }>Remove follow up date</Button>
+                        : <Button onClick={_ => setDateVisible([...dateVisible, r.id])}>
+                            Set a follow up Date
+                        </Button>}
+                        
+                        {(dateVisible.includes(r.id) || r.follow_up_date) &&
+                            <div>
+                                <TextField
+                                    id="date"
+                                    label="Follow Up On"
+                                    type="date"
+                                    defaultValue={r.follow_up_date ? r.follow_up_date.split("T")[0] : ""}
+                                    onChange={e => setFollowUpDate(r, e.target.value)}
+                                    InputLabelProps={{
+                                        shrink: true,
+                                    }}
+                                />
+                            </div>
+                        }
+                        
+                        {r.completed 
+                        ? <Button variant="outlined" onClick={_ => completeRequest(r.id, false)}>Mark as Incomplete</Button>
+                        : <Button variant="outlined" onClick={_ => completeRequest(r.id, true)}>Mark as Complete</Button>}
+
+                    </div>
+
                 </div>    
             )}
         </div>
