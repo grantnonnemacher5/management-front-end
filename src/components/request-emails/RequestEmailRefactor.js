@@ -69,10 +69,10 @@ export default function RequestEmail() {
     }
 
     const setFollowUpDate = (r, date) => {
-        axiosAuth().post("/request_emails/set_follow_up_date", {request_id: r.id, date})
+        axiosAuth().post("/sent_requests/set_follow_up_date", {request: r, date})
         .then(r => console.log(r))
         .catch(err => console.log(err.response))
-        setFullRequestList([...fullRequestList.filter(req => req.id !== r.id), {...r, follow_up_date: null}])
+        setFullRequestList([...fullRequestList.filter(req => req.acct_num !== r.acct_num && req.latest_invoice_date !== r.latest_invoice_date ), {...r, follow_up_date: date}])
 
     }
 
@@ -88,6 +88,14 @@ export default function RequestEmail() {
                 const textB = b.utility_company_name.toUpperCase() + b.acct_num.toUpperCase()
                 return (textA < textB) ? -1 : (textA > textB) ? 1 : 0;
         })
+    }
+
+    const getRequestClass = request => {
+        return new Date(request.follow_up_date) < new Date() 
+            ? 'follow-up-due'
+            : request.completed 
+                ? 'completed-request' 
+                : ""
     }
     
     return (
@@ -108,20 +116,10 @@ export default function RequestEmail() {
                     
                 </textarea>
             </div>
-            {/* <button onClick={generateEmail}>Open in Outlook</button>
-            <div className="request-email-input email-output">
-                <textarea 
-                    onChange={e => setOutputText(e.target.value)}
-                    value={outputText}
-                    id="email-output">
-
-                </textarea>
-            </div> */}
         </div>
         <div className="request-list">
             <h1>
                 Request List
-                {/* <button onClick={openAllEmails}>OPEN ALL</button> */}
             </h1>
             <select disabled>
                 <option>No LOAs, No Contact</option>
@@ -131,51 +129,51 @@ export default function RequestEmail() {
                 type="checkbox"
                 checked={showCompleted}
                 onChange={_ => setShowCompleted(!showCompleted)} />
-            {sortByCompanyName(requestList).map(r => 
-                <div className={`request-container ${r.completed ? 'completed_request' : ""}`} key={r.id}>
+                {sortByCompanyName(requestList).map(r => 
+                    <div className={`request-container ${getRequestClass(r)}`} key={`${r.latest_invoice_date}${r.acct_num}`}>
 
-                    <div className="request-title-bar">
-                        <h3 href={generateMailToLink(r)}>
-                            {r.acct_num} - {r.utility_company_name}
-                        </h3>
-                        <a href={generateMailToLink(r)}>
-                            <Button>Open in Outlook</Button>
-                        </a>
-                    </div>
+                        <div className="request-title-bar">
+                            <h3 href={generateMailToLink(r)}>
+                                {r.acct_num} - {r.utility_company_name}
+                            </h3>
+                            <a href={generateMailToLink(r)}>
+                                <Button>Open in Outlook</Button>
+                            </a>
+                        </div>
 
-                    <ul className="notes-container">
-                        {r.notes && r.notes.split(";").map(note => <li key={`${r.id}` + note}>{note}</li>)}
-                    </ul>
-                    <div className="form-row">
-                        {(dateVisible.includes(r.id) || r.follow_up_date)
-                        ? <Button onClick={_ => handleDateRemoval(r) }>Remove follow up date</Button>
-                        : <Button onClick={_ => setDateVisible([...dateVisible, r.id])}>
-                            Set a follow up Date
-                        </Button>}
-                        
-                        {(dateVisible.includes(r.id) || r.follow_up_date) &&
-                            <div>
-                                <TextField
-                                    id="date"
-                                    label="Follow Up On"
-                                    type="date"
-                                    defaultValue={r.follow_up_date ? r.follow_up_date.split("T")[0] : ""}
-                                    onChange={e => setFollowUpDate(r, e.target.value)}
-                                    InputLabelProps={{
-                                        shrink: true,
-                                    }}
-                                />
-                            </div>
-                        }
-                        
-                        {r.completed 
-                        ? <Button variant="outlined" onClick={_ => completeRequest(r, false)}>Mark as Incomplete</Button>
-                        : <Button variant="outlined" onClick={_ => completeRequest(r, true)}>Mark as Complete</Button>}
+                        <ul className="notes-container">
+                            {r.notes && r.notes.split(";").map(note => <li key={`${r.id}` + note}>{note}</li>)}
+                        </ul>
+                        <div className="form-row">
+                            {(dateVisible.includes(r.id) || r.follow_up_date)
+                            ? <Button onClick={_ => handleDateRemoval(r) }>Remove follow up date</Button>
+                            : <Button onClick={_ => setDateVisible([...dateVisible, r.id])}>
+                                Set a follow up Date
+                            </Button>}
+                            
+                            {(dateVisible.includes(r.id) || r.follow_up_date) &&
+                                <div>
+                                    <TextField
+                                        id="date"
+                                        label="Follow Up On"
+                                        type="date"
+                                        defaultValue={r.follow_up_date ? r.follow_up_date.split("T")[0] : ""}
+                                        onChange={e => setFollowUpDate(r, e.target.value)}
+                                        InputLabelProps={{
+                                            shrink: true,
+                                        }}
+                                    />
+                                </div>
+                            }
+                            
+                            {r.completed 
+                            ? <Button variant="outlined" onClick={_ => completeRequest(r, false)}>Mark as Incomplete</Button>
+                            : <Button variant="outlined" onClick={_ => completeRequest(r, true)}>Mark as Complete</Button>}
 
-                    </div>
+                        </div>
 
-                </div>    
-            )}
+                    </div>    
+                )}
         </div>
         </>
     )
