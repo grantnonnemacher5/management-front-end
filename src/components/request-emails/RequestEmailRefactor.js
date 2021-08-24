@@ -1,9 +1,14 @@
 import {useState, useEffect} from "react";
 import "./RequestEmail.scss";
 import axiosAuth from "../../utils/axiosWithAuth";
-import {TextField, Button} from "@material-ui/core"
+import RequestListGrid from "./RequestListGrid";
+import {TextField, Button, AppBar, Tabs, Tab} from "@material-ui/core"
+import TabPanel from "./TabPanel"
+import {a11yProps} from "../helpers/a11y"
 
 // TODO: refactor to mui DataGrid
+
+
 
 export default function RequestEmail() {
     const [templates, setTemplates] = useState([])
@@ -13,13 +18,16 @@ export default function RequestEmail() {
     const [fullRequestList, setFullRequestList] = useState([])
     const [showCompleted, setShowCompleted] = useState(false)
     const [dateVisible, setDateVisible] = useState([])
+    const [tabIndex, setTabIndex] = useState(0)
+    const [sentReceivedList, setSentReceivedList] = useState([])
+    const [followUpList, setFollowUpList] = useState([])
 
     useEffect(_ => {
         axiosAuth().get("/request_emails/templates")
         .then(r => setTemplates(r.data.templates))
         .catch(err => console.log(err.response))
 
-        axiosAuth().get("/sent_requests/no_loa_no_delivery_name")
+        axiosAuth().get("/utility_email_requests/no_loa_no_delivery_name")
         .then(r => {
             console.table(r.data.requests)
             setFullRequestList(r.data.requests)
@@ -36,6 +44,8 @@ export default function RequestEmail() {
     }, [selectedTemplate])
 
     useEffect(_ => {
+        setSentReceivedList(fullRequestList.filter(r => r.last_sent_date || r.last_received_date))
+        setFollowUpList(fullRequestList.filter(r => r.follow_up_date))
         showCompleted ? setRequestList(fullRequestList) : setRequestList(fullRequestList.filter(r => (!r.completed ||( r.follow_up_date && new Date(r.follow_up_date) <= new Date() )) ))
     }, [showCompleted, fullRequestList])
 
@@ -47,11 +57,20 @@ export default function RequestEmail() {
     const equalRequests = (r1, r2) => ["acct_num", "latest_invoice_date"].every(key => r1[key] === r2[key]) 
     
     
-    const completeRequest = (request,complete) => {
-        axiosAuth().post("/sent_requests/complete_request", {request, complete})
+    const markAsSent = (request,complete) => {
+        axiosAuth().post("/utility_email_requests/mark_as_sent", {request, complete})
         .then(res => {
             console.log(res.data)
             setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), {...res.data.sent_request, completed: complete}])
+        })
+        .catch(err => console.log(err))
+    }
+    const markAsReceived = (request) => {
+        axiosAuth().post("/utility_email_requests/mark_as_received", request)
+        .then(res => {
+            console.log(res.data)
+            request.last_received_date = res.data.request.last_received_date
+            setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), request])
         })
         .catch(err => console.log(err))
     }
@@ -71,10 +90,10 @@ export default function RequestEmail() {
     }
 
     const setFollowUpDate = (r, date) => {
-        axiosAuth().post("/sent_requests/set_follow_up_date", {request: r, date})
+        axiosAuth().post("/utility_email_requests/set_follow_up_date", {request: r, date})
         .then(r => console.log(r))
         .catch(err => console.log(err.response))
-        setFullRequestList([...fullRequestList.filter(req => req.acct_num !== r.acct_num && req.latest_invoice_date !== r.latest_invoice_date ), {...r, follow_up_date: date}])
+        setFullRequestList([...fullRequestList.filter(req => !equalRequests(req, r) ), {...r, follow_up_date: date}])
 
     }
 
@@ -98,9 +117,38 @@ export default function RequestEmail() {
                 ? 'completed-request' 
                 : ""
     }
+
+    const getStyle = i => i === tabIndex ? {color: "#fb8c00", border: "1px solid black"} : {color: "#222"}
     
     return (
         <>
+        <AppBar position="static" color="default">
+        <h1>Request List</h1>
+            <Tabs   
+                centered 
+                indicatorColor="primary" 
+                value={tabIndex} 
+                onChange={(e, val) => setTabIndex(val)}>
+                <Tab style={getStyle(0)} label="All" {...a11yProps(2)} />
+                <Tab style={getStyle(1)} label="Open" {...a11yProps(0)} />
+                <Tab style={getStyle(2)} label="Sent/Received" {...a11yProps(1)} />
+                <Tab style={getStyle(3)} label="Follow Up" {...a11yProps(2)} />
+            </Tabs>
+        </AppBar>
+
+        <TabPanel value={tabIndex} index={0}>
+            <RequestListGrid requests={fullRequestList} />
+        </TabPanel>
+        <TabPanel value={tabIndex} index={1}>
+            <RequestListGrid requests={requestList} />
+        </TabPanel>
+        <TabPanel value={tabIndex} index={2}>
+            <RequestListGrid requests={sentReceivedList} />
+        </TabPanel>
+        <TabPanel value={tabIndex} index={3}>
+            <RequestListGrid requests={followUpList} />
+        </TabPanel>
+        
 
         <div className="request-email-container">
             <div className="request-email-input template-select">
@@ -125,7 +173,7 @@ export default function RequestEmail() {
             <select disabled>
                 <option>No LOAs, No Contact</option>
             </select>
-            <label>Show Completed Requests</label>
+            <label>Show Sent Requests</label>
             <input 
                 type="checkbox"
                 checked={showCompleted}
@@ -141,6 +189,8 @@ export default function RequestEmail() {
                             <h3 style={{marginLeft: 10, textAlign: "left"}} href={generateMailToLink(r)}>
                                 {r.acct_num} - {r.utility_company_name} {r.billing_status !== "Enter Me!" && <span>({r.billing_status})</span>}
                             </h3>
+                            {!!r.last_sent_date && <h5 style={{marginLeft: 10, textAlign: "left"}}>Last Message Sent: {r.last_sent_date.split("T")[0]}</h5>}
+                            {!!r.last_received_date && <h5 style={{marginLeft: 10, textAlign: "left"}}>Last Message Received: {r.last_received_date.split("T")[0]}</h5>}
                             <h5 style={{marginLeft: 10, textAlign: "left"}}>Latest invoice date: {r.latest_invoice_date.split("T")[0]}</h5>
 
 
@@ -170,8 +220,10 @@ export default function RequestEmail() {
                             }
                             
                             {r.completed 
-                            ? <Button variant="outlined" onClick={_ => completeRequest(r, false)}>Mark as Incomplete</Button>
-                            : <Button variant="outlined" onClick={_ => completeRequest(r, true)}>Mark as Complete</Button>}
+                            ? <Button variant="outlined" onClick={_ => markAsSent(r, false)}>Mark as Unsent</Button>
+                            : <Button variant="outlined" onClick={_ => markAsSent(r, true)}>Mark as Sent</Button>}
+
+                            <Button variant="outlined" onClick={_ => markAsReceived(r) }>Mark as Received</Button>
 
                         </div>
 
