@@ -3,6 +3,8 @@ import "./RequestEmail.scss";
 import axiosAuth from "../../utils/axiosWithAuth";
 import {TextField, Button} from "@material-ui/core"
 
+// TODO: refactor to mui DataGrid
+
 export default function RequestEmail() {
     const [templates, setTemplates] = useState([])
     const [selectedTemplate, setSelectedTemplate] = useState("")
@@ -34,7 +36,7 @@ export default function RequestEmail() {
     }, [selectedTemplate])
 
     useEffect(_ => {
-        showCompleted ? setRequestList(fullRequestList) : setRequestList(fullRequestList.filter(r => !r.completed))
+        showCompleted ? setRequestList(fullRequestList) : setRequestList(fullRequestList.filter(r => (!r.completed ||( r.follow_up_date && new Date(r.follow_up_date) <= new Date() )) ))
     }, [showCompleted, fullRequestList])
 
     const handleTemplateChange = e => {
@@ -77,9 +79,8 @@ export default function RequestEmail() {
     }
 
     const handleDateRemoval = r => {
-        setFollowUpDate(r.id, null)
+        setFollowUpDate(r, null)
         setDateVisible(dateVisible.filter(id => id !== r.id))
-        setFullRequestList([...fullRequestList.filter(req => req.id !== r.id), {...r, follow_up_date: null}])
     }
 
     const sortByCompanyName = arr => {
@@ -91,7 +92,7 @@ export default function RequestEmail() {
     }
 
     const getRequestClass = request => {
-        return new Date(request.follow_up_date) < new Date() 
+        return request.follow_up_date && new Date(request.follow_up_date) < new Date() 
             ? 'follow-up-due'
             : request.completed 
                 ? 'completed-request' 
@@ -131,15 +132,17 @@ export default function RequestEmail() {
                 onChange={_ => setShowCompleted(!showCompleted)} />
                 {sortByCompanyName(requestList).map(r => 
                     <div className={`request-container ${getRequestClass(r)}`} key={`${r.latest_invoice_date}${r.acct_num}`}>
-
                         <div className="request-title-bar">
-                            <h3 href={generateMailToLink(r)}>
-                                {r.acct_num} - {r.utility_company_name}
-                            </h3>
+                            <h2 style={{margin: 0}}>{r.property_name}</h2>
                             <a href={generateMailToLink(r)}>
                                 <Button>Open in Outlook</Button>
                             </a>
                         </div>
+                            <h3 style={{marginLeft: 10, textAlign: "left"}} href={generateMailToLink(r)}>
+                                {r.acct_num} - {r.utility_company_name} {r.billing_status !== "Enter Me!" && <span>({r.billing_status})</span>}
+                            </h3>
+                            <h5 style={{marginLeft: 10, textAlign: "left"}}>Latest invoice date: {r.latest_invoice_date.split("T")[0]}</h5>
+
 
                         <ul className="notes-container">
                             {r.notes && r.notes.split(";").map(note => <li key={`${r.id}` + note}>{note}</li>)}

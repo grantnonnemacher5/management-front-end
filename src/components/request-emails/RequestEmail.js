@@ -162,7 +162,11 @@ export default function RequestEmail() {
                         : <Button variant="outlined" onClick={_ => completeRequest(r.id, true)}>Mark as Complete</Button>}
 
                     </div>
-
+                    <h4>LOAs</h4>
+                    <ul>
+                        <li><a href="#">LOA 1.pdf</a></li>
+                        <li><a href="#">LOA 2.xls</a></li>
+                    </ul>
                 </div>    
             )}
         </div>
