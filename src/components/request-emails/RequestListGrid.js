@@ -1,43 +1,181 @@
-
+import React, {useContext} from "react"
 import { DataGrid } from '@material-ui/data-grid';
+import {Button, TextField} from "@material-ui/core"
+import RequestListContext from "../../contexts/RequestListContext"
 
-const columns = [
-    { field: 'property_name', headerName: 'Property', width: 200 },
-    {
-      field: 'utility_company_name',
-      headerName: 'Utility Company',
-      width: 150,
-    },
-    {
-      field: 'acct_num',
-      headerName: 'Account Number',
-      width: 150,
-    },
-    {
-      field: 'last_received_date',
-      headerName: 'Last Received',
-      type: 'number',
-      width: 110,
-    },
-    {
-      field: 'last_sent_date',
-      headerName: 'Last Sent',
-      width: 160
-    },
-    {
-        field: "actions",
-        headerName: "Actions",
-        
-    }
-  ];
-  
+
 export default function RequestListGrid({requests}) {
+    const {generateMailToLink, markAsSent, markAsReceived, setFollowUpDate} = useContext(RequestListContext)
+
+    const getEntry = params => {
+        const {api} = params;
+        const fields = api
+        .getAllColumns()
+        .map((c) => c.field)
+        .filter((c) => c !== "__check__" && !!c);
+        const thisRow = {};
+        
+        fields.forEach((f) => {
+            thisRow[f] = params.getValue(f);
+        });
+
+        return thisRow
+    }
+
+    const columns = [
+        { field: 'id', headerName: 'DataGrid uuid', width: 100, hide: true },
+        { field: 'property_name', headerName: 'Property', width: 200 },
+        {
+          field: 'utility_company_name',
+          headerName: 'Utility Company',
+          width: 150,
+        },
+        {
+            field: 'acct_num',
+            headerName: 'Account Number',
+            width: 150,
+        },
+        {
+            field: "c1_name",
+            headerName: "C1 Name",
+            hide: true,
+            width: 100
+        },
+        {
+            field: "c2_name",
+            headerName: "C2 Name",
+            hide: true,
+            width: 100
+        },
+        {
+            field: "utility_account_meter_id",
+            headerName: "UAM id",
+            hide: true,
+            width: 100
+        },
+        {
+            field: "billing_status",
+            headerName: "Billing Status",
+            hide: true,
+            width: 100
+        },
+        {
+            field: 'latest_invoice_date',
+          headerName: 'Latest Invoice',
+          width: 160,
+          valueFormatter: function(v) { 
+              return v.row.latest_invoice_date  
+              ? v.row.latest_invoice_date.split("T")[0]
+              : ""
+            }
+        },
+        {
+            field: 'last_sent_date',
+            headerName: 'Last Sent',
+          width: 120,
+          valueFormatter: function(v) { 
+            return v.row.last_sent_date  
+            ? v.row.last_sent_date.split("T")[0]
+            : ""
+        }
+    },
+    {
+          field: 'last_received_date',
+          headerName: 'Last Received',
+          width: 160,
+          valueFormatter: function(v) { 
+              return v.row.last_received_date  
+              ? v.row.last_received_date.split("T")[0]
+            : ""
+        }
+    },
+        {
+            field: "delivery_email",
+            headerName: "Delivery Email",
+            hide: true,
+            width: 300
+        },
+        {
+            field: "follow_up_date",
+            headerName: "Follow Up",
+            width: 200,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return  <TextField
+                    id="date"
+                    type="date"
+                    style={!row.follow_up_date ? {
+                        width: "77px",
+                        overflow: "hidden",
+                        whiteSpace: "nowrap",
+                        direction: "rtl",
+                        textAlign: "right",
+                        float: "right",
+                        marginLeft: "90px",
+                    } : {}}
+                    defaultValue={row.follow_up_date ? row.follow_up_date.split("T")[0] : ""}
+                    placeholder=""
+                    onChange={e => setFollowUpDate(row, e.target.value)}
+                    InputLabelProps={{
+                        shrink: true,
+                    }}
+            />
+            }
+        },
+        {
+            field: "send_email",
+            headerName: "Send",
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return  <a className="action-button" href={generateMailToLink(row)}>
+                            <Button>SEND ICON</Button>
+                        </a>;
+            }
+        },
+        {
+            field: "notes",
+            headerName: "Notes",
+            width: 100,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+
+                const handleClick = _ => alert(row.notes)
+                
+                return  <Button onClick={handleClick}>Notes</Button>
+            }
+        },
+        {
+            field: "mark_request",
+            headerName: "Mark Request",
+            width: 500,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+
+                const handleClick = _ => alert("clicked button")
+                
+                return <>
+                    <Button onClick={handleClick}>Sent</Button>
+                    <Button onClick={handleClick}>Received</Button>
+                    <Button onClick={handleClick}>Follow Up</Button>
+                </>
+            }
+        },
+        ];
+        
+        
+        
     return (
-        <div style={{ height: "300vh", width: '100%' }}>
+        <div style={{ height: "1200px", width: '100%' }}>
             <DataGrid
                 rows={requests}
                 columns={columns}
-                pageSize={50}
+                pageSize={20}
                 rowsPerPageOptions={[20,50,100]}
                 />
         </div>
