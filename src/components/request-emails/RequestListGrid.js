@@ -3,9 +3,23 @@ import { DataGrid } from '@material-ui/data-grid';
 import {Button, TextField} from "@material-ui/core"
 import RequestListContext from "../../contexts/RequestListContext"
 
+const styles= {
+    follow_up_input: {
+        width: "77px",
+        overflow: "hidden",
+        whiteSpace: "nowrap",
+        direction: "rtl",
+        textAlign: "right",
+        marginLeft: '150px'
+    },
+    delete_icon: {
+        marginLeft: 5,
+        cursor: "pointer"
+    }
+}
 
 export default function RequestListGrid({requests}) {
-    const {generateMailToLink, markAsSent, markAsReceived, setFollowUpDate} = useContext(RequestListContext)
+    const {generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval} = useContext(RequestListContext)
 
     const getEntry = params => {
         const {api} = params;
@@ -21,6 +35,9 @@ export default function RequestListGrid({requests}) {
 
         return thisRow
     }
+
+    const getRowClassName = params => `super-app-theme--${params.getValue(params.id, 'property_name')}`
+  
 
     const columns = [
         { field: 'id', headerName: 'DataGrid uuid', width: 100, hide: true },
@@ -98,42 +115,26 @@ export default function RequestListGrid({requests}) {
         {
             field: "follow_up_date",
             headerName: "Follow Up",
-            width: 200,
+            align: 'right',
+            width: 260,
             renderCell: (params) => {
                 
                 const row = getEntry(params)
                 
-                return  <TextField
-                    id="date"
-                    type="date"
-                    style={!row.follow_up_date ? {
-                        width: "77px",
-                        overflow: "hidden",
-                        whiteSpace: "nowrap",
-                        direction: "rtl",
-                        textAlign: "right",
-                        float: "right",
-                        marginLeft: "90px",
-                    } : {}}
-                    defaultValue={row.follow_up_date ? row.follow_up_date.split("T")[0] : ""}
-                    placeholder=""
-                    onChange={e => setFollowUpDate(row, e.target.value)}
-                    InputLabelProps={{
-                        shrink: true,
-                    }}
-            />
-            }
-        },
-        {
-            field: "send_email",
-            headerName: "Send",
-            renderCell: (params) => {
-                
-                const row = getEntry(params)
-                
-                return  <a className="action-button" href={generateMailToLink(row)}>
-                            <Button>SEND ICON</Button>
-                        </a>;
+                return <>
+                    <TextField
+                        id="date"
+                        type="date"
+                        style={!row.follow_up_date ? styles.follow_up_input : {}}
+                        defaultValue={row.follow_up_date ? row.follow_up_date.split("T")[0] : ""}
+                        placeholder=""
+                        onChange={e => setFollowUpDate(row, e.target.value)}
+                        InputLabelProps={{
+                            shrink: true,
+                        }}
+                    />
+                    {!!row.follow_up_date && <span style={styles.delete_icon} onClick={_ => handleDateRemoval(row)}>❌</span>}
+                </>
             }
         },
         {
@@ -150,9 +151,21 @@ export default function RequestListGrid({requests}) {
             }
         },
         {
+            field: "send_email",
+            headerName: "Send",
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return  <a className="action-button" href={generateMailToLink(row)}>
+                            <Button>SEND ICON</Button>
+                        </a>;
+            }
+        },
+        {
             field: "mark_request",
             headerName: "Mark Request",
-            width: 500,
+            width: 300,
             renderCell: (params) => {
                 
                 const row = getEntry(params)
@@ -160,9 +173,8 @@ export default function RequestListGrid({requests}) {
                 const handleClick = _ => alert("clicked button")
                 
                 return <>
-                    <Button onClick={handleClick}>Sent</Button>
-                    <Button onClick={handleClick}>Received</Button>
-                    <Button onClick={handleClick}>Follow Up</Button>
+                    <Button onClick={_ => markAsSent(row, true)}>Sent</Button>
+                    <Button onClick={_ => markAsReceived(row)}>Received</Button>
                 </>
             }
         },
@@ -177,6 +189,7 @@ export default function RequestListGrid({requests}) {
                 columns={columns}
                 pageSize={20}
                 rowsPerPageOptions={[20,50,100]}
+                getRowClassName={getRowClassName}
                 />
         </div>
     )

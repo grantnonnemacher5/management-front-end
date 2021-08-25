@@ -124,7 +124,7 @@ export default function RequestEmail() {
     const getStyle = i => i === tabIndex ? {color: "#fb8c00", border: "1px solid black"} : {color: "#222"}
     
     return (
-        <RequestListContext.Provider value={{generateMailToLink, markAsSent, markAsReceived, setFollowUpDate}}>
+        <RequestListContext.Provider value={{generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval}}>
             <AppBar position="static" color="default">
             <h1>Utility Request List</h1>
                 <Tabs   
@@ -132,10 +132,10 @@ export default function RequestEmail() {
                     indicatorColor="primary" 
                     value={tabIndex} 
                     onChange={(e, val) => setTabIndex(val)}>
-                    <Tab style={getStyle(0)} label="All" {...a11yProps(2)} />
-                    <Tab style={getStyle(1)} label="Open" {...a11yProps(0)} />
-                    <Tab style={getStyle(2)} label="Sent/Received" {...a11yProps(1)} />
-                    <Tab style={getStyle(3)} label="Follow Up" {...a11yProps(2)} />
+                    <Tab label="All" {...a11yProps(2)} />
+                    <Tab label="Open" {...a11yProps(0)} />
+                    <Tab label="Sent/Received" {...a11yProps(1)} />
+                    <Tab label="Follow Up" {...a11yProps(2)} />
                 </Tabs>
             </AppBar>
 
