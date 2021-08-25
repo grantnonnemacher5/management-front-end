@@ -1,6 +1,10 @@
 import React, {useContext} from "react"
-import { DataGrid } from '@material-ui/data-grid';
+import { DataGrid, GridToolbar  } from '@material-ui/data-grid';
 import {Button, TextField} from "@material-ui/core"
+import LaunchIcon from '@material-ui/icons/Launch';
+import SendIcon from '@material-ui/icons/Send';
+import MarkunreadMailboxIcon from '@material-ui/icons/MarkunreadMailbox';
+import CustomToolbar from "./CustomToolbar";
 import RequestListContext from "../../contexts/RequestListContext"
 
 const styles= {
@@ -10,7 +14,7 @@ const styles= {
         whiteSpace: "nowrap",
         direction: "rtl",
         textAlign: "right",
-        marginLeft: '150px'
+        marginLeft: '123px'
     },
     delete_icon: {
         marginLeft: 5,
@@ -77,6 +81,12 @@ export default function RequestListGrid({requests}) {
             width: 100
         },
         {
+            field: "delivery_email",
+            headerName: "Delivery Email",
+            hide: true,
+            width: 300
+        },
+        {
             field: 'latest_invoice_date',
           headerName: 'Latest Invoice',
           width: 160,
@@ -106,12 +116,6 @@ export default function RequestListGrid({requests}) {
             : ""
         }
     },
-        {
-            field: "delivery_email",
-            headerName: "Delivery Email",
-            hide: true,
-            width: 300
-        },
         {
             field: "follow_up_date",
             headerName: "Follow Up",
@@ -153,29 +157,37 @@ export default function RequestListGrid({requests}) {
         {
             field: "send_email",
             headerName: "Send",
+            headerAlign: "center",
+            sortable: false,
+            width: 100,
             renderCell: (params) => {
                 
                 const row = getEntry(params)
                 
-                return  <a className="action-button" href={generateMailToLink(row)}>
-                            <Button>SEND ICON</Button>
-                        </a>;
+                return  <div style={{display: 'flex', justifyContent: "center", width: "100%"}}>
+
+                            <a className="action-button" href={generateMailToLink(row)}>
+                                <Button><LaunchIcon /></Button>
+                            </a>
+                        </div>
             }
         },
         {
             field: "mark_request",
             headerName: "Mark Request",
-            width: 300,
+            headerAlign: "center",
+            align: "center",
+            width: 200,
             renderCell: (params) => {
                 
                 const row = getEntry(params)
 
                 const handleClick = _ => alert("clicked button")
                 
-                return <>
+                return <div style={{display: 'flex', justifyContent: "center", width: "100%"}}>
                     <Button onClick={_ => markAsSent(row, true)}>Sent</Button>
                     <Button onClick={_ => markAsReceived(row)}>Received</Button>
-                </>
+                </div>
             }
         },
         ];
@@ -190,6 +202,10 @@ export default function RequestListGrid({requests}) {
                 pageSize={20}
                 rowsPerPageOptions={[20,50,100]}
                 getRowClassName={getRowClassName}
+                disableColumnMenu
+                components={{
+                    Toolbar: GridToolbar,
+                }}
                 />
         </div>
     )

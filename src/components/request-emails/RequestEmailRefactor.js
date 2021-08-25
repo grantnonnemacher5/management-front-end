@@ -30,7 +30,12 @@ export default function RequestEmail() {
 
         axiosAuth().get("/utility_email_requests/no_loa_no_delivery_name")
         .then(r => {
-            console.table(r.data.requests)
+            setFullRequestList(r.data.requests)
+        })
+        .catch(err => console.log(err))
+        axiosAuth().get("/utility_email_requests/loa_required")
+        .then(r => {
+            console.log(r.data.requests)
             setFullRequestList(r.data.requests)
         })
         .catch(err => console.log(err))

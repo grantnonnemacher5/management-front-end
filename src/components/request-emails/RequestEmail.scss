@@ -20,6 +20,13 @@
         margin: 5px;
     }
 }
+
+#mui-44425 {
+    // CSV export can be enabled by deleting this rule
+    display:none;
+}
+
+
 .request-container {
 
     border: 1px solid black;
