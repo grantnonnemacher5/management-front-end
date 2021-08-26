@@ -27,8 +27,8 @@
     align-items: center;
 }
 .MuiDataGrid-root .MuiDataGrid-toolbar .css-mdqim8-MuiButtonBase-root-MuiButton-root:nth-child(4) {
-    // CSV export can be enabled by deleting this rule
-    display:none;
+    // uncomment below to disable CSV export
+    // display:none;
 }
 
 .request-container {
