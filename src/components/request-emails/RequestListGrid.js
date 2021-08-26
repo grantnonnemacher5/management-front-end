@@ -87,6 +87,12 @@ export default function RequestListGrid({requests}) {
             width: 300
         },
         {
+            field: "delivery_method",
+            headerName: "Delivery Method",
+            hide: true,
+            width: 140
+        },
+        {
             field: 'latest_invoice_date',
           headerName: 'Latest Invoice',
           width: 160,
@@ -120,6 +126,7 @@ export default function RequestListGrid({requests}) {
             field: "follow_up_date",
             headerName: "Follow Up",
             align: 'right',
+            headerAlign: 'center',
             width: 260,
             renderCell: (params) => {
                 
@@ -137,7 +144,7 @@ export default function RequestListGrid({requests}) {
                             shrink: true,
                         }}
                     />
-                    {!!row.follow_up_date && <span style={styles.delete_icon} onClick={_ => handleDateRemoval(row)}>❌</span>}
+                    {!!row.follow_up_date && <span title="Remove Follow-up Date" style={styles.delete_icon} onClick={_ => handleDateRemoval(row)}>❌</span>}
                 </>
             }
         },

@@ -6,7 +6,9 @@ import {TextField, Button, AppBar, Tabs, Tab} from "@material-ui/core"
 import TabPanel from "./TabPanel"
 import {a11yProps} from "../helpers/a11y"
 import RequestListContext from "../../contexts/RequestListContext";
-
+import Select from '@material-ui/core/Select';
+import NativeSelect from '@material-ui/core/NativeSelect';
+import Loader from "react-loader-spinner";
 // TODO: refactor to mui DataGrid
 
 
@@ -22,24 +24,28 @@ export default function RequestEmail() {
     const [tabIndex, setTabIndex] = useState(0)
     const [sentReceivedList, setSentReceivedList] = useState([])
     const [followUpList, setFollowUpList] = useState([])
+    const [selectedRequestList, setSelectedRequestList] = useState("all_requests")
+    const [loading, setLoading] = useState(false)
 
     useEffect(_ => {
         axiosAuth().get("/request_emails/templates")
         .then(r => setTemplates(r.data.templates))
         .catch(err => console.log(err.response))
 
-        axiosAuth().get("/utility_email_requests/no_loa_no_delivery_name")
-        .then(r => {
-            setFullRequestList(r.data.requests)
-        })
-        .catch(err => console.log(err))
-        axiosAuth().get("/utility_email_requests/loa_required")
+        fetchRequestList(selectedRequestList)
+
+    },[selectedRequestList])
+
+    const fetchRequestList = listName => {
+        setLoading(true)
+        axiosAuth().get(`/utility_email_requests/${listName}`)
         .then(r => {
             console.log(r.data.requests)
             setFullRequestList(r.data.requests)
+            setLoading(false)
         })
         .catch(err => console.log(err))
-    },[])
+    }
 
     useEffect(_ => {
         if (selectedTemplate) {
@@ -132,6 +138,24 @@ export default function RequestEmail() {
         <RequestListContext.Provider value={{generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval}}>
             <AppBar position="static" color="default">
             <h1>Utility Request List</h1>
+            <div className="select-container">
+                <NativeSelect style={{height: 40, width: 300, marginRight: 10}}
+                        value={selectedRequestList}
+                        onChange={e => setSelectedRequestList(e.target.value)}
+                        name="request-list-select"
+                        
+                >
+                    <option value="all_requests">All</option>
+                    <option value="no_loa_no_delivery_name">No LOAs, No Contact</option>
+                    <option value="has_delivery_name">Has Delivery Name</option>
+                    <option value="loa_required">Requires LOA</option>
+                </NativeSelect>
+                {loading && <Loader
+                    type="Oval"
+                    color="orange"
+                    height={40}
+                    width={40} />}
+            </div>
                 <Tabs   
                     centered 
                     indicatorColor="primary" 
@@ -173,70 +197,6 @@ export default function RequestEmail() {
                         
                     </textarea>
                 </div>
-            </div>
-            <div className="request-list">
-                <h1>
-                    Request List
-                </h1>
-                <select disabled>
-                    <option>No LOAs, No Contact</option>
-                </select>
-                <label>Show Sent Requests</label>
-                <input 
-                    type="checkbox"
-                    checked={showCompleted}
-                    onChange={_ => setShowCompleted(!showCompleted)} />
-                    {sortByCompanyName(requestList).map(r => 
-                        <div className={`request-container ${getRequestClass(r)}`} key={`${r.latest_invoice_date}${r.acct_num}`}>
-                            <div className="request-title-bar">
-                                <h2 style={{margin: 0}}>{r.property_name}</h2>
-                                <a href={generateMailToLink(r)}>
-                                    <Button>Open in Outlook</Button>
-                                </a>
-                            </div>
-                                <h3 style={{marginLeft: 10, textAlign: "left"}} href={generateMailToLink(r)}>
-                                    {r.acct_num} - {r.utility_company_name} {r.billing_status !== "Enter Me!" && <span>({r.billing_status})</span>}
-                                </h3>
-                                {!!r.last_sent_date && <h5 style={{marginLeft: 10, textAlign: "left"}}>Last Message Sent: {r.last_sent_date.split("T")[0]}</h5>}
-                                {!!r.last_received_date && <h5 style={{marginLeft: 10, textAlign: "left"}}>Last Message Received: {r.last_received_date.split("T")[0]}</h5>}
-                                <h5 style={{marginLeft: 10, textAlign: "left"}}>Latest invoice date: {r.latest_invoice_date.split("T")[0]}</h5>
-
-
-                            <ul className="notes-container">
-                                {r.notes && r.notes.split(";").map(note => <li key={`${r.id}` + note}>{note}</li>)}
-                            </ul>
-                            <div className="form-row">
-                                {(dateVisible.includes(r.id) || r.follow_up_date)
-                                ? <Button onClick={_ => handleDateRemoval(r) }>Remove follow up date</Button>
-                                : <Button onClick={_ => makeDateVisible(r.id)}>
-                                    Set a follow up Date
-                                </Button>}
-                                
-                                {(dateVisible.includes(r.id) || r.follow_up_date) &&
-                                    <div>
-                                        <TextField
-                                            id="date"
-                                            label="Follow Up On"
-                                            type="date"
-                                            defaultValue={r.follow_up_date ? r.follow_up_date.split("T")[0] : ""}
-                                            onChange={e => setFollowUpDate(r, e.target.value)}
-                                            InputLabelProps={{
-                                                shrink: true,
-                                            }}
-                                        />
-                                    </div>
-                                }
-                                
-                                {r.completed 
-                                ? <Button variant="outlined" onClick={_ => markAsSent(r, false)}>Mark as Unsent</Button>
-                                : <Button variant="outlined" onClick={_ => markAsSent(r, true)}>Mark as Sent</Button>}
-
-                                <Button variant="outlined" onClick={_ => markAsReceived(r) }>Mark as Received</Button>
-
-                            </div>
-
-                        </div>    
-                    )}
             </div>
         </RequestListContext.Provider>
     )
