@@ -1,13 +1,11 @@
 .request-email-container {
     display: flex;
-    margin: 20px auto;
+    margin: 0px auto;
     justify-content:center;
     align-items: center;
     
     .request-email-input {
         margin: 5px;
-        width: 500px;
-        height: 200px;
         textarea {
             width: 100%;
             height: 100%;
@@ -19,6 +17,21 @@
     button {
         margin: 5px;
     }
+}
+
+.css-xqhexu-MuiPaper-root-MuiAppBar-root {
+    box-shadow: 0px 2px 4px -1px rgba(0,0,0,20%), 0px 4px 5px 0px rgba(0,0,0,14%);
+}
+
+.template-body-input {
+    width: 99%;
+    border-color: #ccc;
+    border-radius: 4px;
+}
+
+.flex-container-right {
+    display:flex;
+    justify-content: flex-end;
 }
 
 .select-container {

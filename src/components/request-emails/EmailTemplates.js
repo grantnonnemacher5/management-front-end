@@ -1,0 +1,191 @@
+import {useContext, useEffect, useState} from "react";
+import {Modal, Paper, TextField, Button, TextArea} from "@material-ui/core";
+import RequestListContext from "../../contexts/RequestListContext";
+import { template } from "@babel/core";
+import {makeStyles} from "@material-ui/core/styles";
+import axiosAuth from "../../utils/axiosWithAuth";
+import UserContext from "../../contexts/UserContext"
+
+const useStyles= makeStyles(theme => ({
+    paper: {
+        position: 'absolute',
+        width: '50%',
+        backgroundColor: 'white',
+        border: '2px solid black',
+        boxShadow: "2px 2px 2px #888888",
+        padding: theme.spacing(2,4,3),
+        top: `${5}%`,
+        left: `${50}%`,
+        transform: `translate(-${50}%, 0%)`
+    }
+}))
+
+
+export default function EmailTemplates() {
+    const INITIAL_TEMPLATE = {
+        name: "",
+        subject: "",
+        body: ""
+    }
+    const [templates, setTemplates] = useState([])
+    const {selectedTemplate, setSelectedTemplate} = useContext(UserContext)
+    const [editing, setEditing] = useState(false)
+    const [addingTemplate, setAddingTemplate] = useState(false);
+    const [newTemplate, setNewTemplate] = useState(INITIAL_TEMPLATE)
+    const handleNewTemplateChange = e => {console.log(newTemplate); setNewTemplate({ ...newTemplate, [e.target.name]: e.target.value })}
+    const handleSelectedTemplateChange = e => { setEditing(true) ; setSelectedTemplate({ ...selectedTemplate, [e.target.name]: e.target.value})}
+    const handleClose = e => setAddingTemplate(false)
+
+    useEffect( _ => {
+        axiosAuth().get("/utility_email_requests/templates")
+        .then(r => setTemplates(r.data.templates))
+        .catch(err => console.log(err.response))
+    
+    },[])
+    const handleTemplateChange = e => {
+        setSelectedTemplate(templates.find(t => t.id === +e.target.value))
+    }
+    
+    const handleCreateTemplate = e => {
+        e.preventDefault()
+        console.log(newTemplate)
+        axiosAuth().post("utility_email_requests/templates/new", newTemplate)
+            .then(r => {
+                console.log(r)
+                setTemplates([...templates, r.data.template])
+                handleClose()
+            })
+            .catch(e => console.log(e.response))
+        }
+        
+    const handleSaveChanges = e => {
+        e.preventDefault()
+        console.log(selectedTemplate)
+        axiosAuth().put(`utility_email_requests/templates/${selectedTemplate.id}`, selectedTemplate)
+        .then(r => {
+                setEditing(false)
+                console.log(r)
+                setTemplates([...templates.filter(t => t.id !== selectedTemplate.id), r.data.template])
+            })
+            .catch(e => console.log(e.response))
+
+    }
+    const handleDeleteTemplate = e => {
+        e.preventDefault()
+        console.log(selectedTemplate)
+        axiosAuth().delete(`utility_email_requests/templates/${selectedTemplate.id}`)
+        .then(r => {
+                setEditing(false)
+                console.log(r)
+                setTemplates(templates.filter(t => t.id !== selectedTemplate.id))
+                setSelectedTemplate(templates.find(t => t.id !== selectedTemplate.id))
+            })
+            .catch(e => console.log(e.response))
+
+    }
+
+
+    
+    const styles = useStyles();
+    return (
+        <>
+        <Modal open={addingTemplate} onClose={handleClose}>
+            <form onSubmit={handleCreateTemplate} className={styles.paper}>
+                <TextField
+                    variant="outlined"
+                    margin="normal"
+                    required
+                    fullWidth
+                    id="name"
+                    label="Template Name"
+                    name="name"
+                    value={newTemplate.name}
+                    onChange={handleNewTemplateChange}
+                    InputLabelProps={{ shrink: true }}
+                />
+                <TextField
+                    InputLabelProps={{ shrink: true }}
+                    margin="normal"
+                    fullWidth
+                    id="subject"
+                    label="Subject"
+                    name="subject"
+                    value={newTemplate.subject}
+                    onChange={handleNewTemplateChange}
+                    required
+                />
+                <TextField
+                    InputLabelProps={{ shrink: true }}
+                    className="template-body-input"
+                    variant="outlined"
+                    margin="normal"
+                    required
+                    fullWidth
+                    id="body"
+                    label="Body"
+                    name="body"
+                    value={newTemplate.body}
+                    onChange={handleNewTemplateChange}
+                    multiline
+                    rows={10}
+                    rowsMax={30}
+                    
+                />
+                <div className="flex-container-right">
+                    <Button type="submit">Create Template</Button>
+                </div>
+            </form>
+        </Modal>
+        <div className="request-email-container">
+            
+                <div className="request-email-input template-select">
+                    <label>Template:</label>
+                    <select 
+                        onChange={handleTemplateChange} 
+                        value={selectedTemplate ? selectedTemplate.id : ""}>
+                        {templates.map(t => {
+                            return <option key={"template-" + t.id} value={t.id}>{t.name}</option>
+                        })}
+                    </select>
+                    <Button onClick={_ => setAddingTemplate(true)}>Create New +</Button>
+                    <TextField
+                        InputLabelProps={{ shrink: true }}
+                        margin="normal"
+                        fullWidth
+                        id="name"
+                        label="Name"
+                        name="name"
+                        value={selectedTemplate.name || ""}
+                        onChange={handleSelectedTemplateChange}
+                    />
+                    <TextField
+                        InputLabelProps={{ shrink: true }}
+                        margin="normal"
+                        fullWidth
+                        id="subject"
+                        label="Subject"
+                        name="subject"
+                        value={selectedTemplate.subject || ""}
+                        onChange={handleSelectedTemplateChange}
+                        
+                    />
+                    <TextField
+                        InputLabelProps={{ shrink: true }}
+                        margin="normal"
+                        fullWidth
+                        id="body"
+                        label="Body"
+                        name="body"
+                        value={selectedTemplate.body || ""}
+                        onChange={handleSelectedTemplateChange}
+                        multiline
+                        rows={5}
+                        rowsMax={30}
+                    />
+                    <Button variant="contained" disabled={!selectedTemplate} onClick={handleDeleteTemplate}>Delete Template</Button>
+                    <Button variant="contained" disabled={!selectedTemplate || !editing} onClick={handleSaveChanges}>Save Changes</Button>
+                </div>
+            </div>
+            </>
+    )
+}

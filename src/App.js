@@ -32,10 +32,11 @@ import RequestEmailRefactor from "./components/request-emails/RequestEmailRefact
 function App() {
   const [user, setUser] = useState({loggedIn: !!localStorage.getItem("jwt")})
   const [properties, setProperties] = useState([])
+  const [selectedTemplate, setSelectedTemplate] = useState({name: "", subject: "", body: ""})
 
   return (
     <ThemeProvider theme={eptheme}>
-      <UserContext.Provider value={{user, setUser, properties, setProperties}}>
+      <UserContext.Provider value={{user, setUser, properties, setProperties, selectedTemplate, setSelectedTemplate }}>
         <BrowserRouter>
             <div className="App">
               <CheckToken />

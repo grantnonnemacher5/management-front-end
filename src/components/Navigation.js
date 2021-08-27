@@ -12,6 +12,7 @@ export default function Navigation() {
     const [activeTab, setActiveTab] = React.useState(0)
     React.useEffect(_ => {
         location.pathname.includes("confirm") ? setActiveTab(1) : setActiveTab(0)
+        location.pathname.includes("request") ? setActiveTab(1) : setActiveTab(0)
     }, [location.pathname])
 
     const logout = _ => {
@@ -19,6 +20,7 @@ export default function Navigation() {
         localStorage.removeItem("jwt")
         history.push("/login")
     }
+    const pushTo = path => history.push(path)
 
     
     return(
@@ -33,7 +35,14 @@ export default function Navigation() {
               centered>
                     {/* <Tab style={{color: 'white'}} className="nav-tab" label="Profile" to="/" component={Link} />
                     <Tab style={{color: 'white'}} className="nav-tab" label="Confirm Email" to="/confirm" component={Link} /> */}
-                    
+                    {user.admin 
+                    ? [
+                        <Tab style={{color: 'white'}} onClick={_ => pushTo("/templates")} className="nav-tab" label="Templates" />,
+                        <Tab style={{color: 'white'}} onClick={_ => pushTo("/request")} className="nav-tab" label="Utility Requests" />
+                    ]
+                     
+                    : null
+                    }
                     {user.loggedIn ?
                      <Tab style={{color: 'white'}} onClick={logout} className="nav-tab" label="Log Out" />
                     : <Tab style={{color: 'white'}} className="nav-tab" label="Energyprint" />}

@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useContext} from "react";
 import "./RequestEmail.scss";
 import axiosAuth from "../../utils/axiosWithAuth";
 import RequestListGrid from "./RequestListGrid";
@@ -9,14 +9,14 @@ import RequestListContext from "../../contexts/RequestListContext";
 import Select from '@material-ui/core/Select';
 import NativeSelect from '@material-ui/core/NativeSelect';
 import Loader from "react-loader-spinner";
-// TODO: refactor to mui DataGrid
-
+import EmailTemplates from "./EmailTemplates";
+import UserContext from "../../contexts/UserContext"
+import Templates from "./EmailTemplates"
 
 
 export default function RequestEmail() {
     const [templates, setTemplates] = useState([])
-    const [selectedTemplate, setSelectedTemplate] = useState("")
-    const [templateText, setTemplateText] = useState("")
+    const {selectedTemplate, setSelectedTemplate} = useContext(UserContext)
     const [requestList, setRequestList] = useState([])
     const [fullRequestList, setFullRequestList] = useState([])
     const [dateVisible, setDateVisible] = useState([])
@@ -27,13 +27,17 @@ export default function RequestEmail() {
     const [loading, setLoading] = useState(false)
 
     useEffect(_ => {
-        axiosAuth().get("/request_emails/templates")
-        .then(r => setTemplates(r.data.templates))
-        .catch(err => console.log(err.response))
+
 
         fetchRequestList(selectedRequestList)
 
     },[selectedRequestList])
+
+    
+
+    useEffect(_ => {
+        if (templates.length === 1) setSelectedTemplate(templates[0])
+    },[templates])
 
     const fetchRequestList = listName => {
         setLoading(true)
@@ -46,13 +50,7 @@ export default function RequestEmail() {
         .catch(err => console.log(err))
     }
 
-    useEffect(_ => {
-        if (selectedTemplate) {
-            setTemplateText(selectedTemplate.body)
-        } else {
-            setTemplateText("")
-        }
-    }, [selectedTemplate])
+
 
     useEffect(_ => {
         setSentReceivedList(fullRequestList.filter(r => r.last_sent_date || r.last_received_date))
@@ -65,10 +63,7 @@ export default function RequestEmail() {
                         ))
     }, [fullRequestList])
 
-    const handleTemplateChange = e => {
 
-        setSelectedTemplate(templates.find(t => t.id === +e.target.value))
-    }
 
     const equalRequests = (r1, r2) => ["acct_num", "latest_invoice_date"].every(key => r1[key] === r2[key]) 
     
@@ -95,7 +90,7 @@ export default function RequestEmail() {
     const generateMailToLink = request => {
         if (!selectedTemplate) return `mailto:${request.delivery_email.split("-")[0].trim()}`
 
-        let body = templateText;
+        let body = selectedTemplate.body;
         body = body.replace(/{{UTILITY_COMPANY_NAME}}/g, request.utility_company_name)
         body = body.replace(/{{PROPERTY_NAME}}/g, request.property_name)
         body = body.replace(/{{ACCOUNT_NUMBER}}/g, request.acct_num)
@@ -127,7 +122,8 @@ export default function RequestEmail() {
     }
 
     return (
-        <RequestListContext.Provider value={{generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval}}>
+        <RequestListContext.Provider value={{generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate }}>
+            <EmailTemplates />
             <AppBar position="static" color="default">
             <h1>Utility Request List</h1>
             <div className="select-container">
@@ -158,6 +154,7 @@ export default function RequestEmail() {
                     <Tab label="Open" {...a11yProps(0)} />
                     <Tab label="Sent/Received" {...a11yProps(1)} />
                     <Tab label="Follow Up" {...a11yProps(2)} />
+                    <Tab label="Manage Templates" {...a11yProps(4)} />
                 </Tabs>
             </AppBar>
 
@@ -173,24 +170,12 @@ export default function RequestEmail() {
             <TabPanel value={tabIndex} index={3}>
                 <RequestListGrid requests={sortByCompanyName(followUpList)} />
             </TabPanel>
+            <TabPanel value={tabIndex} index={4}>
+                <Templates />
+            </TabPanel>
             
 
-            <div className="request-email-container">
-                <div className="request-email-input template-select">
-                    <label>Template:</label>
-                    <select 
-                        onChange={handleTemplateChange} 
-                        value={selectedTemplate ? selectedTemplate.id : ""}>
-                        <option>Select Template</option>
-                        {templates.map(t => {
-                            return <option key={t.id} value={t.id}>{t.name}</option>
-                        })}
-                    </select>
-                    <textarea onChange={e => setTemplateText(e.target.value)} value={templateText} id="template-body">
-                        
-                    </textarea>
-                </div>
-            </div>
+            
         </RequestListContext.Provider>
     )
 }

@@ -81,6 +81,12 @@ export default function RequestListGrid({requests}) {
             width: 100
         },
         {
+            field: "delivery_name",
+            headerName: "Delivery Name",
+            hide: true,
+            width: 300
+        },
+        {
             field: "delivery_email",
             headerName: "Delivery Email",
             hide: true,

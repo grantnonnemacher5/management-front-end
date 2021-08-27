@@ -12,6 +12,7 @@ export default function CheckToken() {
         const urlJwt = new URLSearchParams(location.search).get('jwt');
         if (urlJwt) {
             localStorage.setItem('jwt', urlJwt)
+            
             setUser({...user, loggedIn: true})
             console.log(url)
             console.log(url.includes("request"))
@@ -24,6 +25,9 @@ export default function CheckToken() {
             // right now just always redirect rails traffic to checkout
         } else if (storedJwt) {
           const decodedJwt = decodeJwt(storedJwt)
+          if (decodedJwt.email.includes("energyprint.com")) {
+              setUser({...user, admin: true})
+          }
           if (decodedJwt.exp < (Date.now() / 1000)) {
               localStorage.removeItem('jwt')
               setUser({...user, loggedIn: false})
