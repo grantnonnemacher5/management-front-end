@@ -2,7 +2,7 @@ import {useState, useEffect} from "react";
 import "./RequestEmail.scss";
 import axiosAuth from "../../utils/axiosWithAuth";
 import RequestListGrid from "./RequestListGrid";
-import {TextField, Button, AppBar, Tabs, Tab} from "@material-ui/core"
+import {TextField, Button, AppBar, Tabs, Tab, InputLabel} from "@material-ui/core"
 import TabPanel from "./TabPanel"
 import {a11yProps} from "../helpers/a11y"
 import RequestListContext from "../../contexts/RequestListContext";
@@ -19,7 +19,6 @@ export default function RequestEmail() {
     const [templateText, setTemplateText] = useState("")
     const [requestList, setRequestList] = useState([])
     const [fullRequestList, setFullRequestList] = useState([])
-    const [showCompleted, setShowCompleted] = useState(false)
     const [dateVisible, setDateVisible] = useState([])
     const [tabIndex, setTabIndex] = useState(0)
     const [sentReceivedList, setSentReceivedList] = useState([])
@@ -58,8 +57,13 @@ export default function RequestEmail() {
     useEffect(_ => {
         setSentReceivedList(fullRequestList.filter(r => r.last_sent_date || r.last_received_date))
         setFollowUpList(fullRequestList.filter(r => r.follow_up_date))
-        showCompleted ? setRequestList(fullRequestList) : setRequestList(fullRequestList.filter(r => ((!r.last_sent_date && !r.last_received_date && !r.follow_up_date) || ( r.follow_up_date && new Date(r.follow_up_date) <= new Date() )) ))
-    }, [showCompleted, fullRequestList])
+        setRequestList(fullRequestList.filter(r => (!r.last_sent_date 
+                                                    && !r.last_received_date 
+                                                    && !r.follow_up_date) 
+                                                || ( r.follow_up_date 
+                                                    && new Date(r.follow_up_date) <= new Date() ) 
+                        ))
+    }, [fullRequestList])
 
     const handleTemplateChange = e => {
 
@@ -73,7 +77,7 @@ export default function RequestEmail() {
         axiosAuth().post("/utility_email_requests/mark_as_sent", {request, complete})
         .then(res => {
             console.log(res.data)
-            setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), {...res.data.sent_request, completed: complete}])
+            setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
         })
         .catch(err => console.log(err))
     }
@@ -122,28 +126,17 @@ export default function RequestEmail() {
         })
     }
 
-    const makeDateVisible = request_id => setDateVisible([...dateVisible, request_id])
-
-    const getRequestClass = request => {
-        return request.follow_up_date && new Date(request.follow_up_date) < new Date() 
-            ? 'follow-up-due'
-            : request.completed 
-                ? 'completed-request' 
-                : ""
-    }
-
-    const getStyle = i => i === tabIndex ? {color: "#fb8c00", border: "1px solid black"} : {color: "#222"}
-    
     return (
         <RequestListContext.Provider value={{generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval}}>
             <AppBar position="static" color="default">
             <h1>Utility Request List</h1>
             <div className="select-container">
-                <NativeSelect style={{height: 40, width: 300, marginRight: 10}}
+                <InputLabel htmlFor="request-list-select">Request Type</InputLabel>
+                <NativeSelect style={{height: 40, width: 300, margin: "0px 10px" }}
                         value={selectedRequestList}
                         onChange={e => setSelectedRequestList(e.target.value)}
                         name="request-list-select"
-                        
+                        label="Request Type"                        
                 >
                     <option value="all_requests">All</option>
                     <option value="no_loa_no_delivery_name">No LOAs, No Contact</option>

@@ -210,6 +210,7 @@ export default function RequestListGrid({requests}) {
                 rowsPerPageOptions={[20,50,100]}
                 getRowClassName={getRowClassName}
                 disableColumnMenu
+                autoHeight
                 components={{
                     Toolbar: GridToolbar,
                 }}
