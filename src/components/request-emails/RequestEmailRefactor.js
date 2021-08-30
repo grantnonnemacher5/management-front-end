@@ -2,17 +2,16 @@ import {useState, useEffect, useContext} from "react";
 import "./RequestEmail.scss";
 import axiosAuth from "../../utils/axiosWithAuth";
 import RequestListGrid from "./RequestListGrid";
-import {TextField, Button, AppBar, Tabs, Tab, InputLabel} from "@material-ui/core"
+import {TextField, MenuItem, AppBar, Tabs, Tab, InputLabel, Select} from "@material-ui/core"
 import TabPanel from "./TabPanel"
 import {a11yProps} from "../helpers/a11y"
 import RequestListContext from "../../contexts/RequestListContext";
-import Select from '@material-ui/core/Select';
-import NativeSelect from '@material-ui/core/NativeSelect';
 import Loader from "react-loader-spinner";
 import UserContext from "../../contexts/UserContext"
 import EmailTemplateForm from "./EmailTemplates"
 import RequestCard from "./RequestCard"
 import {emailRegex} from "../helpers/regex-helpers"
+import {olderThanDays, getLaterDate} from "../helpers/date-helpers"
 
 export default function RequestEmail() {
     const {selectedTemplate, setSelectedTemplate} = useContext(UserContext)
@@ -115,7 +114,7 @@ export default function RequestEmail() {
     const populateDynamicFields = (body, request) => {
         body = body.replace(/{{UTILITY_COMPANY_NAME}}/g, request.utility_company_name)
         body = body.replace(/{{PROPERTY_NAME}}/g, request.property_name)
-        body = body.replace(/{{ACCOUNT_NUMBER}}/g, request.acct_num)
+        body = body.replace(/{{ACCOUNT_NUMBER}}/g, request.master_acct_num || request.acct_num)
         body = body.replace(/{{CUSTOMER_COMPANY}}/, request.c2_name && request.c1_name ? `${request.c2_name} and ${request.c1_name}` : `${request.c2_name}` || `${request.c1_name}`)
         return body
     }
@@ -123,10 +122,18 @@ export default function RequestEmail() {
 
     const generateMailToLink = request => {
         if (!selectedTemplate) return `mailto:${request.delivery_email.split("-")[0].trim()}`
-
+        let mailToText;
         let body = populateDynamicFields(selectedTemplate.body, request);
+        
+        let deliveryEmailMatch = request.delivery_email.match(emailRegex) || ["NO EMAIL MATCHED"]
+        if (!request.delivery_email.match(emailRegex)) {
+        
+            console.log("No match", request)
+            mailToText= request.delivery_email
+        } else {
 
-        let mailToText = `mailto:${request.delivery_email.match(emailRegex)[0].trim()}?subject=${encodeURIComponent(selectedTemplate.subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
+            mailToText = `mailto:${deliveryEmailMatch[0].trim()}?subject=${encodeURIComponent(selectedTemplate.subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
+        }
 
         return mailToText
     }
@@ -164,17 +171,17 @@ export default function RequestEmail() {
             <h1>Utility Request List</h1>
             <div className="select-container">
                 <InputLabel htmlFor="request-list-select">Request Type</InputLabel>
-                <NativeSelect style={{height: 40, width: 300, margin: "0px 10px" }}
+                <Select style={{height: 40, textAlign: 'left', width: 200, margin: "0px 10px" }}
                         value={selectedRequestList}
                         onChange={e => setSelectedRequestList(e.target.value)}
                         name="request-list-select"
                         label="Request Type"                        
                 >
-                    <option value="all_requests">All</option>
-                    <option value="no_loa_no_delivery_name">No LOAs, No Contact</option>
-                    <option value="has_delivery_name">Has Delivery Name</option>
-                    <option value="loa_required">Requires LOA</option>
-                </NativeSelect>
+                    <MenuItem value="all_requests">All</MenuItem>
+                    <MenuItem value="no_loa_no_delivery_name">No LOAs, No Contact</MenuItem>
+                    <MenuItem value="has_delivery_name">Has Delivery Name</MenuItem>
+                    <MenuItem value="loa_required">Requires LOA</MenuItem>
+                </Select>
                 {loading && <Loader
                     type="Oval"
                     color="orange"

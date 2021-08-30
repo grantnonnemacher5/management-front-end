@@ -12,7 +12,7 @@ export default function Navigation() {
     const [activeTab, setActiveTab] = React.useState(0)
     React.useEffect(_ => {
         location.pathname.includes("confirm") ? setActiveTab(1) : setActiveTab(0)
-        location.pathname.includes("request") ? setActiveTab(1) : setActiveTab(0)
+        location.pathname.includes("request") ? setActiveTab(0) : setActiveTab(0)
     }, [location.pathname])
 
     const logout = _ => {
@@ -25,7 +25,6 @@ export default function Navigation() {
     
     return(
         <AppBar position="static">
-            
              <Tabs
               TabIndicatorProps={{style: {background: "white"} }}
               value={activeTab}
@@ -37,7 +36,6 @@ export default function Navigation() {
                     <Tab style={{color: 'white'}} className="nav-tab" label="Confirm Email" to="/confirm" component={Link} /> */}
                     {user.admin 
                     ? [
-                        <Tab style={{color: 'white'}} onClick={_ => pushTo("/templates")} className="nav-tab" label="Templates" />,
                         <Tab style={{color: 'white'}} onClick={_ => pushTo("/request")} className="nav-tab" label="Utility Requests" />
                     ]
                      

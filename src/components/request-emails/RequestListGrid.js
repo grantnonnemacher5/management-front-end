@@ -4,9 +4,11 @@ import {Button, TextField} from "@material-ui/core"
 import LaunchIcon from '@material-ui/icons/Launch';
 import SendIcon from '@material-ui/icons/Send';
 import MarkunreadMailboxIcon from '@material-ui/icons/MarkunreadMailbox';
+import NotificationsActiveIcon from '@material-ui/icons/NotificationsActive';
 import CustomToolbar from "./CustomToolbar";
 import RequestListContext from "../../contexts/RequestListContext"
-
+import PhoneInTalkIcon from '@material-ui/icons/PhoneInTalk';
+import {olderThanDays, getLaterDate} from "../helpers/date-helpers";
 const styles= {
     follow_up_input: {
         width: "77px",
@@ -61,6 +63,18 @@ export default function RequestListGrid({requests}) {
             field: 'acct_num',
             headerName: 'Account Number',
             width: 150,
+        },
+        {
+            field: 'master_acct_num',
+            headerName: 'Master Account #',
+            width: 150,
+            hide: true
+        },
+        {
+            field: 'service_address',
+            headerName: 'Service Address',
+            width: 150,
+            hide: true
         },
         {
             field: "c1_name",
@@ -160,9 +174,11 @@ export default function RequestListGrid({requests}) {
                 </>
             }
         },
+        
         {
             field: "notes",
             headerName: "Notes",
+            headerAlign: "center",
             width: 100,
             renderCell: (params) => {
                 
@@ -175,7 +191,7 @@ export default function RequestListGrid({requests}) {
         },
         {
             field: "send_email",
-            headerName: "Send",
+            headerName: "Outlook",
             headerAlign: "center",
             sortable: false,
             width: 100,
@@ -186,9 +202,12 @@ export default function RequestListGrid({requests}) {
                 return  <div style={{display: 'flex', justifyContent: "center", width: "100%"}}>
                             
                                 {/* <Button onClick={_ => previewEmail(row)}><LaunchIcon /></Button> */}
-                            <a className="action-button" href={generateMailToLink(row)}>
+                            {row.delivery_email.includes("[CALL]")
+                                ? <Button onClick={_ => window.alert(row.delivery_email)}><PhoneInTalkIcon /></Button>
+                                : <a className="action-button" href={generateMailToLink(row)}>
                                 <Button><LaunchIcon /></Button>
-                            </a>
+                            </a>}
+                            
                         </div>
             }
         },
@@ -201,8 +220,6 @@ export default function RequestListGrid({requests}) {
             renderCell: (params) => {
                 
                 const row = getEntry(params)
-
-                const handleClick = _ => alert("clicked button")
                 
                 return <div style={{display: 'flex', justifyContent: "center", width: "100%"}}>
                     <Button onClick={_ => markAsSent(row, true)}>Sent</Button>
@@ -210,12 +227,39 @@ export default function RequestListGrid({requests}) {
                 </div>
             }
         },
+        {
+            field: "action_required",
+            headerName: "Alarm",
+            headerAlign: 'center',
+            width: 80,
+            sortable: false,
+            renderCell: (params) => {
+                // todo: write sortComparator function for this column
+                // sortComparator: (v1, v2, param1, param2) =>
+                    // param1.api.getCellValue(param1.id, 'age') -
+                    // param2.api.getCellValue(param2.id, 'age'),
+                const row = getEntry(params)
+                const titleBuilder = []
+                if (row.follow_up_date && new Date() > new Date(row.follow_up_date)) {
+                    titleBuilder.push("Follow up date has passed.")
+                } 
+                if ((row.last_received_date || row.last_sent_date) && olderThanDays( getLaterDate(row.last_sent_date, row.last_received_date), 14)) {
+                    titleBuilder.push("Last correspondence is over 2 weeks old.")
+                }
+                return <>
+                    {!!titleBuilder.length 
+                        &&  <div style={{color: "#fb8c00", width: "100%", textAlign: "center"}} title={titleBuilder.join(" ")}>
+                                <NotificationsActiveIcon /> 
+                            </div>}
+                </>
+            }
+        },
         ];
         
         
         
     return (
-        <div style={{ height: "1200px", width: '100%' }}>
+        <div style={{ width: '100%' }}>
             <DataGrid
                 rows={requests}
                 columns={columns}

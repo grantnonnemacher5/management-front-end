@@ -1,7 +1,6 @@
 import {useContext, useEffect, useState} from "react";
-import {Modal, Paper, TextField, Button, TextArea} from "@material-ui/core";
+import {Modal, TextField, Button, Typography, Select, MenuItem} from "@material-ui/core";
 import RequestListContext from "../../contexts/RequestListContext";
-import { template } from "@babel/core";
 import {makeStyles} from "@material-ui/core/styles";
 import axiosAuth from "../../utils/axiosWithAuth";
 import UserContext from "../../contexts/UserContext"
@@ -16,6 +15,12 @@ const useStyles= makeStyles(theme => ({
         top: `${5}%`,
         left: `${50}%`,
         transform: `translate(-${50}%, 0%)`
+    },
+    templateSelect: {
+        width: 400, 
+        marginLeft: 5, 
+        textAlign: 'left', 
+        padding: 5
     }
 }))
 
@@ -34,7 +39,7 @@ export default function EmailTemplates() {
     const handleNewTemplateChange = e => {console.log(newTemplate); setNewTemplate({ ...newTemplate, [e.target.name]: e.target.value })}
     const handleSelectedTemplateChange = e => { setEditing(true) ; setSelectedTemplate({ ...selectedTemplate, [e.target.name]: e.target.value})}
     const handleClose = e => setAddingTemplate(false)
-
+    
     const handleTemplateChange = e => {
         setSelectedTemplate(templates.find(t => t.id === +e.target.value))
     }
@@ -66,17 +71,17 @@ export default function EmailTemplates() {
     const handleDeleteTemplate = e => {
         e.preventDefault()
         console.log(selectedTemplate)
-        axiosAuth().delete(`utility_email_requests/templates/${selectedTemplate.id}`)
-        .then(r => {
-                var confirmDelete = window.confirm("Are you sure you want to delete this template?") 
-                if (confirmDelete) {
+        var confirmDelete = window.confirm("Are you sure you want to delete this template?") 
+        if (confirmDelete) {
+            axiosAuth().delete(`utility_email_requests/templates/${selectedTemplate.id}`)
+                .then(r => {
                     setEditing(false)
                     console.log(r)
                     setTemplates(templates.filter(t => t.id !== selectedTemplate.id))
                     setSelectedTemplate(templates.find(t => t.id !== selectedTemplate.id))
-                } 
-            })
-            .catch(e => console.log(e.response))
+                })
+                .catch(e => console.log(e.response))
+        } 
 
     }
 
@@ -91,7 +96,8 @@ export default function EmailTemplates() {
     return (
         <>
         <Modal open={addingTemplate} onClose={handleClose}>
-            <form onSubmit={handleCreateTemplate} className={styles.paper}>
+            <form  autocomplete="off" onSubmit={handleCreateTemplate} className={styles.paper}>
+                <Typography variant="h4">Create a new email template:</Typography>
                 <TextField
                     variant="outlined"
                     margin="normal"
@@ -140,14 +146,17 @@ export default function EmailTemplates() {
                 {!!templates.length && 
                     <div className="request-email-input template-select">
                         <label>Template:</label>
-                        <select 
+                        <Select 
+                            label="Template"
+                            variant='standard'
+                            className={styles.templateSelect}
                             onChange={handleTemplateChange} 
                             value={selectedTemplate ? selectedTemplate.id : ""}>
                             {templates.map(t => {
                                 {console.log(t)}
-                                return <option key={"template-" + t.id} value={t.id}>{t.name}</option>
+                                return <MenuItem key={"template-" + t.id} value={t.id}>{t.name}</MenuItem>
                             })}
-                        </select>
+                        </Select>
                         <Button onClick={_ => setAddingTemplate(true)}>Create New +</Button>
                         <TextField
                             InputLabelProps={{ shrink: true }}
@@ -184,8 +193,8 @@ export default function EmailTemplates() {
                             value={selectedTemplate.body || ""}
                             onChange={handleSelectedTemplateChange}
                             multiline
-                            rows={5}
-                            rowsMax={30}
+                            rows={10}
+                            maxRows={30}
                             error={!selectedTemplate.body}
                             helperText={!selectedTemplate.body.trim() ? "A body is required" : ""}
                         />
