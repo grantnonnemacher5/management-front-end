@@ -11,7 +11,6 @@ import UserContext from "../../contexts/UserContext"
 import EmailTemplateForm from "./EmailTemplates"
 import RequestCard from "./RequestCard"
 import {emailRegex} from "../helpers/regex-helpers"
-import {olderThanDays, getLaterDate} from "../helpers/date-helpers"
 
 export default function RequestEmail() {
     const {selectedTemplate, setSelectedTemplate} = useContext(UserContext)
