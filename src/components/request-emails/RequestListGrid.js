@@ -23,8 +23,14 @@ const styles= {
 }
 
 export default function RequestListGrid({requests}) {
-    const {generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval} = useContext(RequestListContext)
-
+    const {setSelectedRequest, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval} = useContext(RequestListContext)
+    const handleSelectionChange = newSelection => {
+        console.log(newSelection)
+        const dataGridId = newSelection.selectionModel[0]
+        console.log(dataGridId)
+        const foundRequest = requests.find(r => r.id == dataGridId)
+        setSelectedRequest(foundRequest)
+    }
     const getEntry = params => {
         const {api} = params;
         const fields = api
@@ -178,7 +184,8 @@ export default function RequestListGrid({requests}) {
                 const row = getEntry(params)
                 
                 return  <div style={{display: 'flex', justifyContent: "center", width: "100%"}}>
-
+                            
+                                {/* <Button onClick={_ => previewEmail(row)}><LaunchIcon /></Button> */}
                             <a className="action-button" href={generateMailToLink(row)}>
                                 <Button><LaunchIcon /></Button>
                             </a>
@@ -217,6 +224,7 @@ export default function RequestListGrid({requests}) {
                 getRowClassName={getRowClassName}
                 disableColumnMenu
                 autoHeight
+                onSelectionModelChange={handleSelectionChange}
                 components={{
                     Toolbar: GridToolbar,
                 }}

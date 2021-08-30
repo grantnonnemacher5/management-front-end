@@ -9,13 +9,11 @@ import RequestListContext from "../../contexts/RequestListContext";
 import Select from '@material-ui/core/Select';
 import NativeSelect from '@material-ui/core/NativeSelect';
 import Loader from "react-loader-spinner";
-import EmailTemplates from "./EmailTemplates";
 import UserContext from "../../contexts/UserContext"
-import Templates from "./EmailTemplates"
+import EmailTemplateForm from "./EmailTemplates"
 
 
 export default function RequestEmail() {
-    const [templates, setTemplates] = useState([])
     const {selectedTemplate, setSelectedTemplate} = useContext(UserContext)
     const [requestList, setRequestList] = useState([])
     const [fullRequestList, setFullRequestList] = useState([])
@@ -25,6 +23,8 @@ export default function RequestEmail() {
     const [followUpList, setFollowUpList] = useState([])
     const [selectedRequestList, setSelectedRequestList] = useState("all_requests")
     const [loading, setLoading] = useState(false)
+    const [previewEmailHtml, setPreviewEmailHtml] = useState("")
+    const [templates, setTemplates] = useState([])
 
     useEffect(_ => {
 
@@ -36,7 +36,7 @@ export default function RequestEmail() {
     
 
     useEffect(_ => {
-        if (templates.length === 1) setSelectedTemplate(templates[0])
+        if (!selectedTemplate.name && templates && templates[0]  ) setSelectedTemplate(templates[0])
     },[templates])
 
     const fetchRequestList = listName => {
@@ -86,16 +86,40 @@ export default function RequestEmail() {
         .catch(err => console.log(err))
     }
 
+    const previewEmail = request => {
+        if (!selectedTemplate) return // don't send blank emails
 
-    const generateMailToLink = request => {
-        if (!selectedTemplate) return `mailto:${request.delivery_email.split("-")[0].trim()}`
+        let body = populateDynamicFields(selectedTemplate.body, request);
 
-        let body = selectedTemplate.body;
+        let subject = selectedTemplate.subject + "-request-#" + request.utility_account_meter_id + "-" + String(Date.now())
+
+        let to = request.delivery_email
+        const email = {
+            body, subject, to
+        }
+
+        console.log(email)
+        axiosAuth().post("/utility_email_requests/preview", email)
+            .then(r => setPreviewEmailHtml(r.data))
+            .catch(e => console.log(e.response))
+
+    }
+
+    const populateDynamicFields = (body, request) => {
         body = body.replace(/{{UTILITY_COMPANY_NAME}}/g, request.utility_company_name)
         body = body.replace(/{{PROPERTY_NAME}}/g, request.property_name)
         body = body.replace(/{{ACCOUNT_NUMBER}}/g, request.acct_num)
         body = body.replace(/{{CUSTOMER_COMPANY}}/, request.c2_name && request.c1_name ? `${request.c2_name} and ${request.c1_name}` : `${request.c2_name}` || `${request.c1_name}`)
-        let mailToText = `mailto:${request.delivery_email.split("-")[0].trim()}?subject=${encodeURIComponent(selectedTemplate.subject + " - request #" + request.acct_num + "-t" + String(Date.now()).substring(-6) )}&body=${encodeURIComponent(body)}`
+        return body
+    }
+
+
+    const generateMailToLink = request => {
+        if (!selectedTemplate) return `mailto:${request.delivery_email.split("-")[0].trim()}`
+
+        let body = populateDynamicFields(selectedTemplate.body, request);
+
+        let mailToText = `mailto:${request.delivery_email.split("-")[0].trim()}?subject=${encodeURIComponent(selectedTemplate.subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
 
         return mailToText
     }
@@ -122,9 +146,14 @@ export default function RequestEmail() {
     }
 
     return (
-        <RequestListContext.Provider value={{generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate }}>
-            <EmailTemplates />
+        <RequestListContext.Provider value={{templates, setTemplates, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate }}>
+            {/* <EmailTemplates /> */}
             <AppBar position="static" color="default">
+            {!!previewEmailHtml && <div>
+                <div dangerouslySetInnerHTML={{__html: previewEmailHtml }}>
+
+                </div>
+            </div>}
             <h1>Utility Request List</h1>
             <div className="select-container">
                 <InputLabel htmlFor="request-list-select">Request Type</InputLabel>
@@ -171,7 +200,7 @@ export default function RequestEmail() {
                 <RequestListGrid requests={sortByCompanyName(followUpList)} />
             </TabPanel>
             <TabPanel value={tabIndex} index={4}>
-                <Templates />
+                <EmailTemplateForm />
             </TabPanel>
             
 
