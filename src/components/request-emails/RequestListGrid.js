@@ -170,7 +170,7 @@ export default function RequestListGrid({requests}) {
 
                 const handleClick = _ => alert(row.notes)
                 
-                return  <Button onClick={handleClick}>Notes</Button>
+                return  row.notes ? <Button onClick={handleClick}>Notes</Button> : null
             }
         },
         {

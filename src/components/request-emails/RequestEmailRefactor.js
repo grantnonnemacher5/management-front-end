@@ -11,10 +11,12 @@ import NativeSelect from '@material-ui/core/NativeSelect';
 import Loader from "react-loader-spinner";
 import UserContext from "../../contexts/UserContext"
 import EmailTemplateForm from "./EmailTemplates"
-
+import RequestCard from "./RequestCard"
+import {emailRegex} from "../helpers/regex-helpers"
 
 export default function RequestEmail() {
     const {selectedTemplate, setSelectedTemplate} = useContext(UserContext)
+    const [selectedRequest, setSelectedRequest] = useState(null)
     const [requestList, setRequestList] = useState([])
     const [fullRequestList, setFullRequestList] = useState([])
     const [dateVisible, setDateVisible] = useState([])
@@ -33,7 +35,12 @@ export default function RequestEmail() {
 
     },[selectedRequestList])
 
-    
+    useEffect( _ => {
+        axiosAuth().get("/utility_email_requests/templates")
+        .then(r => setTemplates(r.data.templates))
+        .catch(err => console.log(err.response))
+    },[])
+
 
     useEffect(_ => {
         if (!selectedTemplate.name && templates && templates[0]  ) setSelectedTemplate(templates[0])
@@ -119,7 +126,7 @@ export default function RequestEmail() {
 
         let body = populateDynamicFields(selectedTemplate.body, request);
 
-        let mailToText = `mailto:${request.delivery_email.split("-")[0].trim()}?subject=${encodeURIComponent(selectedTemplate.subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
+        let mailToText = `mailto:${request.delivery_email.match(emailRegex)[0].trim()}?subject=${encodeURIComponent(selectedTemplate.subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
 
         return mailToText
     }
@@ -146,7 +153,7 @@ export default function RequestEmail() {
     }
 
     return (
-        <RequestListContext.Provider value={{templates, setTemplates, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate }}>
+        <RequestListContext.Provider value={{setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate }}>
             {/* <EmailTemplates /> */}
             <AppBar position="static" color="default">
             {!!previewEmailHtml && <div>
@@ -203,6 +210,7 @@ export default function RequestEmail() {
                 <EmailTemplateForm />
             </TabPanel>
             
+            {!!selectedRequest && <RequestCard r={selectedRequest} />}
 
             
         </RequestListContext.Provider>

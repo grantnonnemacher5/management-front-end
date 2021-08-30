@@ -35,12 +35,6 @@ export default function EmailTemplates() {
     const handleSelectedTemplateChange = e => { setEditing(true) ; setSelectedTemplate({ ...selectedTemplate, [e.target.name]: e.target.value})}
     const handleClose = e => setAddingTemplate(false)
 
-    useEffect( _ => {
-        axiosAuth().get("/utility_email_requests/templates")
-        .then(r => setTemplates(r.data.templates))
-        .catch(err => console.log(err.response))
-    
-    },[])
     const handleTemplateChange = e => {
         setSelectedTemplate(templates.find(t => t.id === +e.target.value))
     }
