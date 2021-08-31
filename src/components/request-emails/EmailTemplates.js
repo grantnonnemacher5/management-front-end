@@ -81,7 +81,7 @@ export default function EmailTemplates() {
         e.preventDefault()
         console.log(selectedTemplate)
         setSnackbarMessage("Template archived")
-        var confirmDelete = window.confirm("Are you sure you want to delete this template?") 
+        var confirmDelete = window.confirm("Are you sure you want to archive this template?") 
         if (confirmDelete) {
             axiosAuth().delete(`utility_email_requests/templates/${selectedTemplate.id}`)
                 .then(r => {
