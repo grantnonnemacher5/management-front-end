@@ -192,20 +192,7 @@ export default function RequestListGrid({requests}) {
                 return  row.notes ? <Button onClick={handleClick}>Notes</Button> : null
             }
         },
-        {
-            field: "loa_required",
-            headerName: "Loa Required",
-            headerAlign: "center",
-            width: 100,
-            renderCell: (params) => {
-                
-                const row = getEntry(params)
 
-                const handleClick = _ => alert(row.notes)
-                
-                return  row.loa_required ? <Button onClick={handleClick}>LOAs</Button> : <div>  </div>
-            }
-        },
         {
             field: "send_email",
             headerName: "Outlook",
@@ -271,6 +258,20 @@ export default function RequestListGrid({requests}) {
                                 <NotificationsActiveIcon /> 
                             </div>}
                 </>
+            }
+        },
+        {
+            field: "loa_required",
+            headerName: "Loa Required",
+            headerAlign: "center",
+            width: 100,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+
+                const handleClick = _ => alert(row.notes)
+                
+                return  row.loa_required ? <Button onClick={handleClick}>LOAs</Button> : <div>  </div>
             }
         },
         {
