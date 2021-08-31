@@ -66,10 +66,11 @@ export default function RequestEmail() {
     }
 
     const setFollowUpDate = (r, date) => {
+        console.log(date)
         axiosAuth().post("/request_emails/set_follow_up_date", {request_id: r.id, date})
         .then(r => console.log(r))
         .catch(err => console.log(err.response))
-        setFullRequestList([...fullRequestList.filter(req => req.id !== r.id), {...r, follow_up_date: null}])
+        setFullRequestList([...fullRequestList.filter(req => req.id !== r.id), {...r, follow_up_date: date}])
 
     }
 

@@ -38,6 +38,10 @@
     justify-content: flex-end;
 }
 
+.alarm-request-card {
+    background: orange;
+}
+
 .select-container {
     display:flex;
     justify-content: center;
@@ -53,6 +57,7 @@
     
     border: 1px solid black;
     padding: 15px;
+    margin-top: 10px;
     
     .request-card-bottom-row {
         display:flex;
@@ -83,6 +88,10 @@
         text-align: left;
         margin: 2% auto;
     }
+}
+
+.no-mark-list {
+    list-style-type: none;
 }
 
 a.action-button:hover {

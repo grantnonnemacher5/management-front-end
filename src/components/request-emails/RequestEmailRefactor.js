@@ -151,6 +151,7 @@ export default function RequestEmail() {
     }
 
     const setFollowUpDate = (r, date) => {
+        console.log(date)
         axiosAuth().post("/utility_email_requests/set_follow_up_date", {request: r, date})
         .then(r => console.log(r))
         .catch(err => console.log(err.response))
@@ -170,6 +171,12 @@ export default function RequestEmail() {
                 return (textA < textB) ? -1 : (textA > textB) ? 1 : 0;
         })
     }
+
+    useEffect(_ => {
+        if (selectedRequest) {
+            setSelectedRequest(fullRequestList.find(r => r.id == selectedRequest.id))
+        }
+    }, [fullRequestList])
 
     return (
         <RequestListContext.Provider value={{populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate }}>

@@ -1,10 +1,11 @@
 import {useEffect, useContext, useState} from "react";
-import {Button, Snackbar, Alert} from "@material-ui/core"
+import {Button, Snackbar, Alert, TextField} from "@material-ui/core"
 import RequestListContext from "../../contexts/RequestListContext"
 import SendEmailModal from "./SendEmailModal";
+import {olderThanDays, getLaterDate} from "../helpers/date-helpers";
 
 export default function RequestCard({r}) {
-    const {generateMailToLink, getAuthLetters} = useContext(RequestListContext)
+    const {generateMailToLink, getAuthLetters, setFollowUpDate} = useContext(RequestListContext)
     const [openModal, setOpenModal] = useState(false)
     const [openSnackbar, setOpenSnackbar] = useState(false)
     const handleClose= _ => setOpenModal(false)
@@ -16,6 +17,10 @@ export default function RequestCard({r}) {
         getAuthLetters(r)
     },[])
     useEffect(_ => console.log(r),[r])
+
+    const hasAlarm = request => {
+        return  request.follow_up_date && new Date() > new Date(request.follow_up_date) || (request.last_received_date || request.last_sent_date) && olderThanDays( getLaterDate(request.last_sent_date, request.last_received_date), 14)
+    }
     return(
         <>
             <SendEmailModal 
@@ -24,10 +29,10 @@ export default function RequestCard({r}) {
                 request={r}
                 handleClose={handleClose}
             />
-            <div className={`request-container ${r.completed ? 'completed_request' : ""}`} key={r.id}>
+            <div className={`request-container ${hasAlarm(r) ? "alarm-request-card" : ""}`} key={r.id}>
 
                     <div className="request-title-bar">
-                        <h3>
+                        <h3 style={{marginTop: 0}}>
                             Acct #{r.acct_num} - {r.utility_company_name}
                         </h3>
                         
@@ -39,13 +44,30 @@ export default function RequestCard({r}) {
                             <Button onClick={_ => setOpenModal(true)}>Send</Button>
                         </div>
                     </div>
-                        <h3>{r.property_name}</h3>
+                    <div style={{textAlign: "left"}}>
+                        <h3 style={{margin: 0}}>Property: {r.property_name}</h3>
                         {r.master_acct_num && <h3>Master Acct #: {r.master_acct_num}</h3>}
                         {r.service_address && <h3>Service Address: {r.service_address}</h3>}
-                    <div style={{textAlign: "left"}}>
+                    </div>
+                    <div style={{margin: "0 auto", maxWidth: 700, textAlign: "left", display: 'flex', justifyContent: "space-between"}}>
                         <h3>Latest invoice: {formatDateTime(r.latest_invoice_date)}</h3>
+                        <h3>|</h3> 
                         <h3>Last sent: {formatDateTime(r.last_sent_date)}</h3>
+                        <h3>|</h3>
                         <h3>Last received: {formatDateTime(r.last_received_date)}</h3>
+                    </div>
+                    <div>
+                        <TextField
+                            id="date"
+                            label="Follow Up On"
+                            type="date"
+                            value={r.follow_up_date ? `${r.follow_up_date}`.split("T")[0] : ""}
+                            defaultValue={r.follow_up_date ? r.follow_up_date.split("T")[0] : ""}
+                            onChange={e => setFollowUpDate(r, e.target.value)}
+                            InputLabelProps={{
+                                shrink: true,
+                            }}
+                            />
                     </div>
                     <div className="request-card-bottom-row">
 
@@ -56,6 +78,7 @@ export default function RequestCard({r}) {
                                 { r.notes.split(";").map(note => <li key={`${r.id}` + note}>{note}</li>)}
                             </ul>
                         </div>}
+                        
                         {/* <div className="form-row">
                             {(dateVisible.includes(r.id) || r.follow_up_date)
                                 ? <Button onClick={_ => handleDateRemoval(r) }>Remove follow up date</Button>
@@ -64,18 +87,7 @@ export default function RequestCard({r}) {
                             </Button>}
                             
                             {(dateVisible.includes(r.id) || r.follow_up_date) &&
-                                <div>
-                                    <TextField
-                                        id="date"
-                                        label="Follow Up On"
-                                        type="date"
-                                        defaultValue={r.follow_up_date ? r.follow_up_date.split("T")[0] : ""}
-                                        onChange={e => setFollowUpDate(r, e.target.value)}
-                                        InputLabelProps={{
-                                            shrink: true,
-                                        }}
-                                        />
-                                </div>
+                                
                             }
                             
                             {r.completed 

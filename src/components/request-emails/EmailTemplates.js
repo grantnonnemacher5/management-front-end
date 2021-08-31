@@ -90,6 +90,23 @@ export default function EmailTemplates() {
         return keys.every(key => template[key].trim())
     }
 
+    const AllowedDynamicFields = props => {
+        return (
+            <div className="dynamic-field-container">
+                <h3>Supported dynamic fields:</h3>
+                <ul className="no-mark-list">
+                    <li>{"{{UTILITY_COMPANY_NAME}}"}</li>
+                    <li>{"{{ACCOUNT_NUMBER}}"}</li>
+                    <li>{"{{MASTER_ACCOUNT_NUMBER}}"}</li>
+                    <li>{"{{SERVICE_ADDRESS}}"}</li>
+                    <li>{"{{PROPERTY_NAME}}"}</li>
+                    <li>{"{{CUSTOMER_COMPANY}}"}</li>
+                    <li>{"{{LATEST_INVOICE_DATE}}"}</li>
+                </ul>
+            </div>
+        )
+    }
+
 
     
     const styles = useStyles();
@@ -207,6 +224,7 @@ export default function EmailTemplates() {
                                                     onClick={handleSaveChanges}>Save Changes</Button>
                     </div>
                 }
+                <AllowedDynamicFields />
             </div>
             </>
     )

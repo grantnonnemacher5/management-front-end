@@ -165,6 +165,7 @@ export default function RequestListGrid({requests}) {
                         id="date"
                         type="date"
                         style={!row.follow_up_date ? styles.follow_up_input : {}}
+                        value={row.follow_up_date ? `${row.follow_up_date}`.split("T")[0] : ""}
                         defaultValue={row.follow_up_date ? row.follow_up_date.split("T")[0] : ""}
                         placeholder=""
                         onChange={e => setFollowUpDate(row, e.target.value)}
