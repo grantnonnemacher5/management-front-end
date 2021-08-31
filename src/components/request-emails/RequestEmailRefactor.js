@@ -9,7 +9,7 @@ import RequestListContext from "../../contexts/RequestListContext";
 import Loader from "react-loader-spinner";
 import UserContext from "../../contexts/UserContext"
 import EmailTemplateForm from "./EmailTemplates"
-import RequestCard from "./RequestCard"
+
 import {emailRegex} from "../helpers/regex-helpers"
 
 export default function RequestEmail() {
@@ -110,6 +110,12 @@ export default function RequestEmail() {
 
     }
 
+    const getAuthLetters = request => {
+        axiosAuth().post("/utility_email_requests/authorization_letters/", request)
+            .then(r => console.log(r))
+            .catch(err => console.log(err.response))
+    }
+
     const populateDynamicFields = (body, request) => {
         body = body.replace(/{{UTILITY_COMPANY_NAME}}/g, request.utility_company_name)
         body = body.replace(/{{PROPERTY_NAME}}/g, request.property_name)
@@ -159,8 +165,8 @@ export default function RequestEmail() {
     }
 
     return (
-        <RequestListContext.Provider value={{setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate }}>
-            {/* <EmailTemplates /> */}
+        <RequestListContext.Provider value={{populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate }}>
+
             <AppBar position="static" color="default">
             {!!previewEmailHtml && <div>
                 <div dangerouslySetInnerHTML={{__html: previewEmailHtml }}>
@@ -216,7 +222,6 @@ export default function RequestEmail() {
                 <EmailTemplateForm />
             </TabPanel>
             
-            {!!selectedRequest && <RequestCard r={selectedRequest} />}
 
             
         </RequestListContext.Provider>

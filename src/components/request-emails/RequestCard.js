@@ -1,21 +1,47 @@
-import {useContext} from "react";
-import {Button} from "@material-ui/core"
+import {useEffect, useContext, useState} from "react";
+import {Button, Snackbar, Alert} from "@material-ui/core"
 import RequestListContext from "../../contexts/RequestListContext"
+import SendEmailModal from "./SendEmailModal";
 
 export default function RequestCard({r}) {
-    const {generateMailToLink} = useContext(RequestListContext)
+    const {generateMailToLink, getAuthLetters} = useContext(RequestListContext)
+    const [openModal, setOpenModal] = useState(false)
+    const [openSnackbar, setOpenSnackbar] = useState(false)
+    const handleClose= _ => setOpenModal(false)
+    const formatDateTime = dt => {
+        if (!dt) return ""   
+        return dt.split("T")[0]
+    }
+    useEffect(_ => {
+        getAuthLetters(r)
+    },[])
     return(
-        <div className={`request-container ${r.completed ? 'completed_request' : ""}`} key={r.id}>
+        <>
+            <SendEmailModal 
+                setOpenSnackbar={setOpenSnackbar}
+                openModal={openModal} 
+                request={r}
+                handleClose={handleClose}
+            />
+            <div className={`request-container ${r.completed ? 'completed_request' : ""}`} key={r.id}>
 
                     <div className="request-title-bar">
                         <h3 href={generateMailToLink(r)}>
                             {r.acct_num} - {r.utility_company_name}
                         </h3>
-                        <a href={generateMailToLink(r)}>
-                            <Button>Open in Outlook</Button>
-                        </a>
+                        <div>
+                            <a href={generateMailToLink(r)}>
+                                <Button>Open in Outlook</Button>
+                            </a>
+                            <Button onClick={_ => setOpenModal(true)}>Send</Button>
+                        </div>
                     </div>
-
+                    <div style={{textAlign: "left"}}>
+                        <h3>Latest invoice: {formatDateTime(r.latest_invoice_date)}</h3>
+                        <h3>Last sent: {formatDateTime(r.last_sent_date)}</h3>
+                        <h3>Last received: {formatDateTime(r.last_received_date)}</h3>
+                    </div>
+                    <h3>Notes</h3>
                     <ul className="notes-container">
                         {r.notes && r.notes.split(";").map(note => <li key={`${r.id}` + note}>{note}</li>)}
                     </ul>
@@ -46,11 +72,21 @@ export default function RequestCard({r}) {
                         : <Button variant="outlined" onClick={_ => completeRequest(r.id, true)}>Mark as Complete</Button>}
 
                     </div> */}
+                    <ul style={{textAlign: 'left'}}>
                     <h4>LOAs</h4>
-                    <ul>
                         <li><a href="#">LOA 1.pdf</a></li>
                         <li><a href="#">LOA 2.xls</a></li>
                     </ul>
+                    <Snackbar 
+                        anchorOrigin={{ vertical:"bottom", horizontal: "right" }}
+                        open={openSnackbar} 
+                        autoHideDuration={6000} 
+                        onClose={_ => setOpenSnackbar(false)}>
+                        <Alert onClose={_ => setOpenSnackbar(false)} severity="success">
+                            Email sent!
+                        </Alert>
+                    </Snackbar>
                 </div>
+        </>
     )
 }

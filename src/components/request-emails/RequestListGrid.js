@@ -9,6 +9,8 @@ import CustomToolbar from "./CustomToolbar";
 import RequestListContext from "../../contexts/RequestListContext"
 import PhoneInTalkIcon from '@material-ui/icons/PhoneInTalk';
 import {olderThanDays, getLaterDate} from "../helpers/date-helpers";
+import RequestCard from "./RequestCard"
+
 const styles= {
     follow_up_input: {
         width: "77px",
@@ -25,7 +27,7 @@ const styles= {
 }
 
 export default function RequestListGrid({requests}) {
-    const {setSelectedRequest, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval} = useContext(RequestListContext)
+    const {selectedRequest, getAuthLetters, setSelectedRequest, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval} = useContext(RequestListContext)
     const handleSelectionChange = newSelection => {
         console.log(newSelection)
         const dataGridId = newSelection.selectionModel[0]
@@ -232,12 +234,18 @@ export default function RequestListGrid({requests}) {
             headerName: "Alarm",
             headerAlign: 'center',
             width: 80,
-            sortable: false,
+            sortComparator: (v1, v2, param1, param2) => {
+                const row1 = getEntry(param1)
+                return row1.follow_up_date && new Date() > new Date(row1.follow_up_date)
+                 ? 1
+                 : (row1.last_received_date || row1.last_sent_date) && olderThanDays( getLaterDate(row1.last_sent_date, row1.last_received_date), 14)
+                    ? 1
+                    : 0
+            }
+                    ,
             renderCell: (params) => {
                 // todo: write sortComparator function for this column
-                // sortComparator: (v1, v2, param1, param2) =>
-                    // param1.api.getCellValue(param1.id, 'age') -
-                    // param2.api.getCellValue(param2.id, 'age'),
+                
                 const row = getEntry(params)
                 const titleBuilder = []
                 if (row.follow_up_date && new Date() > new Date(row.follow_up_date)) {
@@ -254,25 +262,41 @@ export default function RequestListGrid({requests}) {
                 </>
             }
         },
+        {
+            field: "utility_company_id",
+            headerName: "UC id",
+            headerAlign: 'center',
+            hide: true
+        },
+        {
+            field: "utility_account_id",
+            headerName: "UC id",
+            headerAlign: 'center',
+            hide: true
+        },
         ];
         
         
         
     return (
-        <div style={{ width: '100%' }}>
-            <DataGrid
-                rows={requests}
-                columns={columns}
-                pageSize={20}
-                rowsPerPageOptions={[20,50,100]}
-                getRowClassName={getRowClassName}
-                disableColumnMenu
-                autoHeight
-                onSelectionModelChange={handleSelectionChange}
-                components={{
-                    Toolbar: GridToolbar,
-                }}
-                />
-        </div>
+        <>
+            <div style={{ width: '100%' }}>
+                <DataGrid
+                    rows={requests}
+                    columns={columns}
+                    pageSize={20}
+                    rowsPerPageOptions={[20,50,100]}
+                    getRowClassName={getRowClassName}
+                    disableColumnMenu
+                    autoHeight
+                    onSelectionModelChange={handleSelectionChange}
+                    components={{
+                        Toolbar: GridToolbar,
+                    }}
+                    />
+            </div>
+            
+            {!!selectedRequest && <RequestCard r={selectedRequest} />}
+        </>
     )
 }
