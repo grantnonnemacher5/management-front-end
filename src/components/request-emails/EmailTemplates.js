@@ -85,10 +85,8 @@ export default function EmailTemplates() {
         if (confirmDelete) {
             axiosAuth().delete(`utility_email_requests/templates/${selectedTemplate.id}`)
                 .then(r => {
-                    setEditing(false)
-                    
+                    setEditing(false)   
                     setOpenSnackbar(true)
-                    console.log(r)
                     setTemplates(templates.filter(t => t.id !== selectedTemplate.id))
                     setSelectedTemplate(templates.find(t => t.id !== selectedTemplate.id))
                 })
@@ -172,7 +170,7 @@ export default function EmailTemplates() {
             </form>
         </Modal>
         <div className="request-email-container">
-                {!!templates.length && 
+                {true && 
                     <div className="request-email-input template-select">
                         <label>Template:</label>
                         <Select 

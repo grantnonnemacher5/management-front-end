@@ -39,7 +39,7 @@ export default function RequestCard({r}) {
                             <a href={generateMailToLink(r)}>
                                 <Button>Open in Outlook</Button>
                             </a>
-                            <Button onClick={_ => setOpenModal(true)}>Send</Button>
+                            <Button onClick={_ => setOpenModal(true)}>Preview</Button>
                         </div>
                     </div>
                     <div style={{textAlign: "left"}}>

@@ -40,8 +40,8 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
 
                 <pre>{populateDynamicFields(selectedTemplate.body, request)}</pre>
                 <div style={{display: 'flex' }}>
-                    <Button variant="outlined" onClick={handleClose}>Cancel</Button>
-                    <Button variant="contained" onClick={sendEmail}>Send</Button>
+                    <Button variant="outlined" onClick={handleClose}>Close</Button>
+                    <Button disabled variant="contained" onClick={sendEmail}>Send</Button>
                     <Loader
                         style={{marginLeft: 5, opacity: loading ? 1 : 0}}
                         type="Oval"

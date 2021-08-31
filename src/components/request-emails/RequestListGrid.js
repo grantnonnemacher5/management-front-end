@@ -193,6 +193,20 @@ export default function RequestListGrid({requests}) {
             }
         },
         {
+            field: "loa_required",
+            headerName: "Loa Required",
+            headerAlign: "center",
+            width: 100,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+
+                const handleClick = _ => alert(row.notes)
+                
+                return  row.loa_required ? <Button onClick={handleClick}>LOAs</Button> : <div>  </div>
+            }
+        },
+        {
             field: "send_email",
             headerName: "Outlook",
             headerAlign: "center",
