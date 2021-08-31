@@ -8,7 +8,7 @@ import NotificationsActiveIcon from '@material-ui/icons/NotificationsActive';
 import CustomToolbar from "./CustomToolbar";
 import RequestListContext from "../../contexts/RequestListContext"
 import PhoneInTalkIcon from '@material-ui/icons/PhoneInTalk';
-import {olderThanDays, getLaterDate} from "../helpers/date-helpers";
+import {olderThanDays, getLaterDate, requestHasAlarm} from "../helpers/date-helpers";
 import RequestCard from "./RequestCard"
 
 const styles= {
@@ -237,11 +237,7 @@ export default function RequestListGrid({requests}) {
             width: 80,
             sortComparator: (v1, v2, param1, param2) => {
                 const row1 = getEntry(param1)
-                return row1.follow_up_date && new Date() > new Date(row1.follow_up_date)
-                 ? 1
-                 : (row1.last_received_date || row1.last_sent_date) && olderThanDays( getLaterDate(row1.last_sent_date, row1.last_received_date), 14)
-                    ? 1
-                    : 0
+                return requestHasAlarm(row1) ? 1 : 0
             }
                     ,
             renderCell: (params) => {

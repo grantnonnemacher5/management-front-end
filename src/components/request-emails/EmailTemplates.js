@@ -1,5 +1,5 @@
 import {useContext, useEffect, useState} from "react";
-import {Modal, TextField, Button, Typography, Select, MenuItem} from "@material-ui/core";
+import {Modal, TextField, Button, Typography, Select, MenuItem, Snackbar, Alert} from "@material-ui/core";
 import RequestListContext from "../../contexts/RequestListContext";
 import {makeStyles} from "@material-ui/core/styles";
 import axiosAuth from "../../utils/axiosWithAuth";
@@ -39,6 +39,8 @@ export default function EmailTemplates() {
     const handleNewTemplateChange = e => {console.log(newTemplate); setNewTemplate({ ...newTemplate, [e.target.name]: e.target.value })}
     const handleSelectedTemplateChange = e => { setEditing(true) ; setSelectedTemplate({ ...selectedTemplate, [e.target.name]: e.target.value})}
     const handleClose = e => setAddingTemplate(false)
+    const [snackbarMessage, setSnackbarMessage] = useState("");
+    const [openSnackbar, setOpenSnackbar] = useState(false)
     
     const handleTemplateChange = e => {
         setSelectedTemplate(templates.find(t => t.id === +e.target.value))
@@ -47,10 +49,13 @@ export default function EmailTemplates() {
     const handleCreateTemplate = e => {
         e.preventDefault()
         console.log(newTemplate)
+        setSnackbarMessage("Template created")
         axiosAuth().post("utility_email_requests/templates/new", newTemplate)
             .then(r => {
-                console.log(r)
+                setOpenSnackbar(true)
+                setNewTemplate(INITIAL_TEMPLATE)
                 setTemplates([...templates, r.data.template])
+                setSelectedTemplate(r.data.template)
                 handleClose()
             })
             .catch(e => console.log(e.response))
@@ -59,11 +64,15 @@ export default function EmailTemplates() {
     const handleSaveChanges = e => {
         e.preventDefault()
         console.log(selectedTemplate)
+        setSnackbarMessage("Template saved")
         axiosAuth().put(`utility_email_requests/templates/${selectedTemplate.id}`, selectedTemplate)
         .then(r => {
                 setEditing(false)
+                
+                setOpenSnackbar(true)
                 console.log(r)
                 setTemplates([...templates.filter(t => t.id !== selectedTemplate.id), r.data.template])
+                
             })
             .catch(e => console.log(e.response))
 
@@ -71,11 +80,14 @@ export default function EmailTemplates() {
     const handleDeleteTemplate = e => {
         e.preventDefault()
         console.log(selectedTemplate)
+        setSnackbarMessage("Template archived")
         var confirmDelete = window.confirm("Are you sure you want to delete this template?") 
         if (confirmDelete) {
             axiosAuth().delete(`utility_email_requests/templates/${selectedTemplate.id}`)
                 .then(r => {
                     setEditing(false)
+                    
+                    setOpenSnackbar(true)
                     console.log(r)
                     setTemplates(templates.filter(t => t.id !== selectedTemplate.id))
                     setSelectedTemplate(templates.find(t => t.id !== selectedTemplate.id))
@@ -215,7 +227,7 @@ export default function EmailTemplates() {
                             error={!selectedTemplate.body}
                             helperText={!selectedTemplate.body.trim() ? "A body is required" : ""}
                         />
-                        <Button variant="contained" disabled={!selectedTemplate} onClick={handleDeleteTemplate}>Delete Template</Button>
+                        <Button variant="contained" disabled={!selectedTemplate} onClick={handleDeleteTemplate}>Archive Template</Button>
                         <Button variant="contained" disabled={
                                                             !selectedTemplate || 
                                                             !editing || 
@@ -225,6 +237,15 @@ export default function EmailTemplates() {
                     </div>
                 }
                 <AllowedDynamicFields />
+                <Snackbar 
+                    anchorOrigin={{ vertical:"top", horizontal: "right" }}
+                    open={openSnackbar} 
+                    autoHideDuration={6000} 
+                    onClose={_ => setOpenSnackbar(false)}>
+                    <Alert onClose={_ => setOpenSnackbar(false)} severity="success">
+                        {snackbarMessage}
+                    </Alert>
+                </Snackbar>
             </div>
             </>
     )

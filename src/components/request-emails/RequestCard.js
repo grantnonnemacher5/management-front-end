@@ -2,7 +2,7 @@ import {useEffect, useContext, useState} from "react";
 import {Button, Snackbar, Alert, TextField} from "@material-ui/core"
 import RequestListContext from "../../contexts/RequestListContext"
 import SendEmailModal from "./SendEmailModal";
-import {olderThanDays, getLaterDate} from "../helpers/date-helpers";
+import {requestHasAlarm} from "../helpers/date-helpers";
 
 export default function RequestCard({r}) {
     const {generateMailToLink, getAuthLetters, setFollowUpDate} = useContext(RequestListContext)
@@ -18,9 +18,7 @@ export default function RequestCard({r}) {
     },[])
     useEffect(_ => console.log(r),[r])
 
-    const hasAlarm = request => {
-        return  request.follow_up_date && new Date() > new Date(request.follow_up_date) || (request.last_received_date || request.last_sent_date) && olderThanDays( getLaterDate(request.last_sent_date, request.last_received_date), 14)
-    }
+
     return(
         <>
             <SendEmailModal 
@@ -29,7 +27,7 @@ export default function RequestCard({r}) {
                 request={r}
                 handleClose={handleClose}
             />
-            <div className={`request-container ${hasAlarm(r) ? "alarm-request-card" : ""}`} key={r.id}>
+            <div className={`request-container ${requestHasAlarm(r) ? "alarm-request-card" : ""}`} key={r.id}>
 
                     <div className="request-title-bar">
                         <h3 style={{marginTop: 0}}>
@@ -109,7 +107,7 @@ export default function RequestCard({r}) {
                     </div>
                     {!!r.loa_required && <p style={{textAlign: 'left'}}><strong>Auth Path:</strong> {[r.c1_name, r.c2_name].filter(v => v).join(" -> ")} {"->"} authorization folder</p>}
                     <Snackbar 
-                        anchorOrigin={{ vertical:"bottom", horizontal: "right" }}
+                        anchorOrigin={{ vertical:"bottom", horizontal: "center" }}
                         open={openSnackbar} 
                         autoHideDuration={6000} 
                         onClose={_ => setOpenSnackbar(false)}>
