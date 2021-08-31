@@ -16,7 +16,7 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
         const emailData = {
             body: populateDynamicFields(selectedTemplate.body, request),
             to:  emailMatch[0],
-            subject: selectedTemplate.subject
+            subject: populateDynamicFields(selectedTemplate.subject, request)
         }
         setLoading(true)
         axiosAuth().post("/utility_email_requests/send", emailData)
@@ -31,22 +31,23 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
     }
 
     return (
-        <Dialog maxWidth={880} open={openModal} onClose={handleClose}>
-            <div style={{width: 880, height: '60vh', padding: 10}}>
+        <Dialog maxWidth={960} open={openModal} onClose={handleClose}>
+            <div style={{width: 960, height: '60vh', padding: 10}}>
                 <h2>Check your email before sending:</h2>
 
                 <h3>To: {request.delivery_email}</h3>
-                <h3>Subject: {selectedTemplate.subject}</h3>
+                <h3>Subject: {populateDynamicFields(selectedTemplate.subject, request)}</h3>
 
                 <pre>{populateDynamicFields(selectedTemplate.body, request)}</pre>
                 <div style={{display: 'flex' }}>
                     <Button variant="outlined" onClick={handleClose}>Cancel</Button>
                     <Button variant="contained" onClick={sendEmail}>Send</Button>
-                    {loading && <Loader
+                    <Loader
+                        style={{marginLeft: 5, opacity: loading ? 1 : 0}}
                         type="Oval"
                         color="orange"
                         height={40}
-                        width={40} />}
+                        width={40} />
                 </div>
             </div>
         </Dialog>

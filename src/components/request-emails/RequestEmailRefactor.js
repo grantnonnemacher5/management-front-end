@@ -120,7 +120,13 @@ export default function RequestEmail() {
         body = body.replace(/{{UTILITY_COMPANY_NAME}}/g, request.utility_company_name)
         body = body.replace(/{{PROPERTY_NAME}}/g, request.property_name)
         body = body.replace(/{{ACCOUNT_NUMBER}}/g, request.master_acct_num || request.acct_num)
-        body = body.replace(/{{CUSTOMER_COMPANY}}/, request.c2_name && request.c1_name ? `${request.c2_name} and ${request.c1_name}` : `${request.c2_name}` || `${request.c1_name}`)
+        body = body.replace(/{{CUSTOMER_COMPANY}}/g, request.c2_name && request.c1_name ? `${request.c2_name} and ${request.c1_name}` : `${request.c2_name}` || `${request.c1_name}`)
+        body = body.replace(/{{LATEST_INVOICE_DATE}}/g, request.latest_invoice_date.split("T")[0] )
+        if (request.service_address) {
+            body = body.replace(/{{SERVICE_ADDRESS}}/g, request.service_address )
+        } if (request.master_acct_num) {
+            body = body.replace(/{{MASTER_ACCOUNT_NUMBER}}/g, request.master_acct_num)
+        }
         return body
     }
 
@@ -129,6 +135,7 @@ export default function RequestEmail() {
         if (!selectedTemplate) return `mailto:${request.delivery_email.split("-")[0].trim()}`
         let mailToText;
         let body = populateDynamicFields(selectedTemplate.body, request);
+        let subject = populateDynamicFields(selectedTemplate.subject, request)
         
         let deliveryEmailMatch = request.delivery_email.match(emailRegex) || ["NO EMAIL MATCHED"]
         if (!request.delivery_email.match(emailRegex)) {
@@ -137,7 +144,7 @@ export default function RequestEmail() {
             mailToText= request.delivery_email
         } else {
 
-            mailToText = `mailto:${deliveryEmailMatch[0].trim()}?subject=${encodeURIComponent(selectedTemplate.subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
+            mailToText = `mailto:${deliveryEmailMatch[0].trim()}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
         }
 
         return mailToText

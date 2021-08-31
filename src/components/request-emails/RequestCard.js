@@ -15,6 +15,7 @@ export default function RequestCard({r}) {
     useEffect(_ => {
         getAuthLetters(r)
     },[])
+    useEffect(_ => console.log(r),[r])
     return(
         <>
             <SendEmailModal 
@@ -26,9 +27,11 @@ export default function RequestCard({r}) {
             <div className={`request-container ${r.completed ? 'completed_request' : ""}`} key={r.id}>
 
                     <div className="request-title-bar">
-                        <h3 href={generateMailToLink(r)}>
-                            {r.acct_num} - {r.utility_company_name}
+                        <h3>
+                            Acct #{r.acct_num} - {r.utility_company_name}
                         </h3>
+                        
+                        
                         <div>
                             <a href={generateMailToLink(r)}>
                                 <Button>Open in Outlook</Button>
@@ -36,47 +39,63 @@ export default function RequestCard({r}) {
                             <Button onClick={_ => setOpenModal(true)}>Send</Button>
                         </div>
                     </div>
+                        <h3>{r.property_name}</h3>
+                        {r.master_acct_num && <h3>Master Acct #: {r.master_acct_num}</h3>}
+                        {r.service_address && <h3>Service Address: {r.service_address}</h3>}
                     <div style={{textAlign: "left"}}>
                         <h3>Latest invoice: {formatDateTime(r.latest_invoice_date)}</h3>
                         <h3>Last sent: {formatDateTime(r.last_sent_date)}</h3>
                         <h3>Last received: {formatDateTime(r.last_received_date)}</h3>
                     </div>
-                    <h3>Notes</h3>
-                    <ul className="notes-container">
-                        {r.notes && r.notes.split(";").map(note => <li key={`${r.id}` + note}>{note}</li>)}
-                    </ul>
-                    {/* <div className="form-row">
-                        {(dateVisible.includes(r.id) || r.follow_up_date)
-                        ? <Button onClick={_ => handleDateRemoval(r) }>Remove follow up date</Button>
-                        : <Button onClick={_ => setDateVisible([...dateVisible, r.id])}>
-                            Set a follow up Date
-                        </Button>}
+                    <div className="request-card-bottom-row">
+
+                        {!!r.notes && 
+                        <div style={{textAlign: 'left'}}>
+                            <h3>Notes</h3>
+                            <ul className="notes-container">
+                                { r.notes.split(";").map(note => <li key={`${r.id}` + note}>{note}</li>)}
+                            </ul>
+                        </div>}
+                        {/* <div className="form-row">
+                            {(dateVisible.includes(r.id) || r.follow_up_date)
+                                ? <Button onClick={_ => handleDateRemoval(r) }>Remove follow up date</Button>
+                                : <Button onClick={_ => setDateVisible([...dateVisible, r.id])}>
+                                Set a follow up Date
+                            </Button>}
+                            
+                            {(dateVisible.includes(r.id) || r.follow_up_date) &&
+                                <div>
+                                    <TextField
+                                        id="date"
+                                        label="Follow Up On"
+                                        type="date"
+                                        defaultValue={r.follow_up_date ? r.follow_up_date.split("T")[0] : ""}
+                                        onChange={e => setFollowUpDate(r, e.target.value)}
+                                        InputLabelProps={{
+                                            shrink: true,
+                                        }}
+                                        />
+                                </div>
+                            }
+                            
+                            {r.completed 
+                            ? <Button variant="outlined" onClick={_ => completeRequest(r.id, false)}>Mark as Incomplete</Button>
+                            : <Button variant="outlined" onClick={_ => completeRequest(r.id, true)}>Mark as Complete</Button>}
+
+                        </div> */}
                         
-                        {(dateVisible.includes(r.id) || r.follow_up_date) &&
-                            <div>
-                                <TextField
-                                    id="date"
-                                    label="Follow Up On"
-                                    type="date"
-                                    defaultValue={r.follow_up_date ? r.follow_up_date.split("T")[0] : ""}
-                                    onChange={e => setFollowUpDate(r, e.target.value)}
-                                    InputLabelProps={{
-                                        shrink: true,
-                                    }}
-                                />
+                        {!!r.loa_required && 
+                            <div className="loa-container">
+                                
+                                <ul style={{textAlign: 'left'}}>
+                                <h4>LOAs</h4>
+                                    <li><a href="#">LOA 1.pdf</a></li>
+                                    <li><a href="#">LOA 2.xls</a></li>
+                                </ul>
                             </div>
                         }
-                        
-                        {r.completed 
-                        ? <Button variant="outlined" onClick={_ => completeRequest(r.id, false)}>Mark as Incomplete</Button>
-                        : <Button variant="outlined" onClick={_ => completeRequest(r.id, true)}>Mark as Complete</Button>}
-
-                    </div> */}
-                    <ul style={{textAlign: 'left'}}>
-                    <h4>LOAs</h4>
-                        <li><a href="#">LOA 1.pdf</a></li>
-                        <li><a href="#">LOA 2.xls</a></li>
-                    </ul>
+                    </div>
+                    {!!r.loa_required && <p style={{textAlign: 'left'}}><strong>Auth Path:</strong> {[r.c1_name, r.c2_name].filter(v => v).join(" -> ")} {"->"} authorization folder</p>}
                     <Snackbar 
                         anchorOrigin={{ vertical:"bottom", horizontal: "right" }}
                         open={openSnackbar} 
