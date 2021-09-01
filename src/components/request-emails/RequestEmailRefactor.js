@@ -82,8 +82,8 @@ export default function RequestEmail() {
         })
         .catch(err => console.log(err))
     }
-    const markAsReceived = (request) => {
-        axiosAuth().post("/utility_email_requests/mark_as_received", request)
+    const markAsReceived = (request, complete) => {
+        axiosAuth().post("/utility_email_requests/mark_as_received", {request, complete})
         .then(res => {
             console.log(res.data)
             request.last_received_date = res.data.request.last_received_date

@@ -67,7 +67,7 @@ export default function RequestListGrid({requests}) {
                 
                 return <div style={{display: 'flex', justifyContent: "center", width: "100%"}}>
                     <Button onClick={_ => markAsSent(row, true)}>Sent</Button>
-                    <Button onClick={_ => markAsReceived(row)}>Received</Button>
+                    <Button onClick={_ => markAsReceived(row, true)}>Received</Button>
                 </div>
             }
         },
@@ -367,7 +367,7 @@ export default function RequestListGrid({requests}) {
 
                 const handleClick = _ => alert(row.notes)
                 
-                return  row.loa_required ? <div>✅</div> : <div>  </div>
+                return  row.loa_required ? <div>Yes</div> : <div></div>
             }
         },
         {

@@ -5,7 +5,7 @@ import SendEmailModal from "./SendEmailModal";
 import {requestHasAlarm} from "../helpers/date-helpers";
 
 export default function RequestCard({r}) {
-    const {generateMailToLink, getAuthLetters, setFollowUpDate} = useContext(RequestListContext)
+    const {generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
     const [openModal, setOpenModal] = useState(false)
     const [openSnackbar, setOpenSnackbar] = useState(false)
     const handleClose= _ => setOpenModal(false)
@@ -31,7 +31,7 @@ export default function RequestCard({r}) {
 
                     <div className="request-title-bar">
                         <h3 style={{marginTop: 0}}>
-                            Acct #{r.acct_num} - {r.utility_company_name}
+                            Acct: {r.acct_num} - {r.utility_company_name}
                         </h3>
                         
                         
@@ -47,12 +47,12 @@ export default function RequestCard({r}) {
                         {r.master_acct_num && <h3>Master Acct #: {r.master_acct_num}</h3>}
                         {r.service_address && <h3>Service Address: {r.service_address}</h3>}
                     </div>
-                    <div style={{margin: "0 auto", maxWidth: 700, textAlign: "left", display: 'flex', justifyContent: "space-between"}}>
+                    <div style={{margin: "0 auto", maxWidth: 800, textAlign: "left", display: 'flex', justifyContent: "space-between"}}>
                         <h3>Latest invoice: {formatDateTime(r.latest_invoice_date)}</h3>
                         <h3>|</h3> 
-                        <h3>Last sent: {formatDateTime(r.last_sent_date)}</h3>
+                        <h3>Last sent: {formatDateTime(r.last_sent_date)} {!!r.last_sent_date && <span title="Remove Sent Date" style={{cursor: "pointer"}} onClick={_ => markAsSent(r, false)}>❌</span>}</h3>
                         <h3>|</h3>
-                        <h3>Last received: {formatDateTime(r.last_received_date)}</h3>
+                        <h3>Last received: {formatDateTime(r.last_received_date)} {!!r.last_received_date && <span title="Remove Received Date" style={{cursor: "pointer"}} onClick={_ => markAsReceived(r, false)}>❌</span>}</h3>
                     </div>
                     <div>
                         <TextField
