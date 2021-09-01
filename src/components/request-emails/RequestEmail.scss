@@ -51,13 +51,22 @@
     // uncomment below to disable CSV export
     // display:none;
 }
+.blank-card {
+    border: 1px solid black;
+    margin: 10px auto;
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
+}
 
 .request-container {
     
     border: 1px solid black;
     padding: 15px;
     margin-top: 10px;
+    margin-bottom: 10px;
 
     .request-card-controls {
         display: flex;

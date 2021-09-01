@@ -1,6 +1,6 @@
 import React, {useContext} from "react"
 import { DataGrid, GridToolbar  } from '@material-ui/data-grid';
-import {Button, TextField, Link} from "@material-ui/core"
+import {Button, TextField, Link, Typography} from "@material-ui/core"
 import LaunchIcon from '@material-ui/icons/Launch';
 import SendIcon from '@material-ui/icons/Send';
 import MarkunreadMailboxIcon from '@material-ui/icons/MarkunreadMailbox';
@@ -131,6 +131,19 @@ export default function RequestListGrid({requests}) {
             headerName: 'Tax Id',
             width: 150,
             hide: true
+        },
+        {
+            field: "tax_id_required",
+            headerName: "Tax ID Required",
+            headerAlign: "center",
+            width: 100,
+            hide: true,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+
+                return  row.tax_id_required ? <div>Yes</div> : <div></div>
+            }
         },
         {
             field: 'master_acct_num',
@@ -364,8 +377,6 @@ export default function RequestListGrid({requests}) {
             renderCell: (params) => {
                 
                 const row = getEntry(params)
-
-                const handleClick = _ => alert(row.notes)
                 
                 return  row.loa_required ? <div>Yes</div> : <div></div>
             }
@@ -412,6 +423,11 @@ export default function RequestListGrid({requests}) {
         
     return (
         <>
+            {!!selectedRequest 
+            ? <RequestCard r={selectedRequest} />
+            : <div className='blank-card'>
+                <Typography variant="h3">No Request Selected</Typography>
+            </div>}
             <div style={{ width: '100%' }}>
                 <DataGrid
                     rows={requests}
@@ -428,7 +444,6 @@ export default function RequestListGrid({requests}) {
                     />
             </div>
             
-            {!!selectedRequest && <RequestCard r={selectedRequest} />}
         </>
     )
 }
