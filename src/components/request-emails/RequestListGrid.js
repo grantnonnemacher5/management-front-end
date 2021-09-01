@@ -1,6 +1,6 @@
 import React, {useContext} from "react"
 import { DataGrid, GridToolbar  } from '@material-ui/data-grid';
-import {Button, TextField} from "@material-ui/core"
+import {Button, TextField, Link} from "@material-ui/core"
 import LaunchIcon from '@material-ui/icons/Launch';
 import SendIcon from '@material-ui/icons/Send';
 import MarkunreadMailboxIcon from '@material-ui/icons/MarkunreadMailbox';
@@ -55,16 +55,59 @@ export default function RequestListGrid({requests}) {
 
     const columns = [
         { field: 'id', headerName: 'DataGrid uuid', width: 100, hide: true },
-        { field: 'property_name', headerName: 'Property', width: 200 },
+        { field: 'property_name', 
+        headerName: 'Property', 
+        width: 200,
+        renderCell: (params) => {
+                
+            const row = getEntry(params)
+            
+            return  <div>
+                        <Link 
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href={`${process.env.REACT_APP_EP_BASE_URL}/admin/properties/${row.property_id}/edit`}
+                            className="grid-link">
+                                {row.property_name}
+                        </Link>              
+                    </div>
+            }
+     },
         {
           field: 'utility_company_name',
           headerName: 'Utility Company',
           width: 150,
+          renderCell: (params) => {
+                
+            const row = getEntry(params)
+            
+            return  <div>
+                        <Link  target="_blank"
+                            rel="noopener noreferrer"
+                            href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_companies/${row.utility_company_id}/edit`}
+                            className="grid-link">
+                                {row.utility_company_name}
+                        </Link>              
+                    </div>
+            },
         },
         {
             field: 'acct_num',
             headerName: 'Account Number',
             width: 150,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return  <div>
+                            <Link target="_blank"
+                                rel="noopener noreferrer"
+                                href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_accounts/${row.utility_account_id}/edit`}
+                                className="grid-link">
+                                    {row.acct_num}
+                            </Link>              
+                        </div>
+                }
         },
         {
             field: 'master_acct_num',
@@ -75,6 +118,12 @@ export default function RequestListGrid({requests}) {
         {
             field: 'service_address',
             headerName: 'Service Address',
+            width: 150,
+            hide: true
+        },
+        {
+            field: 'service_name',
+            headerName: 'Service Name',
             width: 150,
             hide: true
         },
@@ -94,7 +143,20 @@ export default function RequestListGrid({requests}) {
             field: "utility_account_meter_id",
             headerName: "UAM id",
             hide: true,
-            width: 100
+            width: 100,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return  <div>
+                            <Link target="_blank"
+                                rel="noopener noreferrer"
+                                href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_meters/${row.utility_meter_id}/utility_account_meters/${row.utility_account_meter_id}/edit`}
+                                className="grid-link">
+                                    {row.utility_account_meter_id}
+                            </Link>              
+                        </div>
+                }
         },
         {
             field: "billing_status",
@@ -282,7 +344,19 @@ export default function RequestListGrid({requests}) {
         },
         {
             field: "utility_account_id",
-            headerName: "UC id",
+            headerName: "UA id",
+            headerAlign: 'center',
+            hide: true
+        },
+        {
+            field: "utility_meter_id",
+            headerName: "UM id",
+            headerAlign: 'center',
+            hide: true
+        },
+        {
+            field: "property_id",
+            headerName: "Prop id",
             headerAlign: 'center',
             hide: true
         },
