@@ -5,7 +5,7 @@ import SendEmailModal from "./SendEmailModal";
 import {requestHasAlarm} from "../helpers/date-helpers";
 
 export default function RequestCard({r}) {
-    const {generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
+    const {authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
     const [openModal, setOpenModal] = useState(false)
     const [openSnackbar, setOpenSnackbar] = useState(false)
     const handleClose= _ => setOpenModal(false)
@@ -15,7 +15,7 @@ export default function RequestCard({r}) {
     }
     useEffect(_ => {
         getAuthLetters(r)
-    },[])
+    },[r])
     useEffect(_ => console.log(r),[r])
 
 
@@ -44,6 +44,8 @@ export default function RequestCard({r}) {
                     </div>
                     <div style={{textAlign: "left"}}>
                         <h3 style={{margin: 0}}>Property: {r.property_name}</h3>
+                        {r.delivery_name && <h3>Delivery Name: {r.delivery_name}</h3>}
+                        {r.delivery_email && <h3>Delivery Email: {r.delivery_email}</h3>}
                         {r.master_acct_num && <h3>Master Acct #: {r.master_acct_num}</h3>}
                         {r.service_address && <h3>Service Address: {r.service_address}</h3>}
                     </div>
@@ -54,7 +56,9 @@ export default function RequestCard({r}) {
                         <h3>|</h3>
                         <h3>Last received: {formatDateTime(r.last_received_date)} {!!r.last_received_date && <span title="Remove Received Date" style={{cursor: "pointer"}} onClick={_ => markAsReceived(r, false)}>❌</span>}</h3>
                     </div>
-                    <div>
+                    <div className="request-card-controls">
+                        <Button variant='outlined' onClick={_ => markAsSent(r, true)}>Mark as Sent</Button>
+                        <Button variant='outlined' onClick={_ => markAsReceived(r, true)}>Mark as Received</Button>
                         <TextField
                             id="date"
                             label="Follow Up On"
@@ -99,8 +103,9 @@ export default function RequestCard({r}) {
                                 
                                 <ul style={{textAlign: 'left'}}>
                                 <h4>LOAs</h4>
-                                    <li><a href="#">LOA 1.pdf</a></li>
-                                    <li><a href="#">LOA 2.xls</a></li>
+                                    {authLetters.map( al => {
+                                        return <li><a target="_blank" href={al.download_url}>{al.document_file_name}</a></li>
+                                    })}
                                 </ul>
                             </div>
                         }

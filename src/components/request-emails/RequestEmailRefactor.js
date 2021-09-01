@@ -26,6 +26,7 @@ export default function RequestEmail() {
     const [loading, setLoading] = useState(false)
     const [previewEmailHtml, setPreviewEmailHtml] = useState("")
     const [templates, setTemplates] = useState([])
+    const [authLetters,  setAuthLetters] = useState([])
 
     useEffect(_ => {
 
@@ -33,6 +34,13 @@ export default function RequestEmail() {
         fetchRequestList(selectedRequestList)
 
     },[selectedRequestList])
+
+    useEffect(_ => {
+        axiosAuth().post("/utility_email_requests/authorization_letters/", selectedRequest)
+            .then(r => {console.log(r.data.letters); setAuthLetters(r.data.letters)})
+            .catch(err => console.log(err.response))
+
+    }, [selectedRequest])
 
     useEffect( _ => {
         axiosAuth().get("/utility_email_requests/templates")
@@ -112,9 +120,7 @@ export default function RequestEmail() {
     }
 
     const getAuthLetters = request => {
-        axiosAuth().post("/utility_email_requests/authorization_letters/", request)
-            .then(r => console.log(r))
-            .catch(err => console.log(err.response))
+        
     }
 
     const populateDynamicFields = (body, request) => {
@@ -190,7 +196,7 @@ export default function RequestEmail() {
     }, [fullRequestList])
 
     return (
-        <RequestListContext.Provider value={{populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate }}>
+        <RequestListContext.Provider value={{authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate }}>
 
             <AppBar position="static" color="default">
             {!!previewEmailHtml && <div>
