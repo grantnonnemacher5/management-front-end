@@ -335,7 +335,7 @@ export default function RequestListGrid({requests}) {
                 }
                 return <>
                     {!!titleBuilder.length 
-                        &&  <div style={{color: "#fb8c00", width: "100%", textAlign: "center"}} title={titleBuilder.join(" ")}>
+                        &&  <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', color: "#fb8c00", width: "100%", textAlign: "center"}} title={titleBuilder.join(" ")}>
                                 <NotificationsActiveIcon /> 
                             </div>}
                 </>
