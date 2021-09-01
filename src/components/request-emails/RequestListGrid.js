@@ -423,11 +423,7 @@ export default function RequestListGrid({requests}) {
         
     return (
         <>
-            {!!selectedRequest 
-            ? <RequestCard r={selectedRequest} />
-            : <div className='blank-card'>
-                <Typography variant="h3">No Request Selected</Typography>
-            </div>}
+
             <div style={{ width: '100%' }}>
                 <DataGrid
                     rows={requests}
@@ -443,6 +439,11 @@ export default function RequestListGrid({requests}) {
                     }}
                     />
             </div>
+            {!!selectedRequest 
+            ? <RequestCard r={selectedRequest} />
+            : <div className='blank-card'>
+                <Typography variant="h3">No Request Selected</Typography>
+            </div>}
             
         </>
     )
