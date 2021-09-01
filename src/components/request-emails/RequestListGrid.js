@@ -110,6 +110,12 @@ export default function RequestListGrid({requests}) {
                 }
         },
         {
+            field: 'tax_id',
+            headerName: 'Tax Id',
+            width: 150,
+            hide: true
+        },
+        {
             field: 'master_acct_num',
             headerName: 'Master Account #',
             width: 150,
@@ -131,13 +137,40 @@ export default function RequestListGrid({requests}) {
             field: "c1_name",
             headerName: "C1 Name",
             hide: true,
-            width: 100
+            width: 100,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return  <div>
+                            <Link target="_blank"
+                                rel="noopener noreferrer"
+                                href={`${process.env.REACT_APP_EP_BASE_URL}/admin/companies/${row.c1_id}/edit`}
+                                className="grid-link">
+                                    {row.acct_num}
+                            </Link>              
+                        </div>
+                }
+            
         },
         {
             field: "c2_name",
             headerName: "C2 Name",
             hide: true,
-            width: 100
+            width: 100,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return  <div>
+                            <Link target="_blank"
+                                rel="noopener noreferrer"
+                                href={`${process.env.REACT_APP_EP_BASE_URL}/admin/companies/${row.c2_id}/edit`}
+                                className="grid-link">
+                                    {row.acct_num}
+                            </Link>              
+                        </div>
+                }
         },
         {
             field: "utility_account_meter_id",
@@ -357,6 +390,18 @@ export default function RequestListGrid({requests}) {
         {
             field: "property_id",
             headerName: "Prop id",
+            headerAlign: 'center',
+            hide: true
+        },
+        {
+            field: "c1_id",
+            headerName: "C1 id",
+            headerAlign: 'center',
+            hide: true
+        },
+        {
+            field: "c2_id",
+            headerName: "C2 id",
             headerAlign: 'center',
             hide: true
         },
