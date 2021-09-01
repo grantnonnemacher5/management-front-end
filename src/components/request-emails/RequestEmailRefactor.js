@@ -124,7 +124,7 @@ export default function RequestEmail() {
         body = body.replace(/{{CUSTOMER_COMPANY}}/g, request.c2_name && request.c1_name ? `${request.c2_name} and ${request.c1_name}` : `${request.c2_name}` || `${request.c1_name}`)
         body = body.replace(/{{LATEST_INVOICE_DATE}}/g, getFormattedDate(request.latest_invoice_date) )
         if (request.tax_id) {
-            body = body.replace(/{{TAX_ID}}/g, getFormattedDate(request.tax_id) )
+            body = body.replace(/{{TAX_ID}}/g, request.tax_id )
         } 
         if (request.service_address) {
             body = body.replace(/{{SERVICE_ADDRESS}}/g, request.service_address )
