@@ -73,7 +73,7 @@ export default function RequestCard({r}) {
                     </div>
                     <div className="request-card-bottom-row">
 
-                        {!!r.notes && 
+                        {!!r.notes && !!authLetters.length &&
                         <div style={{textAlign: 'left'}}>
                             <h3>Notes</h3>
                             <ul className="notes-container">
