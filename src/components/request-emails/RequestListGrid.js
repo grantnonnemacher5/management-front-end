@@ -55,6 +55,40 @@ export default function RequestListGrid({requests}) {
 
     const columns = [
         { field: 'id', headerName: 'DataGrid uuid', width: 100, hide: true },
+        {
+            field: "mark_request",
+            headerName: "Mark Request",
+            headerAlign: "center",
+            align: "center",
+            width: 200,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return <div style={{display: 'flex', justifyContent: "center", width: "100%"}}>
+                    <Button onClick={_ => markAsSent(row, true)}>Sent</Button>
+                    <Button onClick={_ => markAsReceived(row)}>Received</Button>
+                </div>
+            }
+        },
+        {
+            field: 'acct_num',
+            headerName: 'Account Number',
+            width: 150,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return  <div>
+                            <Link target="_blank"
+                                rel="noopener noreferrer"
+                                href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_accounts/${row.utility_account_id}/edit`}
+                                className="grid-link">
+                                    {row.acct_num}
+                            </Link>              
+                        </div>
+                }
+        },
         { field: 'property_name', 
         headerName: 'Property', 
         width: 200,
@@ -91,24 +125,7 @@ export default function RequestListGrid({requests}) {
                     </div>
             },
         },
-        {
-            field: 'acct_num',
-            headerName: 'Account Number',
-            width: 150,
-            renderCell: (params) => {
-                
-                const row = getEntry(params)
-                
-                return  <div>
-                            <Link target="_blank"
-                                rel="noopener noreferrer"
-                                href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_accounts/${row.utility_account_id}/edit`}
-                                className="grid-link">
-                                    {row.acct_num}
-                            </Link>              
-                        </div>
-                }
-        },
+
         {
             field: 'tax_id',
             headerName: 'Tax Id',
@@ -216,13 +233,35 @@ export default function RequestListGrid({requests}) {
             width: 140
         },
         {
-            field: 'latest_invoice_date',
+          field: 'latest_invoice_date',
           headerName: 'Latest Invoice',
           width: 160,
           valueFormatter: function(v) { 
               return v.row.latest_invoice_date  
               ? getFormattedDate(v.row.latest_invoice_date)
               : ""
+            }
+        },
+        {
+            field: "send_email",
+            headerName: "Outlook",
+            headerAlign: "center",
+            sortable: false,
+            width: 100,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return  <div style={{display: 'flex', justifyContent: "center", width: "100%"}}>
+                            
+                                {/* <Button onClick={_ => previewEmail(row)}><LaunchIcon /></Button> */}
+                            {row.delivery_email.includes("[CALL]")
+                                ? <Button onClick={_ => window.alert(row.delivery_email)}><PhoneInTalkIcon /></Button>
+                                : <a className="action-button" href={generateMailToLink(row)}>
+                                <Button><LaunchIcon /></Button>
+                            </a>}
+                            
+                        </div>
             }
         },
         {
@@ -235,6 +274,7 @@ export default function RequestListGrid({requests}) {
             : ""
         }
     },
+    
     {
           field: 'last_received_date',
           headerName: 'Last Received',
@@ -272,60 +312,6 @@ export default function RequestListGrid({requests}) {
                 </>
             }
         },
-        
-        {
-            field: "notes",
-            headerName: "Notes",
-            headerAlign: "center",
-            width: 100,
-            renderCell: (params) => {
-                
-                const row = getEntry(params)
-
-                const handleClick = _ => alert(row.notes)
-                
-                return  row.notes ? <Button onClick={handleClick}>Notes</Button> : null
-            }
-        },
-
-        {
-            field: "send_email",
-            headerName: "Outlook",
-            headerAlign: "center",
-            sortable: false,
-            width: 100,
-            renderCell: (params) => {
-                
-                const row = getEntry(params)
-                
-                return  <div style={{display: 'flex', justifyContent: "center", width: "100%"}}>
-                            
-                                {/* <Button onClick={_ => previewEmail(row)}><LaunchIcon /></Button> */}
-                            {row.delivery_email.includes("[CALL]")
-                                ? <Button onClick={_ => window.alert(row.delivery_email)}><PhoneInTalkIcon /></Button>
-                                : <a className="action-button" href={generateMailToLink(row)}>
-                                <Button><LaunchIcon /></Button>
-                            </a>}
-                            
-                        </div>
-            }
-        },
-        {
-            field: "mark_request",
-            headerName: "Mark Request",
-            headerAlign: "center",
-            align: "center",
-            width: 200,
-            renderCell: (params) => {
-                
-                const row = getEntry(params)
-                
-                return <div style={{display: 'flex', justifyContent: "center", width: "100%"}}>
-                    <Button onClick={_ => markAsSent(row, true)}>Sent</Button>
-                    <Button onClick={_ => markAsReceived(row)}>Received</Button>
-                </div>
-            }
-        },
         {
             field: "action_required",
             headerName: "Alarm",
@@ -356,8 +342,8 @@ export default function RequestListGrid({requests}) {
             }
         },
         {
-            field: "loa_required",
-            headerName: "Loa Required",
+            field: "notes",
+            headerName: "Notes",
             headerAlign: "center",
             width: 100,
             renderCell: (params) => {
@@ -366,7 +352,22 @@ export default function RequestListGrid({requests}) {
 
                 const handleClick = _ => alert(row.notes)
                 
-                return  row.loa_required ? <Button onClick={handleClick}>LOAs</Button> : <div>  </div>
+                return  row.notes ? <Button onClick={handleClick}>Notes</Button> : null
+            }
+        },        
+        {
+            field: "loa_required",
+            headerName: "Loa Required",
+            headerAlign: "center",
+            width: 100,
+            hide: true,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+
+                const handleClick = _ => alert(row.notes)
+                
+                return  row.loa_required ? <div>✅</div> : <div>  </div>
             }
         },
         {
