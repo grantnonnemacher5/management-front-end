@@ -8,7 +8,7 @@ import NotificationsActiveIcon from '@material-ui/icons/NotificationsActive';
 import CustomToolbar from "./CustomToolbar";
 import RequestListContext from "../../contexts/RequestListContext"
 import PhoneInTalkIcon from '@material-ui/icons/PhoneInTalk';
-import {olderThanDays, getLaterDate, requestHasAlarm} from "../helpers/date-helpers";
+import {olderThanDays, getLaterDate, requestHasAlarm, getFormattedDate} from "../helpers/date-helpers";
 import RequestCard from "./RequestCard"
 
 const styles= {
@@ -188,7 +188,7 @@ export default function RequestListGrid({requests}) {
           width: 160,
           valueFormatter: function(v) { 
               return v.row.latest_invoice_date  
-              ? v.row.latest_invoice_date.split("T")[0]
+              ? getFormattedDate(v.row.latest_invoice_date)
               : ""
             }
         },
@@ -198,7 +198,7 @@ export default function RequestListGrid({requests}) {
           width: 120,
           valueFormatter: function(v) { 
             return v.row.last_sent_date  
-            ? v.row.last_sent_date.split("T")[0]
+            ? getFormattedDate(v.row.last_sent_date)
             : ""
         }
     },
@@ -208,7 +208,7 @@ export default function RequestListGrid({requests}) {
           width: 160,
           valueFormatter: function(v) { 
               return v.row.last_received_date  
-              ? v.row.last_received_date.split("T")[0]
+              ? getFormattedDate(v.row.last_received_date)
             : ""
         }
     },

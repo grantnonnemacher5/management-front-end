@@ -28,3 +28,16 @@ export function getLaterDate(d1, d2) {
 export const requestHasAlarm = request => {
     return  request.follow_up_date && new Date() > new Date(request.follow_up_date) || (request.last_received_date || request.last_sent_date) && olderThanDays( getLaterDate(request.last_sent_date, request.last_received_date), 14)
 }
+
+export function getFormattedDate(date) {
+    date = new Date(date)
+    var year = date.getFullYear();
+  
+    var month = (1 + date.getMonth()).toString();
+    month = month.length > 1 ? month : '0' + month;
+  
+    var day = date.getDate().toString();
+    day = day.length > 1 ? day : '0' + day;
+    
+    return month + '/' + day + '/' + year;
+  }

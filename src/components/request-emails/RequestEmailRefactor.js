@@ -9,6 +9,7 @@ import RequestListContext from "../../contexts/RequestListContext";
 import Loader from "react-loader-spinner";
 import UserContext from "../../contexts/UserContext"
 import EmailTemplateForm from "./EmailTemplates"
+import {getFormattedDate} from "../helpers/date-helpers"
 
 import {emailRegex} from "../helpers/regex-helpers"
 
@@ -121,7 +122,7 @@ export default function RequestEmail() {
         body = body.replace(/{{PROPERTY_NAME}}/g, request.property_name)
         body = body.replace(/{{ACCOUNT_NUMBER}}/g, request.master_acct_num || request.acct_num)
         body = body.replace(/{{CUSTOMER_COMPANY}}/g, request.c2_name && request.c1_name ? `${request.c2_name} and ${request.c1_name}` : `${request.c2_name}` || `${request.c1_name}`)
-        body = body.replace(/{{LATEST_INVOICE_DATE}}/g, request.latest_invoice_date.split("T")[0] )
+        body = body.replace(/{{LATEST_INVOICE_DATE}}/g, getFormattedDate(request.latest_invoice_date) )
         if (request.service_address) {
             body = body.replace(/{{SERVICE_ADDRESS}}/g, request.service_address )
         } if (request.master_acct_num) {
