@@ -253,7 +253,7 @@ export default function RequestEmail() {
                     variant='standard'
                     className={styles.templateSelect}
                     onChange={handleTemplateChange} 
-                    value={selectedTemplate ? selectedTemplate.id : ""}>
+                    value={selectedTemplate.id || ""}>
                     {templates.map(t => {
                         {console.log(t)}
                         return <MenuItem key={"template-" + t.id} value={t.id}>{t.name}</MenuItem>
