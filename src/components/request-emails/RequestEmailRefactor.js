@@ -2,7 +2,7 @@ import {useState, useEffect, useContext} from "react";
 import "./RequestEmail.scss";
 import axiosAuth from "../../utils/axiosWithAuth";
 import RequestListGrid from "./RequestListGrid";
-import {TextField, MenuItem, AppBar, Tabs, Tab, InputLabel, Select} from "@material-ui/core"
+import {TextField, MenuItem, AppBar, Tabs, Tab, InputLabel, Select, makeStyles} from "@material-ui/core"
 import TabPanel from "./TabPanel"
 import {a11yProps} from "../helpers/a11y"
 import RequestListContext from "../../contexts/RequestListContext";
@@ -27,6 +27,28 @@ export default function RequestEmail() {
     const [previewEmailHtml, setPreviewEmailHtml] = useState("")
     const [templates, setTemplates] = useState([])
     const [authLetters,  setAuthLetters] = useState([])
+
+    const useStyles= makeStyles(theme => ({
+        paper: {
+            position: 'absolute',
+            width: '50%',
+            backgroundColor: 'white',
+            border: '2px solid black',
+            boxShadow: "2px 2px 2px #888888",
+            padding: theme.spacing(2,4,3),
+            top: `${5}%`,
+            left: `${50}%`,
+            transform: `translate(-${50}%, 0%)`
+        },
+        templateSelect: {
+            width: 400, 
+            marginLeft: 5, 
+            textAlign: 'left', 
+            padding: 5
+        }
+    }))
+
+    
 
     useEffect(_ => {
 
@@ -189,12 +211,16 @@ export default function RequestEmail() {
         })
     }
 
+    const handleTemplateChange = e => {
+        setSelectedTemplate(templates.find(t => t.id === +e.target.value))
+    }
+
     useEffect(_ => {
         if (selectedRequest) {
             setSelectedRequest(fullRequestList.find(r => r.id == selectedRequest.id))
         }
     }, [fullRequestList])
-
+    const styles=useStyles()
     return (
         <RequestListContext.Provider value={{authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate }}>
 
@@ -206,17 +232,32 @@ export default function RequestEmail() {
             </div>}
             <h1>Utility Request List</h1>
             <div className="select-container">
-                <InputLabel htmlFor="request-list-select">Request Type</InputLabel>
+                <InputLabel htmlFor="request-list-select">Request Type:</InputLabel>
                 <Select style={{height: 40, textAlign: 'left', width: 200, margin: "0px 10px" }}
                         value={selectedRequestList}
                         onChange={e => setSelectedRequestList(e.target.value)}
                         name="request-list-select"
                         label="Request Type"                        
                 >
+                
+
                     <MenuItem value="all_requests">All</MenuItem>
                     <MenuItem value="no_loa_no_delivery_name">No LOAs, No Contact</MenuItem>
                     <MenuItem value="has_delivery_name">Has Delivery Name</MenuItem>
                     <MenuItem value="loa_required">Requires LOA</MenuItem>
+                </Select>
+                <InputLabel htmlFor="request-list-select">Selected Template:</InputLabel>
+                <Select 
+                    name="main-template-select"
+                    label="Template"
+                    variant='standard'
+                    className={styles.templateSelect}
+                    onChange={handleTemplateChange} 
+                    value={selectedTemplate ? selectedTemplate.id : ""}>
+                    {templates.map(t => {
+                        {console.log(t)}
+                        return <MenuItem key={"template-" + t.id} value={t.id}>{t.name}</MenuItem>
+                    })}
                 </Select>
                 {loading && <Loader
                     type="Oval"
