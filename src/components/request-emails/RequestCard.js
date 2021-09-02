@@ -75,7 +75,7 @@ export default function RequestCard({r}) {
 
                         {!!r.notes && !!authLetters.length &&
                         <div style={{textAlign: 'left'}}>
-                            <h3>Notes</h3>
+                            <h3>Newest Note</h3>
                             <ul className="notes-container">
                                 { r.notes.split(";").map(note => <li key={`${r.id}` + note}>{note}</li>)}
                             </ul>
