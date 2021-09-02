@@ -1,4 +1,4 @@
-import React, {useContext} from "react"
+import React, {useState, useContext} from "react"
 import { DataGrid, GridToolbar  } from '@material-ui/data-grid';
 import {Button, TextField, Link, Typography} from "@material-ui/core"
 import LaunchIcon from '@material-ui/icons/Launch';
@@ -53,7 +53,7 @@ export default function RequestListGrid({requests}) {
     const getRowClassName = params => `super-app-theme--${params.getValue(params.id, 'property_name')}`
   
 
-    const columns = [
+    const INITIAL_COLUMNS = [
         { field: 'id', headerName: 'DataGrid uuid', width: 100, hide: true },
         {
             field: "mark_request",
@@ -177,7 +177,7 @@ export default function RequestListGrid({requests}) {
                                 rel="noopener noreferrer"
                                 href={`${process.env.REACT_APP_EP_BASE_URL}/admin/companies/${row.c1_id}/edit`}
                                 className="grid-link">
-                                    {row.acct_num}
+                                    {row.c1_name}
                             </Link>              
                         </div>
                 }
@@ -197,7 +197,7 @@ export default function RequestListGrid({requests}) {
                                 rel="noopener noreferrer"
                                 href={`${process.env.REACT_APP_EP_BASE_URL}/admin/companies/${row.c2_id}/edit`}
                                 className="grid-link">
-                                    {row.acct_num}
+                                    {row.c2_name}
                             </Link>              
                         </div>
                 }
@@ -418,8 +418,7 @@ export default function RequestListGrid({requests}) {
             hide: true
         },
         ];
-        
-        
+
         
     return (
         <>
@@ -427,7 +426,7 @@ export default function RequestListGrid({requests}) {
             <div style={{ width: '100%' }}>
                 <DataGrid
                     rows={requests}
-                    columns={columns}
+                    columns={INITIAL_COLUMNS}
                     pageSize={20}
                     rowsPerPageOptions={[20,50,100]}
                     getRowClassName={getRowClassName}
@@ -441,9 +440,7 @@ export default function RequestListGrid({requests}) {
             </div>
             {!!selectedRequest 
             ? <RequestCard r={selectedRequest} />
-            : <div className='blank-card'>
-                <Typography variant="h3">No Request Selected</Typography>
-            </div>}
+            : null }
             
         </>
     )

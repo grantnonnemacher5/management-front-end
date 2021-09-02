@@ -127,7 +127,7 @@ export default function RequestEmail() {
         body = body.replace(/{{UTILITY_COMPANY_NAME}}/g, request.utility_company_name)
         body = body.replace(/{{PROPERTY_NAME}}/g, request.property_name)
         body = body.replace(/{{ACCOUNT_NUMBER}}/g, request.master_acct_num || request.acct_num)
-        body = body.replace(/{{CUSTOMER_COMPANY}}/g, request.c2_name && request.c1_name ? `${request.c2_name} and ${request.c1_name}` : `${request.c2_name}` || `${request.c1_name}`)
+        body = body.replace(/{{CUSTOMER_COMPANY}}/g, `${request.c2_name}` || `${request.c1_name}`)
         body = body.replace(/{{LATEST_INVOICE_DATE}}/g, getFormattedDate(request.latest_invoice_date) )
         if (request.tax_id) {
             body = body.replace(/{{TAX_ID}}/g, request.tax_id )
@@ -142,7 +142,7 @@ export default function RequestEmail() {
             body = body.replace(/{{SERVICE_NAME}}/g, request.service_name)
         }
         if (request.delivery_name) {
-            body = body.replace(/{{DELIVERY_NAME}}/g, request.service_name)
+            body = body.replace(/{{DELIVERY_NAME}}/g, request.delivery_name)
         }
         return body
     }
