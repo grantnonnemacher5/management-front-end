@@ -10,6 +10,7 @@ import RequestListContext from "../../contexts/RequestListContext"
 import PhoneInTalkIcon from '@material-ui/icons/PhoneInTalk';
 import {olderThanDays, getLaterDate, requestHasAlarm, getFormattedDate} from "../helpers/date-helpers";
 import RequestCard from "./RequestCard"
+import UamNotesModal from "./UamNotesModal"
 
 const styles= {
     follow_up_input: {
@@ -27,7 +28,7 @@ const styles= {
 }
 
 export default function RequestListGrid({requests}) {
-    const {selectedRequest, getAuthLetters, setSelectedRequest, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval} = useContext(RequestListContext)
+    const {openNotesModal, setOpenNotesModal, selectedRequest, getAuthLetters, setSelectedRequest, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval} = useContext(RequestListContext)
     const handleSelectionChange = newSelection => {
         const dataGridId = newSelection.selectionModel[0]
         const foundRequest = requests.find(r => r.id == dataGridId)
@@ -361,7 +362,11 @@ export default function RequestListGrid({requests}) {
                 
                 const row = getEntry(params)
 
-                const handleClick = _ => alert(row.notes)
+                // const handleClick = _ => alert(row.notes)
+
+                const handleClick = _ => setOpenNotesModal(true)
+
+
                 
                 return  row.notes ? <Button onClick={handleClick}>Notes</Button> : null
             }
@@ -436,6 +441,11 @@ export default function RequestListGrid({requests}) {
                     }}
                     />
             </div>
+            <UamNotesModal 
+                request={selectedRequest}
+                openModal={openNotesModal}
+                handleClose={_ => setOpenNotesModal(false)}
+            />
             {!!selectedRequest 
             ? <RequestCard r={selectedRequest} />
             : null }

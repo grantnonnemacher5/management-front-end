@@ -19,7 +19,7 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
             subject: populateDynamicFields(selectedTemplate.subject, request)
         }
         setLoading(true)
-        axiosAuth().post("/utility_email_requests/send", emailData)
+        axiosAuth().post("/admin/utility_email_requests/send", emailData)
             .then(r => {
                 handleClose()
                 markAsSent(request, true)

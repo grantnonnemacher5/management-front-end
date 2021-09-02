@@ -27,6 +27,7 @@ export default function RequestEmail() {
     const [previewEmailHtml, setPreviewEmailHtml] = useState("")
     const [templates, setTemplates] = useState([])
     const [authLetters,  setAuthLetters] = useState([])
+    const [openNotesModal, setOpenNotesModal] = useState(false)
 
     const useStyles= makeStyles(theme => ({
         paper: {
@@ -58,14 +59,14 @@ export default function RequestEmail() {
     },[selectedRequestList])
 
     useEffect(_ => {
-        axiosAuth().post("/utility_email_requests/authorization_letters/", selectedRequest)
+        axiosAuth().post("/admin/utility_email_requests/authorization_letters/", selectedRequest)
             .then(r => setAuthLetters(r.data.letters))
             .catch(err => console.log(err.response))
 
     }, [selectedRequest])
 
     useEffect( _ => {
-        axiosAuth().get("/utility_email_requests/templates")
+        axiosAuth().get("/admin/utility_email_requests/templates")
         .then(r => setTemplates(r.data.templates))
         .catch(err => console.log(err.response))
     },[])
@@ -77,7 +78,7 @@ export default function RequestEmail() {
 
     const fetchRequestList = listName => {
         setLoading(true)
-        axiosAuth().get(`/utility_email_requests/${listName}`)
+        axiosAuth().get(`/admin/utility_email_requests/${listName}`)
         .then(r => {
             setFullRequestList(r.data.requests)
             setLoading(false)
@@ -104,14 +105,14 @@ export default function RequestEmail() {
     
     
     const markAsSent = (request,complete) => {
-        axiosAuth().post("/utility_email_requests/mark_as_sent", {request, complete})
+        axiosAuth().post("/admin/utility_email_requests/mark_as_sent", {request, complete})
         .then(res => {
             setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
         })
         .catch(err => console.log(err))
     }
     const markAsReceived = (request, complete) => {
-        axiosAuth().post("/utility_email_requests/mark_as_received", {request, complete})
+        axiosAuth().post("/admin/utility_email_requests/mark_as_received", {request, complete})
         .then(res => {
             request.last_received_date = res.data.request.last_received_date
             setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), request])
@@ -128,7 +129,7 @@ export default function RequestEmail() {
 
         let to = request.delivery_email
         const email = { body, subject, to }
-        axiosAuth().post("/utility_email_requests/preview", email)
+        axiosAuth().post("/admin/utility_email_requests/preview", email)
             .then(r => setPreviewEmailHtml(r.data))
             .catch(e => console.log(e.response))
 
@@ -181,7 +182,7 @@ export default function RequestEmail() {
     }
 
     const setFollowUpDate = (r, date) => {
-        axiosAuth().post("/utility_email_requests/set_follow_up_date", {request: r, date})
+        axiosAuth().post("/admin/utility_email_requests/set_follow_up_date", {request: r, date})
         .then(r => console.log(r))
         .catch(err => console.log(err.response))
         setFullRequestList([...fullRequestList.filter(req => !equalRequests(req, r) ), {...r, follow_up_date: date}])
@@ -212,7 +213,7 @@ export default function RequestEmail() {
     }, [fullRequestList])
     const styles=useStyles()
     return (
-        <RequestListContext.Provider value={{authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate }}>
+        <RequestListContext.Provider value={{openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate }}>
 
             <AppBar position="static" color="default">
             {!!previewEmailHtml && <div>

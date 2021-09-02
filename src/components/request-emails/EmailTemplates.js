@@ -49,7 +49,7 @@ export default function EmailTemplates() {
     const handleCreateTemplate = e => {
         e.preventDefault()
         setSnackbarMessage("Template created")
-        axiosAuth().post("utility_email_requests/templates/new", newTemplate)
+        axiosAuth().post("admin/utility_email_requests/templates/new", newTemplate)
             .then(r => {
                 setOpenSnackbar(true)
                 setNewTemplate(INITIAL_TEMPLATE)
@@ -63,7 +63,7 @@ export default function EmailTemplates() {
     const handleSaveChanges = e => {
         e.preventDefault()
         setSnackbarMessage("Template saved")
-        axiosAuth().put(`utility_email_requests/templates/${selectedTemplate.id}`, selectedTemplate)
+        axiosAuth().put(`admin/utility_email_requests/templates/${selectedTemplate.id}`, selectedTemplate)
         .then(r => {
                 setEditing(false)
                 setOpenSnackbar(true)
@@ -77,7 +77,7 @@ export default function EmailTemplates() {
         setSnackbarMessage("Template archived")
         var confirmDelete = window.confirm("Are you sure you want to archive this template?") 
         if (confirmDelete) {
-            axiosAuth().delete(`utility_email_requests/templates/${selectedTemplate.id}`)
+            axiosAuth().delete(`admin/utility_email_requests/templates/${selectedTemplate.id}`)
                 .then(r => {
                     setEditing(false)   
                     setOpenSnackbar(true)
