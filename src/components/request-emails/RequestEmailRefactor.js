@@ -59,7 +59,7 @@ export default function RequestEmail() {
 
     useEffect(_ => {
         axiosAuth().post("/utility_email_requests/authorization_letters/", selectedRequest)
-            .then(r => {console.log(r.data.letters); setAuthLetters(r.data.letters)})
+            .then(r => setAuthLetters(r.data.letters))
             .catch(err => console.log(err.response))
 
     }, [selectedRequest])
@@ -79,7 +79,6 @@ export default function RequestEmail() {
         setLoading(true)
         axiosAuth().get(`/utility_email_requests/${listName}`)
         .then(r => {
-            console.log(r.data.requests)
             setFullRequestList(r.data.requests)
             setLoading(false)
         })
@@ -107,7 +106,6 @@ export default function RequestEmail() {
     const markAsSent = (request,complete) => {
         axiosAuth().post("/utility_email_requests/mark_as_sent", {request, complete})
         .then(res => {
-            console.log(res.data)
             setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
         })
         .catch(err => console.log(err))
@@ -115,7 +113,6 @@ export default function RequestEmail() {
     const markAsReceived = (request, complete) => {
         axiosAuth().post("/utility_email_requests/mark_as_received", {request, complete})
         .then(res => {
-            console.log(res.data)
             request.last_received_date = res.data.request.last_received_date
             setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), request])
         })
@@ -130,11 +127,7 @@ export default function RequestEmail() {
         let subject = selectedTemplate.subject + "-request-#" + request.utility_account_meter_id + "-" + String(Date.now())
 
         let to = request.delivery_email
-        const email = {
-            body, subject, to
-        }
-
-        console.log(email)
+        const email = { body, subject, to }
         axiosAuth().post("/utility_email_requests/preview", email)
             .then(r => setPreviewEmailHtml(r.data))
             .catch(e => console.log(e.response))
@@ -178,8 +171,6 @@ export default function RequestEmail() {
         
         let deliveryEmailMatch = request.delivery_email.match(emailRegex) || ["NO EMAIL MATCHED"]
         if (!request.delivery_email.match(emailRegex)) {
-        
-            console.log("No match", request)
             mailToText= request.delivery_email
         } else {
 
@@ -190,7 +181,6 @@ export default function RequestEmail() {
     }
 
     const setFollowUpDate = (r, date) => {
-        console.log(date)
         axiosAuth().post("/utility_email_requests/set_follow_up_date", {request: r, date})
         .then(r => console.log(r))
         .catch(err => console.log(err.response))
@@ -246,8 +236,9 @@ export default function RequestEmail() {
                     <MenuItem value="has_delivery_name">Has Delivery Name</MenuItem>
                     <MenuItem value="loa_required">Requires LOA</MenuItem>
                 </Select>
-                <InputLabel htmlFor="request-list-select">Selected Template:</InputLabel>
-                <Select 
+                <InputLabel style={{marginLeft: 20}}  htmlFor="request-list-select">Selected Template:</InputLabel>
+
+                <Select
                     name="main-template-select"
                     label="Template"
                     variant='standard'
@@ -255,7 +246,6 @@ export default function RequestEmail() {
                     onChange={handleTemplateChange} 
                     value={selectedTemplate.id || ""}>
                     {templates.map(t => {
-                        {console.log(t)}
                         return <MenuItem key={"template-" + t.id} value={t.id}>{t.name}</MenuItem>
                     })}
                 </Select>

@@ -36,7 +36,7 @@ export default function EmailTemplates() {
     const [editing, setEditing] = useState(false)
     const [addingTemplate, setAddingTemplate] = useState(false);
     const [newTemplate, setNewTemplate] = useState(INITIAL_TEMPLATE)
-    const handleNewTemplateChange = e => {console.log(newTemplate); setNewTemplate({ ...newTemplate, [e.target.name]: e.target.value })}
+    const handleNewTemplateChange = e => {setNewTemplate({ ...newTemplate, [e.target.name]: e.target.value })}
     const handleSelectedTemplateChange = e => { setEditing(true) ; setSelectedTemplate({ ...selectedTemplate, [e.target.name]: e.target.value})}
     const handleClose = e => setAddingTemplate(false)
     const [snackbarMessage, setSnackbarMessage] = useState("");
@@ -48,7 +48,6 @@ export default function EmailTemplates() {
     
     const handleCreateTemplate = e => {
         e.preventDefault()
-        console.log(newTemplate)
         setSnackbarMessage("Template created")
         axiosAuth().post("utility_email_requests/templates/new", newTemplate)
             .then(r => {
@@ -63,23 +62,18 @@ export default function EmailTemplates() {
         
     const handleSaveChanges = e => {
         e.preventDefault()
-        console.log(selectedTemplate)
         setSnackbarMessage("Template saved")
         axiosAuth().put(`utility_email_requests/templates/${selectedTemplate.id}`, selectedTemplate)
         .then(r => {
                 setEditing(false)
-                
                 setOpenSnackbar(true)
-                console.log(r)
                 setTemplates([...templates.filter(t => t.id !== selectedTemplate.id), r.data.template])
-                
             })
             .catch(e => console.log(e.response))
 
     }
     const handleDeleteTemplate = e => {
         e.preventDefault()
-        console.log(selectedTemplate)
         setSnackbarMessage("Template archived")
         var confirmDelete = window.confirm("Are you sure you want to archive this template?") 
         if (confirmDelete) {

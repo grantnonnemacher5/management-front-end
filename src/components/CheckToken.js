@@ -11,16 +11,12 @@ export default function CheckToken() {
     useEffect(_ => {
         const urlJwt = new URLSearchParams(location.search).get('jwt');
         if (urlJwt) {
-            localStorage.setItem('jwt', urlJwt)
-            
+            localStorage.setItem('jwt', urlJwt)   
             setUser({...user, loggedIn: true})
-            console.log(url)
-            console.log(url.includes("request"))
             if (url.includes("request")) {
                 history.push("/request")
             } else {
                 history.push("/checkout")
-
             }
             // right now just always redirect rails traffic to checkout
         } else if (storedJwt) {

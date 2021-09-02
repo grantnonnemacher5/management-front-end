@@ -29,9 +29,7 @@ const styles= {
 export default function RequestListGrid({requests}) {
     const {selectedRequest, getAuthLetters, setSelectedRequest, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval} = useContext(RequestListContext)
     const handleSelectionChange = newSelection => {
-        console.log(newSelection)
         const dataGridId = newSelection.selectionModel[0]
-        console.log(dataGridId)
         const foundRequest = requests.find(r => r.id == dataGridId)
         setSelectedRequest(foundRequest)
     }
