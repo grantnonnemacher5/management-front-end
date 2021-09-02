@@ -7,7 +7,6 @@ import Loader from "react-loader-spinner";
 
 export default function UamNotesModal({setOpenSnackbar, openModal, request, handleClose}) {
     const [newNote, setNewNote] = useState("")
-    const [loading, setLoading] = useState(false)
     const [notes, setNotes] = useState([])
     const [editingNote, setEditingNote] = useState(null)
 
@@ -48,7 +47,7 @@ export default function UamNotesModal({setOpenSnackbar, openModal, request, hand
     }
 
     useEffect(_ => {
-        
+        setNewNote("")
         if (request) {
             setNotes([])
             axiosAuth().get(`/admin/utility_account_meter_notes/${request.utility_account_meter_id}`)
@@ -61,10 +60,10 @@ export default function UamNotesModal({setOpenSnackbar, openModal, request, hand
 
     const EditDeleteButtonPair = ({n}) => {
         return (
-            <>
+            <div className="note-button-row">
                 <Button onClick={_ => setEditingNote(n)}>Edit</Button> 
                 <Button onClick={_ => handleDelete(n.id)}>Delete</Button>
-            </>
+            </div>
         )
     }
 
@@ -72,22 +71,22 @@ export default function UamNotesModal({setOpenSnackbar, openModal, request, hand
         <Dialog maxWidth={960} open={openModal} onClose={handleClose}>
             <div style={{width: 960, height: '60vh', padding: 10}}>
                 <form className="add-note-widget" onSubmit={handleCreateNote}>
+                    <div style={{display: 'flex', width: '100%'}}>
                     <TextField
-                        style={{margin: 0}}
-                        multiline
+                        style={{margin: 0, height: 56}}
                         rows={1}
                         variant="outlined"
                         margin="normal"
-                        required
                         fullWidth
-                        id="name"
-                        label="Add Note +"
-                        name="name"
+                        id="newNote"
+                        label="New Note"
+                        name="newNote"
                         value={newNote}
                         onChange={e => setNewNote(e.target.value)}
                         InputLabelProps={{ shrink: true }}
                     />
-                    <Button disabled={!newNote} variant='contained' type="submit">Create Note +</Button>
+                    <Button style={{}} disabled={!newNote} type="submit">Create Note +</Button>
+                    </div>
                 </form>
                 <div className="uam-notes-list">
                     {!!notes.length 
@@ -102,10 +101,9 @@ export default function UamNotesModal({setOpenSnackbar, openModal, request, hand
                                     ?   <TextField
                                     style={{margin: 0}}
                                     multiline
-                                    rows={3}
+                                    rows={1}
                                     variant="outlined"
                                     margin="normal"
-                                    required
                                     fullWidth
                                     id="name"
                                     label="Edit Note"
@@ -124,7 +122,7 @@ export default function UamNotesModal({setOpenSnackbar, openModal, request, hand
                                     ? <EditDeleteButtonPair n={n} />
                                     : editingNote.id !== n.id
                                             ? <EditDeleteButtonPair n={n} />
-                                            : <Button onClick={handleSave}>Save Changes</Button>
+                                            : <div className="note-button-row"><Button onClick={handleSave}>Save Changes</Button></div>
                                 }
                                 
                             </div>
@@ -132,7 +130,7 @@ export default function UamNotesModal({setOpenSnackbar, openModal, request, hand
                         </>
                     })
                     : <Loader
-                        style={{marginLeft: 5, opacity: loading ? 1 : 0}}
+                        style={{marginLeft: 5}}
                         type="Oval"
                         color="orange"
                         height={40}

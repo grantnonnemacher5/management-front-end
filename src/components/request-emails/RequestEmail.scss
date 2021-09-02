@@ -61,6 +61,12 @@
 
 }
 
+.note-button-row {
+    width: 100%; 
+    display: flex;
+    justify-content: flex-end;
+}
+
 .inaccessible-delete-button {
     cursor: pointer;
 }
