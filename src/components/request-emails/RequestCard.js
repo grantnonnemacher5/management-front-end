@@ -1,0 +1,127 @@
+import {useEffect, useContext, useState} from "react";
+import {Button, Snackbar, Alert, TextField} from "@material-ui/core"
+import RequestListContext from "../../contexts/RequestListContext"
+import SendEmailModal from "./SendEmailModal";
+import {requestHasAlarm} from "../helpers/date-helpers";
+
+export default function RequestCard({r}) {
+    const {handleDateRemoval, setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
+    const [openModal, setOpenModal] = useState(false)
+    const [openSnackbar, setOpenSnackbar] = useState(false)
+    const handleClose= _ => setOpenModal(false)
+    const formatDateTime = dt => {
+        if (!dt) return ""   
+        return dt.split("T")[0]
+    }
+    useEffect(_ => {
+        getAuthLetters(r)
+    },[r])
+    useEffect(_ => console.log(r),[r])
+
+
+    return(
+        <>
+            <SendEmailModal 
+                setOpenSnackbar={setOpenSnackbar}
+                openModal={openModal} 
+                request={r}
+                handleClose={handleClose}
+            />
+            <div className={`request-container ${requestHasAlarm(r) ? "alarm-request-card" : ""}`} key={r.id}>
+
+                    <div className="request-title-bar">
+                        <h3 style={{marginTop: 0}}>
+                            Acct: {r.acct_num} - {r.utility_company_name}
+                        </h3>
+                        
+                        
+                        <div>
+                            <a href={generateMailToLink(r)}>
+                                <Button>Open in Outlook</Button>
+                            </a>
+                            <Button onClick={_ => setOpenModal(true)}>Preview</Button>
+                        </div>
+                    </div>
+                    <div style={{textAlign: "left"}}>
+                        <h3 style={{margin: 0}}>Property: {r.property_name}</h3>
+                        {r.delivery_name && <h3>Delivery Name: {r.delivery_name}</h3>}
+                        {r.delivery_email && <h3>Delivery Email: {r.delivery_email}</h3>}
+                        {r.master_acct_num && <h3>Master Acct #: {r.master_acct_num}</h3>}
+                        {r.service_address && <h3>Service Address: {r.service_address}</h3>}
+                    </div>
+                    <div style={{margin: "0 auto", maxWidth: 800, textAlign: "left", display: 'flex', justifyContent: "space-between"}}>
+                        <h3>Latest invoice: {formatDateTime(r.latest_invoice_date)}</h3>
+                        <h3>|</h3> 
+                        <h3>Last sent: {formatDateTime(r.last_sent_date)} {!!r.last_sent_date && <span title="Remove Sent Date" style={{cursor: "pointer"}} onClick={_ => markAsSent(r, false)}>❌</span>}</h3>
+                        <h3>|</h3>
+                        <h3>Last received: {formatDateTime(r.last_received_date)} {!!r.last_received_date && <span title="Remove Received Date" style={{cursor: "pointer"}} onClick={_ => markAsReceived(r, false)}>❌</span>}</h3>
+                    </div>
+                    <div className="request-card-controls">
+                        <Button variant='outlined' onClick={_ => markAsSent(r, true)}>Mark as Sent</Button>
+                        <Button variant='outlined' onClick={_ => markAsReceived(r, true)}>Mark as Received</Button>
+                        <TextField
+                            id="date"
+                            label="Follow Up On"
+                            type="date"
+                            value={r.follow_up_date ? `${r.follow_up_date}`.split("T")[0] : ""}
+                            defaultValue={r.follow_up_date ? r.follow_up_date.split("T")[0] : ""}
+                            onChange={e => setFollowUpDate(r, e.target.value)}
+                            InputLabelProps={{
+                                shrink: true,
+                            }}
+                            />
+                        {!!r.follow_up_date && <span style={{marginTop: 15, cursor: 'pointer'}} title="Remove Follow-up date" onClick={_ => handleDateRemoval(r)}>❌</span>}
+                    </div>
+                    <div className="request-card-bottom-row">
+
+                        {!!r.notes &&
+                        <div style={{textAlign: 'left'}}>
+                            <h3>Newest Note <Button onClick={_ => setOpenNotesModal(true)}>See All</Button></h3>
+                            <ul className="notes-container">
+                                { r.notes.split(";").map(note => <li key={`${r.id}` + note}>{note}</li>)}
+                            </ul>
+                        </div>}
+                        
+                        {/* <div className="form-row">
+                            {(dateVisible.includes(r.id) || r.follow_up_date)
+                                ? <Button onClick={_ => handleDateRemoval(r) }>Remove follow up date</Button>
+                                : <Button onClick={_ => setDateVisible([...dateVisible, r.id])}>
+                                Set a follow up Date
+                            </Button>}
+                            
+                            {(dateVisible.includes(r.id) || r.follow_up_date) &&
+                                
+                            }
+                            
+                            {r.completed 
+                            ? <Button variant="outlined" onClick={_ => completeRequest(r.id, false)}>Mark as Incomplete</Button>
+                            : <Button variant="outlined" onClick={_ => completeRequest(r.id, true)}>Mark as Complete</Button>}
+
+                        </div> */}
+                        
+                        {!!r.loa_required && !!authLetters.length &&
+                            <div className="loa-container">
+                                
+                                <ul style={{textAlign: 'left'}}>
+                                <h4>LOAs</h4>
+                                    {authLetters.map( al => {
+                                        return <li><a target="_blank" href={al.download_url}>{al.document_file_name}</a></li>
+                                    })}
+                                </ul>
+                            </div>
+                        }
+                    </div>
+                    {!!r.loa_required && <p style={{textAlign: 'left'}}><strong>Auth Path:</strong> {[r.c1_name, r.c2_name].filter(v => v).join(" -> ")} {"->"} authorization folder</p>}
+                    <Snackbar 
+                        anchorOrigin={{ vertical:"bottom", horizontal: "center" }}
+                        open={openSnackbar} 
+                        autoHideDuration={6000} 
+                        onClose={_ => setOpenSnackbar(false)}>
+                        <Alert onClose={_ => setOpenSnackbar(false)} severity="success">
+                            Email sent!
+                        </Alert>
+                    </Snackbar>
+                </div>
+        </>
+    )
+}

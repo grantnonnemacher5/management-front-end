@@ -1,0 +1,455 @@
+import React, {useState, useContext} from "react"
+import { DataGrid, GridToolbar  } from '@material-ui/data-grid';
+import {Button, TextField, Link, Typography} from "@material-ui/core"
+import LaunchIcon from '@material-ui/icons/Launch';
+import SendIcon from '@material-ui/icons/Send';
+import MarkunreadMailboxIcon from '@material-ui/icons/MarkunreadMailbox';
+import NotificationsActiveIcon from '@material-ui/icons/NotificationsActive';
+import CustomToolbar from "./CustomToolbar";
+import RequestListContext from "../../contexts/RequestListContext"
+import PhoneInTalkIcon from '@material-ui/icons/PhoneInTalk';
+import {olderThanDays, getLaterDate, requestHasAlarm, getFormattedDate} from "../helpers/date-helpers";
+import RequestCard from "./RequestCard"
+import UamNotesModal from "./UamNotesModal"
+
+const styles= {
+    follow_up_input: {
+        width: "77px",
+        overflow: "hidden",
+        whiteSpace: "nowrap",
+        direction: "rtl",
+        textAlign: "right",
+        marginLeft: '123px'
+    },
+    delete_icon: {
+        marginLeft: 5,
+        cursor: "pointer"
+    }
+}
+
+export default function RequestListGrid({requests}) {
+    const {openNotesModal, setOpenNotesModal, selectedRequest, getAuthLetters, setSelectedRequest, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval} = useContext(RequestListContext)
+    const handleSelectionChange = newSelection => {
+        const dataGridId = newSelection.selectionModel[0]
+        const foundRequest = requests.find(r => r.id == dataGridId)
+        setSelectedRequest(foundRequest)
+    }
+    const getEntry = params => {
+        const {api} = params;
+        const fields = api
+        .getAllColumns()
+        .map((c) => c.field)
+        .filter((c) => c !== "__check__" && !!c);
+        const thisRow = {};
+        
+        fields.forEach((f) => {
+            thisRow[f] = params.getValue(f);
+        });
+
+        return thisRow
+    }
+
+    const getRowClassName = params => `super-app-theme--${params.getValue(params.id, 'property_name')}`
+  
+
+    const INITIAL_COLUMNS = [
+        { field: 'id', headerName: 'DataGrid uuid', width: 100, hide: true },
+        {
+            field: "mark_request",
+            headerName: "Mark Request",
+            headerAlign: "center",
+            align: "center",
+            width: 200,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return <div style={{display: 'flex', justifyContent: "center", width: "100%"}}>
+                    <Button onClick={_ => markAsSent(row, true)}>Sent</Button>
+                    <Button onClick={_ => markAsReceived(row, true)}>Received</Button>
+                </div>
+            }
+        },
+        {
+            field: 'acct_num',
+            headerName: 'Account Number',
+            width: 150,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return  <div>
+                            <Link target="_blank"
+                                rel="noopener noreferrer"
+                                href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_accounts/${row.utility_account_id}/edit`}
+                                className="grid-link">
+                                    {row.acct_num}
+                            </Link>              
+                        </div>
+                }
+        },
+        { field: 'property_name', 
+        headerName: 'Property', 
+        width: 200,
+        renderCell: (params) => {
+                
+            const row = getEntry(params)
+            
+            return  <div>
+                        <Link 
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href={`${process.env.REACT_APP_EP_BASE_URL}/admin/properties/${row.property_id}/edit`}
+                            className="grid-link">
+                                {row.property_name}
+                        </Link>              
+                    </div>
+            }
+     },
+        {
+          field: 'utility_company_name',
+          headerName: 'Utility Company',
+          width: 150,
+          renderCell: (params) => {
+                
+            const row = getEntry(params)
+            
+            return  <div>
+                        <Link  target="_blank"
+                            rel="noopener noreferrer"
+                            href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_companies/${row.utility_company_id}/edit`}
+                            className="grid-link">
+                                {row.utility_company_name}
+                        </Link>              
+                    </div>
+            },
+        },
+
+        {
+            field: 'tax_id',
+            headerName: 'Tax Id',
+            width: 150,
+            hide: true
+        },
+        {
+            field: "tax_id_required",
+            headerName: "Tax ID Required",
+            headerAlign: "center",
+            width: 100,
+            hide: true,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+
+                return  row.tax_id_required ? <div>Yes</div> : <div></div>
+            }
+        },
+        {
+            field: 'master_acct_num',
+            headerName: 'Master Account #',
+            width: 150,
+            hide: true
+        },
+        {
+            field: 'service_address',
+            headerName: 'Service Address',
+            width: 150,
+            hide: true
+        },
+        {
+            field: 'service_name',
+            headerName: 'Service Name',
+            width: 150,
+            hide: true
+        },
+        {
+            field: "c1_name",
+            headerName: "C1 Name",
+            hide: true,
+            width: 100,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return  <div>
+                            <Link target="_blank"
+                                rel="noopener noreferrer"
+                                href={`${process.env.REACT_APP_EP_BASE_URL}/admin/companies/${row.c1_id}/edit`}
+                                className="grid-link">
+                                    {row.c1_name}
+                            </Link>              
+                        </div>
+                }
+            
+        },
+        {
+            field: "c2_name",
+            headerName: "C2 Name",
+            hide: true,
+            width: 100,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return  <div>
+                            <Link target="_blank"
+                                rel="noopener noreferrer"
+                                href={`${process.env.REACT_APP_EP_BASE_URL}/admin/companies/${row.c2_id}/edit`}
+                                className="grid-link">
+                                    {row.c2_name}
+                            </Link>              
+                        </div>
+                }
+        },
+        {
+            field: "utility_account_meter_id",
+            headerName: "UAM id",
+            hide: true,
+            width: 100,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return  <div>
+                            <Link target="_blank"
+                                rel="noopener noreferrer"
+                                href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_meters/${row.utility_meter_id}/utility_account_meters/${row.utility_account_meter_id}/edit`}
+                                className="grid-link">
+                                    {row.utility_account_meter_id}
+                            </Link>              
+                        </div>
+                }
+        },
+        {
+            field: "billing_status",
+            headerName: "Billing Status",
+            hide: true,
+            width: 100
+        },
+        {
+            field: "delivery_name",
+            headerName: "Delivery Name",
+            hide: true,
+            width: 300
+        },
+        {
+            field: "delivery_email",
+            headerName: "Delivery Email",
+            hide: true,
+            width: 300
+        },
+        {
+            field: "delivery_method",
+            headerName: "Delivery Method",
+            hide: true,
+            width: 140
+        },
+        {
+          field: 'latest_invoice_date',
+          headerName: 'Latest Invoice',
+          width: 160,
+          valueFormatter: function(v) { 
+              return v.row.latest_invoice_date  
+              ? getFormattedDate(v.row.latest_invoice_date)
+              : ""
+            }
+        },
+        {
+            field: "send_email",
+            headerName: "Outlook",
+            headerAlign: "center",
+            sortable: false,
+            width: 100,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return  <div style={{display: 'flex', justifyContent: "center", width: "100%"}}>
+                            
+                                {/* <Button onClick={_ => previewEmail(row)}><LaunchIcon /></Button> */}
+                            {row.delivery_email.includes("[CALL]")
+                                ? <Button onClick={_ => window.alert(row.delivery_email)}><PhoneInTalkIcon /></Button>
+                                : <a className="action-button" href={generateMailToLink(row)}>
+                                <Button><LaunchIcon /></Button>
+                            </a>}
+                            
+                        </div>
+            }
+        },
+        {
+            field: 'last_sent_date',
+            headerName: 'Last Sent',
+          width: 120,
+          valueFormatter: function(v) { 
+            return v.row.last_sent_date  
+            ? getFormattedDate(v.row.last_sent_date)
+            : ""
+        }
+    },
+    
+    {
+          field: 'last_received_date',
+          headerName: 'Last Received',
+          width: 160,
+          valueFormatter: function(v) { 
+              return v.row.last_received_date  
+              ? getFormattedDate(v.row.last_received_date)
+            : ""
+        }
+    },
+        {
+            field: "follow_up_date",
+            headerName: "Follow Up",
+            align: 'right',
+            headerAlign: 'center',
+            width: 260,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return <>
+                    <TextField
+                        id="date"
+                        type="date"
+                        style={!row.follow_up_date ? styles.follow_up_input : {}}
+                        value={row.follow_up_date ? `${row.follow_up_date}`.split("T")[0] : ""}
+                        defaultValue={row.follow_up_date ? row.follow_up_date.split("T")[0] : ""}
+                        placeholder=""
+                        onChange={e => setFollowUpDate(row, e.target.value)}
+                        InputLabelProps={{
+                            shrink: true,
+                        }}
+                    />
+                    {!!row.follow_up_date && <span title="Remove Follow-up Date" style={styles.delete_icon} onClick={_ => handleDateRemoval(row)}>❌</span>}
+                </>
+            }
+        },
+        {
+            field: "action_required",
+            headerName: "Alarm",
+            headerAlign: 'center',
+            width: 80,
+            sortComparator: (v1, v2, param1, param2) => {
+                const row1 = getEntry(param1)
+                return requestHasAlarm(row1) ? 1 : 0
+            }
+                    ,
+            renderCell: (params) => {
+                // todo: write sortComparator function for this column
+                
+                const row = getEntry(params)
+                const titleBuilder = []
+                if (row.follow_up_date && new Date() > new Date(row.follow_up_date)) {
+                    titleBuilder.push("Follow up date has passed.")
+                } 
+                if ((row.last_received_date || row.last_sent_date) && olderThanDays( getLaterDate(row.last_sent_date, row.last_received_date), 14)) {
+                    titleBuilder.push("Last correspondence is over 2 weeks old.")
+                }
+                return <>
+                    {!!titleBuilder.length 
+                        &&  <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', color: "#fb8c00", width: "100%", textAlign: "center"}} title={titleBuilder.join(" ")}>
+                                <NotificationsActiveIcon /> 
+                            </div>}
+                </>
+            }
+        },
+        {
+            field: "notes",
+            headerName: "Notes",
+            headerAlign: "center",
+            width: 100,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+
+                // const handleClick = _ => alert(row.notes)
+
+                const handleClick = _ => setOpenNotesModal(true)
+
+
+                
+                return  row.notes ? <Button onClick={handleClick}>Notes</Button> : null
+            }
+        },        
+        {
+            field: "loa_required",
+            headerName: "Loa Required",
+            headerAlign: "center",
+            width: 100,
+            hide: true,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return  row.loa_required ? <div>Yes</div> : <div></div>
+            }
+        },
+        {
+            field: "utility_company_id",
+            headerName: "UC id",
+            headerAlign: 'center',
+            hide: true
+        },
+        {
+            field: "utility_account_id",
+            headerName: "UA id",
+            headerAlign: 'center',
+            hide: true
+        },
+        {
+            field: "utility_meter_id",
+            headerName: "UM id",
+            headerAlign: 'center',
+            hide: true
+        },
+        {
+            field: "property_id",
+            headerName: "Prop id",
+            headerAlign: 'center',
+            hide: true
+        },
+        {
+            field: "c1_id",
+            headerName: "C1 id",
+            headerAlign: 'center',
+            hide: true
+        },
+        {
+            field: "c2_id",
+            headerName: "C2 id",
+            headerAlign: 'center',
+            hide: true
+        },
+        ];
+
+        
+    return (
+        <>
+
+            <div style={{ width: '100%' }}>
+                <DataGrid
+                    rows={requests}
+                    columns={INITIAL_COLUMNS}
+                    pageSize={20}
+                    rowsPerPageOptions={[20,50,100]}
+                    getRowClassName={getRowClassName}
+                    disableColumnMenu
+                    autoHeight
+                    onSelectionModelChange={handleSelectionChange}
+                    components={{
+                        Toolbar: GridToolbar,
+                    }}
+                    />
+            </div>
+            <UamNotesModal 
+                request={selectedRequest}
+                openModal={openNotesModal}
+                handleClose={_ => setOpenNotesModal(false)}
+            />
+            {!!selectedRequest 
+            ? <RequestCard r={selectedRequest} />
+            : null }
+            
+        </>
+    )
+}

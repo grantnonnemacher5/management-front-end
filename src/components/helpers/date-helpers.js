@@ -9,3 +9,35 @@ export function getDateInTwelveMonths() {
     d.setFullYear(d.getFullYear() + 1)
     return d.toLocaleString().split(",")[0]
 }
+
+export function olderThanDays(date, days) {
+    const oneDayInMs = 1000 * 60 * 60 * 24;
+    return (new Date() - new Date(date)) > (oneDayInMs * days)
+}
+
+export function getLaterDate(d1, d2) {
+    if (!d1 && !d2) return null
+    if (!d1) return d2
+    if (!d2) return d1
+    if (new Date(d1) > new Date(d2)) {
+        return d1
+    } 
+    return d2
+}
+
+export const requestHasAlarm = request => {
+    return  request.follow_up_date && new Date() > new Date(request.follow_up_date) || (request.last_received_date || request.last_sent_date) && olderThanDays( getLaterDate(request.last_sent_date, request.last_received_date), 14)
+}
+
+export function getFormattedDate(date) {
+    date = new Date(date)
+    var year = date.getFullYear();
+  
+    var month = (1 + date.getMonth()).toString();
+    month = month.length > 1 ? month : '0' + month;
+  
+    var day = date.getDate().toString();
+    day = day.length > 1 ? day : '0' + day;
+    
+    return month + '/' + day + '/' + year;
+  }
