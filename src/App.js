@@ -15,7 +15,7 @@ import StripeContainer from "./components/stripe/StripeContainer";
 import CheckToken from "./components/CheckToken";
 import "react-loader-spinner/dist/loader/css/react-spinner-loader.css";
 import ConfirmEmail from "./components/ConfirmEmail";
-import RequestEmailRefactor from "./components/request-emails/RequestEmailRefactor";
+import RequestEmail from "./components/request-emails/RequestEmail";
 import useMediaQuery from '@material-ui/core/useMediaQuery';
 // TODOS:
 // LOGIN x
@@ -44,7 +44,7 @@ function App() {
               <CheckToken />
               <Navigation />
               <PrivateRoute exact path="/" component={StripeContainer} />
-              <PrivateRoute exact path="/request" component={RequestEmailRefactor} />
+              <PrivateRoute exact path="/request" component={RequestEmail} />
               <Route exact path="/confirm" component={ConfirmEmail} />
               <Route path="/login" component={SignIn} />
               <Route path="/signup" component={SignUp} />

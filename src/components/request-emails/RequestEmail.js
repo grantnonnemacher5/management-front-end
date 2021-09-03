@@ -1,175 +1,292 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useContext} from "react";
 import "./RequestEmail.scss";
 import axiosAuth from "../../utils/axiosWithAuth";
-import {TextField, Button} from "@material-ui/core"
+import RequestListGrid from "./RequestListGrid";
+import {TextField, MenuItem, AppBar, Tabs, Tab, InputLabel, Select, makeStyles} from "@material-ui/core"
+import TabPanel from "./TabPanel"
+import {a11yProps} from "../helpers/a11y"
+import RequestListContext from "../../contexts/RequestListContext";
+import Loader from "react-loader-spinner";
+import UserContext from "../../contexts/UserContext"
+import EmailTemplateForm from "./EmailTemplates"
+import {getFormattedDate} from "../helpers/date-helpers"
+
+import {emailRegex} from "../helpers/regex-helpers"
 
 export default function RequestEmail() {
-    const [templates, setTemplates] = useState([])
-    const [selectedTemplate, setSelectedTemplate] = useState("")
-    const [templateText, setTemplateText] = useState("")
+    const {selectedTemplate, setSelectedTemplate} = useContext(UserContext)
+    const [selectedRequest, setSelectedRequest] = useState(null)
     const [requestList, setRequestList] = useState([])
     const [fullRequestList, setFullRequestList] = useState([])
-    const [showCompleted, setShowCompleted] = useState(false)
     const [dateVisible, setDateVisible] = useState([])
+    const [tabIndex, setTabIndex] = useState(0)
+    const [sentReceivedList, setSentReceivedList] = useState([])
+    const [followUpList, setFollowUpList] = useState([])
+    const [selectedRequestList, setSelectedRequestList] = useState("all_requests")
+    const [loading, setLoading] = useState(false)
+    const [previewEmailHtml, setPreviewEmailHtml] = useState("")
+    const [templates, setTemplates] = useState([])
+    const [authLetters,  setAuthLetters] = useState([])
+    const [openNotesModal, setOpenNotesModal] = useState(false)
+
+    const useStyles= makeStyles(theme => ({
+        paper: {
+            position: 'absolute',
+            width: '50%',
+            backgroundColor: 'white',
+            border: '2px solid black',
+            boxShadow: "2px 2px 2px #888888",
+            padding: theme.spacing(2,4,3),
+            top: `${5}%`,
+            left: `${50}%`,
+            transform: `translate(-${50}%, 0%)`
+        },
+        templateSelect: {
+            width: 400, 
+            marginLeft: 5, 
+            textAlign: 'left', 
+            padding: 5
+        }
+    }))
+
+    
 
     useEffect(_ => {
-        axiosAuth().get("/request_emails/templates")
+
+
+        fetchRequestList(selectedRequestList)
+
+    },[selectedRequestList])
+
+    useEffect(_ => {
+        axiosAuth().post("/admin/utility_email_requests/authorization_letters/", selectedRequest)
+            .then(r => setAuthLetters(r.data.letters))
+            .catch(err => console.log(err.response))
+
+    }, [selectedRequest])
+
+    useEffect( _ => {
+        axiosAuth().get("/admin/utility_email_requests/templates")
         .then(r => setTemplates(r.data.templates))
         .catch(err => console.log(err.response))
-
-        axiosAuth().get("/request_emails/no_loa_no_delivery_name")
-        .then(r => {
-            console.table(r.data.response)
-            setFullRequestList(r.data.response)
-        })
-        .catch(err => console.log(err))
     },[])
 
-    useEffect(_ => {
-        if (selectedTemplate) {
-            setTemplateText(selectedTemplate.body)
-        } else {
-            setTemplateText("")
-        }
-    }, [selectedTemplate])
 
     useEffect(_ => {
-        showCompleted ? setRequestList(fullRequestList) : setRequestList(fullRequestList.filter(r => !r.completed))
-    }, [showCompleted, fullRequestList])
+        if (!selectedTemplate.name && templates && templates[0]  ) setSelectedTemplate(templates[0])
+    },[templates])
 
-    const handleTemplateChange = e => {
-
-        setSelectedTemplate(templates.find(t => t.id === +e.target.value))
-    }
-    
-    const completeRequest = (request_id,complete) => {
-        axiosAuth().post("/request_emails/complete_request", {request_id, complete})
+    const fetchRequestList = listName => {
+        setLoading(true)
+        axiosAuth().get(`/admin/utility_email_requests/${listName}`)
         .then(r => {
-            const completedRequest = requestList.find(r => r.id === request_id)
-            setFullRequestList([...fullRequestList.filter(r => r.id !== request_id), {...completedRequest, completed: complete}])
+            setFullRequestList(r.data.requests)
+            setLoading(false)
         })
         .catch(err => console.log(err))
+    }
+
+
+
+    useEffect(_ => {
+        setSentReceivedList(fullRequestList.filter(r => r.last_sent_date || r.last_received_date))
+        setFollowUpList(fullRequestList.filter(r => r.follow_up_date))
+        setRequestList(fullRequestList.filter(r => (!r.last_sent_date 
+                                                    && !r.last_received_date 
+                                                    && !r.follow_up_date) 
+                                                || ( r.follow_up_date 
+                                                    && new Date(r.follow_up_date) <= new Date() ) 
+                        ))
+    }, [fullRequestList])
+
+
+
+    const equalRequests = (r1, r2) => ["acct_num", "latest_invoice_date"].every(key => r1[key] === r2[key]) 
+    
+    
+    const markAsSent = (request,complete) => {
+        axiosAuth().post("/admin/utility_email_requests/mark_as_sent", {request, complete})
+        .then(res => {
+            setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
+        })
+        .catch(err => console.log(err))
+    }
+    const markAsReceived = (request, complete) => {
+        axiosAuth().post("/admin/utility_email_requests/mark_as_received", {request, complete})
+        .then(res => {
+            request.last_received_date = res.data.request.last_received_date
+            setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), request])
+        })
+        .catch(err => console.log(err))
+    }
+
+    const previewEmail = request => {
+        if (!selectedTemplate) return // don't send blank emails
+
+        let body = populateDynamicFields(selectedTemplate.body, request);
+
+        let subject = selectedTemplate.subject + "-request-#" + request.utility_account_meter_id + "-" + String(Date.now())
+
+        let to = request.delivery_email
+        const email = { body, subject, to }
+        axiosAuth().post("/admin/utility_email_requests/preview", email)
+            .then(r => setPreviewEmailHtml(r.data))
+            .catch(e => console.log(e.response))
+
+    }
+
+    const getAuthLetters = request => {
+        
+    }
+
+    const populateDynamicFields = (body, request) => {
+        body = body.replace(/{{UTILITY_COMPANY_NAME}}/g, request.utility_company_name)
+        body = body.replace(/{{PROPERTY_NAME}}/g, request.property_name)
+        body = body.replace(/{{ACCOUNT_NUMBER}}/g, request.master_acct_num || request.acct_num)
+        body = body.replace(/{{CUSTOMER_COMPANY}}/g, `${request.c2_name}` || `${request.c1_name}`)
+        body = body.replace(/{{LATEST_INVOICE_DATE}}/g, getFormattedDate(request.latest_invoice_date) )
+        if (request.tax_id) {
+            body = body.replace(/{{TAX_ID}}/g, request.tax_id )
+        } 
+        if (request.service_address) {
+            body = body.replace(/{{SERVICE_ADDRESS}}/g, request.service_address )
+        } 
+        if (request.master_acct_num) {
+            body = body.replace(/{{MASTER_ACCOUNT_NUMBER}}/g, request.master_acct_num)
+        }
+        if (request.service_name) {
+            body = body.replace(/{{SERVICE_NAME}}/g, request.service_name)
+        }
+        if (request.delivery_name) {
+            body = body.replace(/{{DELIVERY_NAME}}/g, request.delivery_name)
+        }
+        return body
     }
 
 
     const generateMailToLink = request => {
         if (!selectedTemplate) return `mailto:${request.delivery_email.split("-")[0].trim()}`
+        let mailToText;
+        let body = populateDynamicFields(selectedTemplate.body, request);
+        let subject = populateDynamicFields(selectedTemplate.subject, request)
+        
+        let deliveryEmailMatch = request.delivery_email.match(emailRegex) || ["NO EMAIL MATCHED"]
+        if (!request.delivery_email.match(emailRegex)) {
+            mailToText= request.delivery_email
+        } else {
 
-        let body = templateText;
-        body = body.replace(/{{UTILITY_COMPANY_NAME}}/g, request.utility_company_name)
-        body = body.replace(/{{PROPERTY_NAME}}/g, request.property_name)
-        body = body.replace(/{{ACCOUNT_NUMBER}}/g, request.acct_num)
-        body = body.replace(/{{CUSTOMER_COMPANY}}/, request.c2_name && request.c1_name ? `${request.c2_name} and ${request.c1_name}` : `${request.c2_name}` || `${request.c1_name}`)
-        let mailToText = `mailto:${request.delivery_email.split("-")[0].trim()}?subject=${encodeURIComponent(selectedTemplate.subject + " - request #" + request.acct_num + "-t" + String(Date.now()).substring(-6) )}&body=${encodeURIComponent(body)}`
+            mailToText = `mailto:${deliveryEmailMatch[0].trim()}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
+        }
 
         return mailToText
     }
 
     const setFollowUpDate = (r, date) => {
-        axiosAuth().post("/request_emails/set_follow_up_date", {request_id: r.id, date})
+        axiosAuth().post("/admin/utility_email_requests/set_follow_up_date", {request: r, date})
         .then(r => console.log(r))
         .catch(err => console.log(err.response))
-        setFullRequestList([...fullRequestList.filter(req => req.id !== r.id), {...r, follow_up_date: date}])
+        setFullRequestList([...fullRequestList.filter(req => !equalRequests(req, r) ), {...r, follow_up_date: date}])
 
     }
 
     const handleDateRemoval = r => {
-        setFollowUpDate(r.id, null)
+        setFollowUpDate(r, null)
         setDateVisible(dateVisible.filter(id => id !== r.id))
-        setFullRequestList([...fullRequestList.filter(req => req.id !== r.id), {...r, follow_up_date: null}])
     }
-    
+
+    const sortByCompanyName = arr => {
+        return arr.sort((a, b) => {
+                const textA = a.utility_company_name.toUpperCase() + a.acct_num.toUpperCase()
+                const textB = b.utility_company_name.toUpperCase() + b.acct_num.toUpperCase()
+                return (textA < textB) ? -1 : (textA > textB) ? 1 : 0;
+        })
+    }
+
+    const handleTemplateChange = e => {
+        setSelectedTemplate(templates.find(t => t.id === +e.target.value))
+    }
+
+    useEffect(_ => {
+        if (selectedRequest) {
+            setSelectedRequest(fullRequestList.find(r => r.id == selectedRequest.id))
+        }
+    }, [fullRequestList])
+    const styles=useStyles()
     return (
-        <>
+        <RequestListContext.Provider value={{openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate }}>
 
-        <div className="request-email-container">
-            <div className="request-email-input template-select">
-                <label>Template:</label>
-                <select 
+            <AppBar position="static" color="default">
+            {!!previewEmailHtml && <div>
+                <div dangerouslySetInnerHTML={{__html: previewEmailHtml }}>
+
+                </div>
+            </div>}
+            <h1>Utility Request List</h1>
+            <div className="select-container">
+                <InputLabel htmlFor="request-list-select">Request Type:</InputLabel>
+                <Select style={{height: 40, textAlign: 'left', width: 200, margin: "0px 10px" }}
+                        value={selectedRequestList}
+                        onChange={e => setSelectedRequestList(e.target.value)}
+                        name="request-list-select"
+                        label="Request Type"                        
+                >
+                
+
+                    <MenuItem value="all_requests">All</MenuItem>
+                    <MenuItem value="no_loa_no_delivery_name">No LOAs, No Contact</MenuItem>
+                    <MenuItem value="has_delivery_name">Has Delivery Name</MenuItem>
+                    <MenuItem value="loa_required">Requires LOA</MenuItem>
+                </Select>
+                <InputLabel style={{marginLeft: 20}}  htmlFor="request-list-select">Selected Template:</InputLabel>
+
+                <Select
+                    name="main-template-select"
+                    label="Template"
+                    variant='standard'
+                    className={styles.templateSelect}
                     onChange={handleTemplateChange} 
-                    value={selectedTemplate ? selectedTemplate.id : ""}>
-                    <option>Select Template</option>
+                    value={selectedTemplate.id || ""}>
                     {templates.map(t => {
-                        return <option key={t.id} value={t.id}>{t.name}</option>
+                        return <MenuItem key={"template-" + t.id} value={t.id}>{t.name}</MenuItem>
                     })}
-                </select>
-                <textarea onChange={e => setTemplateText(e.target.value)} value={templateText} id="template-body">
-                    
-                </textarea>
+                </Select>
+                {loading && <Loader
+                    type="Oval"
+                    color="orange"
+                    height={40}
+                    width={40} />}
             </div>
-            {/* <button onClick={generateEmail}>Open in Outlook</button>
-            <div className="request-email-input email-output">
-                <textarea 
-                    onChange={e => setOutputText(e.target.value)}
-                    value={outputText}
-                    id="email-output">
+                <Tabs   
+                    centered 
+                    indicatorColor="primary" 
+                    value={tabIndex} 
+                    onChange={(e, val) => setTabIndex(val)}>
+                    <Tab label="All" {...a11yProps(2)} />
+                    <Tab label="Open" {...a11yProps(0)} />
+                    <Tab label="Sent/Received" {...a11yProps(1)} />
+                    <Tab label="Follow Up" {...a11yProps(2)} />
+                    <Tab label="Manage Templates" {...a11yProps(4)} />
+                </Tabs>
+            </AppBar>
 
-                </textarea>
-            </div> */}
-        </div>
-        <div className="request-list">
-            <h1>
-                Request List
-                {/* <button onClick={openAllEmails}>OPEN ALL</button> */}
-            </h1>
-            <select disabled>
-                <option>No LOAs, No Contact</option>
-            </select>
-            <label>Show Completed Requests</label>
-            <input 
-                type="checkbox"
-                checked={showCompleted}
-                onChange={_ => setShowCompleted(!showCompleted)} />
-            {selectedTemplate && requestList.sort((a,b) => a.id - b.id).map(r => 
-                <div className={`request-container ${r.completed ? 'completed_request' : ""}`} key={r.id}>
+            <TabPanel value={tabIndex} index={0}>
+                <RequestListGrid requests={sortByCompanyName(fullRequestList)} />
+            </TabPanel>
+            <TabPanel value={tabIndex} index={1}>
+                <RequestListGrid requests={sortByCompanyName(requestList)} />
+            </TabPanel>
+            <TabPanel value={tabIndex} index={2}>
+                <RequestListGrid requests={sortByCompanyName(sentReceivedList)} />
+            </TabPanel>
+            <TabPanel value={tabIndex} index={3}>
+                <RequestListGrid requests={sortByCompanyName(followUpList)} />
+            </TabPanel>
+            <TabPanel value={tabIndex} index={4}>
+                <EmailTemplateForm />
+            </TabPanel>
+            
 
-                    <div className="request-title-bar">
-                        <h3 href={generateMailToLink(r)}>
-                            {r.acct_num} - {r.utility_company_name}
-                        </h3>
-                        <a href={generateMailToLink(r)}>
-                            <Button>Open in Outlook</Button>
-                        </a>
-                    </div>
-
-                    <ul className="notes-container">
-                        {r.notes && r.notes.split(";").map(note => <li key={`${r.id}` + note}>{note}</li>)}
-                    </ul>
-                    <div className="form-row">
-                        {(dateVisible.includes(r.id) || r.follow_up_date)
-                        ? <Button onClick={_ => handleDateRemoval(r) }>Remove follow up date</Button>
-                        : <Button onClick={_ => setDateVisible([...dateVisible, r.id])}>
-                            Set a follow up Date
-                        </Button>}
-                        
-                        {(dateVisible.includes(r.id) || r.follow_up_date) &&
-                            <div>
-                                <TextField
-                                    id="date"
-                                    label="Follow Up On"
-                                    type="date"
-                                    defaultValue={r.follow_up_date ? r.follow_up_date.split("T")[0] : ""}
-                                    onChange={e => setFollowUpDate(r, e.target.value)}
-                                    InputLabelProps={{
-                                        shrink: true,
-                                    }}
-                                />
-                            </div>
-                        }
-                        
-                        {r.completed 
-                        ? <Button variant="outlined" onClick={_ => completeRequest(r.id, false)}>Mark as Incomplete</Button>
-                        : <Button variant="outlined" onClick={_ => completeRequest(r.id, true)}>Mark as Complete</Button>}
-
-                    </div>
-                    <h4>LOAs</h4>
-                    <ul>
-                        <li><a href="#">LOA 1.pdf</a></li>
-                        <li><a href="#">LOA 2.xls</a></li>
-                    </ul>
-                </div>    
-            )}
-        </div>
-        </>
+            
+        </RequestListContext.Provider>
     )
 }

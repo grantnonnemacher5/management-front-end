@@ -27,7 +27,6 @@ export default function UamNotesModal({setOpenSnackbar, openModal, request, hand
         if (window.confirm("Are you sure you want to delete?")) {
             axiosAuth().delete(`/admin/utility_account_meter_notes/${note_id}`)
             .then(r => {
-                console.log(r)
                 setNotes(notes.filter(n => n.id !== note_id))
             })
             .catch(console.error)
@@ -39,7 +38,6 @@ export default function UamNotesModal({setOpenSnackbar, openModal, request, hand
         const editingNoteId = editingNote.id
         axiosAuth().put(`/admin/utility_account_meter_notes/`, editingNote)
         .then(r => {
-            console.log(r)
             setEditingNote(null)
             setNotes([...notes.filter(n => n.id !== editingNoteId), r.data.newNote])
         })
@@ -51,12 +49,10 @@ export default function UamNotesModal({setOpenSnackbar, openModal, request, hand
         if (request) {
             setNotes([])
             axiosAuth().get(`/admin/utility_account_meter_notes/${request.utility_account_meter_id}`)
-            .then(r => {console.log(r) ; setNotes(r.data.notes)})
+            .then(r => {setNotes(r.data.notes)})
             .catch(err => console.log(err))
         }
     }, [request])
-
-    useEffect(_ => console.log(notes), [notes])
 
     const EditDeleteButtonPair = ({n}) => {
         return (
