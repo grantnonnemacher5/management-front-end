@@ -70,6 +70,7 @@ export default function UamNotesModal({setOpenSnackbar, openModal, request, hand
     return (
         <Dialog maxWidth={960} open={openModal} onClose={handleClose}>
             <div style={{width: 960, height: '60vh', padding: 10}}>
+                <Typography style={{marginBottom: 10}} variant="h4">Connection Notes (#{request ? request.utility_account_meter_id : ""})</Typography>
                 <form className="add-note-widget" onSubmit={handleCreateNote}>
                     <div style={{display: 'flex', width: '100%'}}>
                     <TextField
@@ -89,6 +90,7 @@ export default function UamNotesModal({setOpenSnackbar, openModal, request, hand
                     </div>
                 </form>
                 <div className="uam-notes-list">
+                   
                     {!!notes.length 
                     ? notes.sort((a,b) => b.id-a.id ).map(n => {
                         return <>
