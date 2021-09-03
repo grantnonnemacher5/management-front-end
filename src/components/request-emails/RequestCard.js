@@ -5,7 +5,7 @@ import SendEmailModal from "./SendEmailModal";
 import {requestHasAlarm} from "../helpers/date-helpers";
 
 export default function RequestCard({r}) {
-    const {authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
+    const {setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
     const [openModal, setOpenModal] = useState(false)
     const [openSnackbar, setOpenSnackbar] = useState(false)
     const handleClose= _ => setOpenModal(false)
@@ -73,9 +73,9 @@ export default function RequestCard({r}) {
                     </div>
                     <div className="request-card-bottom-row">
 
-                        {!!r.notes && !!authLetters.length &&
+                        {!!r.notes &&
                         <div style={{textAlign: 'left'}}>
-                            <h3>Newest Note</h3>
+                            <h3>Newest Note <Button onClick={_ => setOpenNotesModal(true)}>See All</Button></h3>
                             <ul className="notes-container">
                                 { r.notes.split(";").map(note => <li key={`${r.id}` + note}>{note}</li>)}
                             </ul>
@@ -98,7 +98,7 @@ export default function RequestCard({r}) {
 
                         </div> */}
                         
-                        {!!r.loa_required && 
+                        {!!r.loa_required && !!authLetters.length &&
                             <div className="loa-container">
                                 
                                 <ul style={{textAlign: 'left'}}>
