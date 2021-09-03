@@ -7,7 +7,7 @@ import Navigation from "./components/Navigation";
 import Copyright from "./components/Copyright";
 import PropertiesList from "./components/properties/PropertiesList";
 import { Route, BrowserRouter, useHistory } from "react-router-dom";
-import eptheme from "./themes/eptheme";
+import {theme, darkTheme} from "./themes/eptheme";
 import UserContext from "./contexts/UserContext";
 import NewPropertyForm from "./components/properties/NewPropertyForm";
 import PrivateRoute from "./utils/PrivateRoute";
@@ -16,6 +16,7 @@ import CheckToken from "./components/CheckToken";
 import "react-loader-spinner/dist/loader/css/react-spinner-loader.css";
 import ConfirmEmail from "./components/ConfirmEmail";
 import RequestEmail from "./components/request-emails/RequestEmail";
+import useMediaQuery from '@material-ui/core/useMediaQuery';
 // TODOS:
 // LOGIN x
 // SIGNUP x
@@ -32,10 +33,12 @@ import RequestEmail from "./components/request-emails/RequestEmail";
 function App() {
   const [user, setUser] = useState({loggedIn: !!localStorage.getItem("jwt")})
   const [properties, setProperties] = useState([])
-
+  const [selectedTemplate, setSelectedTemplate] = useState({name: "", subject: "", body: ""})
+  const prefersDarkMode = useMediaQuery('(prefers-color-scheme: dark)');
+  const darkMode = false;
   return (
-    <ThemeProvider theme={eptheme}>
-      <UserContext.Provider value={{user, setUser, properties, setProperties}}>
+    <ThemeProvider theme={darkMode ? darkTheme : theme}>
+      <UserContext.Provider value={{user, setUser, properties, setProperties, selectedTemplate, setSelectedTemplate }}>
         <BrowserRouter>
             <div className="App">
               <CheckToken />
