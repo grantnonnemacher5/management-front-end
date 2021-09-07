@@ -249,8 +249,8 @@ export default function RequestListGrid({requests}) {
           headerName: 'Latest Invoice',
           width: 160,
           valueFormatter: function(v) { 
-              return v.row.latest_invoice_date  
-              ? getFormattedDate(v.row.latest_invoice_date)
+              return v.row.latest_invoice_date 
+              ? getFormattedDate(new Date(v.row.latest_invoice_date).getTime() + (1000 * 60 * 60 * 24))
               : ""
             }
         },
