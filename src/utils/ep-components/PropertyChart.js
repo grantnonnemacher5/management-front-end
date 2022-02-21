@@ -105,15 +105,17 @@ export default function App() {
                     const meterIds = [ ...new Set(mcds.map(mcd => mcd.utility_meter_id))]
                     console.log(meterIds)
                     datasets = meterIds.map(meterId => {
+                        const meter = property.utility_meters.find(um => um.id == +meterId)
                         const mcdsWithData = mcds.filter(mcd => mcd.utility_meter_id === meterId)
                         
                             return {
-                                label: property.utility_meters.find(um => um.id == +meterId).meter_num || "No Meter #",
+                                label: (meter.meter_num || "No Meter #") + " - " + meter.energy_type,
+                                spanGaps: true,
                                 data: months.map(m => {
                                 const existingData = mcdsWithData.find(mcd => mcd.effective_month === m)
                                 return existingData
                                 ? existingData.total_cost
-                                : 0
+                                : null
                             }),
                             borderColor: "#f4a717",
                             backgroundColor: 'rgba(255, 99, 132, 0.5)',
