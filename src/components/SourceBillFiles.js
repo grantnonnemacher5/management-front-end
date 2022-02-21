@@ -15,7 +15,6 @@ export default function SourceBillFiles() {
     },[])
 
     function getBills(bill_ids) {
-        console.log(bill_ids)
         axiosAuth().post("/admin/source_bill_files", {urjanet_bill_ids: bill_ids},  {responseType: 'blob'})
         .then(res => FileDownload(res.data, `${Date.now()}.zip`))
         .catch(console.error)
@@ -42,7 +41,8 @@ export default function SourceBillFiles() {
             </Select>
             <Button>Go</Button>
         <Divider /> */}
-        <Typography variant="h4">Or by Urjanet Bill Id</Typography>
+        <br/>
+        <Typography variant="h4">Get Source Bills from Urjanet Bill Ids</Typography>
         <TextField
             InputLabelProps={{ shrink: true }}
             className="source-bill-id-input"
