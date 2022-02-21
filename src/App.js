@@ -17,6 +17,7 @@ import "react-loader-spinner/dist/loader/css/react-spinner-loader.css";
 import ConfirmEmail from "./components/ConfirmEmail";
 import RequestEmail from "./components/request-emails/RequestEmail";
 import useMediaQuery from '@material-ui/core/useMediaQuery';
+import EnergyPrint from "./utils/ep-components/EnergyPrint"
 // TODOS:
 // LOGIN x
 // SIGNUP x
@@ -43,6 +44,7 @@ function App() {
             <div className="App">
               <CheckToken />
               <Navigation />
+              <EnergyPrint />
               <PrivateRoute exact path="/" component={StripeContainer} />
               <PrivateRoute exact path="/request" component={RequestEmail} />
               <Route exact path="/confirm" component={ConfirmEmail} />
