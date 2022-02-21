@@ -17,6 +17,7 @@ import "react-loader-spinner/dist/loader/css/react-spinner-loader.css";
 import ConfirmEmail from "./components/ConfirmEmail";
 import RequestEmail from "./components/request-emails/RequestEmail";
 import useMediaQuery from '@material-ui/core/useMediaQuery';
+import SourceBillFiles from "./components/SourceBillFiles"
 // TODOS:
 // LOGIN x
 // SIGNUP x
@@ -45,6 +46,7 @@ function App() {
               <Navigation />
               <PrivateRoute exact path="/" component={StripeContainer} />
               <PrivateRoute exact path="/request" component={RequestEmail} />
+              <PrivateRoute exact path="/source_bill_files" component={SourceBillFiles} />
               <Route exact path="/confirm" component={ConfirmEmail} />
               <Route path="/login" component={SignIn} />
               <Route path="/signup" component={SignUp} />

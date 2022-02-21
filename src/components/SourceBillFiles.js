@@ -1,0 +1,66 @@
+import React, {useEffect, useState} from 'react'
+import {Button, Typography, TextField, Select, MenuItem, Divider} from "@material-ui/core"
+import axiosAuth from "../utils/axiosWithAuth"
+import FileDownload from 'js-file-download';
+
+export default function SourceBillFiles() {
+    const [properties, setProperties] = useState([])
+    const [billIds, setBillIds] = useState("")
+    const [selectedProperty, setSelectedProperty] = useState(null)
+
+    useEffect(_ => {
+        axiosAuth().get("/admin/properties")
+            .then(r => setProperties(r.data.properties))
+            .catch(err => console.log(err))
+    },[])
+
+    function getBills(bill_ids) {
+        console.log(bill_ids)
+        axiosAuth().post("/admin/source_bill_files", {urjanet_bill_ids: bill_ids},  {responseType: 'blob'})
+        .then(res => FileDownload(res.data, `${Date.now()}.zip`))
+        .catch(console.error)
+    }
+
+    function submitForm(billIds) {
+        billIds = billIds.replace(/[^\d,]/g, "")
+        billIds = billIds.split(",").map(Number)
+        getBills(billIds)
+    }
+
+    return(
+        <div style={{maxWidth: 1200, margin: "5px auto"}}>
+            {/* <Typography variant="h4">Download by Property</Typography>
+            <Select 
+                label="Property"
+                variant='standard'
+                className='property-select'
+                onChange={e => setSelectedProperty(properties.find(p => p.id === +e.target.value))} 
+                value={selectedProperty ? selectedProperty.id : ""}>
+                {properties.map(t => {
+                    return <MenuItem key={"property-" + t.id} value={t.id}>{t.name}</MenuItem>
+                })}
+            </Select>
+            <Button>Go</Button>
+        <Divider /> */}
+        <Typography variant="h4">Or by Urjanet Bill Id</Typography>
+        <TextField
+            InputLabelProps={{ shrink: true }}
+            className="source-bill-id-input"
+            variant="outlined"
+            margin="normal"
+            required
+            fullWidth
+            id="body"
+            label="Comma-Separated Urjanet Bill Ids"
+            name="body"
+            value={billIds}
+            onChange={e => setBillIds(e.target.value)}
+            multiline
+            rows={5}
+        />
+        <Button onClick={_ => submitForm(billIds)}>Go</Button>
+        </div>
+        // Select dropdown with properties
+        // textarea for comma-separated
+    )
+}
