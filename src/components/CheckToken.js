@@ -15,7 +15,10 @@ export default function CheckToken() {
             setUser({...user, loggedIn: true})
             if (url.includes("request")) {
                 history.push("/request")
-            } else {
+            } if (url.includes("source_bill_files")) {
+                history.push("/source_bill_files")
+            }
+            else {
                 history.push("/checkout")
             }
             // right now just always redirect rails traffic to checkout
