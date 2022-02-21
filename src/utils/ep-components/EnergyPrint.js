@@ -10,6 +10,7 @@ export default function EnergyPrint() {
   const [properties, setProperties] = useState([])
   const [selectedProperties, setSelectedProperties] = useState([])
   const [view, setView] = useState("list")
+  const [modeString, setModeString] = useState("")
 
   const cardStyles = {
     padding: 15,
@@ -21,7 +22,7 @@ export default function EnergyPrint() {
   return(
 
     <Paper style={cardStyles} elevation={3}>
-      <WidgetContext.Provider value={{properties, setProperties, selectedProperties, setSelectedProperties}}>
+      <WidgetContext.Provider value={{modeString, setModeString, properties, setProperties, selectedProperties, setSelectedProperties}}>
         {
           !selectedProperties.length
           ? <PropertyList />

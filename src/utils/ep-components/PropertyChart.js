@@ -53,32 +53,86 @@ export const INITIAL_DATA = {
 };
 
 export default function App() {
-    const {selectedProperties} = useContext(WidgetContext)
+    const {selectedProperties, modeString} = useContext(WidgetContext)
 
     const [data, setData] = useState(INITIAL_DATA)
     useEffect(_ => {
-        axiosAuth().get(`/properties/${selectedProperties[0]}/monthly`)
+        axiosAuth().get(`/properties/${selectedProperties[0]}/monthly/${modeString}`)
             .then(r => {
-                const property = r.data.property;
-                const mcds = property.property_aggregated_monthly_data.filter(mcd => mcd.month_complete)
-                const newData = {
-                    labels: mcds.map(mcd => {
-                        const [year, month, day] = mcd.effective_month.split("T")[0].split("-")
-                        return `${month}/${year}`
-                    }),
-                    datasets: [
+                let datasets;
+                const property = r.data.property
+                console.log(property);
+                let mcds;
+                if (!modeString) {
+                     mcds = property.property_aggregated_monthly_data.filter(mcd => mcd.month_complete)
+                     datasets = [
                         {
                             label: property.name,
                             data: mcds.map(mcd => mcd.total_cost),
-                            borderColor: "#ff0000",
+                            borderColor: "#f4a717",
                             backgroundColor: 'rgba(255, 99, 132, 0.5)',
                         }
                     ]
+                } else if(modeString === 'energytype') {
+                    mcds = property.energy_type_aggregated_monthly_data.filter(mcd => mcd.month_complete)
+                    const months = [...new Set(mcds.map(mcd => mcd.effective_month))]
+                    
+                    const energyTypeStrings = [ ...new Set(mcds.map(mcd => mcd.energy_type))]
+                    datasets = energyTypeStrings.map(etString => {
+                        const mcdsWithData = mcds.filter(mcd => mcd.energy_type === etString)
+                        console.log(months.map(m => {
+                            const existingData = mcdsWithData.find(mcd => mcd.effective_month === m)
+                            return existingData
+                                ? existingData.total_cost
+                                : 0
+                            }))
+                            return {
+                                label: etString,
+                            data: months.map(m => {
+                                const existingData = mcdsWithData.find(mcd => mcd.effective_month === m)
+                                return existingData
+                                ? existingData.total_cost
+                                : 0
+                            }),
+                            borderColor: "#f4a717",
+                            backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                        }
+                    })
+                } 
+                else if(modeString === 'meters') {
+                    mcds = property.monthly_meter_data.filter(mcd => mcd.month_complete)
+                    const months = [...new Set(mcds.map(mcd => mcd.effective_month))]
+                    const meterIds = [ ...new Set(mcds.map(mcd => mcd.utility_meter_id))]
+                    console.log(meterIds)
+                    datasets = meterIds.map(meterId => {
+                        const mcdsWithData = mcds.filter(mcd => mcd.utility_meter_id === meterId)
+                        
+                            return {
+                                label: property.utility_meters.find(um => um.id == +meterId).meter_num || "No Meter #",
+                                data: months.map(m => {
+                                const existingData = mcdsWithData.find(mcd => mcd.effective_month === m)
+                                return existingData
+                                ? existingData.total_cost
+                                : 0
+                            }),
+                            borderColor: "#f4a717",
+                            backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                        }
+                    })
+                    
+                    
+                }
+                const newData = {
+                    labels: [...new Set(mcds.map(mcd => mcd.effective_month))].map(mcd => {
+                        const [year, month, day] = mcd.split("T")[0].split("-")
+                        return `${month}/${year}`
+                    }),
+                    datasets: datasets,
                 }
                 setData(newData)
             })
             .catch(console.error)
-    }, [])
+    }, [modeString])
   return <>
         {data.initial
             ? <Loader
