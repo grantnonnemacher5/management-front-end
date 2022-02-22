@@ -6,6 +6,7 @@ import FileDownload from 'js-file-download';
 export default function SourceBillFiles() {
     const [properties, setProperties] = useState([])
     const [billIds, setBillIds] = useState("")
+    const [submitting, setSubmitting] = useState(false)
     const [selectedProperty, setSelectedProperty] = useState(null)
 
     useEffect(_ => {
@@ -16,11 +17,15 @@ export default function SourceBillFiles() {
 
     function getBills(bill_ids) {
         axiosAuth().post("/admin/source_bill_files", {urjanet_bill_ids: bill_ids},  {responseType: 'blob'})
-        .then(res => FileDownload(res.data, `${Date.now()}.zip`))
+        .then(res => {
+            setSubmitting(false); 
+            FileDownload(res.data, `${Date.now()}.zip`)
+        })
         .catch(console.error)
     }
 
     function submitForm(billIds) {
+        setSubmitting(true)
         billIds = billIds.replace(/[^\d,]/g, "")
         billIds = billIds.split(",").map(Number)
         getBills(billIds)
@@ -45,6 +50,7 @@ export default function SourceBillFiles() {
         <Typography variant="h4">Get Source Bills from Urjanet Bill Ids</Typography>
         <TextField
             InputLabelProps={{ shrink: true }}
+            inputProps={{maxLength: 1200}}
             className="source-bill-id-input"
             variant="outlined"
             margin="normal"
@@ -58,7 +64,7 @@ export default function SourceBillFiles() {
             multiline
             rows={5}
         />
-        <Button onClick={_ => submitForm(billIds)}>Go</Button>
+        <Button disabled={submitting} variant="contained" onClick={_ => submitForm(billIds)}>Go</Button>
         </div>
         // Select dropdown with properties
         // textarea for comma-separated
