@@ -15,7 +15,7 @@ export default function CheckToken() {
             setUser({...user, loggedIn: true})
             if (url.includes("request")) {
                 history.push("/request")
-            } if (url.includes("source_bill_files")) {
+            } else if (url.includes("source_bill_files")) {
                 history.push("/source_bill_files")
             }
             else {
