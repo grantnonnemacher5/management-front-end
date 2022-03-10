@@ -69,7 +69,7 @@ export default function RequestEmail() {
         axiosAuth().get("/admin/utility_email_requests/templates")
         .then(r => {
             console.log(r.data.templates)
-            setTemplates(r.data.templates.sort(( a, b) => a.name - b.name ))
+            setTemplates(r.data.templates.sort(( a, b) => a.name.localeCompare(b.name) ))
          })
         .catch(err => console.log(err.response))
     },[])

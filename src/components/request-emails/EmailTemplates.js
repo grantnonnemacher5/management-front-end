@@ -53,7 +53,7 @@ export default function EmailTemplates() {
             .then(r => {
                 setOpenSnackbar(true)
                 setNewTemplate(INITIAL_TEMPLATE)
-                setTemplates([...templates, r.data.template].sort(( a, b) => a.name - b.name ))
+                setTemplates([...templates, r.data.template].sort(( a, b) => a.name.localeCompare(b.name) ))
                 setSelectedTemplate(r.data.template)
                 handleClose()
             })
@@ -67,7 +67,7 @@ export default function EmailTemplates() {
         .then(r => {
                 setEditing(false)
                 setOpenSnackbar(true)
-                setTemplates([...templates.filter(t => t.id !== selectedTemplate.id), r.data.template].sort(( a, b) => a.name - b.name ))
+                setTemplates([...templates.filter(t => t.id !== selectedTemplate.id), r.data.template].sort(( a, b) => a.name.localeCompare(b.name) ))
             })
             .catch(e => console.log(e.response))
 
@@ -81,7 +81,7 @@ export default function EmailTemplates() {
                 .then(r => {
                     setEditing(false)   
                     setOpenSnackbar(true)
-                    setTemplates(templates.filter(t => t.id !== selectedTemplate.id).sort(( a, b) => a.name - b.name ))
+                    setTemplates(templates.filter(t => t.id !== selectedTemplate.id).sort(( a, b) => a.name.localeCompare(b.name) ))
                     setSelectedTemplate(templates.find(t => t.id !== selectedTemplate.id))
                 })
                 .catch(e => console.log(e.response))
