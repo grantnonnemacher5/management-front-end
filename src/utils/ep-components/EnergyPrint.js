@@ -3,7 +3,7 @@ import WidgetContext from "../../contexts/WidgetContext"
 import PropertyList from "./PropertyList"
 import PropertyChart from "./PropertyChart"
 import ControlBar from "./ControlBar"
-import {Paper} from "@material-ui/core"
+import {Paper, Typography} from "@material-ui/core"
 
 export default function EnergyPrint() {
 
@@ -14,13 +14,15 @@ export default function EnergyPrint() {
 
   const cardStyles = {
     padding: 15,
-    margin: 10,
+    margin: "50px auto",
     maxWidth: 1200,
     height: 630
   }
 
   return(
-
+    <>
+    <br/>
+    <Typography variant='h2'>EP API Demo</Typography>
     <Paper style={cardStyles} elevation={3}>
       <WidgetContext.Provider value={{modeString, setModeString, properties, setProperties, selectedProperties, setSelectedProperties}}>
         {
@@ -33,6 +35,7 @@ export default function EnergyPrint() {
         }
       </WidgetContext.Provider>
     </Paper>
+    </>
   )
 
 }

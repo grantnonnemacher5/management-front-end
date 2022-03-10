@@ -43,9 +43,9 @@ function App() {
         <BrowserRouter>
             <div className="App">
               <CheckToken />
-              <Navigation />
+              {/* <Navigation /> */}
               <EnergyPrint />
-              <PrivateRoute exact path="/" component={StripeContainer} />
+              <PrivateRoute exact path="/f" component={StripeContainer} />
               <PrivateRoute exact path="/request" component={RequestEmail} />
               <Route exact path="/confirm" component={ConfirmEmail} />
               <Route path="/login" component={SignIn} />
@@ -53,7 +53,7 @@ function App() {
               <Route exact path="/checkout" component={StripeContainer} />
               <PrivateRoute exact path="/properties" component={PropertiesList} />
               <PrivateRoute exact path="/properties/new" component={NewPropertyForm} />
-              <Copyright />
+              {/* <Copyright /> */}
             </div>
         </BrowserRouter>
       </UserContext.Provider>

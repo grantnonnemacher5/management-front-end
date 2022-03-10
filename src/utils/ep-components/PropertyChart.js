@@ -35,6 +35,20 @@ export const options = {
       text: 'Property Details',
     },
   },
+  scales: {
+    y: {
+        scaleLabel: {
+            display: true,
+            labelString: 'Total Cost ($)'
+        },
+      ticks: {
+          beginAtZero: true,
+          callback: function numberWithCommas(x) {
+            return "$" + parseInt(x).toLocaleString();
+        }
+      }
+    },
+  }     
 };
 // labels are all the months
 const labels = ['INITIAL'];
@@ -54,6 +68,9 @@ export const INITIAL_DATA = {
 
 export default function App() {
     const {selectedProperties, modeString} = useContext(WidgetContext)
+    const [propertyName, setPropertyName] = useState('')
+
+    const colors = [ "#f4a717", "#ff0000", "#00ff00", "#0000ff", "0ff00f0", "#ffff00", "#00ffff", "#ff00ff"]
 
     const [data, setData] = useState(INITIAL_DATA)
     useEffect(_ => {
@@ -61,6 +78,7 @@ export default function App() {
             .then(r => {
                 let datasets;
                 const property = r.data.property
+                setPropertyName(r.data.property.name + " - Total Cost")
                 console.log(property);
                 let mcds;
                 if (!modeString) {
@@ -78,7 +96,7 @@ export default function App() {
                     const months = [...new Set(mcds.map(mcd => mcd.effective_month))]
                     
                     const energyTypeStrings = [ ...new Set(mcds.map(mcd => mcd.energy_type))]
-                    datasets = energyTypeStrings.map(etString => {
+                    datasets = energyTypeStrings.map((etString, i) => {
                         const mcdsWithData = mcds.filter(mcd => mcd.energy_type === etString)
                         console.log(months.map(m => {
                             const existingData = mcdsWithData.find(mcd => mcd.effective_month === m)
@@ -94,8 +112,8 @@ export default function App() {
                                 ? existingData.total_cost
                                 : 0
                             }),
-                            borderColor: "#f4a717",
-                            backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                            borderColor: colors[i] || "#f4a717",
+                            backgroundColor: colors[i] || 'rgba(255, 99, 132, 0.5)',
                         }
                     })
                 } 
@@ -104,7 +122,7 @@ export default function App() {
                     const months = [...new Set(mcds.map(mcd => mcd.effective_month))]
                     const meterIds = [ ...new Set(mcds.map(mcd => mcd.utility_meter_id))]
                     console.log(meterIds)
-                    datasets = meterIds.map(meterId => {
+                    datasets = meterIds.map((meterId, i) => {
                         const meter = property.utility_meters.find(um => um.id == +meterId)
                         const mcdsWithData = mcds.filter(mcd => mcd.utility_meter_id === meterId)
                         
@@ -117,8 +135,8 @@ export default function App() {
                                 ? existingData.total_cost
                                 : null
                             }),
-                            borderColor: "#f4a717",
-                            backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                            borderColor: colors[i] || "#f4a717",
+                            backgroundColor: colors[i] || 'rgba(255, 99, 132, 0.5)',
                         }
                     })
                     
@@ -136,13 +154,14 @@ export default function App() {
             .catch(console.error)
     }, [modeString])
   return <>
+    {console.log(options)}
         {data.initial
             ? <Loader
             type="Oval"
             color="orange"
             height={40}
             width={40} />
-            : <Line options={options} data={data} />
+            : <Line options={{...options, plugins: {...options.plugins, title: { display: true, text: propertyName }}}} data={data} />
         }
     </>
 }
