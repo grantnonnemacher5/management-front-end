@@ -67,7 +67,10 @@ export default function RequestEmail() {
 
     useEffect( _ => {
         axiosAuth().get("/admin/utility_email_requests/templates")
-        .then(r => setTemplates(r.data.templates.sort(( a, b) => a.name - b.name )))
+        .then(r => {
+            console.log(r.data.templates)
+            setTemplates(r.data.templates.sort(( a, b) => a.name - b.name ))
+         })
         .catch(err => console.log(err.response))
     },[])
 
