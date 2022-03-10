@@ -9,7 +9,7 @@ import RequestListContext from "../../contexts/RequestListContext";
 import Loader from "react-loader-spinner";
 import UserContext from "../../contexts/UserContext"
 import EmailTemplateForm from "./EmailTemplates"
-import {getFormattedDate} from "../helpers/date-helpers"
+import {getFormattedDate, requestHasAlarm} from "../helpers/date-helpers"
 
 import {emailRegex} from "../helpers/regex-helpers"
 
@@ -67,7 +67,7 @@ export default function RequestEmail() {
 
     useEffect( _ => {
         axiosAuth().get("/admin/utility_email_requests/templates")
-        .then(r => setTemplates(r.data.templates))
+        .then(r => setTemplates(r.data.templates.sort(( a, b) => a.name - b.name )))
         .catch(err => console.log(err.response))
     },[])
 
@@ -96,6 +96,7 @@ export default function RequestEmail() {
                                                     && !r.follow_up_date) 
                                                 || ( r.follow_up_date 
                                                     && new Date(r.follow_up_date) <= new Date() ) 
+                                                || (requestHasAlarm(r))
                         ))
     }, [fullRequestList])
 
