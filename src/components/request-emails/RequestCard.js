@@ -4,7 +4,7 @@ import RequestListContext from "../../contexts/RequestListContext"
 import SendEmailModal from "./SendEmailModal";
 import {requestHasAlarm} from "../helpers/date-helpers";
 
-export default function RequestCard({r}) {
+export default function RequestCard({r, setSelectedRequest}) {
     const {handleDateRemoval, setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
     const [openModal, setOpenModal] = useState(false)
     const [openSnackbar, setOpenSnackbar] = useState(false)
@@ -40,6 +40,7 @@ export default function RequestCard({r}) {
                                 <Button>Open in Outlook</Button>
                             </a>
                             <Button onClick={_ => setOpenModal(true)}>Preview</Button>
+                            <Button onClick={_ => setSelectedRequest(null)}>Close X</Button>
                         </div>
                     </div>
                     <div style={{textAlign: "left"}}>

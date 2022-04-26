@@ -432,7 +432,7 @@ export default function RequestListGrid({requests}) {
                     handleClose={_ => setOpenNotesModal(false)}
                 />
                 {!!selectedRequest 
-                ? <RequestCard r={selectedRequest} />
+                ? <RequestCard r={selectedRequest} setSelectedRequest={setSelectedRequest}  />
                 : null }
                 <DataGrid
                     rows={requests}
