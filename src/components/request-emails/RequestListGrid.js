@@ -241,7 +241,7 @@ export default function RequestListGrid({requests}) {
         {
             field: "delivery_method",
             headerName: "Delivery Method",
-            width: 140
+            width: 200
         },
         {
           field: 'latest_invoice_date',
