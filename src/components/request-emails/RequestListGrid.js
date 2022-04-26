@@ -241,7 +241,6 @@ export default function RequestListGrid({requests}) {
         {
             field: "delivery_method",
             headerName: "Delivery Method",
-            hide: true,
             width: 140
         },
         {
