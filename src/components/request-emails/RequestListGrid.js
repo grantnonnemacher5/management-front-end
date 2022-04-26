@@ -426,6 +426,14 @@ export default function RequestListGrid({requests}) {
         <>
 
             <div style={{ width: '100%' }}>
+                <UamNotesModal 
+                    request={selectedRequest}
+                    openModal={openNotesModal}
+                    handleClose={_ => setOpenNotesModal(false)}
+                />
+                {!!selectedRequest 
+                ? <RequestCard r={selectedRequest} />
+                : null }
                 <DataGrid
                     rows={requests}
                     columns={INITIAL_COLUMNS}
@@ -440,14 +448,6 @@ export default function RequestListGrid({requests}) {
                     }}
                     />
             </div>
-            <UamNotesModal 
-                request={selectedRequest}
-                openModal={openNotesModal}
-                handleClose={_ => setOpenNotesModal(false)}
-            />
-            {!!selectedRequest 
-            ? <RequestCard r={selectedRequest} />
-            : null }
             
         </>
     )
