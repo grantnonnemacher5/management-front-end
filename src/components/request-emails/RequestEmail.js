@@ -97,16 +97,16 @@ export default function RequestEmail() {
 
 
     useEffect(_ => {
-        setSentReceivedList(fullRequestList.filter(r => r.last_sent_date || r.last_received_date))
-        setFollowUpList(fullRequestList.filter(r => r.follow_up_date))
-        setRequestList(fullRequestList.filter(r => (!r.last_sent_date 
+        setSentReceivedList(completeList.filter(r => r.last_sent_date || r.last_received_date))
+        setFollowUpList(completeList.filter(r => r.follow_up_date))
+        setRequestList(completeList.filter(r => (!r.last_sent_date 
                                                     && !r.last_received_date 
                                                     && !r.follow_up_date) 
                                                 || ( r.follow_up_date 
                                                     && new Date(r.follow_up_date) <= new Date() ) 
                                                 || (requestHasAlarm(r))
                         ))
-    }, [fullRequestList])
+    }, [fullRequestList, completeList])
 
 
 
@@ -117,6 +117,7 @@ export default function RequestEmail() {
         axiosAuth().post("/admin/utility_email_requests/mark_as_sent", {request, complete})
         .then(res => {
             setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
+            setCompleteList([...completeList.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
         })
         .catch(err => console.log(err))
     }
@@ -125,29 +126,30 @@ export default function RequestEmail() {
         .then(res => {
             request.last_received_date = res.data.request.last_received_date
             setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), request])
+            setCompleteList([...completeList.filter(r =>  !equalRequests(request, r)), request])
         })
         .catch(err => console.log(err))
     }
-
+    
     const previewEmail = request => {
         if (!selectedTemplate) return // don't send blank emails
-
+        
         let body = populateDynamicFields(selectedTemplate.body, request);
-
+        
         let subject = selectedTemplate.subject + "-request-#" + request.utility_account_meter_id + "-" + String(Date.now())
-
+        
         let to = request.delivery_email
         const email = { body, subject, to }
         axiosAuth().post("/admin/utility_email_requests/preview", email)
-            .then(r => setPreviewEmailHtml(r.data))
-            .catch(e => console.log(e.response))
-
+        .then(r => setPreviewEmailHtml(r.data))
+        .catch(e => console.log(e.response))
+        
     }
-
+    
     const getAuthLetters = request => {
         
     }
-
+    
     const populateDynamicFields = (body, request) => {
         body = body.replace(/{{UTILITY_COMPANY_NAME}}/g, request.utility_company_name)
         body = body.replace(/{{PROPERTY_NAME}}/g, request.property_name)
@@ -171,8 +173,8 @@ export default function RequestEmail() {
         }
         return body
     }
-
-
+    
+    
     const generateMailToLink = request => {
         if (!selectedTemplate) return `mailto:${request.delivery_email.split("-")[0].trim()}`
         let mailToText;
@@ -183,21 +185,22 @@ export default function RequestEmail() {
         if (!request.delivery_email.match(emailRegex)) {
             mailToText= request.delivery_email
         } else {
-
+            
             mailToText = `mailto:${deliveryEmailMatch[0].trim()}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
         }
-
+        
         return mailToText
     }
-
+    
     const setFollowUpDate = (r, date) => {
         axiosAuth().post("/admin/utility_email_requests/set_follow_up_date", {request: r, date})
         .then(r => console.log(r))
         .catch(err => console.log(err.response))
         setFullRequestList([...fullRequestList.filter(req => !equalRequests(req, r) ), {...r, follow_up_date: date}])
-
+        setCompleteList([...completeList.filter(r =>  !equalRequests(request, r)), {...r, follow_up_date: date}])
+        
     }
-
+    
     const handleDateRemoval = r => {
         setFollowUpDate(r, null)
         setDateVisible(dateVisible.filter(id => id !== r.id))
@@ -217,9 +220,9 @@ export default function RequestEmail() {
 
     useEffect(_ => {
         if (selectedRequest) {
-            setSelectedRequest(fullRequestList.find(r => r.id == selectedRequest.id))
+            setSelectedRequest(completeList.find(r => r.id == selectedRequest.id))
         }
-    }, [fullRequestList])
+    }, [fullRequestList, completeList])
     const styles=useStyles()
     return (
         <RequestListContext.Provider value={{openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate }}>
