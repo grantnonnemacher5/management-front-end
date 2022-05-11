@@ -197,7 +197,7 @@ export default function RequestEmail() {
         .then(r => console.log(r))
         .catch(err => console.log(err.response))
         setFullRequestList([...fullRequestList.filter(req => !equalRequests(req, r) ), {...r, follow_up_date: date}])
-        setCompleteList([...completeList.filter(r =>  !equalRequests(req, r)), {...r, follow_up_date: date}])
+        setCompleteList([...completeList.filter(req =>  !equalRequests(req, r)), {...r, follow_up_date: date}])
         
     }
     
