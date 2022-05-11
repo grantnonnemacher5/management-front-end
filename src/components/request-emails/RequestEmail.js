@@ -83,11 +83,11 @@ export default function RequestEmail() {
     const fetchRequestList = listName => {
         setLoading(true)
         axiosAuth().get(`/admin/utility_email_requests/${listName}`)
-        .then(r => {
-            setFullRequestList(r.data.requests)
+        .then(listR => {
+            setFullRequestList(listR.data.requests)
             axiosAuth().get(`/admin/utility_email_requests/alltab`)
-            .then(r => {
-                setCompleteList(r.data.requests)
+            .then(alltabR => {
+                setCompleteList(alltabR.data.requests)
                 setLoading(false)
             }).catch(console.log)
         })
@@ -270,10 +270,10 @@ export default function RequestEmail() {
                     indicatorColor="primary" 
                     value={tabIndex} 
                     onChange={(e, val) => setTabIndex(val)}>
-                    <Tab label="All" {...a11yProps(2)} />
-                    <Tab label="Open" {...a11yProps(0)} />
-                    <Tab label="Sent/Received" {...a11yProps(1)} />
-                    <Tab label="Follow Up" {...a11yProps(2)} />
+                    <Tab label="All" {...a11yProps(0)} />
+                    <Tab label="Open" {...a11yProps(1)} />
+                    <Tab label="Sent/Received" {...a11yProps(2)} />
+                    <Tab label="Follow Up" {...a11yProps(3)} />
                     <Tab label="Manage Templates" {...a11yProps(4)} />
                 </Tabs>
             </AppBar>
