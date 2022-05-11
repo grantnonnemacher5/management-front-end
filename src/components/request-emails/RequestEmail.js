@@ -87,7 +87,15 @@ export default function RequestEmail() {
             setFullRequestList(listR.data.requests)
             axiosAuth().get(`/admin/utility_email_requests/alltab`)
             .then(alltabR => {
-                setCompleteList(alltabR.data.requests)
+                let newList = alltabR.data.requests;
+                if (listName.includes("no_loa")) {
+                    newList = newList.filter(r => !r.loa_required)
+                } else if (listName.includes("has_delivery_name")) {
+                    newList = newList.filter(r => r.delivery_name )
+                } else if (listName.includes("loa_required")) {
+                    newList = newList.filter(r => r.loa_required)
+                } 
+                setCompleteList(newList)
                 setLoading(false)
             }).catch(console.log)
         })
