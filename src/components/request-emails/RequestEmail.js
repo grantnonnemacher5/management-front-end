@@ -99,7 +99,7 @@ export default function RequestEmail() {
     useEffect(_ => {
         setSentReceivedList(completeList.filter(r => r.last_sent_date || r.last_received_date))
         setFollowUpList(completeList.filter(r => r.follow_up_date))
-        setRequestList(completeList.filter(r => (!r.last_sent_date 
+        setRequestList(fullRequestList.filter(r => (!r.last_sent_date 
                                                     && !r.last_received_date 
                                                     && !r.follow_up_date) 
                                                 || ( r.follow_up_date 
