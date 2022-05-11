@@ -28,6 +28,7 @@ export default function RequestEmail() {
     const [templates, setTemplates] = useState([])
     const [authLetters,  setAuthLetters] = useState([])
     const [openNotesModal, setOpenNotesModal] = useState(false)
+    const [completeList, setCompleteList] = useState([])
 
     const useStyles= makeStyles(theme => ({
         paper: {
@@ -83,7 +84,8 @@ export default function RequestEmail() {
         setLoading(true)
         axiosAuth().get(`/admin/utility_email_requests/${listName}`)
         .then(r => {
-            setFullRequestList(r.data.requests)
+            axiosAuth().get(`/admin/utility_email_requests/alltab`)
+            setCompleteList(r.data.requests)
             setLoading(false)
         })
         .catch(err => console.log(err))
@@ -274,7 +276,7 @@ export default function RequestEmail() {
             </AppBar>
 
             <TabPanel value={tabIndex} index={0}>
-                <RequestListGrid requests={sortByCompanyName(fullRequestList)} />
+                <RequestListGrid requests={sortByCompanyName(completeList)} />
             </TabPanel>
             <TabPanel value={tabIndex} index={1}>
                 <RequestListGrid requests={sortByCompanyName(requestList)} />
