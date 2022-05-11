@@ -84,9 +84,12 @@ export default function RequestEmail() {
         setLoading(true)
         axiosAuth().get(`/admin/utility_email_requests/${listName}`)
         .then(r => {
+            setFullRequestList(r.data.requests)
             axiosAuth().get(`/admin/utility_email_requests/alltab`)
-            setCompleteList(r.data.requests)
-            setLoading(false)
+            .then(r => {
+                setCompleteList(r.data.requests)
+                setLoading(false)
+            }).catch(console.log)
         })
         .catch(err => console.log(err))
     }
