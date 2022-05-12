@@ -26,7 +26,7 @@ export function getLaterDate(d1, d2) {
 }
 
 export const requestHasAlarm = request => {
-    return  request.follow_up_date && new Date() > new Date(request.follow_up_date) || (request.last_received_date || request.last_sent_date) && olderThanDays( getLaterDate(request.last_sent_date, request.last_received_date), 14) && olderThanDays(request.last_invoice_date, 35)
+    return  request.follow_up_date && new Date() > new Date(request.follow_up_date) || (request.last_received_date || request.last_sent_date) && olderThanDays( getLaterDate(request.last_sent_date, request.last_received_date), 14) && olderThanDays(request.latest_invoice_date, 35)
 }
 
 export function getFormattedDate(date) {
