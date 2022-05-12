@@ -345,7 +345,7 @@ export default function RequestListGrid({requests}) {
                     titleBuilder.push("Last correspondence is over 2 weeks old.")
                 }
                 return <>
-                    {!!titleBuilder.length 
+                    {!!titleBuilder.length && requestHasAlarm(row)
                         &&  <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', color: "#fb8c00", width: "100%", textAlign: "center"}} title={titleBuilder.join(" ")}>
                                 <NotificationsActiveIcon /> 
                             </div>}
