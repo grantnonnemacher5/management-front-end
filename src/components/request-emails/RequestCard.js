@@ -48,6 +48,7 @@ export default function RequestCard({r, setSelectedRequest}) {
                         {r.delivery_name && <h3>Delivery Name: {r.delivery_name}</h3>}
                         {r.delivery_email && <h3>Delivery Email: {r.delivery_email}</h3>}
                         {r.master_acct_num && <h3>Master Acct #: {r.master_acct_num}</h3>}
+                        {r.service_name && <h3>Service Name: {r.service_name}</h3>}
                         {r.service_address && <h3>Service Address: {r.service_address}</h3>}
                     </div>
                     <div style={{margin: "0 auto", maxWidth: 800, textAlign: "left", display: 'flex', justifyContent: "space-between"}}>
@@ -75,7 +76,7 @@ export default function RequestCard({r, setSelectedRequest}) {
                     </div>
                     <div className="request-card-bottom-row">
 
-                        {!!r.notes &&
+                        {!!r.notes && 
                         <div style={{textAlign: 'left'}}>
                             <h3>Newest Note <Button onClick={_ => setOpenNotesModal(true)}>See All</Button></h3>
                             <ul className="notes-container">
@@ -102,9 +103,8 @@ export default function RequestCard({r, setSelectedRequest}) {
                         
                         {!!r.loa_required && !!authLetters.length &&
                             <div className="loa-container">
-                                
                                 <ul style={{textAlign: 'left'}}>
-                                <h4>LOAs</h4>
+                                <h4>LOAs <a href={`${process.env.REACT_APP_EP_BASE_URL}/admin/companies/${authLetters[0].c2_id}/edit`} target="_blank" >({authLetters[0].c2_name})</a></h4>
                                     {authLetters.map( al => {
                                         return <li><a target="_blank" href={al.download_url}>{al.document_file_name}</a></li>
                                     })}
