@@ -104,7 +104,7 @@ export default function RequestCard({r, setSelectedRequest}) {
                         {!!r.loa_required && !!authLetters.length &&
                             <div className="loa-container">
                                 <ul style={{textAlign: 'left'}}>
-                                <h4>LOAs <a href={`${process.env.REACT_APP_EP_BASE_URL}/admin/companies/${authLetters[0].c2_id}/edit`} target="_blank" >({authLetters[0].c2_name})</a></h4>
+                                <h4>LOAs <a href={`${process.env.REACT_APP_EP_BASE_URL}/admin/companies/${r.c2_id}/edit`} target="_blank" >({r.c2_name})</a></h4>
                                     {authLetters.map( al => {
                                         return <li><a target="_blank" href={al.download_url}>{al.document_file_name}</a></li>
                                     })}
