@@ -13,22 +13,11 @@ import NewPropertyForm from "./components/properties/NewPropertyForm";
 import PrivateRoute from "./utils/PrivateRoute";
 import StripeContainer from "./components/stripe/StripeContainer";
 import CheckToken from "./components/CheckToken";
+import Quickbooks from "./components/Quickbooks"
 import "react-loader-spinner/dist/loader/css/react-spinner-loader.css";
 import ConfirmEmail from "./components/ConfirmEmail";
 import RequestEmail from "./components/request-emails/RequestEmail";
 import useMediaQuery from '@material-ui/core/useMediaQuery';
-// TODOS:
-// LOGIN x
-// SIGNUP x
-//  - CREATE PERSON x 
-//  - CREATE USER x 
-//  - CREATE COMPANY x 
-// CREATE PROPERTY form (use current onboarding form) x 
-// CREATE UTILITY ACCOUNTS
-// DOCUMENT UPLOAD
-// EDIT PROPERTY form
-// Set password reset to point at EP's pw reset form x
-
 
 function App() {
   const [user, setUser] = useState({loggedIn: !!localStorage.getItem("jwt")})
@@ -45,6 +34,7 @@ function App() {
               <Navigation />
               <PrivateRoute exact path="/" component={StripeContainer} />
               <PrivateRoute exact path="/request" component={RequestEmail} />
+              <PrivateRoute exact path="/quickbooks" component={Quickbooks} />
               <Route exact path="/confirm" component={ConfirmEmail} />
               <Route path="/login" component={SignIn} />
               <Route path="/signup" component={SignUp} />
