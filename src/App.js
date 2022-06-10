@@ -13,7 +13,7 @@ import NewPropertyForm from "./components/properties/NewPropertyForm";
 import PrivateRoute from "./utils/PrivateRoute";
 import StripeContainer from "./components/stripe/StripeContainer";
 import CheckToken from "./components/CheckToken";
-import Quickbooks from "./components/Quickbooks"
+import Quickbooks from "./components/quickbooks/Quickbooks"
 import "react-loader-spinner/dist/loader/css/react-spinner-loader.css";
 import ConfirmEmail from "./components/ConfirmEmail";
 import RequestEmail from "./components/request-emails/RequestEmail";
