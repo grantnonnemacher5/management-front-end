@@ -13,6 +13,7 @@ import NewPropertyForm from "./components/properties/NewPropertyForm";
 import PrivateRoute from "./utils/PrivateRoute";
 import StripeContainer from "./components/stripe/StripeContainer";
 import CheckToken from "./components/CheckToken";
+import Quickbooks from "./components/quickbooks/Quickbooks"
 import "react-loader-spinner/dist/loader/css/react-spinner-loader.css";
 import ConfirmEmail from "./components/ConfirmEmail";
 import RequestEmail from "./components/request-emails/RequestEmail";
@@ -47,6 +48,7 @@ function App() {
               <PrivateRoute exact path="/" component={StripeContainer} />
               <PrivateRoute exact path="/request" component={RequestEmail} />
               <PrivateRoute exact path="/source_bill_files" component={SourceBillFiles} />
+              <PrivateRoute exact path="/quickbooks" component={Quickbooks} />
               <Route exact path="/confirm" component={ConfirmEmail} />
               <Route path="/login" component={SignIn} />
               <Route path="/signup" component={SignUp} />
