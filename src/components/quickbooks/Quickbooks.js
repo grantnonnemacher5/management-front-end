@@ -8,6 +8,7 @@ export default function Quickbooks() {
     const [customerList, setCustomerList] = useState([])
     const [authenticated, setAuthenticated] = useState(false)
     const [epCompanies, setEpCompanies] = useState([])
+    const [gridReady, setGridReady] = useState(false)
 
     
 
@@ -60,10 +61,16 @@ export default function Quickbooks() {
             setCustomerList(newCustomerList)
         }
     }
+    const handleGridReady = _ => {
+        if (!isGridReady && customerList.some(c => c.qbo_id)) setGridReady(true) 
+    }
 
+    
+    useEffect( _ => setTimeout(_ => setGridReady(true), 10000) , []) // assume no qbo ids after 10 seconds and render the grid, should only happen on first use.
     useEffect(getAllCustomers, [])
     useEffect(getEnergyprintCompanies, [])
     useEffect(mapCompaniesTogether, [epCompanies])
+    useEffect(handleGridReady, [customerList])
 
     return(
         <>
@@ -77,10 +84,10 @@ export default function Quickbooks() {
                         variant="contained">
                             Get Customer List
                         </Button>
-                    <QuickbooksCompanyGrid 
+                    {gridReady && <QuickbooksCompanyGrid 
                         companies={customerList}
                         epCompanies={sortByCompanyName(epCompanies)}
-                        mapCompaniesTogether = {mapCompaniesTogether} />
+                        mapCompaniesTogether = {mapCompaniesTogether} />}
                 </>
             :
                 <Button 

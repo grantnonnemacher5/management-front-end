@@ -83,7 +83,7 @@ export default function QuickbooksCompanyGrid({companies, epCompanies, mapCompan
                             id="ep-company-select"
                             fullWidth
                             name=""
-                            value={row.epc_id || ""}
+                            defaultValue={row.epc_id}
                             onChange={e => setQboId(e.target.value,row.Id)}
                         >
                             {epCompanies.map(epC => 
