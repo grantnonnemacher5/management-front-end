@@ -10,7 +10,11 @@ export default function Quickbooks() {
     const [epCompanies, setEpCompanies] = useState([])
     const [gridReady, setGridReady] = useState(false)
 
-    
+    const revokeAccessToken = _ => {
+        axios.get(`${process.env.REACT_APP_EP_API_URL}/quickbooks/auth/revokeAccessToken`)
+            .then(r => setAuthenticated(false))
+            .catch(console.error)
+    }
 
     const getAuthUrl = _ => {
         axios.get(`${process.env.REACT_APP_EP_API_URL}/quickbooks/auth/authUri`)
@@ -65,14 +69,14 @@ export default function Quickbooks() {
         }
     }
     const handleGridReady = _ => {
-        if (!isGridReady && customerList.some(c => c.qbo_id)) setGridReady(true) 
+        if (!gridReady && customerList.some(c => c.epc_id)) setGridReady(true) 
     }
 
     
-    useEffect( _ => setTimeout(_ => setGridReady(true), 10000) , []) // assume no qbo ids after 10 seconds and render the grid, should only happen on first use.
+    useEffect( _ => setTimeout(_ => setGridReady(true), 3000) , []) // assume no qbo ids after 10 seconds and render the grid, should only happen on first use.
     useEffect(getAllCustomers, [])
     useEffect(getEnergyprintCompanies, [])
-    useEffect(mapCompaniesTogether, [epCompanies])
+    useEffect(mapCompaniesTogether, [epCompanies, authenticated])
     useEffect(handleGridReady, [customerList])
 
     return(
@@ -81,12 +85,17 @@ export default function Quickbooks() {
             {authenticated 
             ? 
                 <>
-                    <h2>List My Customers</h2>
+                    <div>
+                        <Button
+                            onClick={revokeAccessToken}
+                            variant="contained">Revoke QB Access</Button>
+                    </div>
+{/*                     <h2>List My Customers</h2>
                     <Button
                         onClick={getAllCustomers}
                         variant="contained">
                             Get Customer List
-                        </Button>
+                        </Button> */}
                     {gridReady && <QuickbooksCompanyGrid 
                         companies={customerList}
                         epCompanies={sortByCompanyName(epCompanies)}
