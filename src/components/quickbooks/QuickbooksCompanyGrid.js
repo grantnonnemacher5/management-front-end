@@ -60,8 +60,15 @@ export default function QuickbooksCompanyGrid({companies, epCompanies, mapCompan
             width: 300
         },
         {
+            field: 'FullyQualifiedName', 
+            headerName: 'Full Company Name', 
+            headerAlign: "center", 
+            hide: true,
+            width: 370
+        },
+        {
             field: 'ParentRef',  //this destructure didn't pull in a value even when one exists
-            headerName: 'C1 Company Id', 
+            headerName: 'QBO C1 Company Id', 
             headerAlign: "center", 
             hide: true,
             width: 350,
@@ -249,21 +256,6 @@ export default function QuickbooksCompanyGrid({companies, epCompanies, mapCompan
             } 
         },
         {
-            field: 'ShipAddr', 
-            headerName: 'Shipping Address', 
-            headerAlign: "center", 
-            hide: true,
-            width: 300,
-            valueGetter: (params) =>{
-                if (params.row.ShipAddr) {
-                    return `${params.row.ShipAddr.Line1} ${params.row.ShipAddr.Line2} ${params.row.ShipAddr.Line3} ${params.row.ShipAddr.Line4} ${params.row.ShipAddr.Line5} ${params.row.ShipAddr.City}, ${params.row.ShipAddr.CountrySubDivisionCode} ${params.row.ShipAddr.PostalCode} ${params.row.ShipAddr.Country}`.replace(/\s+/, " ").replace(/undefined/g, "")
-                }
-                else {
-                    return ""
-                }
-            } 
-        },
-        {
             field: 'PrintOnCheckName', 
             headerName: 'Name On Checks', 
             headerAlign: "center", 
@@ -286,12 +278,21 @@ export default function QuickbooksCompanyGrid({companies, epCompanies, mapCompan
             } 
         },
         {
-            field: 'FullyQualifiedName', 
-            headerName: 'Full Company Name', 
+            field: 'ShipAddr', 
+            headerName: 'Shipping Address', 
             headerAlign: "center", 
             hide: true,
-            width: 370
+            width: 300,
+            valueGetter: (params) =>{
+                if (params.row.ShipAddr) {
+                    return `${params.row.ShipAddr.Line1} ${params.row.ShipAddr.Line2} ${params.row.ShipAddr.Line3} ${params.row.ShipAddr.Line4} ${params.row.ShipAddr.Line5} ${params.row.ShipAddr.City}, ${params.row.ShipAddr.CountrySubDivisionCode} ${params.row.ShipAddr.PostalCode} ${params.row.ShipAddr.Country}`.replace(/\s+/, " ").replace(/undefined/g, "")
+                }
+                else {
+                    return ""
+                }
+            } 
         },
+
         
     ]
 
