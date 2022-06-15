@@ -32,7 +32,7 @@ export default function QuickbooksCompanyGrid({companies, epCompanies, mapCompan
             qbo_id: qboId
         })
         .then(function(r) {
-            mapCompaniesTogether()
+            mapCompaniesTogether(cId, qboId)
             console.log(r)
         })
         .catch(function(e){
@@ -45,7 +45,8 @@ export default function QuickbooksCompanyGrid({companies, epCompanies, mapCompan
             field: 'Id', 
             headerName: 'QBO ID', 
             headerAlign: "center", 
-            width: 100
+            width: 100,
+            type: "number"
         },
         {
             field: 'CompanyName', 
@@ -84,6 +85,13 @@ export default function QuickbooksCompanyGrid({companies, epCompanies, mapCompan
             }
         },
         {
+            field: 'epc_id', 
+            headerName: 'epc_id', 
+            headerAlign: "center", 
+            hide: true,
+            width: 120
+        },
+        {
             field: "paired_company",
             headerName: "Ep Company",
             headerAlign: "center",
@@ -101,7 +109,7 @@ export default function QuickbooksCompanyGrid({companies, epCompanies, mapCompan
                             id="ep-company-select"
                             fullWidth
                             name=""
-                            defaultValue={row.epc_id || ""}
+                            value={row.epc_id || ""}
                             onChange={e => setQboId(e.target.value,row.Id)}
                         >       <MenuItem value=""></MenuItem>
                             {epCompanies.map(epC => 
@@ -121,13 +129,6 @@ export default function QuickbooksCompanyGrid({companies, epCompanies, mapCompan
         {
             field: 'BalanceWithJobs', 
             headerName: 'Balance with Jobs', 
-            headerAlign: "center", 
-            hide: true,
-            width: 120
-        },
-        {
-            field: 'epc_id', 
-            headerName: 'epc_id', 
             headerAlign: "center", 
             hide: true,
             width: 120

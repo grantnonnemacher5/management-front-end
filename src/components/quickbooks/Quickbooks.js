@@ -54,9 +54,15 @@ export default function Quickbooks() {
         })
     }
 
-    const mapCompaniesTogether = _ =>{
+    const mapCompaniesTogether = (c_id, qbo_id) =>{
+        let newEpCompanies = epCompanies
+        if (c_id && qbo_id) { //empty id would be falsey
+            const epCompanyToEdit = epCompanies.find(c => c.id == c_id)
+            epCompanyToEdit.qbo_id = qbo_id
+            newEpCompanies = [...epCompanies.filter( c => c.id != c_id ), epCompanyToEdit]
+        }
         if (customerList.length && epCompanies.length) {
-            const mappedCompanies = epCompanies.filter(c => c.qbo_id)
+            const mappedCompanies = newEpCompanies.filter(c => c.qbo_id)
             const newCustomerList = customerList
             mappedCompanies.forEach(epc => {
                 newCustomerList.find(qbc => qbc.Id == epc.qbo_id).epc_id = epc.id
@@ -64,6 +70,7 @@ export default function Quickbooks() {
             console.log("this is the new customer List:")
             console.log(newCustomerList)
             setCustomerList(newCustomerList)
+            setEpCompanies(newEpCompanies) 
             console.log("this is the updated Customer List:")
             console.log(customerList)
         }
