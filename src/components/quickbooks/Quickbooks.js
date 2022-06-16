@@ -11,19 +11,19 @@ export default function Quickbooks() {
     const [gridReady, setGridReady] = useState(false)
 
     const revokeAccessToken = _ => {
-        axios.get(`${process.env.REACT_APP_EP_API_URL}/quickbooks/auth/revokeAccessToken`)
+        axiosAuth().get(`/quickbooks/auth/revokeAccessToken`)
             .then(r => setAuthenticated(false))
             .catch(console.error)
     }
 
     const getAuthUrl = _ => {
-        axios.get(`${process.env.REACT_APP_EP_API_URL}/quickbooks/auth/authUri`)
+        axiosAuth().get(`/quickbooks/auth/authUri`)
             .then(r => window.location.assign(r.data))
             .catch(console.error)
     }
 
     const getAllCustomers = _ => {
-        axios.get(`${process.env.REACT_APP_EP_API_URL}/quickbooks/auth/customerReadAll`)
+        axiosAuth().get(`/quickbooks/auth/customerReadAll`)
             .then(r => {
                 console.log(r)
                 setCustomerList(r.data.QueryResponse.Customer)
