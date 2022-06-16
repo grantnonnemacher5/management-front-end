@@ -299,6 +299,7 @@ export default function QuickbooksCompanyGrid({companies, epCompanies, mapCompan
 
     return (
         <DataGrid
+        disableSelectionOnClick 
         getRowId={companies => companies.Id}
         rows={companies}
         columns={INITIAL_COLUMNS}
