@@ -8,17 +8,22 @@ export default function Quickbooks() {
     const [customerList, setCustomerList] = useState([])
     const [authenticated, setAuthenticated] = useState(false)
     const [epCompanies, setEpCompanies] = useState([])
+    const [gridReady, setGridReady] = useState(false)
 
-    
+    const revokeAccessToken = _ => {
+        axiosAuth().get(`/quickbooks/auth/revokeAccessToken`)
+            .then(r => setAuthenticated(false))
+            .catch(console.error)
+    }
 
     const getAuthUrl = _ => {
-        axios.get(`${process.env.REACT_APP_EP_API_URL}/quickbooks/auth/authUri`)
+        axiosAuth().get(`/quickbooks/auth/authUri`)
             .then(r => window.location.assign(r.data))
             .catch(console.error)
     }
 
     const getAllCustomers = _ => {
-        axios.get(`${process.env.REACT_APP_EP_API_URL}/quickbooks/auth/customerReadAll`)
+        axiosAuth().get(`/quickbooks/auth/customerReadAll`)
             .then(r => {
                 console.log(r)
                 setCustomerList(r.data.QueryResponse.Customer)
@@ -49,21 +54,38 @@ export default function Quickbooks() {
         })
     }
 
-    const mapCompaniesTogether = _ =>{
+    const mapCompaniesTogether = (c_id, qbo_id) =>{
+        let newEpCompanies = epCompanies
+        if (c_id && qbo_id) { //empty id would be falsey
+            const epCompanyToEdit = epCompanies.find(c => c.id == c_id)
+            epCompanyToEdit.qbo_id = qbo_id
+            newEpCompanies = [...epCompanies.filter( c => c.id != c_id ), epCompanyToEdit]
+        }
         if (customerList.length && epCompanies.length) {
-            const mappedCompanies = epCompanies.filter(c => c.qbo_id)
+            const mappedCompanies = newEpCompanies.filter(c => c.qbo_id)
             const newCustomerList = customerList
             mappedCompanies.forEach(epc => {
                 newCustomerList.find(qbc => qbc.Id == epc.qbo_id).epc_id = epc.id
             })
+
+            console.log("this is the new customer List:")
             console.log(newCustomerList)
             setCustomerList(newCustomerList)
+            setEpCompanies(newEpCompanies) 
+            console.log("this is the updated Customer List:")
+            console.log(customerList)
         }
     }
+    const handleGridReady = _ => {
+        if (!gridReady && customerList.some(c => c.epc_id)) setGridReady(true) 
+    }
 
+    
+    useEffect( _ => setTimeout(_ => setGridReady(true), 3000) , []) // assume no qbo ids after 10 seconds and render the grid, should only happen on first use.
     useEffect(getAllCustomers, [])
     useEffect(getEnergyprintCompanies, [])
-    useEffect(mapCompaniesTogether, [epCompanies])
+    useEffect(mapCompaniesTogether, [epCompanies, authenticated])
+    useEffect(handleGridReady, [customerList])
 
     return(
         <>
@@ -71,16 +93,21 @@ export default function Quickbooks() {
             {authenticated 
             ? 
                 <>
-                    <h2>List My Customers</h2>
+                    <div>
+                        <Button
+                            onClick={revokeAccessToken}
+                            variant="contained">Revoke QB Access</Button>
+                    </div>
+{/*                     <h2>List My Customers</h2>
                     <Button
                         onClick={getAllCustomers}
                         variant="contained">
                             Get Customer List
-                        </Button>
-                    <QuickbooksCompanyGrid 
+                        </Button> */}
+                    {gridReady && <QuickbooksCompanyGrid 
                         companies={customerList}
                         epCompanies={sortByCompanyName(epCompanies)}
-                        mapCompaniesTogether = {mapCompaniesTogether} />
+                        mapCompaniesTogether = {mapCompaniesTogether} />}
                 </>
             :
                 <Button 

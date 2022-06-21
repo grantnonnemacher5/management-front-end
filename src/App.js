@@ -31,7 +31,6 @@ import SourceBillFiles from "./components/SourceBillFiles"
 // EDIT PROPERTY form
 // Set password reset to point at EP's pw reset form x
 
-
 function App() {
   const [user, setUser] = useState({loggedIn: !!localStorage.getItem("jwt")})
   const [properties, setProperties] = useState([])
@@ -47,6 +46,7 @@ function App() {
               <Navigation />
               <PrivateRoute exact path="/" component={StripeContainer} />
               <PrivateRoute exact path="/request" component={RequestEmail} />
+              <PrivateRoute exact path="/quickbooks" component={Quickbooks} />
               <PrivateRoute exact path="/source_bill_files" component={SourceBillFiles} />
               <PrivateRoute exact path="/quickbooks" component={Quickbooks} />
               <Route exact path="/confirm" component={ConfirmEmail} />
