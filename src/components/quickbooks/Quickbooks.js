@@ -67,6 +67,7 @@ export default function Quickbooks() {
             mappedCompanies.forEach(epc => {
                 newCustomerList.find(qbc => qbc.Id == epc.qbo_id).epc_id = epc.id
             })
+
             console.log("this is the new customer List:")
             console.log(newCustomerList)
             setCustomerList(newCustomerList)

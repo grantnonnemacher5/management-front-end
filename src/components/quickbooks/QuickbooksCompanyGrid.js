@@ -293,8 +293,6 @@ export default function QuickbooksCompanyGrid({companies, epCompanies, mapCompan
                 }
             } 
         },
-
-        
     ]
 
     return (
