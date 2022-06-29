@@ -36,7 +36,8 @@ export default function Navigation() {
                     <Tab style={{color: 'white'}} className="nav-tab" label="Confirm Email" to="/confirm" component={Link} /> */}
                     {user.admin 
                     ? [
-                        <Tab style={{color: 'white'}} onClick={_ => pushTo("/request")} className="nav-tab" label="Utility Requests" />
+                            <Tab style={{color: 'white'}} onClick={_ => pushTo("/request")} className="nav-tab" label="Utility Requests" />,
+                            <Tab style={{color: 'white'}} onClick={_ => pushTo("/quickbooks")} className="nav-tab" label="Quickbooks" />
                     ]
                      
                     : null
