@@ -67,7 +67,7 @@ export default function EmailTemplates() {
         .then(r => {
                 setEditing(false)
                 setOpenSnackbar(true)
-                setTemplates([...templates.filter(t => t.id !== selectedTemplate.id), r.data.template].sort(( a, b) => a.name.localeCompare(b.name) ))
+                setTemplates(r.data.templates.sort(( a, b) => a.name.localeCompare(b.name) ))
             })
             .catch(e => console.log(e.response))
 
