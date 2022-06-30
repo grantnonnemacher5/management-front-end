@@ -143,6 +143,16 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             headerName: 'Private Note', 
             headerAlign: "center", 
             width: 300,
+            valueGetter: (params) =>{
+                let result = [];
+                if (params.row.PrivateNote) {
+                    result= `${params.row.PrivateNote.replace(/\n|\r/g, "")}`
+                }
+                else {
+                    result = [""]
+                }
+                return result
+            }
         },
         {
             field: 'CustomerMemo',
@@ -152,7 +162,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             valueGetter: (params) =>{
                 let result = [];
                 if (params.row.CustomerMemo) {
-                    result= `${params.row.CustomerMemo.value}`
+                    result= `${params.row.CustomerMemo.value.replace(/\n|\r/g, "")}`
                 }
                 else {
                     result = [""]
