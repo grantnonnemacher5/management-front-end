@@ -13,6 +13,7 @@ export default function Navigation() {
     React.useEffect(_ => {
         location.pathname.includes("confirm") ? setActiveTab(1) : setActiveTab(0)
         location.pathname.includes("request") ? setActiveTab(0) : setActiveTab(0)
+        location.pathname.includes("quickbooks") ? setActiveTab(1) : setActiveTab(0)
     }, [location.pathname])
 
     const logout = _ => {

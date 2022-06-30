@@ -124,11 +124,11 @@ export default function Quickbooks() {
 
     return(
         <>
-            <h1>Quickbooks</h1>
             {authenticated 
             ? 
                 <>
                     <AppBar position="static" color="default">
+                        <h1>Quickbooks</h1>
                         <Tabs   
                             centered 
                             indicatorColor="primary" 
@@ -155,11 +155,16 @@ export default function Quickbooks() {
                         width={40} />}
                 </>
             :
+                <>
+                    <AppBar position="static" color="default">
+                        <h1>Quickbooks</h1>
+                    </AppBar>
                     <Button 
                         onClick={getAuthUrl}
                         variant="contained">
                             Get Auth Url
                     </Button>
+                </>
             }
         </>
     )

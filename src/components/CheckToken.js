@@ -11,8 +11,9 @@ export default function CheckToken() {
     useEffect(_ => {
         const urlJwt = new URLSearchParams(location.search).get('jwt');
         if (urlJwt) {
+            const decodedJwt = decodeJwt(urlJwt)
             localStorage.setItem('jwt', urlJwt)   
-            setUser({...user, loggedIn: true})
+            setUser({...user, loggedIn: true, admin: decodedJwt.email.includes("energyprint.com")})
             if (url.includes("request")) {
                 history.push("/request")
             } else {
