@@ -19,6 +19,9 @@ export default function CheckToken() {
             } else if (url.includes("source_bill_files")) {
                 history.push("/source_bill_files")
             }
+            } else if (url.includes("quickbooks")) {
+                history.push("/quickbooks")
+            }
             else {
                 history.push("/checkout")
             }
