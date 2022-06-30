@@ -6,7 +6,6 @@ import Loader from "react-loader-spinner";
 import TabPanel from "./TabPanel"
 import QuickbooksInvoiceGrid from "./QuickbooksInvoiceGrid";
 import axiosAuth from "../../utils/axiosWithAuth";
-import QuickbooksContext from "../../contexts/QuickbooksContext";
 import {a11yProps} from "../helpers/a11y"
 
 export default function Quickbooks() {
