@@ -3,20 +3,23 @@ import {Button, TextField, MenuItem, AppBar, Tabs, Tab, InputLabel, Select, make
 import axios from 'axios';
 import QuickbooksCompanyGrid from "./QuickbooksCompanyGrid";
 import Loader from "react-loader-spinner";
+import {useLocation} from "react-router-dom";
 import TabPanel from "./TabPanel"
 import QuickbooksInvoiceGrid from "./QuickbooksInvoiceGrid";
 import axiosAuth from "../../utils/axiosWithAuth";
 import {a11yProps} from "../helpers/a11y"
 
 export default function Quickbooks() {
+    const location = useLocation()
     const [customerList, setCustomerList] = useState([])
     const [authenticated, setAuthenticated] = useState(false)
     const [epCompanies, setEpCompanies] = useState([])
     const [gridReady, setGridReady] = useState(false)
     const [invoiceList, setInvoiceList] = useState([])
-    const [tabIndex, setTabIndex] = useState(0)
-    const [loading, setLoading] = useState(false)
+    const [tabIndex, setTabIndex] = useState(1)
+    const [loading, setLoading] = useState(true)
     const [selectedQuickbooksList, setSelectedQuickbooksList] = useState("customer_list")
+    const [selectedCompany, setSelectedCompany] = useState(new URLSearchParams(location.search).get('qbo_id'))
 
     const revokeAccessToken = _ => {
         axiosAuth().get(`/quickbooks/auth/revokeAccessToken`)
@@ -58,7 +61,21 @@ export default function Quickbooks() {
             })
             .catch(function(e) {
                 //this could intelligently handle different error statuses
-                setAuthenticated(false)
+                //setAuthenticated(false)
+            })
+    }
+
+    const getCompanyInvoices = qboId => {
+        setLoading(true)
+        axiosAuth().get(`/quickbooks/auth/CustomerReadInvoice`, {params: {qbo_id: qboId} })
+            .then(r => {
+                console.log(r)
+                setInvoiceList(r.data.QueryResponse.Invoice)
+                setLoading(false)
+            })
+            .catch(function(e) {
+                console.error(e)
+                console.log(e.response)
             })
     }
 
@@ -114,11 +131,21 @@ export default function Quickbooks() {
     }
 
 
+
+     useEffect( _ => {
+        if (selectedCompany) {
+            getCompanyInvoices(selectedCompany)
+        }
+        else {
+            getAllInvoices()
+        }
+    }, []) 
+
     
     useEffect( _ => setTimeout(_ => setGridReady(true), 3000) , []) // assume no qbo ids after 10 seconds and render the grid, should only happen on first use.
     useEffect(getAllCustomers, [])
     useEffect(getEnergyprintCompanies, [])
-    useEffect(getAllInvoices, [])
+    //useEffect(getAllInvoices, [])
     useEffect(mapCompaniesTogether, [epCompanies, authenticated])
     useEffect(handleGridReady, [])
 
@@ -148,11 +175,6 @@ export default function Quickbooks() {
                             {gridReady && <QuickbooksInvoiceGrid 
                                 invoices={invoiceList} />}
                         </TabPanel>
-                        {loading && <Loader
-                        type="Oval"
-                        color="orange"
-                        height={40}
-                        width={40} />}
                 </>
             :
                 <>
@@ -164,6 +186,11 @@ export default function Quickbooks() {
                         variant="contained">
                             Get Auth Url
                     </Button>
+                    {loading && <Loader
+                        type="Oval"
+                        color="orange"
+                        height={40}
+                        width={40} />}
                 </>
             }
         </>

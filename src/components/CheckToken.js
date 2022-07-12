@@ -10,6 +10,7 @@ export default function CheckToken() {
     const storedJwt = localStorage.getItem("jwt")
     useEffect(_ => {
         const urlJwt = new URLSearchParams(location.search).get('jwt');
+        const qboId = new URLSearchParams(location.search).get('qbo_id');
         if (urlJwt) {
             const decodedJwt = decodeJwt(urlJwt)
             localStorage.setItem('jwt', urlJwt)   
@@ -19,7 +20,8 @@ export default function CheckToken() {
             } else if (url.includes("source_bill_files")) {
                 history.push("/source_bill_files")
             } else if (url.includes("quickbooks")) {
-                history.push("/quickbooks")
+                
+                qboId ? history.push("/quickbooks?qbo_id=" + qboId) : history.push("/quickbooks")
             }
             else {
                 history.push("/checkout")
