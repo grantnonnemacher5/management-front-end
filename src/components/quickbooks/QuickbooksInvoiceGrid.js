@@ -37,6 +37,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             field: 'CustomerRef', 
             headerName: 'QBO Company ID', 
             headerAlign: "center", 
+            hide: true,
             width: 125,
             type: "number",
             valueGetter: (params) =>{
@@ -70,7 +71,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             field: 'DocNumber', 
             headerName: 'Document Number', 
             headerAlign: "center", 
-            //hide: true,
+            hide: true,
             width: 170
         },
         {
@@ -104,6 +105,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             field: 'CreateTime', 
             headerName: 'Created At', 
             headerAlign: "center", 
+            hide: true,
             width: 190,
             valueGetter: (params) =>{
                 let result = [];
@@ -120,6 +122,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             field: 'LastUpdatedTime', 
             headerName: 'Last Updated At', 
             headerAlign: "center", 
+            hide: true,
             width: 190,
             valueGetter: (params) =>{
                 let result = [];
@@ -142,6 +145,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             field: 'PrivateNote',
             headerName: 'Private Note', 
             headerAlign: "center", 
+            hide: true,
             width: 300,
             valueGetter: (params) =>{
                 let result = [];
@@ -158,6 +162,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             field: 'CustomerMemo',
             headerName: 'Customer Memo', 
             headerAlign: "center", 
+            hide: true,
             width: 300,
             valueGetter: (params) =>{
                 let result = [];
@@ -174,6 +179,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             field: 'TxnSource',
             headerName: 'Transaction Source', 
             headerAlign: "center", 
+            hide: true,
             width: 300,
         },
         {
@@ -187,6 +193,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             headerName: 'Deposit Account', 
             headerAlign: "center", 
             width: 125,
+            hide: true,
             valueGetter: (params) =>{
                 let result = [];
                 if (params.row.DepositToAccountRef && params.row.DepositToAccountRef.name ) {
@@ -203,6 +210,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             headerName: 'Terms', 
             headerAlign: "center", 
             width: 125,
+            hide: true,
             valueGetter: (params) =>{
                 let result = [];
                 if (params.row.SalesTermRef && params.row.SalesTermRef.name ) {
@@ -219,6 +227,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             headerName: 'Payment Method', 
             headerAlign: "center", 
             width: 125,
+            hide: true,
             valueGetter: (params) =>{
                 let result = [];
                 if (params.row.PaymentMethodRef && params.row.PaymentMethodRef.name ) {
@@ -265,6 +274,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             headerName: 'Paid', 
             headerAlign: "center", 
             width: 125,
+            hide: true,
             valueGetter: (params) =>{
                 let result = [];
                 if (params.row.Balance && params.row.Balance == 0 ) {
@@ -283,6 +293,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             field: 'PrintStatus',
             headerName: 'Print Status', 
             headerAlign: "center", 
+            hide: true,
             width: 300,
         },
 
