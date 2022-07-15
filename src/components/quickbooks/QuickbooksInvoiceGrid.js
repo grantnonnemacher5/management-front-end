@@ -1,13 +1,22 @@
-import React, {useState, useContext} from "react"
+import React, {useState, useContext, useEffect} from "react"
 import { DataGrid, GridToolbar } from '@material-ui/data-grid';
 import {Button, TextField, Link, Typography, Select, MenuItem, InputLabel, NativeSelect} from "@material-ui/core"
 import LaunchIcon from '@material-ui/icons/Launch';
 import NotificationsActiveIcon from '@material-ui/icons/NotificationsActive';
 import axiosAuth from "../../utils/axiosWithAuth";
+import InvoiceCard from "./InvoiceCard";
+import QuickbooksContext from "../../contexts/QuickbooksContext";
 
 
 
 export default function QuickbooksInvoiceGrid({invoices}) {
+    const { selectedCompany, setSelectedCompany, selectedInvoice, setSelectedInvoice} = useContext(QuickbooksContext)
+
+    const handleSelectionChange = newSelection => {
+        const dataGridId = newSelection.selectionModel[0]
+        const foundInvoice = invoices.find(i => i.DgId == dataGridId)
+        setSelectedInvoice(foundInvoice)
+    }
 
     const getEntry = params => {
         const {api} = params;
@@ -24,6 +33,9 @@ export default function QuickbooksInvoiceGrid({invoices}) {
         return thisRow
     }
 
+    useEffect( _ => {
+        console.log(selectedInvoice)
+    }, [selectedInvoice])
 
     const INITIAL_COLUMNS = [
         {
@@ -302,16 +314,24 @@ export default function QuickbooksInvoiceGrid({invoices}) {
     ]
 
     return (
-        <DataGrid
-        disableSelectionOnClick 
-        getRowId={invoices => invoices.DgId}
-        rows={invoices}
-        columns={INITIAL_COLUMNS}
-        rowsPerPageOptions={[20,50,100]}
-        autoHeight
-        components={{
-            Toolbar: GridToolbar,
-        }}
-        />
+        <>
+            <div style={{width: '100%'}}>
+                {!!selectedInvoice 
+                ? <InvoiceCard i={selectedInvoice} setSelectedInvoice={setSelectedInvoice}  />
+                : null }
+                <DataGrid
+                getRowId={invoices => invoices.DgId}
+                rows={invoices}
+                columns={INITIAL_COLUMNS}
+                rowsPerPageOptions={[20,50,100]}
+                autoHeight
+                onSelectionModelChange={handleSelectionChange}
+                components={{
+                    Toolbar: GridToolbar,
+                }}
+                />
+            </div>
+
+        </>
     )
 }

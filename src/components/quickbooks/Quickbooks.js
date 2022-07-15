@@ -8,16 +8,18 @@ import TabPanel from "./TabPanel"
 import QuickbooksInvoiceGrid from "./QuickbooksInvoiceGrid";
 import axiosAuth from "../../utils/axiosWithAuth";
 import {a11yProps} from "../helpers/a11y"
+import QuickbooksContext from "../../contexts/QuickbooksContext";
 
 export default function Quickbooks() {
     const location = useLocation()
     const [customerList, setCustomerList] = useState([])
-    const [authenticated, setAuthenticated] = useState(false)
+    const [authenticated, setAuthenticated] = useState(true)
     const [epCompanies, setEpCompanies] = useState([])
     const [gridReady, setGridReady] = useState(false)
     const [invoiceList, setInvoiceList] = useState([])
     const [tabIndex, setTabIndex] = useState(1)
     const [loading, setLoading] = useState(true)
+    const [selectedInvoice, setSelectedInvoice] = useState(null)
     const [selectedQuickbooksList, setSelectedQuickbooksList] = useState("customer_list")
     const [selectedCompany, setSelectedCompany] = useState(new URLSearchParams(location.search).get('qbo_id'))
 
@@ -61,21 +63,23 @@ export default function Quickbooks() {
             })
             .catch(function(e) {
                 //this could intelligently handle different error statuses
-                //setAuthenticated(false)
+                setAuthenticated(false)
             })
     }
 
     const getCompanyInvoices = qboId => {
-        setLoading(true)
+        
         axiosAuth().get(`/quickbooks/auth/CustomerReadInvoice`, {params: {qbo_id: qboId} })
             .then(r => {
                 console.log(r)
                 setInvoiceList(r.data.QueryResponse.Invoice)
                 setLoading(false)
+                setAuthenticated(true)
             })
             .catch(function(e) {
                 console.error(e)
                 console.log(e.response)
+                setAuthenticated(false)
             })
     }
 
@@ -85,7 +89,7 @@ export default function Quickbooks() {
             .then(r => {
                 console.log(r)
                 setEpCompanies(r.data.companies) //do sorting here
-                setLoading(false)
+                //setLoading(false)
             })
             .catch(function(e) {
                 //nothing for now?
@@ -134,12 +138,12 @@ export default function Quickbooks() {
 
      useEffect( _ => {
         if (selectedCompany) {
-            getCompanyInvoices(selectedCompany)
+            getCompanyInvoices(selectedCompany.Id || selectedCompany)
         }
         else {
             getAllInvoices()
         }
-    }, []) 
+    }, [selectedCompany]) 
 
     
     useEffect( _ => setTimeout(_ => setGridReady(true), 3000) , []) // assume no qbo ids after 10 seconds and render the grid, should only happen on first use.
@@ -150,8 +154,8 @@ export default function Quickbooks() {
     useEffect(handleGridReady, [])
 
     return(
-        <>
-            {authenticated 
+        <QuickbooksContext.Provider value={{ selectedCompany, setSelectedCompany, selectedInvoice, setSelectedInvoice }}>
+            {!loading
             ? 
                 <>
                     <AppBar position="static" color="default">
@@ -181,18 +185,18 @@ export default function Quickbooks() {
                     <AppBar position="static" color="default">
                         <h1>Quickbooks</h1>
                     </AppBar>
-                    <Button 
-                        onClick={getAuthUrl}
-                        variant="contained">
-                            Get Auth Url
-                    </Button>
-                    {loading && <Loader
+                    {!authenticated && <Button 
+                            onClick={getAuthUrl}
+                            variant="contained">
+                                Get Auth Url
+                        </Button> }
+                    <Loader
                         type="Oval"
                         color="orange"
                         height={40}
-                        width={40} />}
+                        width={40} />
                 </>
             }
-        </>
+        </QuickbooksContext.Provider>
     )
 }
