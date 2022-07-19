@@ -10,13 +10,18 @@ export default function CheckToken() {
     const storedJwt = localStorage.getItem("jwt")
     useEffect(_ => {
         const urlJwt = new URLSearchParams(location.search).get('jwt');
+        const qboId = new URLSearchParams(location.search).get('qbo_id');
         if (urlJwt) {
+            const decodedJwt = decodeJwt(urlJwt)
             localStorage.setItem('jwt', urlJwt)   
-            setUser({...user, loggedIn: true})
+            setUser({...user, loggedIn: true, admin: decodedJwt.email.includes("energyprint.com")})
             if (url.includes("request")) {
                 history.push("/request")
             } else if (url.includes("source_bill_files")) {
                 history.push("/source_bill_files")
+            } else if (url.includes("quickbooks")) {
+                
+                qboId ? history.push("/quickbooks?qbo_id=" + qboId) : history.push("/quickbooks")
             }
             else {
                 history.push("/checkout")

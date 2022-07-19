@@ -13,6 +13,7 @@ export default function Navigation() {
     React.useEffect(_ => {
         location.pathname.includes("confirm") ? setActiveTab(1) : setActiveTab(0)
         location.pathname.includes("request") ? setActiveTab(0) : setActiveTab(0)
+        location.pathname.includes("quickbooks") ? setActiveTab(1) : setActiveTab(0)
     }, [location.pathname])
 
     const logout = _ => {
@@ -36,7 +37,8 @@ export default function Navigation() {
                     <Tab style={{color: 'white'}} className="nav-tab" label="Confirm Email" to="/confirm" component={Link} /> */}
                     {user.admin 
                     ? [
-                        <Tab style={{color: 'white'}} onClick={_ => pushTo("/request")} className="nav-tab" label="Utility Requests" />
+                            <Tab style={{color: 'white'}} onClick={_ => pushTo("/request")} className="nav-tab" label="Utility Requests" />,
+                            <Tab style={{color: 'white'}} onClick={_ => pushTo("/quickbooks")} className="nav-tab" label="Quickbooks" />
                     ]
                      
                     : null

@@ -1,13 +1,24 @@
-import React, {useState, useContext} from "react"
+import React, {useState, useContext, useEffect} from "react"
 import { DataGrid, GridToolbar } from '@material-ui/data-grid';
 import {Button, TextField, Link, Typography, Select, MenuItem, InputLabel, NativeSelect} from "@material-ui/core"
 import LaunchIcon from '@material-ui/icons/Launch';
 import NotificationsActiveIcon from '@material-ui/icons/NotificationsActive';
 import axiosAuth from "../../utils/axiosWithAuth";
+import QuickbooksContext from "../../contexts/QuickbooksContext";
 
 
 
 export default function QuickbooksCompanyGrid({companies, epCompanies, mapCompaniesTogether}) {
+    const { selectedCompany, setSelectedCompany, selectedInvoice, setSelectedInvoice} = useContext(QuickbooksContext)
+
+    const handleSelectionChange = newSelection => {
+        const dataGridId = newSelection.selectionModel[0]
+        const foundCompany = companies.find(c => c.Id == dataGridId)
+        setSelectedCompany(foundCompany)
+        setSelectedInvoice(null)
+    }
+
+
 
     const getEntry = params => {
         const {api} = params;
@@ -39,6 +50,12 @@ export default function QuickbooksCompanyGrid({companies, epCompanies, mapCompan
             console.log(e)
         })
     }
+
+
+    useEffect( _ => {
+        console.log(selectedCompany)
+    }, [selectedCompany])
+
 
     const INITIAL_COLUMNS = [
         {
@@ -297,12 +314,12 @@ export default function QuickbooksCompanyGrid({companies, epCompanies, mapCompan
 
     return (
         <DataGrid
-        disableSelectionOnClick 
         getRowId={companies => companies.Id}
         rows={companies}
         columns={INITIAL_COLUMNS}
         rowsPerPageOptions={[20,50,100]}
         autoHeight
+        onSelectionModelChange={handleSelectionChange}
         components={{
             Toolbar: GridToolbar,
         }}
