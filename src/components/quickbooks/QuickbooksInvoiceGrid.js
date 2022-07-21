@@ -320,17 +320,17 @@ export default function QuickbooksInvoiceGrid({invoices}) {
                 ? <InvoiceCard i={selectedInvoice} setSelectedInvoice={setSelectedInvoice}  />
                 : null }
                 <DataGrid
+                initialState={{
+                    sorting: {
+                        sortModel: [{field: 'TxnDate', sort: 'desc'}],
+                    },
+                }}
                 getRowId={invoices => invoices.DgId}
                 rows={invoices}
                 columns={INITIAL_COLUMNS}
                 rowsPerPageOptions={[20,50,100]}
                 autoHeight
                 onSelectionModelChange={handleSelectionChange}
-                initialState={{
-                    sorting: {
-                        sortModel: [{field: 'TxnDate', sort: 'desc'}],
-                    },
-                }}
                 components={{
                     Toolbar: GridToolbar,
                 }}
