@@ -28,7 +28,7 @@ export default function InvoiceCard({i, setSelectedInvoice}) {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between'}}>
                     <div style={{textAlign: "left", marginLeft: "25px"}}>
-                        {i.CustomerRef && <><h4 style={{margin: 0}}>Customer: </h4>{i.CustomerRef.name}</>}
+                        {i.CustomerRef && <><b style={{margin: 0}}>Customer: </b>{i.CustomerRef.name}</>}
                         <h4>Transaction Type: {i.DocType}</h4>
                         <h4>Transaction Date: {moment(i.TxnDate).format("MM/DD/YYYY")}</h4>
                         {i.DueDate && <h4>Due Date: {moment(i.DueDate).format("MM/DD/YYYY")}</h4>}
