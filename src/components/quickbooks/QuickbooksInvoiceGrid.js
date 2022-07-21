@@ -43,7 +43,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
     const handleSortChange = (model) => {
         /* if statement to prevent the infinite loop by confirming model is 
          different than the current sortModel state */
-        if (JSON.stringify(model) !== JSON.stringify(sortModel)) {
+        if (model !== sortModel) {
             setSortModel(model);
         }
     };
