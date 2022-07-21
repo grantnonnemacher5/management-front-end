@@ -1,5 +1,5 @@
 import React, {useState, useContext, useEffect} from "react"
-import { DataGrid, GridToolbar } from '@material-ui/data-grid';
+import { DataGrid, GridToolbar, GridSortModel } from '@material-ui/data-grid';
 import {Button, TextField, Link, Typography, Select, MenuItem, InputLabel, NativeSelect} from "@material-ui/core"
 import LaunchIcon from '@material-ui/icons/Launch';
 import NotificationsActiveIcon from '@material-ui/icons/NotificationsActive';
@@ -33,7 +33,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
         return thisRow
     }
 
-    const [sortModel, setSortModel] = useState([
+    const [sortModel, setSortModel] = useState<GridSortModel>([
         {
             field: 'TxnDate',
             sort: 'desc',
