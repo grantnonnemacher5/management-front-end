@@ -29,7 +29,8 @@ export default function InvoiceCard({i, setSelectedInvoice}) {
                     <div style={{textAlign: "left", marginLeft: "25px"}}>
                         {i.CustomerRef && <h4 style={{margin: 0}}>Customer: {i.CustomerRef.name}</h4>}
                         <h4>Transaction Type: {i.DocType}</h4>
-                        <h4>Transaction Date: {i.TxnDate}</h4>
+                        <h4>Transaction Date: {moment(i.TxnDate).format("MM/DD/YYYY")}</h4>
+                        {i.DueDate && <h4>Due Date: {moment(i.DueDate).format("MM/DD/YYYY")}</h4>}
                         {i.TxnTaxDetail && <h4>Total Tax: $ {i.TxnTaxDetail.TotalTax}</h4>}
                         {i.TotalAmt !== undefined && <h4>Total Amount: $ {i.TotalAmt}</h4>}
                         {(i.Balance !== undefined) && <h4>Balance: $ {i.Balance}</h4>}
