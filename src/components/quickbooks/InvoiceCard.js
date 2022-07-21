@@ -28,17 +28,17 @@ export default function InvoiceCard({i, setSelectedInvoice}) {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between'}}>
                     <div style={{textAlign: "left", marginLeft: "25px"}}>
-                        {i.CustomerRef && <span>><b style={{margin: 0}}>Customer:</b> {i.CustomerRef.name}</span>}
-                        <span>><b>Transaction Type:</b> {i.DocType}</span>
-                        <span>><b>Transaction Date:</b> {moment(i.TxnDate).format("MM/DD/YYYY")}</span>
-                        {i.DueDate && <span>><b>Due Date:</b> {moment(i.DueDate).format("MM/DD/YYYY")}</span>}
-                        {i.TxnTaxDetail && <span>><b>Total Tax:</b> $ {i.TxnTaxDetail.TotalTax}</span>}
-                        {i.TotalAmt !== undefined && <span>><b>Total Amount:</b> $ {i.TotalAmt}</span>}
-                        {(i.Balance !== undefined) && <span>><b>Balance:</b> $ {i.Balance}</span>}
+                        {i.CustomerRef && <div><b style={{margin: 0}}>Customer:</b> {i.CustomerRef.name}</div>}
+                        <div><b>Transaction Type:</b> {i.DocType}</div>
+                        <div><b>Transaction Date:</b> {moment(i.TxnDate).format("MM/DD/YYYY")}</div>
+                        {i.DueDate && <div><b>Due Date:</b> {moment(i.DueDate).format("MM/DD/YYYY")}</div>}
+                        {i.TxnTaxDetail && <div><b>Total Tax:</b> $ {i.TxnTaxDetail.TotalTax}</div>}
+                        {i.TotalAmt !== undefined && <div><b>Total Amount:</b> $ {i.TotalAmt}</div>}
+                        {(i.Balance !== undefined) && <div><b>Balance:</b> $ {i.Balance}</div>}
                     </div>
                     <div style={{textAlign: "left"}}>
-                        {i.CustomerMemo && <span>><b>External Memo:</b> {i.CustomerMemo.value}</span>}
-                        {i.PrivateNote && <span>><b>Private Note:</b> {i.PrivateNote}</span>}
+                        {i.CustomerMemo && <div><b>External Memo:</b> {i.CustomerMemo.value}</div>}
+                        {i.PrivateNote && <div><b>Private Note:</b> {i.PrivateNote}</div>}
                     </div>
                     <div>
                         <div className={`line-item-header`}>
