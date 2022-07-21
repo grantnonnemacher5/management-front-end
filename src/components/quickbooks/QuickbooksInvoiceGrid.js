@@ -347,7 +347,11 @@ export default function QuickbooksInvoiceGrid({invoices}) {
                 autoHeight
                 onSelectionModelChange={handleSelectionChange}
                 sortModel={sortModel}
-                onSortModelChange={(model) => handleSortChange(model)}
+                onSortModelChange={(model) => {
+                    if (!_.isEqual(model, sortModel)) {
+                        setSortModel(model);
+                    }
+                }}
                 components={{
                     Toolbar: GridToolbar,
                 }}
