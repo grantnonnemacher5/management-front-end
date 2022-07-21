@@ -326,6 +326,11 @@ export default function QuickbooksInvoiceGrid({invoices}) {
                 rowsPerPageOptions={[20,50,100]}
                 autoHeight
                 onSelectionModelChange={handleSelectionChange}
+                initialState={{
+                    sorting: {
+                        sortModel: [{field: 'TxnDate', sort: 'desc'}],
+                    },
+                }}
                 components={{
                     Toolbar: GridToolbar,
                 }}
