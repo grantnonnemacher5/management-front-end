@@ -7,7 +7,7 @@ import axiosAuth from "../../utils/axiosWithAuth";
 import InvoiceCard from "./InvoiceCard";
 import QuickbooksContext from "../../contexts/QuickbooksContext";
 import _ from 'lodash';
-import moment from 'moment;'
+import moment from 'moment';
 
 
 
