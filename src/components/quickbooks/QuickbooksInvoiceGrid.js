@@ -33,6 +33,13 @@ export default function QuickbooksInvoiceGrid({invoices}) {
         return thisRow
     }
 
+    const [sortModel, setSortModel] = useState([
+        {
+            field: 'TxnDate',
+            sort: 'desc',
+        },
+    ]);
+
     useEffect( _ => {
         console.log(selectedInvoice)
     }, [selectedInvoice])
@@ -320,17 +327,14 @@ export default function QuickbooksInvoiceGrid({invoices}) {
                 ? <InvoiceCard i={selectedInvoice} setSelectedInvoice={setSelectedInvoice}  />
                 : null }
                 <DataGrid
-                initialState={{
-                    sorting: {
-                        sortModel: [{field: 'TxnDate', sort: 'desc'}],
-                    },
-                }}
                 getRowId={invoices => invoices.DgId}
                 rows={invoices}
                 columns={INITIAL_COLUMNS}
                 rowsPerPageOptions={[20,50,100]}
                 autoHeight
                 onSelectionModelChange={handleSelectionChange}
+                sortModel={sortModel}
+                onSortModelChange={(model) => setSortModel(model)}
                 components={{
                     Toolbar: GridToolbar,
                 }}
