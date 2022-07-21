@@ -121,7 +121,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             headerAlign: "center", 
             width: 190,
             valueFormatter: params => {
-                moment(params.row.TxnDate).format("DD/MM/YYYY")
+                moment(Date(params.row.TxnDate)).format("DD/MM/YYYY")
             },
 
         },
