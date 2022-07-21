@@ -120,10 +120,10 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             headerName: 'Transaction Date', 
             headerAlign: "center", 
             width: 190,
-            valueGetter: params => {
+            valueFormatter: params => {
                 let result = [];
                 if (params.row.TxnDate) {
-                    result= `${moment(params.row.TxnDate).format("DD/MM/YYYY")}`
+                    result= `${moment(params.row.TxnDate).format("MM/DD/YYYY")}`
                 }
                 else {
                     result = [""]
@@ -136,7 +136,17 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             field: 'DueDate', 
             headerName: 'Due Date', 
             headerAlign: "center", 
-            width: 190
+            width: 190,
+            valueFormatter: params => {
+                let result = [];
+                if (params.row.DueDate) {
+                    result= `${moment(params.row.DueDate).format("MM/DD/YYYY")}`
+                }
+                else {
+                    result = [""]
+                }
+                return result
+            },
         },
         {
             field: 'CreateTime', 
