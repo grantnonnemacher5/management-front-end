@@ -34,10 +34,10 @@ export default function QuickbooksInvoiceGrid({invoices}) {
     }
 
     const [sortModel, setSortModel] = useState([
-        {
+        [{
             field: 'TxnDate',
             sort: 'desc',
-        },
+        },]
     ]);
 
     useEffect( _ => {
