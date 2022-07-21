@@ -7,6 +7,7 @@ import axiosAuth from "../../utils/axiosWithAuth";
 import InvoiceCard from "./InvoiceCard";
 import QuickbooksContext from "../../contexts/QuickbooksContext";
 import _ from 'lodash';
+import moment from 'moment;'
 
 
 
@@ -118,7 +119,11 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             field: 'TxnDate', 
             headerName: 'Transaction Date', 
             headerAlign: "center", 
-            width: 190
+            width: 190,
+            valueFormatter: params => {
+                moment(params.value).format("DD/MM/YYYY")
+            },
+
         },
         {
             field: 'DueDate', 
