@@ -28,17 +28,17 @@ export default function InvoiceCard({i, setSelectedInvoice}) {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between'}}>
                     <div style={{textAlign: "left", marginLeft: "25px"}}>
-                        {i.CustomerRef && <><b style={{margin: 0}}>Customer: </b>{i.CustomerRef.name}</>}
-                        <h4>Transaction Type: {i.DocType}</h4>
-                        <h4>Transaction Date: {moment(i.TxnDate).format("MM/DD/YYYY")}</h4>
-                        {i.DueDate && <h4>Due Date: {moment(i.DueDate).format("MM/DD/YYYY")}</h4>}
-                        {i.TxnTaxDetail && <h4>Total Tax: $ {i.TxnTaxDetail.TotalTax}</h4>}
-                        {i.TotalAmt !== undefined && <h4>Total Amount: $ {i.TotalAmt}</h4>}
-                        {(i.Balance !== undefined) && <h4>Balance: $ {i.Balance}</h4>}
+                        {i.CustomerRef && <><b style={{margin: 0}}>Customer:</b> {i.CustomerRef.name}</>}
+                        <><b>Transaction Type:</b> {i.DocType}</>
+                        <><b>Transaction Date:</b> {moment(i.TxnDate).format("MM/DD/YYYY")}</>
+                        {i.DueDate && <><b>Due Date:</b> {moment(i.DueDate).format("MM/DD/YYYY")}</>}
+                        {i.TxnTaxDetail && <><b>Total Tax:</b> $ {i.TxnTaxDetail.TotalTax}</>}
+                        {i.TotalAmt !== undefined && <><b>Total Amount:</b> $ {i.TotalAmt}</>}
+                        {(i.Balance !== undefined) && <><b>Balance:</b> $ {i.Balance}</>}
                     </div>
                     <div style={{textAlign: "left"}}>
-                        {i.CustomerMemo && <h4>External Memo: {i.CustomerMemo.value}</h4>}
-                        {i.PrivateNote && <h4>Private Note: {i.PrivateNote}</h4>}
+                        {i.CustomerMemo && <><b>External Memo:</b> {i.CustomerMemo.value}</>}
+                        {i.PrivateNote && <><b>Private Note:</b> {i.PrivateNote}</>}
                     </div>
                     <div>
                         <div className={`line-item-header`}>
