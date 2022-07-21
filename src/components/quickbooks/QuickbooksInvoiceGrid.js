@@ -34,15 +34,20 @@ export default function QuickbooksInvoiceGrid({invoices}) {
     }
 
     const [sortModel, setSortModel] = useState([
-        [{
+        {
             field: 'TxnDate',
             sort: 'desc',
-        },]
+        },
     ]);
 
     useEffect( _ => {
         console.log(selectedInvoice)
     }, [selectedInvoice])
+    useEffect( _ => {
+        console.log(sortModel)
+    }, [sortModel])
+
+
 
     const INITIAL_COLUMNS = [
         {
