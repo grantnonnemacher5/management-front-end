@@ -41,14 +41,6 @@ export default function QuickbooksInvoiceGrid({invoices}) {
         },
     ]);
 
-    const handleSortChange = (model) => {
-        /* if statement to prevent the infinite loop by confirming model is 
-         different than the current sortModel state */
-        if (model !== sortModel) {
-            setSortModel(model);
-        }
-    };
-
     useEffect( _ => {
         console.log(selectedInvoice)
     }, [selectedInvoice])
@@ -348,11 +340,6 @@ export default function QuickbooksInvoiceGrid({invoices}) {
                 autoHeight
                 onSelectionModelChange={handleSelectionChange}
                 sortModel={sortModel}
-/*                 onSortModelChange={(model) => {
-                    if (!_.isEqual(model, sortModel)) {
-                        setSortModel(model);
-                    }
-                }} */
                 components={{
                     Toolbar: GridToolbar,
                 }}
