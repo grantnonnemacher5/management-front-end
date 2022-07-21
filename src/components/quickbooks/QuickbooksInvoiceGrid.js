@@ -165,6 +165,16 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             headerName: 'Total Amount', 
             headerAlign: "center", 
             width: 200,
+            valueGetter: (params) =>{
+                let result = [];
+                if (params.row.TotalAmt) {
+                    result= `$ ${params.row.TotalAmt}`
+                }
+                else {
+                    result = ["$ 0"]
+                }
+                return result
+            }
         },
         {
             field: 'PrivateNote',
@@ -212,6 +222,16 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             headerName: 'Balance', 
             headerAlign: "center", 
             width: 300,
+            valueGetter: (params) =>{
+                let result = [];
+                if (params.row.Balance) {
+                    result= `$ ${params.row.Balance}`
+                }
+                else {
+                    result = ["$ 0"]
+                }
+                return result
+            }
         },
         {
             field: 'DepositToAccountRef', 

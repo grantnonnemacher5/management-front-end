@@ -30,9 +30,9 @@ export default function InvoiceCard({i, setSelectedInvoice}) {
                         {i.CustomerRef && <h4 style={{margin: 0}}>Customer: {i.CustomerRef.name}</h4>}
                         <h4>Transaction Type: {i.DocType}</h4>
                         <h4>Transaction Date: {i.TxnDate}</h4>
-                        {i.TxnTaxDetail && <h4>Total Tax: ${i.TxnTaxDetail.TotalTax}</h4>}
-                        {i.TotalAmt !== undefined && <h4>Total Amount: ${i.TotalAmt}</h4>}
-                        {(i.Balance !== undefined) && <h4>Balance: ${i.Balance}</h4>}
+                        {i.TxnTaxDetail && <h4>Total Tax: $ {i.TxnTaxDetail.TotalTax}</h4>}
+                        {i.TotalAmt !== undefined && <h4>Total Amount: $ {i.TotalAmt}</h4>}
+                        {(i.Balance !== undefined) && <h4>Balance: $ {i.Balance}</h4>}
                     </div>
                     <div style={{textAlign: "left"}}>
                         {i.CustomerMemo && <h4>External Memo: {i.CustomerMemo.value}</h4>}
@@ -58,7 +58,7 @@ export default function InvoiceCard({i, setSelectedInvoice}) {
                                         >
                                             <TableCell>{row.DetailType}</TableCell>
                                             <TableCell>{row.Description}</TableCell>
-                                            <TableCell>${row.Amount}</TableCell>
+                                            <TableCell>$ {row.Amount}</TableCell>
                                         </TableRow>
                                     ))}
 
