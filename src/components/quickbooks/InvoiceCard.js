@@ -28,17 +28,17 @@ export default function InvoiceCard({i, setSelectedInvoice}) {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between'}}>
                     <div style={{textAlign: "left", marginLeft: "25px"}}>
-                        {i.CustomerRef && <li><b style={{margin: 0}}>Customer:</b> {i.CustomerRef.name}</li>}
-                        <li><b>Transaction Type:</b> {i.DocType}</li>
-                        <li><b>Transaction Date:</b> {moment(i.TxnDate).format("MM/DD/YYYY")}</li>
-                        {i.DueDate && <li><b>Due Date:</b> {moment(i.DueDate).format("MM/DD/YYYY")}</li>}
-                        {i.TxnTaxDetail && <li><b>Total Tax:</b> $ {i.TxnTaxDetail.TotalTax}</li>}
-                        {i.TotalAmt !== undefined && <li><b>Total Amount:</b> $ {i.TotalAmt}</li>}
-                        {(i.Balance !== undefined) && <li><b>Balance:</b> $ {i.Balance}</li>}
+                        {i.CustomerRef && <p><b style={{margin: 0}}>Customer:</b> {i.CustomerRef.name}</p>}
+                        <p><b>Transaction Type:</b> {i.DocType}</p>
+                        <p><b>Transaction Date:</b> {moment(i.TxnDate).format("MM/DD/YYYY")}</p>
+                        {i.DueDate && <p><b>Due Date:</b> {moment(i.DueDate).format("MM/DD/YYYY")}</p>}
+                        {i.TxnTaxDetail && <p><b>Total Tax:</b> $ {i.TxnTaxDetail.TotalTax}</p>}
+                        {i.TotalAmt !== undefined && <p><b>Total Amount:</b> $ {i.TotalAmt}</p>}
+                        {(i.Balance !== undefined) && <p><b>Balance:</b> $ {i.Balance}</p>}
                     </div>
                     <div style={{textAlign: "left"}}>
-                        {i.CustomerMemo && <li><b>External Memo:</b> {i.CustomerMemo.value}</li>}
-                        {i.PrivateNote && <li><b>Private Note:</b> {i.PrivateNote}</li>}
+                        {i.CustomerMemo && <p><b>External Memo:</b> {i.CustomerMemo.value}</p>}
+                        {i.PrivateNote && <p><b>Private Note:</b> {i.PrivateNote}</p>}
                     </div>
                     <div>
                         <div className={`line-item-header`}>
