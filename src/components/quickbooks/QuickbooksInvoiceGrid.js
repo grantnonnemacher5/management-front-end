@@ -120,8 +120,15 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             headerName: 'Transaction Date', 
             headerAlign: "center", 
             width: 190,
-            valueFormatter: params => {
-                moment(Date(params.row.TxnDate)).format("DD/MM/YYYY")
+            valueGetter: params => {
+                let result = [];
+                if (params.row.TxnDate) {
+                    result= `${moment(params.row.TxnDate).format("DD/MM/YYYY")}`
+                }
+                else {
+                    result = [""]
+                }
+                return result
             },
 
         },
