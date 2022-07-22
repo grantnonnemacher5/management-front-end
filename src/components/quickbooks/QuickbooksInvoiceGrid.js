@@ -243,7 +243,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             field: 'Balance',
             headerName: 'Balance', 
             headerAlign: "center", 
-            width: 300,
+            width: 200,
             valueFormatter: (params) =>{
                 let result = [];
                 if (params.row.Balance) {
