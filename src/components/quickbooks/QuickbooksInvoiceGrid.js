@@ -187,7 +187,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             headerName: 'Total Amount', 
             headerAlign: "center", 
             width: 200,
-            valueGetter: (params) =>{
+            valueFormatter: (params) =>{
                 let result = [];
                 if (params.row.TotalAmt) {
                     result= `$ ${params.row.TotalAmt}`
@@ -244,7 +244,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             headerName: 'Balance', 
             headerAlign: "center", 
             width: 300,
-            valueGetter: (params) =>{
+            valueFormatter: (params) =>{
                 let result = [];
                 if (params.row.Balance) {
                     result= `$ ${params.row.Balance}`
