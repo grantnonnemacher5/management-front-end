@@ -27,6 +27,12 @@ export default function InvoiceCard({i, setSelectedInvoice}) {
                     {i.CustomerRef ?<h3 style={{marginTop: 0}}> {i.CustomerRef.name} - {i.DocType} {i.TxnDate}</h3> : <h3 style={{marginTop: 0}}>{i.DocType} {i.TxnDate} </h3> }
                     <div>
                         <Button onClick={_ => setSelectedInvoice(null)}>Close X</Button>
+                        <Button
+                            varient="contained"
+                            size="small"
+                            onClick={_ => linkToQuickbooks(i)}>
+                                Go To Quickbooks
+                        </Button>
                     </div>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between'}}>
@@ -70,14 +76,6 @@ export default function InvoiceCard({i, setSelectedInvoice}) {
                                 </TableBody>
                             </Table>
                         </TableContainer>
-                    </div>
-                    <div>
-                        <Button
-                            varient="primary"
-                            size="small"
-                            onClick={linkToQuickbooks}>
-                                Go To Quickbooks
-                        </Button>
                     </div>
                 </div>
             </div>
