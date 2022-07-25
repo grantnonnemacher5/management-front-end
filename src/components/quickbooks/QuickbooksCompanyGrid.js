@@ -51,9 +51,9 @@ export default function QuickbooksCompanyGrid({companies, epCompanies, mapCompan
         })
     }
 
-    const linkToQuickbooks = params => {
+/*     const linkToQuickbooks = params => {
         window.open(`https://app.qbo.intuit.com/app/customerdetail?nameId=${params.row.Id}`, "_blank")
-    }
+    } */
 
     useEffect( _ => {
         console.log(selectedCompany)
@@ -313,7 +313,7 @@ export default function QuickbooksCompanyGrid({companies, epCompanies, mapCompan
                 }
             } 
         },
-        {
+/*         {
             field: 'Actions',
             headerName: 'Actions', 
             headerAlign: "center", 
@@ -328,7 +328,7 @@ export default function QuickbooksCompanyGrid({companies, epCompanies, mapCompan
                         </Button>
                 </>
             )
-        },
+        }, */
     ]
 
     return (
