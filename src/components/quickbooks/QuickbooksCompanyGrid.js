@@ -52,7 +52,7 @@ export default function QuickbooksCompanyGrid({companies, epCompanies, mapCompan
     }
 
     const linkToQuickbooks = params => {
-        window.open(`https://app.qbo.intuit.com/app/customerdetail?nameId=${params.row.CustomerRef.value}`, "_blank")
+        window.open(`https://app.qbo.intuit.com/app/customerdetail?nameId=${params.row.Id}`, "_blank")
     }
 
     useEffect( _ => {
