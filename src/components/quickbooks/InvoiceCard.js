@@ -16,6 +16,9 @@ export default function InvoiceCard({i, setSelectedInvoice}) {
         
     }
 
+    const linkToQuickbooks = i => {
+        window.open(`https://app.qbo.intuit.com/app/customerdetail?nameId=${i.CustomerRef.value}`, "_blank")
+    }
 
     return(
         <>
@@ -67,6 +70,14 @@ export default function InvoiceCard({i, setSelectedInvoice}) {
                                 </TableBody>
                             </Table>
                         </TableContainer>
+                    </div>
+                    <div>
+                        <Button
+                            varient="primary"
+                            size="small"
+                            onClick={linkToQuickbooks}>
+                                Go To Quickbooks
+                        </Button>
                     </div>
                 </div>
             </div>

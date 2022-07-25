@@ -367,23 +367,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             hide: true,
             width: 300,
         },
-        {
-            field: 'Actions',
-            headerName: 'Actions', 
-            headerAlign: "center", 
-            hide: true,
-            width: 300,
-            renderCell: (params) => (
-                <>
-                    <Button
-                        varient="contained"
-                        size="small"
-                        onClick={linkToQuickbooks}>
-                            Go To Quickbooks
-                        </Button>
-                </>
-            )
-        },
+
 
 
         
