@@ -39,12 +39,12 @@ export const options = {
     y: {
         scaleLabel: {
             display: true,
-            labelString: 'Total Cost ($)'
+            labelString: 'Total kbtu'
         },
       ticks: {
           beginAtZero: true,
           callback: function numberWithCommas(x) {
-            return "$" + parseInt(x).toLocaleString();
+            return parseInt(x).toLocaleString() + " kbtu";
         }
       }
     },
@@ -86,7 +86,7 @@ export default function App() {
                      datasets = [
                         {
                             label: property.name,
-                            data: mcds.map(mcd => mcd.total_cost),
+                            data: mcds.map(mcd => Number(mcd.distribution_kbtus) + Number(mcd.supply_kbtus) ),
                             borderColor: "#f4a717",
                             backgroundColor: 'rgba(255, 99, 132, 0.5)',
                         }

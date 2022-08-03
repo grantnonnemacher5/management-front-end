@@ -44,7 +44,7 @@ function App() {
             <div className="App">
               <CheckToken />
               {/* <Navigation /> */}
-              <EnergyPrint />
+              <Route exact path='/intervalchart' component={EnergyPrint} />
               <PrivateRoute exact path="/f" component={StripeContainer} />
               <PrivateRoute exact path="/request" component={RequestEmail} />
               <Route exact path="/confirm" component={ConfirmEmail} />

@@ -3,6 +3,7 @@ import WidgetContext from "../../contexts/WidgetContext"
 import PropertyList from "./PropertyList"
 import PropertyChart from "./PropertyChart"
 import ControlBar from "./ControlBar"
+import XCChart from "./XCChart"
 import {Paper, Typography} from "@material-ui/core"
 
 export default function EnergyPrint() {
@@ -25,14 +26,15 @@ export default function EnergyPrint() {
     <Typography variant='h2'>EP API Demo</Typography>
     <Paper style={cardStyles} elevation={3}>
       <WidgetContext.Provider value={{modeString, setModeString, properties, setProperties, selectedProperties, setSelectedProperties}}>
-        {
+        <XCChart />
+        {/* {
           !selectedProperties.length
           ? <PropertyList />
           : <> 
             <ControlBar />
             <PropertyChart />
           </>
-        }
+        } */}
       </WidgetContext.Provider>
     </Paper>
     </>
