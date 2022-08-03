@@ -43,7 +43,7 @@ function App() {
         <BrowserRouter>
             <div className="App">
               <CheckToken />
-              {/* <Navigation /> */}
+              <Navigation />
               <Route exact path='/intervalchart' component={EnergyPrint} />
               <PrivateRoute exact path="/f" component={StripeContainer} />
               <PrivateRoute exact path="/request" component={RequestEmail} />

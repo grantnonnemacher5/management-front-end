@@ -4,6 +4,7 @@ import axiosAuth from "../axiosWithAuth"
 import Loader from "react-loader-spinner"
 import moment from 'moment'
 import {co2Data} from "./co2.js"
+import TimeControlBar from "./TimeControlBar"
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -25,6 +26,7 @@ ChartJS.register(
   Tooltip,
   Legend
 );
+
 
 // labels are all the months
 const labels = ['INITIAL'];
@@ -50,21 +52,26 @@ const options = {
       },
       title: {
         display: true,
-        text: 'CO2',
+        text: 'XC Spec CO2 Monitor',
       },
+    },
+    zoom: {
+        enabled: true,
+        drag: {
+            enabled: true,
+        },
+        mode: 'x'
+    },
+    pan: {
+        enabled: true,
+        mode: 'x'
     },
     scales: {
       y: {
           scaleLabel: {
               display: true,
-              labelString: 'Total kbtu'
+              labelString: 'CO2 ppm'
           },
-        ticks: {
-            beginAtZero: true,
-            callback: function numberWithCommas(x) {
-              return parseInt(x).toLocaleString() + " kbtu";
-          }
-        }
       },
     }     
   };
@@ -72,10 +79,12 @@ const options = {
 export default function App() {
     const {selectedProperties, modeString} = useContext(WidgetContext)
     const [propertyName, setPropertyName] = useState('')
+    const [chartRef, setChartRef] = useState(null)
 
     const colors = [ "#f4a717", "#ff0000", "#00ff00", "#0000ff", "0ff00f0", "#ffff00", "#00ffff", "#ff00ff"]
 
     const [data, setData] = useState(INITIAL_DATA)
+    const [allData, setAllData] = useState(INITIAL_DATA)
     useEffect(_ => {
         axiosAuth().get(`/dynamo/co2`)
             .then(r => {
@@ -98,6 +107,7 @@ export default function App() {
                     datasets: [dataset],
                 }
                 setData(newData)
+                setAllData(newData)
             })
             .catch(console.error)
     }, [modeString])
@@ -109,7 +119,10 @@ export default function App() {
             color="orange"
             height={40}
             width={40} />
-            : <Line data={data} />
+            : <>
+            <TimeControlBar data={data} setData={setData} allData={allData} chartReference={chartRef} />
+            <Line options={options} data={data} ref={(reference) => setChartRef(reference) } />
+            </>
         }
     </>
 }
