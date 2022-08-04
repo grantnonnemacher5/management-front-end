@@ -95,9 +95,8 @@ export default function App() {
                 console.log(r)
                 if (!csvData) setCsvData(r.data.dynamoData.map(flatten).map(i => { return {...i, sample_time: moment(i.sample_time).format('L') + " " + moment(i.sample_time).format('LTS')}}))
                 let dataset = {
-                    color: 'papayawhip',
-                    borderColor: 'darkslategrey' || "#f4a717",
-                    backgroundColor: 'teal',
+                    borderColor: '#1ab394' || "#1ab394",
+                    backgroundColor: '#1ab394',
                     label: "Co2 in EP Office",
                     data: r.data.dynamoData.map(i => {
                         return {
