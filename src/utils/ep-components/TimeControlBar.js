@@ -2,11 +2,12 @@ import React, {useContext} from "react";
 import {Button} from "@material-ui/core"
 import WidgetContext from "../../contexts/WidgetContext";
 
-export default function ControlBar({data, setData, allData, chartReference}) {
+export default function ControlBar({data, setData, allData, chartReference, timeInterval, setTimeInterval}) {
 
     const {selectedProperties, setSelectedProperties} = useContext(WidgetContext)
 
     const setDataThreshold = timeInMs => {
+        setTimeInterval(timeInMs)
         const newData = {
             ...allData,
             datasets: [{...allData.datasets[0], data: allData.datasets[0].data.filter(d => d.x > Date.now() - timeInMs )}]
@@ -19,10 +20,10 @@ export default function ControlBar({data, setData, allData, chartReference}) {
 
     return(
         <>
-            <Button align='left' variant={ "outlined"} onClick={_ => setDataThreshold(900000)}>15m</Button>
-            <Button align='left' variant={ "outlined"} onClick={_ => setDataThreshold(3600000)}>1h</Button>
-            <Button align='left' variant={"outlined"} onClick={_ => setDataThreshold(86400000)}>1d</Button>
-            <Button align='left' variant={"outlined"} onClick={_ => setDataThreshold(604800000)}>1w</Button>
+            <Button align='left' variant={timeInterval === 900000 ? "contained" : "outlined"} onClick={_ => setDataThreshold(900000)}>15m</Button>
+            <Button align='left' variant={timeInterval === 3600000 ? "contained" : "outlined"} onClick={_ => setDataThreshold(3600000)}>1h</Button>
+            <Button align='left' variant={timeInterval === 86400000 ? "contained" : "outlined"} onClick={_ => setDataThreshold(86400000)}>1d</Button>
+            <Button align='left' variant={timeInterval === 604800000 ? "contained" : "outlined"} onClick={_ => setDataThreshold(604800000)}>1w</Button>
 
         </>
     )

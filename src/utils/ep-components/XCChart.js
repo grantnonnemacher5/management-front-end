@@ -4,7 +4,9 @@ import axiosAuth from "../axiosWithAuth"
 import Loader from "react-loader-spinner"
 import moment from 'moment'
 import {co2Data} from "./co2.js"
+import {flatten} from "../../helpers/formatters"
 import TimeControlBar from "./TimeControlBar"
+import CsvDownload from "react-json-to-csv"
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -85,14 +87,19 @@ export default function App() {
 
     const [data, setData] = useState(INITIAL_DATA)
     const [allData, setAllData] = useState(INITIAL_DATA)
+    const [csvData, setCsvData] = useState(null)
+    const [timeInterval, setTimeInterval] = useState(86400000)
     useEffect(_ => {
         axiosAuth().get(`/dynamo/co2`)
             .then(r => {
-            // const r = co2Data
                 console.log(r)
+                if (!csvData) setCsvData(r.data.dynamoData.map(flatten).map(i => { return {...i, sample_time: moment(i.sample_time).format('L') + " " + moment(i.sample_time).format('LTS')}}))
                 let dataset = {
+                    color: 'papayawhip',
+                    borderColor: 'darkslategrey' || "#f4a717",
+                    backgroundColor: 'teal',
                     label: "Co2 in EP Office",
-                    data: r.data.dynamoData.sort((a,b) => a.sample_time - b.sample_time).map(i => {
+                    data: r.data.dynamoData.map(i => {
                         return {
                             x: i.sample_time,
                             y: i.device_data.co2_ppm
@@ -120,8 +127,10 @@ export default function App() {
             height={40}
             width={40} />
             : <>
-            <TimeControlBar data={data} setData={setData} allData={allData} chartReference={chartRef} />
+            <TimeControlBar data={data} setData={setData} allData={allData} chartReference={chartRef} timeInterval={timeInterval} setTimeInterval={setTimeInterval} />
             <Line options={options} data={data} ref={(reference) => setChartRef(reference) } />
+            
+            <CsvDownload data={csvData} style={{background: 'white', color: "#fb8c00", border: "1px solid rgba(251, 140, 0, 0.5)", borderRadius: '4px', padding: '5px 15px', marginTop: 20, cursor: 'pointer'}} />
             </>
         }
     </>
