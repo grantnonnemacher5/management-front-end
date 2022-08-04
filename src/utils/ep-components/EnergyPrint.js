@@ -23,7 +23,6 @@ export default function EnergyPrint() {
   return(
     <>
     <br/>
-    <Typography variant='h2'>EP API Demo</Typography>
     <Paper style={cardStyles} elevation={3}>
       <WidgetContext.Provider value={{modeString, setModeString, properties, setProperties, selectedProperties, setSelectedProperties}}>
         <XCChart />
