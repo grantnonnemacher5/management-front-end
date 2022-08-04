@@ -53,7 +53,7 @@ function App() {
               <Route exact path="/checkout" component={StripeContainer} />
               <PrivateRoute exact path="/properties" component={PropertiesList} />
               <PrivateRoute exact path="/properties/new" component={NewPropertyForm} />
-              {/* <Copyright /> */}
+              <Copyright />
             </div>
         </BrowserRouter>
       </UserContext.Provider>

@@ -18,6 +18,7 @@ import {
   Legend,
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
+import { CropSquareSharp } from '@material-ui/icons';
 
 ChartJS.register(
   CategoryScale,
@@ -53,9 +54,22 @@ const options = {
         position: 'top',
       },
       title: {
-        display: true,
+        display: false,
         text: 'XC Spec CO2 Monitor',
       },
+    },
+    bezierCurve: false,
+    elements: {
+
+        point: {
+            radius: 1,
+            pointStyle: 'circle'
+        },
+        line: {
+            tension: 1,
+            borderWidth: 3,
+        },
+        
     },
     zoom: {
         enabled: true,
