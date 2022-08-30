@@ -177,7 +177,7 @@ export default function RequestEmail() {
     const populateDynamicFields = (body, request) => {
         body = body.replace(/{{UTILITY_COMPANY_NAME}}/g, request.utility_company_name)
         body = body.replace(/{{PROPERTY_NAME}}/g, request.property_name)
-        body = body.replace(/{{ACCOUNT_NUMBER}}/g, request.master_acct_num || request.acct_num)
+        body = body.replace(/{{ACCOUNT_NUMBER}}/g, request.acct_num)
         body = body.replace(/{{CUSTOMER_COMPANY}}/g, `${request.c2_name}` || `${request.c1_name}`)
         body = body.replace(/{{LATEST_INVOICE_DATE}}/g, getFormattedDate(new Date(request.latest_invoice_date).getTime() + (1000 * 60 * 60 * 24)) )
         if (request.tax_id) {
