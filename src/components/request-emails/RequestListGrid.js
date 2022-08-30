@@ -145,6 +145,24 @@ export default function RequestListGrid({requests}) {
             }
         },
         {
+            field: 'online_access_url',
+            headerName: 'Online Access URL',
+            width: 150,
+            hide: true
+        },
+        {
+            field: 'online_access_username',
+            headerName: 'Online Access Username',
+            width: 150,
+            hide: true
+        },
+        {
+            field: 'online_access_password',
+            headerName: 'Online Access Password',
+            width: 150,
+            hide: true
+        },
+        {
             field: 'master_acct_num',
             headerName: 'Master Account #',
             width: 150,

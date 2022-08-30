@@ -183,6 +183,9 @@ export default function RequestEmail() {
         if (request.tax_id) {
             body = body.replace(/{{TAX_ID}}/g, request.tax_id )
         } 
+        if (request.online_access_username) body = body.replace(/{{ONLINE_ACCESS_USERNAME}}/g, request.online_access_username)
+        if (request.online_access_password) body = body.replace(/{{ONLINE_ACCESS_PASSWORD}}/g, request.online_access_password)
+        if (request.online_access_url) body = body.replace(/{{ONLINE_ACCESS_URL}}/g, request.online_access_url)
         if (request.service_address) {
             body = body.replace(/{{SERVICE_ADDRESS}}/g, request.service_address )
         } 

@@ -109,6 +109,9 @@ export default function EmailTemplates() {
                     <li>{"{{LATEST_INVOICE_DATE}}"}</li>
                     <li>{"{{TAX_ID}}"}</li>
                     <li>{"{{DELIVERY_NAME}}"}</li>
+                    <li>{"{{ONLINE_ACCESS_URL}}"}</li>
+                    <li>{"{{ONLINE_ACCESS_USERNAME}}"}</li>
+                    <li>{"{{ONLINE_ACCESS_PASSWORD}}"}</li>
                 </ul>
             </div>
         )
