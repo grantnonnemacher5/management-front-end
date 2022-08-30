@@ -224,7 +224,7 @@ export default function RequestListGrid({requests}) {
             field: "billing_status",
             headerName: "Billing Status",
             hide: true,
-            width: 100
+            width: 200
         },
         {
             field: "delivery_name",
@@ -268,7 +268,7 @@ export default function RequestListGrid({requests}) {
                                 {/* <Button onClick={_ => previewEmail(row)}><LaunchIcon /></Button> */}
                             {row.delivery_email && row.delivery_email.includes("[CALL]")
                                 ? <Button onClick={_ => window.alert(row.delivery_email)}><PhoneInTalkIcon /></Button>
-                                : <a className="action-button" href={row.delivery_email ? generateMailToLink(row) : "#"}>
+                                : <a className="action-button" href={generateMailToLink(row)}>
                                 <Button><LaunchIcon /></Button>
                             </a>}
                             

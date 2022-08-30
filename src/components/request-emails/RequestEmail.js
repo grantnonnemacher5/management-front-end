@@ -23,6 +23,7 @@ export default function RequestEmail() {
     const [sentReceivedList, setSentReceivedList] = useState([])
     const [followUpList, setFollowUpList] = useState([])
     const [selectedRequestList, setSelectedRequestList] = useState("all_requests")
+    const [issues, setIssues] = useState([])
     const [loading, setLoading] = useState(false)
     const [previewEmailHtml, setPreviewEmailHtml] = useState("")
     const [templates, setTemplates] = useState([])
@@ -50,6 +51,15 @@ export default function RequestEmail() {
         }
     }))
 
+
+    useEffect(_ => {
+        axiosAuth().get("/admin/utility_email_requests/issues/")
+            .then(r => {
+                console.log(r.data.requests)
+                setIssues(r.data.requests)
+            })
+            .catch(err => console.log(err.response))
+    }, [])
     
 
     useEffect(_ => {
@@ -126,6 +136,9 @@ export default function RequestEmail() {
         .then(res => {
             setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
             setCompleteList([...completeList.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
+            if (issues.find(i => equalRequests(request, i))) {
+                setIssues([...issues.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
+            }
         })
         .catch(err => console.log(err))
     }
@@ -135,6 +148,9 @@ export default function RequestEmail() {
             request.last_received_date = res.data.request.last_received_date
             setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), request])
             setCompleteList([...completeList.filter(r =>  !equalRequests(request, r)), request])
+            if (issues.find(i => equalRequests(request, i))) {
+                setIssues([...issues.filter(r =>  !equalRequests(request, r)), request])
+            }
         })
         .catch(err => console.log(err))
     }
@@ -189,8 +205,12 @@ export default function RequestEmail() {
         let body = populateDynamicFields(selectedTemplate.body, request);
         let subject = populateDynamicFields(selectedTemplate.subject, request)
         
-        let deliveryEmailMatch = request.delivery_email.match(emailRegex) || ["NO EMAIL MATCHED"]
-        if (!request.delivery_email.match(emailRegex)) {
+        let deliveryEmailMatch = ( request.delivery_email && request.delivery_email.match(emailRegex)) || ["NO EMAIL MATCHED"]
+        if (!request.delivery_email) {
+            mailToText = `mailto:no_email?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
+        }
+        
+        else if (!request.delivery_email.match(emailRegex)) {
             mailToText= request.delivery_email
         } else {
             
@@ -206,7 +226,9 @@ export default function RequestEmail() {
         .catch(err => console.log(err.response))
         setFullRequestList([...fullRequestList.filter(req => !equalRequests(req, r) ), {...r, follow_up_date: date}])
         setCompleteList([...completeList.filter(req =>  !equalRequests(req, r)), {...r, follow_up_date: date}])
-        
+        if (issues.find(i => equalRequests(r, i))) {
+            setIssues([...issues.filter(i =>  !equalRequests(r, i)), {...r, follow_up_date: date}])
+        }
     }
     
     const handleDateRemoval = r => {
@@ -285,7 +307,8 @@ export default function RequestEmail() {
                     <Tab label="Open" {...a11yProps(1)} />
                     <Tab label="Sent/Received" {...a11yProps(2)} />
                     <Tab label="Follow Up" {...a11yProps(3)} />
-                    <Tab label="Manage Templates" {...a11yProps(4)} />
+                    <Tab label="On Issue" {...a11yProps(4)} />
+                    <Tab label="Manage Templates" {...a11yProps(5)} />
                 </Tabs>
             </AppBar>
 
@@ -302,6 +325,9 @@ export default function RequestEmail() {
                 <RequestListGrid requests={sortByCompanyName(followUpList)} />
             </TabPanel>
             <TabPanel value={tabIndex} index={4}>
+                <RequestListGrid requests={sortByCompanyName(issues)} />
+            </TabPanel>
+            <TabPanel value={tabIndex} index={5}>
                 <EmailTemplateForm />
             </TabPanel>
             
