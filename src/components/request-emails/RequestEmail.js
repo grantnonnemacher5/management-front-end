@@ -202,11 +202,13 @@ export default function RequestEmail() {
     }
     
     
-    const generateMailToLink = request => {
+    const generateMailToLink = (request, template_id) => {
         if (!selectedTemplate) return `mailto:${request.delivery_email.split("-")[0].trim()}`
         let mailToText;
-        let body = populateDynamicFields(selectedTemplate.body, request);
-        let subject = populateDynamicFields(selectedTemplate.subject, request)
+        let savedTemplate;
+        if (template_id) savedTemplate = templates.find(t => t.id == template_id)
+        let body = populateDynamicFields(savedTemplate ? savedTemplate.body : selectedTemplate.body, request);
+        let subject = populateDynamicFields(savedTemplate ? savedTemplate.subject : selectedTemplate.subject, request)
         
         let deliveryEmailMatch = ( request.delivery_email && request.delivery_email.match(emailRegex)) || ["NO EMAIL MATCHED"]
         if (!request.delivery_email) {
@@ -234,6 +236,19 @@ export default function RequestEmail() {
         }
     }
     
+    const setEmailTemplateId = (r, email_template_id)=> {
+        console.log(r, email_template_id)
+        const req = {
+            email_template_id,
+            utility_account_id: r.utility_account_id, 
+        }
+        axiosAuth().put("/admin/utility_email_requests/settemplateid", req)
+        .then(console.log).catch(console.error)
+
+        setFullRequestList([...fullRequestList.filter(req => !equalRequests(req, r) ), {...r, email_template_id}])
+        setCompleteList([...completeList.filter(req =>  !equalRequests(req, r)), {...r, email_template_id}])
+    }
+    
     const handleDateRemoval = r => {
         setFollowUpDate(r, null)
         setDateVisible(dateVisible.filter(id => id !== r.id))
@@ -258,7 +273,7 @@ export default function RequestEmail() {
     }, [fullRequestList, completeList])
     const styles=useStyles()
     return (
-        <RequestListContext.Provider value={{openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate }}>
+        <RequestListContext.Provider value={{openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
 
             <AppBar position="static" color="default">
             {!!previewEmailHtml && <div>
