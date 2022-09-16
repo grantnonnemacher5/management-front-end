@@ -305,7 +305,7 @@ export default function RequestListGrid({requests}) {
             headerName: "Favorite Template ★",
             align: 'right',
             headerAlign: 'center',
-            width: 140,
+            width: 170,
             renderCell: (params) => {
                 
                 const row = getEntry(params)
