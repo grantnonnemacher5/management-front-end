@@ -301,6 +301,28 @@ export default function RequestListGrid({requests}) {
             }
         },
         {
+            field: "email_template_id",
+            headerName: "Favorite Template ★",
+            align: 'right',
+            headerAlign: 'center',
+            width: 140,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return <Select
+                            id="email_template_id"
+                            value={row.email_template_id}
+                            label="Template"
+                            onChange={e => setEmailTemplateId(row, e.target.value)}
+                        >
+                            <MenuItem value={null}>None</MenuItem>
+                            {templates.map(t => <MenuItem value={t.id}>{t.name}</MenuItem>)}
+                        </Select>
+                
+            }
+        },
+        {
             field: 'last_sent_date',
             headerName: 'Last Sent',
           width: 120,
@@ -346,28 +368,6 @@ export default function RequestListGrid({requests}) {
                     />
                     {!!row.follow_up_date && <span title="Remove Follow-up Date" style={styles.delete_icon} onClick={_ => handleDateRemoval(row)}>❌</span>}
                 </>
-            }
-        },
-        {
-            field: "email_template_id",
-            headerName: "Favorite Template ★",
-            align: 'right',
-            headerAlign: 'center',
-            width: 260,
-            renderCell: (params) => {
-                
-                const row = getEntry(params)
-                
-                return <Select
-                            id="email_template_id"
-                            value={row.email_template_id}
-                            label="Template"
-                            onChange={e => setEmailTemplateId(row, e.target.value)}
-                        >
-                            <MenuItem value={null}>None</MenuItem>
-                            {templates.map(t => <MenuItem value={t.id}>{t.name}</MenuItem>)}
-                        </Select>
-                
             }
         },
         {
