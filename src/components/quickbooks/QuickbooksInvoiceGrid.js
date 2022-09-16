@@ -1,11 +1,13 @@
 import React, {useState, useContext, useEffect} from "react"
-import { DataGrid, GridToolbar } from '@material-ui/data-grid';
+import { DataGrid, GridToolbar} from '@material-ui/data-grid';
 import {Button, TextField, Link, Typography, Select, MenuItem, InputLabel, NativeSelect} from "@material-ui/core"
 import LaunchIcon from '@material-ui/icons/Launch';
 import NotificationsActiveIcon from '@material-ui/icons/NotificationsActive';
 import axiosAuth from "../../utils/axiosWithAuth";
 import InvoiceCard from "./InvoiceCard";
 import QuickbooksContext from "../../contexts/QuickbooksContext";
+import _ from 'lodash';
+import moment from 'moment';
 
 
 
@@ -33,9 +35,25 @@ export default function QuickbooksInvoiceGrid({invoices}) {
         return thisRow
     }
 
+    const [sortModel, setSortModel] = useState([
+        {
+            field: 'TxnDate',
+            sort: 'desc',
+        },
+    ]);
+
+    const linkToQuickbooks = params => {
+        window.open(`https://app.qbo.intuit.com/app/customerdetail?nameId=${params.row.CustomerRef.value}`, "_blank")
+    }
+
     useEffect( _ => {
         console.log(selectedInvoice)
     }, [selectedInvoice])
+    useEffect( _ => {
+        console.log(sortModel)
+    }, [sortModel])
+
+
 
     const INITIAL_COLUMNS = [
         {
@@ -105,13 +123,34 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             field: 'TxnDate', 
             headerName: 'Transaction Date', 
             headerAlign: "center", 
-            width: 190
+            width: 190,
+            valueFormatter: params => {
+                let result = [];
+                if (params.row.TxnDate) {
+                    result= `${moment(params.row.TxnDate).format("MM/DD/YYYY")}`
+                }
+                else {
+                    result = [""]
+                }
+                return result
+            },
+
         },
         {
             field: 'DueDate', 
             headerName: 'Due Date', 
             headerAlign: "center", 
-            width: 190
+            width: 190,
+            valueFormatter: params => {
+                let result = [];
+                if (params.row.DueDate) {
+                    result= `${moment(params.row.DueDate).format("MM/DD/YYYY")}`
+                }
+                else {
+                    result = [""]
+                }
+                return result
+            },
         },
         {
             field: 'CreateTime', 
@@ -152,6 +191,16 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             headerName: 'Total Amount', 
             headerAlign: "center", 
             width: 200,
+            valueFormatter: (params) =>{
+                let result = [];
+                if (params.row.TotalAmt) {
+                    result= `$ ${params.row.TotalAmt}`
+                }
+                else {
+                    result = ["$ 0"]
+                }
+                return result
+            }
         },
         {
             field: 'PrivateNote',
@@ -198,7 +247,17 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             field: 'Balance',
             headerName: 'Balance', 
             headerAlign: "center", 
-            width: 300,
+            width: 200,
+            valueFormatter: (params) =>{
+                let result = [];
+                if (params.row.Balance) {
+                    result= `$ ${params.row.Balance}`
+                }
+                else {
+                    result = ["$ 0"]
+                }
+                return result
+            }
         },
         {
             field: 'DepositToAccountRef', 
@@ -308,6 +367,22 @@ export default function QuickbooksInvoiceGrid({invoices}) {
             hide: true,
             width: 300,
         },
+        {
+            field: 'Actions',
+            headerName: 'Actions', 
+            headerAlign: "center", 
+            width: 300,
+            renderCell: (params) => (
+                <>
+                    <Button
+                        varient="primary"
+                        size="small"
+                        onClick={linkToQuickbooks(params)}>
+                            Go To Quickbooks
+                        </Button>
+                </>
+            )
+        },
 
 
         
@@ -326,6 +401,7 @@ export default function QuickbooksInvoiceGrid({invoices}) {
                 rowsPerPageOptions={[20,50,100]}
                 autoHeight
                 onSelectionModelChange={handleSelectionChange}
+                sortModel={sortModel}
                 components={{
                     Toolbar: GridToolbar,
                 }}
