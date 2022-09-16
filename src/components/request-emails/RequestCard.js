@@ -1,11 +1,11 @@
 import {useEffect, useContext, useState} from "react";
-import {Button, Snackbar, Alert, TextField} from "@material-ui/core"
+import {Button, Snackbar, Alert, TextField, Select, MenuItem, InputLabel, FormControl} from "@material-ui/core"
 import RequestListContext from "../../contexts/RequestListContext"
 import SendEmailModal from "./SendEmailModal";
 import {requestHasAlarm} from "../helpers/date-helpers";
 
 export default function RequestCard({r, setSelectedRequest}) {
-    const {handleDateRemoval, setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
+    const {templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
     const [openModal, setOpenModal] = useState(false)
     const [openSnackbar, setOpenSnackbar] = useState(false)
     const handleClose= _ => setOpenModal(false)
@@ -41,6 +41,20 @@ export default function RequestCard({r, setSelectedRequest}) {
                             </a>
                             <Button onClick={_ => setOpenModal(true)}>Preview</Button>
                             <Button onClick={_ => setSelectedRequest(null)}>Close X</Button>
+                            <br/>
+                            <FormControl  variant="standard" sx={{ m: 1, minWidth: 300 }}>
+                                <InputLabel id="email-template-select-label">Favorite Template</InputLabel>
+                                <Select
+                                    labelId="email-template-select-label"
+                                    id="email-template-select"
+                                    value={r.email_template_id}
+                                    label="Favorite Template"
+                                    onChange={e => setEmailTemplateId(r, e.target.value)}
+                                >
+                                    <MenuItem value={null}>None</MenuItem>
+                                    {templates.map(t => <MenuItem value={t.id}>{t.name}</MenuItem>)}
+                                </Select>
+                            </FormControl>
                         </div>
                     </div>
                     <div style={{textAlign: "left"}}>

@@ -3,6 +3,7 @@ import { DataGrid, GridToolbar  } from '@material-ui/data-grid';
 import {Button, TextField, Link, Typography, Select, MenuItem} from "@material-ui/core"
 import LaunchIcon from '@material-ui/icons/Launch';
 import StarIcon from '@material-ui/icons/Grade';
+import StarBorderIcon from '@material-ui/icons/StarBorder'
 import SendIcon from '@material-ui/icons/Send';
 import MarkunreadMailboxIcon from '@material-ui/icons/MarkunreadMailbox';
 import NotificationsActiveIcon from '@material-ui/icons/NotificationsActive';
@@ -292,10 +293,12 @@ export default function RequestListGrid({requests}) {
                                 : <a title="Use selected template" className="action-button" href={generateMailToLink(row)}>
                                 <Button><LaunchIcon /></Button>
                             </a>}
-                            {!!row.delivery_email && !row.delivery_email.includes("[CALL]") && row.email_template_id &&
+                            {!!row.delivery_email && !row.delivery_email.includes("[CALL]") && row.email_template_id ?
                             <a title="Use favorite template" className="action-button" href={generateMailToLink(row, row.email_template_id)}>
                                 <Button><StarIcon /></Button>
-                            </a>}
+                            </a>
+                            : <Button disabled><StarBorderIcon title="This account doesn't have a favorite template." /></Button>
+                        }
                             
                         </div>
             }
@@ -306,6 +309,7 @@ export default function RequestListGrid({requests}) {
             align: 'right',
             headerAlign: 'center',
             width: 170,
+            hide: true,
             renderCell: (params) => {
                 
                 const row = getEntry(params)
