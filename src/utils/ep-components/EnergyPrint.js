@@ -14,8 +14,8 @@ export default function EnergyPrint() {
   const [modeString, setModeString] = useState("")
 
   const cardStyles = {
-    padding: 15,
-    margin: "50px auto",
+    padding: 5,
+    margin: "0 auto",
     maxWidth: 1200,
     height: 630
   }
@@ -25,7 +25,7 @@ export default function EnergyPrint() {
     <br/>
     <Paper style={cardStyles} elevation={3}>
       <WidgetContext.Provider value={{modeString, setModeString, properties, setProperties, selectedProperties, setSelectedProperties}}>
-        {/* <XCChart /> */}
+        <XCChart />
         {
           !selectedProperties.length
           ? <PropertyList />
