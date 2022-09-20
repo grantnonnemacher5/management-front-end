@@ -25,15 +25,15 @@ export default function EnergyPrint() {
     <br/>
     <Paper style={cardStyles} elevation={3}>
       <WidgetContext.Provider value={{modeString, setModeString, properties, setProperties, selectedProperties, setSelectedProperties}}>
-        <XCChart />
-        {/* {
+        {/* <XCChart /> */}
+        {
           !selectedProperties.length
           ? <PropertyList />
           : <> 
             <ControlBar />
             <PropertyChart />
           </>
-        } */}
+        }
       </WidgetContext.Provider>
     </Paper>
     </>

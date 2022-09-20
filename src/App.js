@@ -35,7 +35,7 @@ function App() {
           <Switch>
             <Route path="/widgets">
               <Widgets />
-              <Route exact path='/intervalchart' component={EnergyPrint} />
+              
             </Route>
             <Route>
               <div className="App">

@@ -1,3 +1,7 @@
+import {Route} from 'react-router-dom'
+import EnergyPrint from "../../utils/ep-components/EnergyPrint"
 export default function Widgets() {
-    return <h1>Hi from Widgets.</h1>
+    return <div>
+        <Route path='/widgets/intervalchart' component={EnergyPrint} />
+    </div>
 }
