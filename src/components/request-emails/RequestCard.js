@@ -1,11 +1,11 @@
 import {useEffect, useContext, useState} from "react";
-import {Button, Snackbar, Alert, TextField} from "@material-ui/core"
+import {Button, Snackbar, Alert, TextField, Select, MenuItem, InputLabel, FormControl} from "@material-ui/core"
 import RequestListContext from "../../contexts/RequestListContext"
 import SendEmailModal from "./SendEmailModal";
 import {requestHasAlarm} from "../helpers/date-helpers";
 
-export default function RequestCard({r}) {
-    const {handleDateRemoval, setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
+export default function RequestCard({r, setSelectedRequest}) {
+    const {templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
     const [openModal, setOpenModal] = useState(false)
     const [openSnackbar, setOpenSnackbar] = useState(false)
     const handleClose= _ => setOpenModal(false)
@@ -40,6 +40,21 @@ export default function RequestCard({r}) {
                                 <Button>Open in Outlook</Button>
                             </a>
                             <Button onClick={_ => setOpenModal(true)}>Preview</Button>
+                            <Button onClick={_ => setSelectedRequest(null)}>Close X</Button>
+                            <br/>
+                            <FormControl  variant="standard" sx={{ m: 1, minWidth: 300 }}>
+                                <InputLabel id="email-template-select-label">Favorite Template</InputLabel>
+                                <Select
+                                    labelId="email-template-select-label"
+                                    id="email-template-select"
+                                    value={r.email_template_id}
+                                    label="Favorite Template"
+                                    onChange={e => setEmailTemplateId(r, e.target.value)}
+                                >
+                                    <MenuItem value={null}>None</MenuItem>
+                                    {templates.map(t => <MenuItem value={t.id}>{t.name}</MenuItem>)}
+                                </Select>
+                            </FormControl>
                         </div>
                     </div>
                     <div style={{textAlign: "left"}}>
@@ -47,6 +62,7 @@ export default function RequestCard({r}) {
                         {r.delivery_name && <h3>Delivery Name: {r.delivery_name}</h3>}
                         {r.delivery_email && <h3>Delivery Email: {r.delivery_email}</h3>}
                         {r.master_acct_num && <h3>Master Acct #: {r.master_acct_num}</h3>}
+                        {r.service_name && <h3>Service Name: {r.service_name}</h3>}
                         {r.service_address && <h3>Service Address: {r.service_address}</h3>}
                     </div>
                     <div style={{margin: "0 auto", maxWidth: 800, textAlign: "left", display: 'flex', justifyContent: "space-between"}}>
@@ -74,7 +90,7 @@ export default function RequestCard({r}) {
                     </div>
                     <div className="request-card-bottom-row">
 
-                        {!!r.notes &&
+                        {!!r.notes && 
                         <div style={{textAlign: 'left'}}>
                             <h3>Newest Note <Button onClick={_ => setOpenNotesModal(true)}>See All</Button></h3>
                             <ul className="notes-container">
@@ -101,9 +117,8 @@ export default function RequestCard({r}) {
                         
                         {!!r.loa_required && !!authLetters.length &&
                             <div className="loa-container">
-                                
                                 <ul style={{textAlign: 'left'}}>
-                                <h4>LOAs</h4>
+                                <h4>LOAs <a href={`${process.env.REACT_APP_EP_BASE_URL}/admin/companies/${r.c2_id}/edit`} target="_blank" >({r.c2_name})</a></h4>
                                     {authLetters.map( al => {
                                         return <li><a target="_blank" href={al.download_url}>{al.document_file_name}</a></li>
                                     })}

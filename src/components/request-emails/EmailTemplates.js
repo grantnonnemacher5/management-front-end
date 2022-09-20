@@ -53,7 +53,7 @@ export default function EmailTemplates() {
             .then(r => {
                 setOpenSnackbar(true)
                 setNewTemplate(INITIAL_TEMPLATE)
-                setTemplates([...templates, r.data.template])
+                setTemplates([...templates, r.data.template].sort(( a, b) => a.name.localeCompare(b.name) ))
                 setSelectedTemplate(r.data.template)
                 handleClose()
             })
@@ -67,7 +67,7 @@ export default function EmailTemplates() {
         .then(r => {
                 setEditing(false)
                 setOpenSnackbar(true)
-                setTemplates([...templates.filter(t => t.id !== selectedTemplate.id), r.data.template])
+                setTemplates(r.data.templates.sort(( a, b) => a.name.localeCompare(b.name) ))
             })
             .catch(e => console.log(e.response))
 
@@ -81,7 +81,7 @@ export default function EmailTemplates() {
                 .then(r => {
                     setEditing(false)   
                     setOpenSnackbar(true)
-                    setTemplates(templates.filter(t => t.id !== selectedTemplate.id))
+                    setTemplates(templates.filter(t => t.id !== selectedTemplate.id).sort(( a, b) => a.name.localeCompare(b.name) ))
                     setSelectedTemplate(templates.find(t => t.id !== selectedTemplate.id))
                 })
                 .catch(e => console.log(e.response))
@@ -109,6 +109,9 @@ export default function EmailTemplates() {
                     <li>{"{{LATEST_INVOICE_DATE}}"}</li>
                     <li>{"{{TAX_ID}}"}</li>
                     <li>{"{{DELIVERY_NAME}}"}</li>
+                    <li>{"{{ONLINE_ACCESS_URL}}"}</li>
+                    <li>{"{{ONLINE_ACCESS_USERNAME}}"}</li>
+                    <li>{"{{ONLINE_ACCESS_PASSWORD}}"}</li>
                 </ul>
             </div>
         )

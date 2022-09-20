@@ -1,7 +1,9 @@
 import React, {useState, useContext} from "react"
 import { DataGrid, GridToolbar  } from '@material-ui/data-grid';
-import {Button, TextField, Link, Typography} from "@material-ui/core"
+import {Button, TextField, Link, Typography, Select, MenuItem} from "@material-ui/core"
 import LaunchIcon from '@material-ui/icons/Launch';
+import StarIcon from '@material-ui/icons/Grade';
+import StarBorderIcon from '@material-ui/icons/StarBorder'
 import SendIcon from '@material-ui/icons/Send';
 import MarkunreadMailboxIcon from '@material-ui/icons/MarkunreadMailbox';
 import NotificationsActiveIcon from '@material-ui/icons/NotificationsActive';
@@ -28,12 +30,14 @@ const styles= {
 }
 
 export default function RequestListGrid({requests}) {
-    const {openNotesModal, setOpenNotesModal, selectedRequest, getAuthLetters, setSelectedRequest, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval} = useContext(RequestListContext)
+    const {templates, openNotesModal, setOpenNotesModal, selectedRequest, getAuthLetters, setSelectedRequest, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, setEmailTemplateId, handleDateRemoval} = useContext(RequestListContext)
     const handleSelectionChange = newSelection => {
         const dataGridId = newSelection.selectionModel[0]
         const foundRequest = requests.find(r => r.id == dataGridId)
         setSelectedRequest(foundRequest)
     }
+    const handleAccountTemplateChange = e => console.log(e)
+
     const getEntry = params => {
         const {api} = params;
         const fields = api
@@ -145,6 +149,24 @@ export default function RequestListGrid({requests}) {
             }
         },
         {
+            field: 'online_access_url',
+            headerName: 'Online Access URL',
+            width: 150,
+            hide: true
+        },
+        {
+            field: 'online_access_username',
+            headerName: 'Online Access Username',
+            width: 150,
+            hide: true
+        },
+        {
+            field: 'online_access_password',
+            headerName: 'Online Access Password',
+            width: 150,
+            hide: true
+        },
+        {
             field: 'master_acct_num',
             headerName: 'Master Account #',
             width: 150,
@@ -224,7 +246,7 @@ export default function RequestListGrid({requests}) {
             field: "billing_status",
             headerName: "Billing Status",
             hide: true,
-            width: 100
+            width: 200
         },
         {
             field: "delivery_name",
@@ -241,8 +263,7 @@ export default function RequestListGrid({requests}) {
         {
             field: "delivery_method",
             headerName: "Delivery Method",
-            hide: true,
-            width: 140
+            width: 200
         },
         {
           field: 'latest_invoice_date',
@@ -267,13 +288,42 @@ export default function RequestListGrid({requests}) {
                 return  <div style={{display: 'flex', justifyContent: "center", width: "100%"}}>
                             
                                 {/* <Button onClick={_ => previewEmail(row)}><LaunchIcon /></Button> */}
-                            {row.delivery_email.includes("[CALL]")
+                            {row.delivery_email && row.delivery_email.includes("[CALL]")
                                 ? <Button onClick={_ => window.alert(row.delivery_email)}><PhoneInTalkIcon /></Button>
-                                : <a className="action-button" href={generateMailToLink(row)}>
+                                : <a title="Use selected template" className="action-button" href={generateMailToLink(row)}>
                                 <Button><LaunchIcon /></Button>
                             </a>}
+                            {!!row.delivery_email && !row.delivery_email.includes("[CALL]") && row.email_template_id ?
+                            <a title="Use favorite template" className="action-button" href={generateMailToLink(row, row.email_template_id)}>
+                                <Button><StarIcon /></Button>
+                            </a>
+                            : <Button disabled><StarBorderIcon title="This account doesn't have a favorite template." /></Button>
+                        }
                             
                         </div>
+            }
+        },
+        {
+            field: "email_template_id",
+            headerName: "Favorite Template ★",
+            align: 'right',
+            headerAlign: 'center',
+            width: 170,
+            hide: true,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return <Select
+                            id="email_template_id"
+                            value={row.email_template_id}
+                            label="Template"
+                            onChange={e => setEmailTemplateId(row, e.target.value)}
+                        >
+                            <MenuItem value={null}>None</MenuItem>
+                            {templates.map(t => <MenuItem value={t.id}>{t.name}</MenuItem>)}
+                        </Select>
+                
             }
         },
         {
@@ -346,7 +396,7 @@ export default function RequestListGrid({requests}) {
                     titleBuilder.push("Last correspondence is over 2 weeks old.")
                 }
                 return <>
-                    {!!titleBuilder.length 
+                    {!!titleBuilder.length && requestHasAlarm(row)
                         &&  <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', color: "#fb8c00", width: "100%", textAlign: "center"}} title={titleBuilder.join(" ")}>
                                 <NotificationsActiveIcon /> 
                             </div>}
@@ -427,6 +477,14 @@ export default function RequestListGrid({requests}) {
         <>
 
             <div style={{ width: '100%' }}>
+                <UamNotesModal 
+                    request={selectedRequest}
+                    openModal={openNotesModal}
+                    handleClose={_ => setOpenNotesModal(false)}
+                />
+                {!!selectedRequest 
+                ? <RequestCard r={selectedRequest} setSelectedRequest={setSelectedRequest}  />
+                : null }
                 <DataGrid
                     rows={requests}
                     columns={INITIAL_COLUMNS}
@@ -441,14 +499,6 @@ export default function RequestListGrid({requests}) {
                     }}
                     />
             </div>
-            <UamNotesModal 
-                request={selectedRequest}
-                openModal={openNotesModal}
-                handleClose={_ => setOpenNotesModal(false)}
-            />
-            {!!selectedRequest 
-            ? <RequestCard r={selectedRequest} />
-            : null }
             
         </>
     )

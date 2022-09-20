@@ -1,0 +1,95 @@
+import React, {useEffect, useState} from 'react';
+import {Button} from "@material-ui/core"
+import axios from 'axios';
+import QuickbooksCompanyGrid from "./QuickbooksCompanyGrid";
+import axiosAuth from "../../utils/axiosWithAuth";
+
+export default function Quickbooks() {
+    const [customerList, setCustomerList] = useState([])
+    const [authenticated, setAuthenticated] = useState(false)
+    const [epCompanies, setEpCompanies] = useState([])
+
+    
+
+    const getAuthUrl = _ => {
+        axios.get(`${process.env.REACT_APP_EP_API_URL}/quickbooks/auth/authUri`)
+            .then(r => window.location.assign(r.data))
+            .catch(console.error)
+    }
+
+    const getAllCustomers = _ => {
+        axios.get(`${process.env.REACT_APP_EP_API_URL}/quickbooks/auth/customerReadAll`)
+            .then(r => {
+                console.log(r)
+                setCustomerList(r.data.QueryResponse.Customer)
+                setAuthenticated(true)
+            })
+            .catch(function(e) {
+                //this could intelligently handle different error statuses
+                setAuthenticated(false)
+            })
+    }
+
+    const getEnergyprintCompanies = _ => {
+        axiosAuth().get(`/delivery/companiesListWhere`)
+            .then(r => {
+                console.log(r)
+                setEpCompanies(r.data.companies) //do sorting here
+            })
+            .catch(function(e) {
+                //nothing for now?
+            })
+    }
+
+    const sortByCompanyName = arr => {
+        return arr.sort((a, b) => {
+                const textA = a.name.toUpperCase()
+                const textB = b.name.toUpperCase()
+                return (textA < textB) ? -1 : (textA > textB) ? 1 : 0;
+        })
+    }
+
+    const mapCompaniesTogether = _ =>{
+        if (customerList.length && epCompanies.length) {
+            const mappedCompanies = epCompanies.filter(c => c.qbo_id)
+            const newCustomerList = customerList
+            mappedCompanies.forEach(epc => {
+                newCustomerList.find(qbc => qbc.Id == epc.qbo_id).epc_id = epc.id
+            })
+            console.log(newCustomerList)
+            setCustomerList(newCustomerList)
+        }
+    }
+
+    useEffect(getAllCustomers, [])
+    useEffect(getEnergyprintCompanies, [])
+    useEffect(mapCompaniesTogether, [epCompanies])
+
+    return(
+        <>
+            <h1>Quickbooks</h1>
+            {authenticated 
+            ? 
+                <>
+                    <h2>List My Customers</h2>
+                    <Button
+                        onClick={getAllCustomers}
+                        variant="contained">
+                            Get Customer List
+                        </Button>
+                    <QuickbooksCompanyGrid 
+                        companies={customerList}
+                        epCompanies={sortByCompanyName(epCompanies)}
+                        mapCompaniesTogether = {mapCompaniesTogether} />
+                </>
+            :
+                <Button 
+                    onClick={getAuthUrl}
+                    variant="contained">
+                        Get Auth Url
+                </Button>
+            }
+
+        </>
+    )
+}
