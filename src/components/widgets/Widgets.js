@@ -6,8 +6,11 @@ export default function Widgets() {
     const location = useLocation();
     useEffect( _ => {
         const urlJwt = new URLSearchParams(location.search).get('jwt')
-        if (urlJwt) localStorage.setItem("jwt", urlJwt)
-        document.getElementById("embedded-react-app").src = document.getElementById("embedded-react-app").src
+        if (urlJwt) { 
+            localStorage.setItem("jwt", urlJwt)
+            window.location.reload()
+        }
+        
     }, [])
     return <div>
         <Route path='/widgets/intervalchart' component={EnergyPrint} />
