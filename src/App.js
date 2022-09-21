@@ -20,7 +20,9 @@ import RequestEmail from "./components/request-emails/RequestEmail";
 import useMediaQuery from '@material-ui/core/useMediaQuery';
 import EnergyPrint from "./utils/ep-components/EnergyPrint"
 import SourceBillFiles from "./components/SourceBillFiles"
+
 import Widgets from "./components/widgets/Widgets"
+
 
 function App() {
   const [user, setUser] = useState({loggedIn: !!localStorage.getItem("jwt")})
@@ -35,7 +37,6 @@ function App() {
           <Switch>
             <Route path="/widgets">
               <Widgets />
-              
             </Route>
             <Route>
               <div className="App">
