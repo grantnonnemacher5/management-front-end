@@ -6,7 +6,7 @@ export default function Widgets() {
     const location = useLocation();
     useEffect( _ => {
         const urlJwt = new URLSearchParams(location.search).get('jwt')
-        if (urlJwt) { 
+        if (urlJwt && !localStorage.getItem('jwt')) { 
             localStorage.setItem("jwt", urlJwt)
             window.location.reload()
         }
