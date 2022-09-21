@@ -23,7 +23,7 @@ export default function EnergyPrint() {
   return(
     <>
     <br/>
-    <Paper style={cardStyles} elevation={3}>
+    <div style={cardStyles} elevation={3}>
       <WidgetContext.Provider value={{modeString, setModeString, properties, setProperties, selectedProperties, setSelectedProperties}}>
         {/* <XCChart /> */}
         {
@@ -35,7 +35,7 @@ export default function EnergyPrint() {
           </>
         }
       </WidgetContext.Provider>
-    </Paper>
+    </div>
     </>
   )
 
