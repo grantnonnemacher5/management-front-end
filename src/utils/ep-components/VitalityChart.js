@@ -1,5 +1,6 @@
 import React, {useState, useEffect,useContext} from 'react';
 import WidgetContext  from '../../contexts/WidgetContext';
+import ChartDateSelector from "./ChartDateSelector.js"
 import axiosAuth from "../axiosWithAuth"
 import Loader from "react-loader-spinner"
 import moment from 'moment';
@@ -83,7 +84,10 @@ export const INITIAL_DATA = {
 export default function App() {
     const {selectedProperties, modeString} = useContext(WidgetContext)
     const [propertyName, setPropertyName] = useState('')
-
+    const [timeFormData, setTimeFormData] = useState({
+      start_date: new Date(moment("20220919")),
+      end_date: new Date(moment("20220921"))
+    })
     const colors = [ "#f4a717", "#4d1618", "#e28625", "#a75224", "#752e1f", "#4d1618", "#cc83cd", "#d0ddb7","#e3c798", "#f2a78a", "#f286a1",  ]
 
     const demoRequestBody = {
@@ -92,9 +96,8 @@ export default function App() {
       "end_date": "20220921"
     }
 
-    const [data, setData] = useState(INITIAL_DATA)
-    useEffect(_ => {
-        axiosAuth().post(`/vitality/readings`, demoRequestBody)
+    const getChartData = (params={}) => {
+      axiosAuth().post(`/vitality/readings`, {...demoRequestBody, ...params})
             .then(r => {
                 console.log(r)
                 const newData = {
@@ -112,7 +115,16 @@ export default function App() {
                 setData(newData)
             })
             .catch(console.error)
+    }
+
+    const [data, setData] = useState(INITIAL_DATA)
+    useEffect(_ => {
+        getChartData()
     }, [modeString])
+
+
+
+
   return <>
     {console.log(options)}
         {data.initial
@@ -121,7 +133,14 @@ export default function App() {
             color="orange"
             height={40}
             width={40} />
-            : <Line options={{...options, plugins: {...options.plugins, title: { display: true, text: propertyName }}}} data={data} />
+            : <>
+            <ChartDateSelector
+              timeFormData={timeFormData} 
+              setTimeFormData={setTimeFormData}
+              getChartData={getChartData}
+            />
+            <Line options={{...options, plugins: {...options.plugins, title: { display: true, text: propertyName }}}} data={data} />
+            </>
         }
     </>
 }
