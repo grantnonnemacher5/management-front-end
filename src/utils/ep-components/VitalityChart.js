@@ -45,7 +45,7 @@ export const options = {
           pointStyle: 'circle'
       },
       line: {
-          tension: 0,
+          tension: 0.1,
           borderWidth: 3,
       },
       

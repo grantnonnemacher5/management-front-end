@@ -13,7 +13,10 @@ export default function ChartDateSelector({timeFormData, setTimeFormData, getCha
             [e.target.name]: new Date(e.target.value)
         })
     }
-    return <form id="chart-date-selector-form">
+
+    
+
+    return <form id="chart-date-selector-form" style={{display: 'flex', justifyContent: "center"}}>
         <TextField
             id="datetime-local-start"
             label="Start"
@@ -26,6 +29,7 @@ export default function ChartDateSelector({timeFormData, setTimeFormData, getCha
             }}
             />
         <TextField
+            style={{marginLeft: 20}}
             id="datetime-local-start"
             label="End"
             type="datetime-local"
@@ -33,13 +37,14 @@ export default function ChartDateSelector({timeFormData, setTimeFormData, getCha
             defaultValue={timeFormData.end_date.toISOString().slice(0,16)}
             onChange={handleTimeFormChange}
             InputLabelProps={{
-              shrink: true,
+                shrink: true,
             }}
-        />
+            />
         <Button 
+            style={{marginLeft: 20}}
             type="submit"
             variant="contained"
             onClick={e => handleTimeSubmit(e,timeFormData)}
-        >Load Chart Data</Button>
+        >Reload Chart</Button>
     </form>
 }
