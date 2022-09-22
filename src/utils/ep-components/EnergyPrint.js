@@ -2,6 +2,7 @@ import React, {useState} from 'react';
 import WidgetContext from "../../contexts/WidgetContext"
 import PropertyList from "./PropertyList"
 import PropertyChart from "./PropertyChart"
+import VitalityChart from "./VitalityChart"
 import ControlBar from "./ControlBar"
 import XCChart from "./XCChart"
 import {Paper, Typography} from "@material-ui/core"
@@ -30,8 +31,9 @@ export default function EnergyPrint() {
           !selectedProperties.length
           ? <PropertyList />
           : <> 
-            <ControlBar />
-            <PropertyChart />
+            {/* <ControlBar /> */}
+            <VitalityChart />
+            {/* <PropertyChart /> */}
           </>
         }
       </WidgetContext.Provider>

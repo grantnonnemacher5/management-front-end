@@ -1,0 +1,114 @@
+import React, {useState, useEffect,useContext} from 'react';
+import WidgetContext  from '../../contexts/WidgetContext';
+import axiosAuth from "../axiosWithAuth"
+import Loader from "react-loader-spinner"
+import moment from 'moment';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+} from 'chart.js';
+import { Line } from 'react-chartjs-2';
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend
+);
+
+export const options = {
+  responsive: true,
+  plugins: {
+    legend: {
+      position: 'top',
+    },
+    title: {
+      display: true,
+      text: 'Property Details',
+    },
+  },
+  scales: {
+    y: {
+        scaleLabel: {
+            display: true,
+            labelString: 'Total kbtu'
+        },
+      ticks: {
+          beginAtZero: true,
+          callback: function numberWithCommas(x) {
+            return parseInt(x).toLocaleString() + " kbtu";
+        }
+      }
+    },
+  }     
+};
+// labels are all the months
+const labels = ['INITIAL'];
+
+export const INITIAL_DATA = {
+  labels,
+  initial: true,
+  datasets: [
+    {
+      label: 'Dataset 1',
+      data: [22,33,44,55,66,77,88],
+      borderColor: 'rgb(255, 99, 132)',
+      backgroundColor: 'rgba(255, 99, 132, 0.5)',
+    }
+  ],
+};
+
+export default function App() {
+    const {selectedProperties, modeString} = useContext(WidgetContext)
+    const [propertyName, setPropertyName] = useState('')
+
+    const colors = [ "#f4a717", "#ff0000", "#00ff00", "#0000ff", "0ff00f0", "#ffff00", "#00ffff", "#ff00ff"]
+
+    const demoRequestBody = {
+      "point_ids": [33,34,35,36,37,38],
+      "start_date": "20220607",
+      "end_date": "20220608"
+    }
+
+    const [data, setData] = useState(INITIAL_DATA)
+    useEffect(_ => {
+        axiosAuth().post(`/vitality/readings`, demoRequestBody)
+            .then(r => {
+                console.log(r)
+                const newData = {
+                  labels: r.data.response[0].intervals.map(i => moment(i.time).format('LT')),
+                  datasets: r.data.response.map((point, i) => {
+                    return {
+                      // TODO - handle multiple axes
+                      label: point.name,
+                      data: point.intervals.map(i => i.value),
+                      borderColor: colors[i],
+                      backgroundColor: colors[i],
+                    }
+                  }) 
+                };
+                setData(newData)
+            })
+            .catch(console.error)
+    }, [modeString])
+  return <>
+    {console.log(options)}
+        {data.initial
+            ? <Loader
+            type="Oval"
+            color="orange"
+            height={40}
+            width={40} />
+            : <Line options={{...options, plugins: {...options.plugins, title: { display: true, text: propertyName }}}} data={data} />
+        }
+    </>
+}
