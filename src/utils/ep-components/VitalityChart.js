@@ -36,6 +36,19 @@ export const options = {
       text: 'Property Details',
     },
   },
+  bezierCurve: false,
+  elements: {
+
+      point: {
+          radius: 2,
+          pointStyle: 'circle'
+      },
+      line: {
+          tension: 0,
+          borderWidth: 3,
+      },
+      
+  },
   scales: {
     y: {
         scaleLabel: {
@@ -71,12 +84,12 @@ export default function App() {
     const {selectedProperties, modeString} = useContext(WidgetContext)
     const [propertyName, setPropertyName] = useState('')
 
-    const colors = [ "#f4a717", "#ff0000", "#00ff00", "#0000ff", "0ff00f0", "#ffff00", "#00ffff", "#ff00ff"]
+    const colors = [ "#f4a717", "#4d1618", "#e28625", "#a75224", "#752e1f", "#4d1618", "#cc83cd", "#d0ddb7","#e3c798", "#f2a78a", "#f286a1",  ]
 
     const demoRequestBody = {
       "point_ids": [33,34,35,36,37,38],
-      "start_date": "20220607",
-      "end_date": "20220608"
+      "start_date": "20220919",
+      "end_date": "20220921"
     }
 
     const [data, setData] = useState(INITIAL_DATA)
@@ -85,7 +98,7 @@ export default function App() {
             .then(r => {
                 console.log(r)
                 const newData = {
-                  labels: r.data.response[0].intervals.map(i => moment(i.time).format('LT')),
+                  labels: r.data.response[0].intervals.map(i => moment(i.time).format('l') + ' ' + moment(i.time).format('LT')),
                   datasets: r.data.response.map((point, i) => {
                     return {
                       // TODO - handle multiple axes
