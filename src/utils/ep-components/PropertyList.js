@@ -18,8 +18,8 @@ export default function PropertyList() {
         return 0;
     }
     useEffect(_ => {
-        axiosAuth().get("/properties")
-            .then(r => setProperties(r.data.properties.sort(alphabetize)))
+        axiosAuth().get("/vitality/propertieslist")
+            .then(r => setProperties(r.data.response.sort(alphabetize)))
             .catch(console.error)
     }, [])
     const columns = [
