@@ -55,12 +55,11 @@ export const options = {
     y: {
         scaleLabel: {
             display: true,
-            labelString: 'Total kbtu'
         },
       ticks: {
           beginAtZero: true,
           callback: function numberWithCommas(x) {
-            return parseInt(x).toLocaleString() + " kbtu";
+            return parseInt(x).toLocaleString();
         }
       }
     },
@@ -155,9 +154,10 @@ export default function App() {
             color="orange"
             height={40}
             width={40} />
-            : <>
+            : 
+            <>
               <Typography style={{textAlign: 'center', marginRight: 30}} variant='h3'>
-                Ashtabula
+                Property Name
               <span style={{display: 'inline-block',width: 20}} />
               <Select
                 value={selectedDevice.id}
@@ -168,12 +168,12 @@ export default function App() {
               </Select>
               </Typography>
             
-            <Line options={{...options, plugins: {...options.plugins, title: { display: true, text: propertyName }}}} data={data} />
-            <ChartDateSelector
-              timeFormData={timeFormData} 
-              setTimeFormData={setTimeFormData}
-              getChartData={getChartData}
-            />
+              <Line options={{...options, plugins: {...options.plugins, title: { display: true, text: propertyName }}}} data={data} />
+              <ChartDateSelector
+                timeFormData={timeFormData} 
+                setTimeFormData={setTimeFormData}
+                getChartData={getChartData}
+              />
             </>
         }
     </>
