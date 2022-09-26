@@ -128,15 +128,17 @@ export default function App() {
 
     
     useEffect(_ => {
-      if (!selectedDevice.initial) {
+      if (selectedDevice && !selectedDevice.initial) {
 
         getChartData(selectedDevice.points)
       }
     }, [selectedDevice])
 
     useEffect(_ => {
-      axiosAuth().get("/vitality/property/1") // eventually work with property
+      axiosAuth().get(`/vitality/property/${selectedProperties[0]}`) // eventually work with property
       .then(r => {
+        console.log(r.data.response)
+        if (r.data.response[0]) setPropertyName(r.data.response[0].property_name)
         setDevices(r.data.response)
         setSelectedDevice(r.data.response[0])
       })
@@ -157,7 +159,7 @@ export default function App() {
             : 
             <>
               <Typography style={{textAlign: 'center', marginRight: 30}} variant='h3'>
-                Property Name
+                {propertyName}
               <span style={{display: 'inline-block',width: 20}} />
               <Select
                 value={selectedDevice.id}

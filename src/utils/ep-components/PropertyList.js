@@ -19,7 +19,9 @@ export default function PropertyList() {
     }
     useEffect(_ => {
         axiosAuth().get("/vitality/propertieslist")
-            .then(r => setProperties(r.data.response.sort(alphabetize)))
+            .then(r => {
+              setProperties(r.data.response.sort(alphabetize))
+            })
             .catch(console.error)
     }, [])
     const columns = [
