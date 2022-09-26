@@ -170,7 +170,7 @@ export default function App() {
               </Select>
               </Typography>
             
-              <Line options={{...options, plugins: {...options.plugins, title: { display: true, text: propertyName }}}} data={data} />
+              <Line options={{...options, plugins: {...options.plugins, title: { display: true }}}} data={data} />
               <ChartDateSelector
                 timeFormData={timeFormData} 
                 setTimeFormData={setTimeFormData}
