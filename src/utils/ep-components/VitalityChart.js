@@ -156,17 +156,18 @@ export default function App() {
             height={40}
             width={40} />
             : <>
-
-            <Typography style={{textAlign: 'center'}} variant='h3'>
-              Ashtabula
+              <Typography style={{textAlign: 'center', marginRight: 30}} variant='h3'>
+                Ashtabula
+              <span style={{display: 'inline-block',width: 20}} />
               <Select
                 value={selectedDevice.id}
-              >
+                >
                 {devices.map(d => {
                   return <MenuItem value={d.id}>{d.meter_name}</MenuItem>
                 })}
               </Select>
-            </Typography>
+              </Typography>
+            
             <Line options={{...options, plugins: {...options.plugins, title: { display: true, text: propertyName }}}} data={data} />
             <ChartDateSelector
               timeFormData={timeFormData} 
