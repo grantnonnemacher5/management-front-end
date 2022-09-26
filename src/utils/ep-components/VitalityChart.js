@@ -1,4 +1,5 @@
 import React, {useState, useEffect,useContext} from 'react';
+import {Typography, Select, MenuItem} from "@material-ui/core"
 import WidgetContext  from '../../contexts/WidgetContext';
 import ChartDateSelector from "./ChartDateSelector.js"
 import axiosAuth from "../axiosWithAuth"
@@ -85,19 +86,27 @@ export default function App() {
     const {selectedProperties, modeString} = useContext(WidgetContext)
     const [propertyName, setPropertyName] = useState('')
     const [timeFormData, setTimeFormData] = useState({
-      start_date: new Date(moment("20220919")),
-      end_date: new Date(moment("20220921"))
+      start_date: new Date(moment().subtract(2, "days")),
+      end_date: new Date(moment())
     })
     const colors = [ "#f4a717", "#4d1618", "#e28625", "#a75224", "#752e1f", "#4d1618", "#cc83cd", "#d0ddb7","#e3c798", "#f2a78a", "#f286a1",  ]
 
     const demoRequestBody = {
       "point_ids": [33,34,35,36,37,38],
-      "start_date": "20220919",
-      "end_date": "20220921"
+      ...timeFormData
     }
+    const [devices, setDevices] = useState([])
+
+    const [selectedDevice, setSelectedDevice] = useState({
+      name: "INITIAL DEVICE",
+      initial: true,
+      points: []
+    })
+
+    const [data, setData] = useState(INITIAL_DATA)
 
     const getChartData = (params={}) => {
-      axiosAuth().post(`/vitality/readings`, {...demoRequestBody, ...params})
+      axiosAuth().post(`/vitality/readings`, {...demoRequestBody, ...params, point_ids: selectedDevice.points.map(p => p.id)})
             .then(r => {
                 console.log(r)
                 const newData = {
@@ -117,10 +126,23 @@ export default function App() {
             .catch(console.error)
     }
 
-    const [data, setData] = useState(INITIAL_DATA)
+
+    
     useEffect(_ => {
-        getChartData()
-    }, [modeString])
+      if (!selectedDevice.initial) {
+
+        getChartData(selectedDevice.points)
+      }
+    }, [selectedDevice])
+
+    useEffect(_ => {
+      axiosAuth().get("/vitality/property/1") // eventually work with property
+      .then(r => {
+        setDevices(r.data.response)
+        setSelectedDevice(r.data.response[0])
+      })
+      .catch(err => console.log(err))
+    }, [])
 
 
 
@@ -134,12 +156,23 @@ export default function App() {
             height={40}
             width={40} />
             : <>
+
+            <Typography style={{textAlign: 'center'}} variant='h3'>
+              Ashtabula
+              <Select
+                value={selectedDevice.id}
+              >
+                {devices.map(d => {
+                  return <MenuItem value={d.id}>{d.meter_name}</MenuItem>
+                })}
+              </Select>
+            </Typography>
+            <Line options={{...options, plugins: {...options.plugins, title: { display: true, text: propertyName }}}} data={data} />
             <ChartDateSelector
               timeFormData={timeFormData} 
               setTimeFormData={setTimeFormData}
               getChartData={getChartData}
             />
-            <Line options={{...options, plugins: {...options.plugins, title: { display: true, text: propertyName }}}} data={data} />
             </>
         }
     </>
