@@ -163,6 +163,7 @@ export default function App() {
               <span style={{display: 'inline-block',width: 20}} />
               <Select
                 value={selectedDevice.id}
+                onChange={e => setSelectedDevice(devices.find(d => d.id == e.target.value))}
                 >
                 {devices.map(d => {
                   return <MenuItem value={d.id}>{d.meter_name}</MenuItem>
