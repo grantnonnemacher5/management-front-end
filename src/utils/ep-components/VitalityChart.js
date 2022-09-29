@@ -5,6 +5,7 @@ import ChartDateSelector from "./ChartDateSelector.js"
 import axiosAuth from "../axiosWithAuth"
 import Loader from "react-loader-spinner"
 import moment from 'moment';
+import ControlBar from "./ControlBar"
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -158,6 +159,7 @@ export default function App() {
             width={40} />
             : 
             <>
+              <ControlBar />
               <Typography style={{textAlign: 'center', marginRight: 30}} variant='h3'>
                 {propertyName}
               <span style={{display: 'inline-block',width: 20}} />

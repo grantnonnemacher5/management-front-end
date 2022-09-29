@@ -31,7 +31,6 @@ export default function EnergyPrint() {
           !selectedProperties.length
           ? <PropertyList />
           : <> 
-            {/* <ControlBar /> */}
             <VitalityChart />
             {/* <PropertyChart /> */}
           </>
