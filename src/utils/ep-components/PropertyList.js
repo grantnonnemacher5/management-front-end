@@ -21,6 +21,7 @@ export default function PropertyList() {
         axiosAuth().get("/vitality/propertieslist")
             .then(r => {
               setProperties(r.data.response.sort(alphabetize))
+              console.log(r.data.response)
             })
             .catch(console.error)
     }, [])
@@ -51,12 +52,9 @@ export default function PropertyList() {
             flex: .5,
         },
         { field: 'id', hide: true },
-        { field: 'created_at', renderCell: params => new Date(params.value).toLocaleString(), headerName: 'Created At', width: 200 },
-        {
-          field: 'status',
-          headerName: 'Status',
-          width: 250,
-        }
+        { field: 'sq_ft', headerName: "Sq ft."},
+        { field: 'created_at', renderCell: params => new Date(params.value).toLocaleString(), headerName: 'Earliest Reading', width: 200 },
+        { field: 'info_id', headerName: '# of Devices', width: 200 },
       ];
 
 
