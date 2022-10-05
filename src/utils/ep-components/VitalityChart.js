@@ -179,24 +179,25 @@ export default function App() {
               <ControlBar />
               <Typography style={{textAlign: 'center', marginRight: 30}} variant='h3'>
                 {propertyName}
-              <span style={{display: 'inline-block',width: 20}} />
-              <Select
-                value={selectedDevice.id}
-                onChange={e => setSelectedDevice(devices.find(d => d.id == e.target.value))}
-                >
-                {devices.map(d => {
-                  return <MenuItem value={d.id}>{d.meter_name}</MenuItem>
-                })}
-              </Select>
+                <span style={{display: 'inline-block',width: 20}} />
+                <Select
+                  value={selectedDevice.id}
+                  onChange={e => setSelectedDevice(devices.find(d => d.id == e.target.value))}
+                  >
+                  {devices.map(d => {
+                    return <MenuItem value={d.id}>{d.meter_name}</MenuItem>
+                  })}
+                </Select>
               </Typography>
-            
-              <Line options={{...options, plugins: {...options.plugins, title: { display: false }}}} data={data} />
               <ChartDateSelector
                 loadingChart={loadingChart}
                 timeFormData={timeFormData} 
                 setTimeFormData={setTimeFormData}
                 getChartData={getChartData}
               />
+            
+              <Line options={{...options, plugins: {...options.plugins, title: { display: false }}}} data={data} />
+
             </>
         }
     </>

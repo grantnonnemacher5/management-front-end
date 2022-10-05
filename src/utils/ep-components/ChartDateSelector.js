@@ -24,7 +24,7 @@ export default function ChartDateSelector({loadingChart, timeFormData, setTimeFo
 
     
 
-    return <form id="chart-date-selector-form" style={{display: 'flex', justifyContent: "center"}}>
+    return <form id="chart-date-selector-form" style={{margin: "12px 0px 0px 0px", display: 'flex', justifyContent: "center"}}>
          <div style={{width: 40}}></div>
             
         <TextField
