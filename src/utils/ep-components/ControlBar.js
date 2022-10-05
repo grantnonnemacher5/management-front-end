@@ -9,7 +9,7 @@ export default function ControlBar() {
 
     return(
         <>
-            <Button align='left' variant="outlined" onClick={_ => setSelectedProperties([])}>◀ Properties</Button>
+            <Button align='left' onClick={_ => setSelectedProperties([])}>◀ Properties</Button>
             {/* <Button align='left' variant={!modeString ? "contained" : "outlined"} onClick={_ => setModeString("")}>Property</Button>
             <Button align='left' variant={modeString === 'energytype' ? "contained" : "outlined"} onClick={_ => setModeString("energytype")}>Energy Type</Button>
             <Button align='left' variant={modeString === 'meters' ? "contained" : "outlined"} onClick={_ => setModeString("meters")}>Meters</Button> */}
