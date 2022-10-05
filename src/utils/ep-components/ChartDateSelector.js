@@ -1,6 +1,7 @@
 import {TextField, Button, Select, MenuItem} from "@material-ui/core"
+import Loader from "react-loader-spinner"
 
-export default function ChartDateSelector({timeFormData, setTimeFormData, getChartData}) {
+export default function ChartDateSelector({loadingChart, timeFormData, setTimeFormData, getChartData}) {
     const handleTimeSubmit = (e, formData) => {
         e.preventDefault()
         console.log(formData)
@@ -56,10 +57,18 @@ export default function ChartDateSelector({timeFormData, setTimeFormData, getCha
             <MenuItem value={1800}>30 Minutes</MenuItem>
         </TextField>
         <Button 
+            disabled={loadingChart}
             style={{marginLeft: 20}}
             type="submit"
             variant="contained"
             onClick={e => handleTimeSubmit(e,timeFormData)}
         >Reload Chart</Button>
+        <Loader
+            type="Oval"
+            color="orange"
+            style={{marginTop: '7px', transition: '.4s', marginLeft: '20px', opacity: loadingChart ? '1' : '0' }}
+            height={40}
+            width={40} 
+        />
     </form>
 }

@@ -85,6 +85,7 @@ export const INITIAL_DATA = {
 export default function App() {
     const {selectedProperties, modeString} = useContext(WidgetContext)
     const [propertyName, setPropertyName] = useState('')
+    const [loadingChart, setLoadingChart] = useState(false)
     const [timeFormData, setTimeFormData] = useState({
       start_date: new Date(moment().subtract(5, "hours").subtract(2, "days")),
       end_date: new Date(moment().subtract(5, "hours")),
@@ -107,6 +108,7 @@ export default function App() {
     const [data, setData] = useState(INITIAL_DATA)
 
     const getChartData = (params={}) => {
+      setLoadingChart(true)
       axiosAuth().post(`/vitality/readings`, {...demoRequestBody, ...params, point_ids: selectedDevice.points.map(p => p.id)})
             .then(r => {
                 console.log(r)
@@ -122,9 +124,10 @@ export default function App() {
                     }
                   }) 
                 };
+                setLoadingChart(false)
                 setData(newData)
             })
-            .catch(console.error)
+            .catch(e => setLoadingChart(false))
     }
 
 
@@ -176,6 +179,7 @@ export default function App() {
             
               <Line options={{...options, plugins: {...options.plugins, title: { display: false }}}} data={data} />
               <ChartDateSelector
+                loadingChart={loadingChart}
                 timeFormData={timeFormData} 
                 setTimeFormData={setTimeFormData}
                 getChartData={getChartData}
