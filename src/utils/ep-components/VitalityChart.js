@@ -31,6 +31,9 @@ ChartJS.register(
 export const options = {
   responsive: true,
   plugins: {
+    tooltip: {
+      enabled: false
+    },
     legend: {
       position: 'top',
     },
