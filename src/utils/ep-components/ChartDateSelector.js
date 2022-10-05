@@ -1,4 +1,6 @@
 import {TextField, Button, Select, MenuItem} from "@material-ui/core"
+import {useEffect} from "react"
+import moment from 'moment'
 import Loader from "react-loader-spinner"
 
 export default function ChartDateSelector({loadingChart, timeFormData, setTimeFormData, getChartData}) {
@@ -10,13 +12,9 @@ export default function ChartDateSelector({loadingChart, timeFormData, setTimeFo
 
     const handleTimeFormChange = e => {
         var date = e.target.value
-        if (new Date(date) > new Date()) {
-            console.log("date is later")
-            date = new Date()
-        }
         setTimeFormData({
             ...timeFormData,
-            [e.target.name]: new Date(date)
+            [e.target.name]: moment(date).subtract(5,"hours")
         })
     }
 
@@ -57,14 +55,14 @@ export default function ChartDateSelector({loadingChart, timeFormData, setTimeFo
             <MenuItem value={1800}>30 Minutes</MenuItem>
         </TextField>
         <Button 
-            disabled={loadingChart}
+            disabled={loadingChart || timeFormData.start_date > timeFormData.end_date}
             style={{marginLeft: 20}}
             type="submit"
             variant="contained"
             onClick={e => handleTimeSubmit(e,timeFormData)}
         >Reload Chart</Button>
         <Loader
-            type="Oval"
+            type="ThreeDots"
             color="orange"
             style={{marginTop: '7px', transition: '.4s', marginLeft: '20px', opacity: loadingChart ? '1' : '0' }}
             height={40}

@@ -156,11 +156,13 @@ export default function App() {
   return <>
     {console.log(options)}
         {data.initial
-            ? <Loader
+            ? <div style={{display:'flex', justifyContent: 'center', paddingTop: 30}}>   
+            <Loader
             type="Oval"
             color="orange"
             height={40}
             width={40} />
+            </div>
             : 
             <>
               <ControlBar />

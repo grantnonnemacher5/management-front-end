@@ -65,11 +65,14 @@ export default function PropertyList() {
                 
             {!!properties.length 
                 ? <DataGrid autoHeight rows={properties} columns={columns} pageSize={10} />
-                : <Loader
-                type="Oval"
-                color="orange"
-                height={40}
-                width={40} />
+                : 
+                <div style={{display:'flex', justifyContent: 'center', paddingTop: 30}}>
+                  <Loader
+                  type="Oval"
+                  color="orange"
+                  height={40}
+                  width={40} />
+                </div>
             }
         </div>
     )
