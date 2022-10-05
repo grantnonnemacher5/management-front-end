@@ -1,4 +1,4 @@
-import {TextField, Button} from "@material-ui/core"
+import {TextField, Button, Select, MenuItem} from "@material-ui/core"
 
 export default function ChartDateSelector({timeFormData, setTimeFormData, getChartData}) {
     const handleTimeSubmit = (e, formData) => {
@@ -8,18 +8,27 @@ export default function ChartDateSelector({timeFormData, setTimeFormData, getCha
     }
 
     const handleTimeFormChange = e => {
+        var date = e.target.value
+        if (new Date(date) > new Date()) {
+            console.log("date is later")
+            date = new Date()
+        }
         setTimeFormData({
             ...timeFormData,
-            [e.target.name]: new Date(e.target.value)
+            [e.target.name]: new Date(date)
         })
     }
+
+    const handleDurationChange = e => {
+        setTimeFormData({...timeFormData, normalize_by: e.target.value})
+    } 
 
     
 
     return <form id="chart-date-selector-form" style={{display: 'flex', justifyContent: "center"}}>
         <TextField
             id="datetime-local-start"
-            label="Start"
+            label="sStart"
             type="datetime-local"
             name="start_date"
             defaultValue={timeFormData.start_date.toISOString().slice(0,16)}
@@ -34,12 +43,18 @@ export default function ChartDateSelector({timeFormData, setTimeFormData, getCha
             label="End"
             type="datetime-local"
             name="end_date"
-            defaultValue={timeFormData.end_date.toISOString().slice(0,16)}
+            value={timeFormData.end_date.toISOString().slice(0,16)}
             onChange={handleTimeFormChange}
             InputLabelProps={{
                 shrink: true,
             }}
-            />
+        />
+        <TextField select label="Interval" style={{marginLeft: 20}} value={timeFormData.normalize_by} onChange={handleDurationChange}>
+            <MenuItem value={60}>1 Minute</MenuItem>
+            <MenuItem value={300}>5 Minutes</MenuItem>
+            <MenuItem value={900}>15 Minutes</MenuItem>
+            <MenuItem value={1800}>30 Minutes</MenuItem>
+        </TextField>
         <Button 
             style={{marginLeft: 20}}
             type="submit"

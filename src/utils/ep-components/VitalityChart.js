@@ -1,4 +1,4 @@
-import React, {useState, useEffect,useContext} from 'react';
+import React, {useState, useEffect,useContext, Form} from 'react';
 import {Typography, Select, MenuItem} from "@material-ui/core"
 import WidgetContext  from '../../contexts/WidgetContext';
 import ChartDateSelector from "./ChartDateSelector.js"
@@ -86,8 +86,9 @@ export default function App() {
     const {selectedProperties, modeString} = useContext(WidgetContext)
     const [propertyName, setPropertyName] = useState('')
     const [timeFormData, setTimeFormData] = useState({
-      start_date: new Date(moment().subtract(2, "days")),
-      end_date: new Date(moment())
+      start_date: new Date(moment().subtract(5, "hours").subtract(2, "days")),
+      end_date: new Date(moment().subtract(5, "hours")),
+      normalize_by: 900
     })
     const colors = [ "#f4a717", "#4d1618", "#e28625", "#a75224", "#752e1f", "#4d1618", "#cc83cd", "#d0ddb7","#e3c798", "#f2a78a", "#f286a1",  ]
 
