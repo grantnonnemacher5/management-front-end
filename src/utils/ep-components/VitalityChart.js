@@ -56,6 +56,14 @@ export const options = {
       
   },
   scales: {
+    x: {
+      ticks: {
+        beginAtZero: true,
+        callback: function numberWithCommas(val, index) {
+          return index % 5 === 0 ? this.getLabelForValue(index) : ""
+        },
+      }
+    },
     y: {
         scaleLabel: {
             display: true,

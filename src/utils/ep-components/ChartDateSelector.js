@@ -48,11 +48,20 @@ export default function ChartDateSelector({loadingChart, timeFormData, setTimeFo
                 shrink: true,
             }}
         />
-        <TextField select label="Interval" style={{marginLeft: 20}} value={timeFormData.normalize_by} onChange={handleDurationChange}>
+        <TextField select label="Interval" 
+            style={{marginLeft: 20, width: 150}} 
+            value={timeFormData.normalize_by} 
+            onChange={handleDurationChange}>
             <MenuItem value={60}>1 Minute</MenuItem>
             <MenuItem value={300}>5 Minutes</MenuItem>
             <MenuItem value={900}>15 Minutes</MenuItem>
             <MenuItem value={1800}>30 Minutes</MenuItem>
+            <MenuItem value={3600}>1 Hour</MenuItem>
+            <MenuItem value={7200}>2 Hours</MenuItem>
+            <MenuItem value={14400}>4 Hours</MenuItem>
+            <MenuItem value={28800}>8 Hours</MenuItem>
+            <MenuItem value={43200}>12 Hours</MenuItem>
+            <MenuItem value={86400}>24 Hours</MenuItem>
         </TextField>
         <Button 
             disabled={loadingChart || timeFormData.start_date > timeFormData.end_date}
