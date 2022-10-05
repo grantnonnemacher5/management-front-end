@@ -25,9 +25,11 @@ export default function ChartDateSelector({loadingChart, timeFormData, setTimeFo
     
 
     return <form id="chart-date-selector-form" style={{display: 'flex', justifyContent: "center"}}>
+         <div style={{width: 40}}></div>
+            
         <TextField
             id="datetime-local-start"
-            label="sStart"
+            label="Start"
             type="datetime-local"
             name="start_date"
             defaultValue={timeFormData.start_date.toISOString().slice(0,16)}
@@ -37,7 +39,7 @@ export default function ChartDateSelector({loadingChart, timeFormData, setTimeFo
             }}
             />
         <TextField
-            style={{marginLeft: 20}}
+            style={{marginLeft: 10}}
             id="datetime-local-start"
             label="End"
             type="datetime-local"
@@ -49,7 +51,7 @@ export default function ChartDateSelector({loadingChart, timeFormData, setTimeFo
             }}
         />
         <TextField select label="Interval" 
-            style={{marginLeft: 20, width: 150}} 
+            style={{marginLeft: 10, width: 130}} 
             value={timeFormData.normalize_by} 
             onChange={handleDurationChange}>
             <MenuItem value={60}>1 Minute</MenuItem>
@@ -65,7 +67,7 @@ export default function ChartDateSelector({loadingChart, timeFormData, setTimeFo
         </TextField>
         <Button 
             disabled={loadingChart || timeFormData.start_date > timeFormData.end_date}
-            style={{marginLeft: 20}}
+            style={{marginLeft: 10}}
             type="submit"
             variant="contained"
             onClick={e => handleTimeSubmit(e,timeFormData)}
@@ -73,7 +75,7 @@ export default function ChartDateSelector({loadingChart, timeFormData, setTimeFo
         <Loader
             type="ThreeDots"
             color="orange"
-            style={{marginTop: '7px', transition: '.4s', marginLeft: '20px', opacity: loadingChart ? '1' : '0' }}
+            style={{marginTop: '7px', transition: '.4s', marginLeft: '10px', opacity: loadingChart ? '1' : '0' }}
             height={40}
             width={40} 
         />
