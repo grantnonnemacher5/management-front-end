@@ -44,7 +44,7 @@ export default function ChartDateSelector({loadingChart, timeFormData, setTimeFo
             label="End"
             type="datetime-local"
             name="end_date"
-            value={timeFormData.end_date.toISOString().slice(0,16)}
+            defaultValue={timeFormData.end_date.toISOString().slice(0,16)}
             onChange={handleTimeFormChange}
             InputLabelProps={{
                 shrink: true,
