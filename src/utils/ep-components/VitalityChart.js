@@ -189,6 +189,7 @@ export default function App() {
                   })}
                 </Select>
               </Typography>
+              <Line options={{...options, plugins: {...options.plugins, title: { display: false }}}} data={data} />
               <ChartDateSelector
                 loadingChart={loadingChart}
                 timeFormData={timeFormData} 
@@ -196,7 +197,6 @@ export default function App() {
                 getChartData={getChartData}
               />
             
-              <Line options={{...options, plugins: {...options.plugins, title: { display: false }}}} data={data} />
 
             </>
         }
