@@ -71,7 +71,7 @@ export const options = {
       ticks: {
           beginAtZero: true,
           callback: function numberWithCommas(x) {
-            return parseInt(x).toLocaleString();
+            return (x).toLocaleString(undefined,{'minimumFractionDigits':2,'maximumFractionDigits':2});;
         }
       }
     },
