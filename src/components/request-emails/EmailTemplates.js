@@ -102,15 +102,15 @@ export default function EmailTemplates() {
                     <li>{"{{UTILITY_COMPANY_NAME}}"}</li>
                     <li>{"{{ACCOUNT_NUMBER}}"}</li>
                     <li>{"{{MASTER_ACCOUNT_NUMBER}}"}</li>
+                    <li>{"{{DELIVERY_NAME}}"}</li>
                     <li>{"{{SERVICE_NAME}}"}</li>
                     <li>{"{{SERVICE_ADDRESS}}"}</li>
                     <li>{"{{PROPERTY_NAME}}"}</li>
+                    <li>{"{{TAX_ID}}"}</li>
                     <li>{"{{C1_NAME}}"}</li>
                     <li>{"{{C2_NAME}}"}</li>
                     <li>{"{{LATEST_INVOICE_DATE}}"}</li>
                     <li>{"{{ELIGIBILITY_END_MONTH}}"}</li>
-                    <li>{"{{TAX_ID}}"}</li>
-                    <li>{"{{DELIVERY_NAME}}"}</li>
                     <li>{"{{ONLINE_ACCESS_URL}}"}</li>
                     <li>{"{{ONLINE_ACCESS_USERNAME}}"}</li>
                     <li>{"{{ONLINE_ACCESS_PASSWORD}}"}</li>
