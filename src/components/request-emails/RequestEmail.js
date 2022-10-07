@@ -178,7 +178,7 @@ export default function RequestEmail() {
         body = body.replace(/{{UTILITY_COMPANY_NAME}}/g, request.utility_company_name)
         body = body.replace(/{{PROPERTY_NAME}}/g, request.property_name)
         body = body.replace(/{{ACCOUNT_NUMBER}}/g, request.acct_num)
-        body = body.replace(/{{C1_NAME}}/g, `${request.c1_name}` || `{{C1_NAME}}`)
+        body = body.replace(/{{C1_NAME}}/g, request.c1_name || '')
         body = body.replace(/{{C2_NAME}}/g, `${request.c2_name}`)
         body = body.replace(/{{LATEST_INVOICE_DATE}}/g, getFormattedDate(new Date(request.latest_invoice_date).getTime() + (1000 * 60 * 60 * 24)) )
         body = body.replace(/{{ELIGIBILITY_END_MONTH}}/g, getFormattedDate(new Date(request.eligibility_end_month).getTime() + (1000 * 60 * 60 * 24)) )
