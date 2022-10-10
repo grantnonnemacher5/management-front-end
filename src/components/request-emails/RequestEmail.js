@@ -217,11 +217,11 @@ export default function RequestEmail() {
         let subject = populateDynamicFields(savedTemplate ? savedTemplate.subject : selectedTemplate.subject, request)
         
         let deliveryEmailMatch = ( request.delivery_email && request.delivery_email.match(emailRegex)) || ["NO EMAIL MATCHED"]
-        if (!request.delivery_email) {
+        if (!request.delivery_email && !issue) {
             mailToText = `mailto:no_email?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
         }
         
-        else if (!request.delivery_email.match(emailRegex)) {
+        else if (request.delivery_email && !request.delivery_email.match(emailRegex)) {
             mailToText= request.delivery_email
         } else {
             if (issue) {
