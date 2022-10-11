@@ -10,6 +10,7 @@ import Loader from "react-loader-spinner";
 import UserContext from "../../contexts/UserContext"
 import EmailTemplateForm from "./EmailTemplates"
 import {getFormattedDate, requestHasAlarm} from "../helpers/date-helpers"
+import moment from 'moment'
 
 import {emailRegex} from "../helpers/regex-helpers"
 
@@ -178,8 +179,10 @@ export default function RequestEmail() {
         body = body.replace(/{{UTILITY_COMPANY_NAME}}/g, request.utility_company_name)
         body = body.replace(/{{PROPERTY_NAME}}/g, request.property_name)
         body = body.replace(/{{ACCOUNT_NUMBER}}/g, request.acct_num)
-        body = body.replace(/{{CUSTOMER_COMPANY}}/g, `${request.c2_name}` || `${request.c1_name}`)
+        body = body.replace(/{{C1_NAME}}/g, request.c1_name || '')
+        body = body.replace(/{{C2_NAME}}/g, `${request.c2_name}`)
         body = body.replace(/{{LATEST_INVOICE_DATE}}/g, getFormattedDate(new Date(request.latest_invoice_date).getTime() + (1000 * 60 * 60 * 24)) )
+        body = body.replace(/{{ELIGIBILITY_END_MONTH}}/g, moment(new Date(request.eligibility_end_month).getTime() + (1000 * 60 * 60 * 24)).format("MMMM YYYY"))
         if (request.tax_id) {
             body = body.replace(/{{TAX_ID}}/g, request.tax_id )
         } 
@@ -202,7 +205,7 @@ export default function RequestEmail() {
     }
     
     
-    const generateMailToLink = (request, template_id) => {
+    const generateMailToLink = (request, template_id, issue) => {
         if (process.env.REACT_APP_ENV == "qa") {
             request.delivery_email = "requests@energyprint.com"
         }
@@ -214,15 +217,18 @@ export default function RequestEmail() {
         let subject = populateDynamicFields(savedTemplate ? savedTemplate.subject : selectedTemplate.subject, request)
         
         let deliveryEmailMatch = ( request.delivery_email && request.delivery_email.match(emailRegex)) || ["NO EMAIL MATCHED"]
-        if (!request.delivery_email) {
+        if (!request.delivery_email && !issue) {
             mailToText = `mailto:no_email?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
         }
         
-        else if (!request.delivery_email.match(emailRegex)) {
+        else if (request.delivery_email && !request.delivery_email.match(emailRegex)) {
             mailToText= request.delivery_email
         } else {
-            
-            mailToText = `mailto:${deliveryEmailMatch[0].trim()}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
+            if (issue) {
+                mailToText = `mailto:${request.property_issue_contact || request.company_issue_contact || 'no_issue_contact'}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
+            } else {
+                mailToText = `mailto:${deliveryEmailMatch[0].trim()}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
+            }
         }
         
         return mailToText
@@ -346,7 +352,7 @@ export default function RequestEmail() {
                 <RequestListGrid requests={sortByCompanyName(followUpList)} />
             </TabPanel>
             <TabPanel value={tabIndex} index={4}>
-                <RequestListGrid requests={sortByCompanyName(issues)} />
+                <RequestListGrid requests={sortByCompanyName(issues)} issue={true} />
             </TabPanel>
             <TabPanel value={tabIndex} index={5}>
                 <EmailTemplateForm />

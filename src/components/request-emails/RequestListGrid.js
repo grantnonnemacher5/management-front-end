@@ -29,7 +29,7 @@ const styles= {
     }
 }
 
-export default function RequestListGrid({requests}) {
+export default function RequestListGrid({requests, issue}) {
     const {templates, openNotesModal, setOpenNotesModal, selectedRequest, getAuthLetters, setSelectedRequest, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, setEmailTemplateId, handleDateRemoval} = useContext(RequestListContext)
     const handleSelectionChange = newSelection => {
         const dataGridId = newSelection.selectionModel[0]
@@ -249,6 +249,24 @@ export default function RequestListGrid({requests}) {
             width: 200
         },
         {
+            field: "eligibility_end_month",
+            headerName: "Eligibility End",
+            hide: true,
+            width: 200
+        },
+        {
+            field: "issue_contact",
+            headerName: "Issue Contact",
+            hide: true,
+            width: 200,
+            renderCell: (params) => {
+                
+                const row = getEntry(params)
+                
+                return  <div>{row.property_issue_contact || row.company_issue_contact}</div>
+                }
+        },
+        {
             field: "delivery_name",
             headerName: "Delivery Name",
             hide: true,
@@ -290,11 +308,11 @@ export default function RequestListGrid({requests}) {
                                 {/* <Button onClick={_ => previewEmail(row)}><LaunchIcon /></Button> */}
                             {row.delivery_email && row.delivery_email.includes("[CALL]")
                                 ? <Button onClick={_ => window.alert(row.delivery_email)}><PhoneInTalkIcon /></Button>
-                                : <a title="Use selected template" className="action-button" href={generateMailToLink(row)}>
+                                : <a title="Use selected template" className="action-button" href={generateMailToLink(row, null, issue)}>
                                 <Button><LaunchIcon /></Button>
                             </a>}
                             {!!row.delivery_email && !row.delivery_email.includes("[CALL]") && row.email_template_id ?
-                            <a title="Use favorite template" className="action-button" href={generateMailToLink(row, row.email_template_id)}>
+                            <a title="Use favorite template" className="action-button" href={generateMailToLink(row, row.email_template_id, issue)}>
                                 <Button><StarIcon /></Button>
                             </a>
                             : <Button disabled><StarBorderIcon title="This account doesn't have a favorite template." /></Button>
@@ -483,7 +501,7 @@ export default function RequestListGrid({requests}) {
                     handleClose={_ => setOpenNotesModal(false)}
                 />
                 {!!selectedRequest 
-                ? <RequestCard r={selectedRequest} setSelectedRequest={setSelectedRequest}  />
+                ? <RequestCard r={selectedRequest} setSelectedRequest={setSelectedRequest} issue={!!issue}  />
                 : null }
                 <DataGrid
                     rows={requests}
