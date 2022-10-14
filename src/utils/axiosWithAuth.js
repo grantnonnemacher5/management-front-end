@@ -6,7 +6,7 @@ const axiosAuth = () => {
     const token = localStorage.getItem('jwt')
     return axios.create({
         baseURL: baseUrl || "",
-        timeout: 120000,
+        timeout: 300000,
         headers: {
             Authorization: token
         }

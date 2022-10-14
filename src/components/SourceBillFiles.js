@@ -1,6 +1,8 @@
 import React, {useEffect, useState} from 'react'
-import {Button, Typography, TextField, Select, MenuItem, Divider, Link} from "@material-ui/core"
+import {Alert, Button, Typography, TextField, Select, MenuItem, Divider, Link} from "@material-ui/core"
 import axiosAuth from "../utils/axiosWithAuth"
+import Loader from "react-loader-spinner"
+import CloudDownload from "@material-ui/icons/CloudDownload"
 import FileDownload from 'js-file-download';
 
 export default function SourceBillFiles() {
@@ -18,6 +20,8 @@ export default function SourceBillFiles() {
     },[])
 
     function getBills(bill_ids) {
+        setError("")
+        setFileLink("")
         axiosAuth().post("/admin/source_bill_files", {urjanet_bill_ids: bill_ids})
         .then(res => {
             setSubmitting(false);
@@ -71,9 +75,18 @@ export default function SourceBillFiles() {
             rows={5}
         />
         <Button disabled={submitting} variant="contained" onClick={_ => submitForm(billIds)}>Go</Button>
-        {!!fileLink &&
-            <Link href={fileLink}>Download</Link>
-        }
+        {!!error && <Alert style={{marginTop: '10px'}} severity="error">{error}</Alert>}
+        <div style={{display: 'flex', alignItems: 'center', justifyContent: "center", margin: '10px', transition: '.2s', opacity: submitting ? '1' : '0'}}>
+            <Typography style={{marginRight: "10px"}}>Exporting...</Typography>
+            <Loader
+            type="Grid"
+            color="orange"
+            height={40}
+            width={40} /> 
+        </div>
+
+        <Link style={{transition: '.2s', opacity: !!fileLink ? '1' : '0'}} href={fileLink}><Button variant="contained">Download<CloudDownload style={{marginLeft: 10}} /></Button></Link>
+        
         </div>
         // Select dropdown with properties
         // textarea for comma-separated
