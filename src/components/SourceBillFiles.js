@@ -22,7 +22,7 @@ export default function SourceBillFiles() {
     function getBills(bill_ids) {
         setError("")
         setFileLink("")
-        axiosAuth().post("/admin/source_bill_files", {urjanet_bill_ids: bill_ids})
+        axiosAuth().post("/admin/source_bill_files", {utility_bill_ids: bill_ids})
         .then(res => {
             setSubmitting(false);
             console.log(res.data) 
@@ -57,17 +57,17 @@ export default function SourceBillFiles() {
             <Button>Go</Button>
         <Divider /> */}
         <br/>
-        <Typography variant="h4">Get Source Bills from Urjanet Bill Ids</Typography>
+        <Typography variant="h4">Get Source Bills from Utility Bill Ids</Typography>
         <TextField
             InputLabelProps={{ shrink: true }}
-            inputProps={{maxLength: 30000}}
+            inputProps={{maxLength: 50000}}
             className="source-bill-id-input"
             variant="outlined"
             margin="normal"
             required
             fullWidth
             id="body"
-            label="Comma-Separated Urjanet Bill Ids"
+            label="Comma-Separated Utility Bill Ids"
             name="body"
             value={billIds}
             onChange={e => setBillIds(e.target.value)}
