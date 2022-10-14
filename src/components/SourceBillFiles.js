@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react'
-import {Button, Typography, TextField, Select, MenuItem, Divider} from "@material-ui/core"
+import {Button, Typography, TextField, Select, MenuItem, Divider, Link} from "@material-ui/core"
 import axiosAuth from "../utils/axiosWithAuth"
 import FileDownload from 'js-file-download';
 
@@ -72,7 +72,7 @@ export default function SourceBillFiles() {
         />
         <Button disabled={submitting} variant="contained" onClick={_ => submitForm(billIds)}>Go</Button>
         {!!fileLink &&
-            <a href={fileLink}>Download</a>
+            <Link href={fileLink}>Download</Link>
         }
         </div>
         // Select dropdown with properties
