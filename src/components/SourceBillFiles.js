@@ -7,6 +7,7 @@ export default function SourceBillFiles() {
     const [properties, setProperties] = useState([])
     const [billIds, setBillIds] = useState("")
     const [fileLink, setFileLink] = useState("")
+    const [error, setError] = useState("")
     const [submitting, setSubmitting] = useState(false)
     const [selectedProperty, setSelectedProperty] = useState(null)
 
