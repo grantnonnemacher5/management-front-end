@@ -29,7 +29,7 @@ export default function SourceBillFiles() {
         .then(res => {
             if (res.data.delay) {
                 console.log("here")
-                const delayInMinutes = Math.ceil(bill_ids.length / 200)
+                const delayInMinutes = Math.ceil(bill_ids.length / 325)
                 console.log(delayInMinutes)
                 console.log(submitting)
                 setDelay(!!res.data.delay ? moment().add(delayInMinutes, "minutes") : null)
