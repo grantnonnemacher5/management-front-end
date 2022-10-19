@@ -4,12 +4,14 @@ import axiosAuth from "../utils/axiosWithAuth"
 import Loader from "react-loader-spinner"
 import CloudDownload from "@material-ui/icons/CloudDownload"
 import FileDownload from 'js-file-download';
+import moment from 'moment'
 
 export default function SourceBillFiles() {
     const [properties, setProperties] = useState([])
     const [billIds, setBillIds] = useState("")
     const [fileLink, setFileLink] = useState("")
     const [error, setError] = useState("")
+    const [delay, setDelay] = useState(null)
     const [submitting, setSubmitting] = useState(false)
     const [selectedProperty, setSelectedProperty] = useState(null)
 
@@ -20,17 +22,36 @@ export default function SourceBillFiles() {
     },[])
 
     function getBills(bill_ids) {
+        setDelay(null)
         setError("")
         setFileLink("")
         axiosAuth().post("/admin/source_bill_files", {utility_bill_ids: bill_ids})
         .then(res => {
-            setSubmitting(false);
-            console.log(res.data) 
-            setFileLink(res.data.downloadUrl)
+            if (res.data.delay) {
+                console.log("here")
+                const delayInMinutes = Math.ceiling(bill_ids.length / 200)
+                console.log(delayInMinutes)
+                console.log(submitting)
+                setDelay(!!res.data.delay ? moment().add(delayInMinutes, "minutes") : null)
+                setTimeout(_ => {
+                    setSubmitting(false)
+                    setFileLink(res.data.downloadUrl)
+                }, delayInMinutes * 60000)
+            } else {
+                setSubmitting(false)
+                setFileLink(res.data.downloadUrl)
+            }
+
         })
         .catch(e => {
+            console.log(e)
+            console.log(e.response)
             setSubmitting(false);
-            setError("Something went wrong. The export failed.")
+            if (e.response && e.response.data && e.response.data.message) {
+                setError(e.response.data.message)
+            } else {
+                setError("Something went wrong. The export failed.")
+            }
         })
     }
 
@@ -85,7 +106,7 @@ export default function SourceBillFiles() {
             width={40} /> 
         </div>
 
-        <Link style={{transition: '.2s', opacity: !!fileLink ? '1' : '0'}} href={fileLink}><Button variant="contained">Download<CloudDownload style={{marginLeft: 10}} /></Button></Link>
+        <Link target="_blank" style={{transition: '.2s', opacity: !!fileLink ? '1' : '0'}} href={fileLink}><Button variant="contained">Download<CloudDownload style={{marginLeft: 10}} /></Button></Link>
         
         </div>
         // Select dropdown with properties
