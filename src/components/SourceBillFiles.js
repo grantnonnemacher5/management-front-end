@@ -106,7 +106,7 @@ export default function SourceBillFiles() {
             height={40}
             width={40} /> 
         </div>
-        {!!delay && <Alert style={{marginTop: '10px'}} severity="info">ETA: {delay.format("LT")}</Alert>}
+        {!!delay && <Alert style={{marginTop: '10px'}} severity="info">This is a big download! 💪 ETA: {delay.format("LT")}</Alert>}
 
         <Link target="_blank" style={{transition: '.2s', opacity: !!fileLink ? '1' : '0'}} href={fileLink}><Button variant="contained">Download<CloudDownload style={{marginLeft: 10}} /></Button></Link>
         
