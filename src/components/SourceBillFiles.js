@@ -81,7 +81,7 @@ export default function SourceBillFiles() {
         <Typography variant="h4">Get Source Bills from Utility Bill Ids</Typography>
         <TextField
             InputLabelProps={{ shrink: true }}
-            inputProps={{maxLength: 100000}}
+            inputProps={{maxLength: 300000}}
             className="source-bill-id-input"
             variant="outlined"
             margin="normal"
