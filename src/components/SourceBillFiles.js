@@ -97,7 +97,7 @@ export default function SourceBillFiles() {
         />
         <Button disabled={submitting} variant="contained" onClick={_ => submitForm(billIds)}>Go</Button>
         {!!error && <Alert style={{marginTop: '10px'}} severity="error">{error}</Alert>}
-        {!!delay && <Alert style={{marginTop: '10px'}} severity="info">ETA: {delay.format("FT")}</Alert>}
+        {!!delay && <Alert style={{marginTop: '10px'}} severity="info">ETA: {delay.format("LT")}</Alert>}
         <div style={{display: 'flex', alignItems: 'center', justifyContent: "center", margin: '10px', transition: '.2s', opacity: submitting ? '1' : '0'}}>
             <Typography style={{marginRight: "10px"}}>Exporting...</Typography>
             <Loader
