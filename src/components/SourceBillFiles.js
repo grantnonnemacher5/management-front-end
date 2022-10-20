@@ -29,7 +29,7 @@ export default function SourceBillFiles() {
         .then(res => {
             if (res.data.delay) {
                 console.log("here")
-                const delayInMinutes = Math.ceil(bill_ids.length / 325)
+                const delayInMinutes = Math.ceil(bill_ids.length / 400)
                 console.log(delayInMinutes)
                 console.log(submitting)
                 setDelay(!!res.data.delay ? moment().add(delayInMinutes, "minutes") : null)
@@ -81,7 +81,7 @@ export default function SourceBillFiles() {
         <Typography variant="h4">Get Source Bills from Utility Bill Ids</Typography>
         <TextField
             InputLabelProps={{ shrink: true }}
-            inputProps={{maxLength: 50000}}
+            inputProps={{maxLength: 100000}}
             className="source-bill-id-input"
             variant="outlined"
             margin="normal"
