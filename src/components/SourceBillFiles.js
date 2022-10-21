@@ -48,6 +48,7 @@ export default function SourceBillFiles() {
             console.log(e)
             console.log(e.response)
             setSubmitting(false);
+            setDelay(null)
             if (e.response && e.response.data && e.response.data.message) {
                 setError(e.response.data.message)
             } else {
@@ -82,7 +83,7 @@ export default function SourceBillFiles() {
         <Typography variant="h4">Get Source Bills from Utility Bill Ids</Typography>
         <TextField
             InputLabelProps={{ shrink: true }}
-            inputProps={{maxLength: 300000}}
+            inputProps={{maxLength: 400000}}
             className="source-bill-id-input"
             variant="outlined"
             margin="normal"
@@ -106,7 +107,7 @@ export default function SourceBillFiles() {
             height={40}
             width={40} /> 
         </div>
-        {!!delay && <Alert style={{marginTop: '10px'}} severity="info">This is a big download! 💪 ETA: {delay.format("LT")}</Alert>}
+        {!!delay && <Alert style={{marginTop: '10px'}} severity="info">This is a big download and may take a while. ⏰  ETA: {delay.format("LT")}</Alert>}
 
         <Link target="_blank" style={{transition: '.2s', opacity: !!fileLink ? '1' : '0'}} href={fileLink}><Button variant="contained">Download<CloudDownload style={{marginLeft: 10}} /></Button></Link>
         
