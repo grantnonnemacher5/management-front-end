@@ -256,19 +256,19 @@ export default function RequestListGrid({requests, issue}) {
         },
         {
             field: "company_issue_contact",
-            headerName: "Issue Contact",
+            headerName: "Company Issue Contact",
             hide: true,
             width: 200,
         },
         {
             field: "property_issue_contact",
-            headerName: "Issue Contact",
+            headerName: "Property Issue Contact",
             hide: true,
             width: 200,
         },
         {
             field: "c1_issue_contact",
-            headerName: "Issue Contact",
+            headerName: "C1 Issue Contact",
             hide: true,
             width: 200,
         },
