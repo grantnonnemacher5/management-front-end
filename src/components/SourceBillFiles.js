@@ -109,7 +109,7 @@ export default function SourceBillFiles() {
         </div>
         {!!delay && <Alert style={{marginTop: '10px'}} severity="info">This is a big download and may take a while. ⏰  ETA: {delay.format("LT")}</Alert>}
 
-        <Link target="_blank" style={{transition: '.2s', opacity: !!fileLink ? '1' : '0'}} href={fileLink}><Button variant="contained">Download<CloudDownload style={{marginLeft: 10}} /></Button></Link>
+        <Link target="_blank" style={{transition: '.2s', opacity: !!fileLink ? '1' : '0', cursor: fileLink ? "pointer" : "default"}} href={fileLink || "#"}><Button variant="contained">Download<CloudDownload style={{marginLeft: 10}} /></Button></Link>
         
         </div>
         // Select dropdown with properties
