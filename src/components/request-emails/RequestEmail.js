@@ -135,8 +135,12 @@ export default function RequestEmail() {
     const markAsSent = (request,complete) => {
         axiosAuth().post("/admin/utility_email_requests/mark_as_sent", {request, complete})
         .then(res => {
-            setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
-            setCompleteList([...completeList.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
+            if (fullRequestList.find(r => equalRequests(request, r))) {
+                setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
+            }
+            if (completeList.find(r => equalRequests(request, r))) {
+                setCompleteList([...completeList.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
+            }
             if (issues.find(i => equalRequests(request, i))) {
                 setIssues([...issues.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
             }
@@ -147,13 +151,32 @@ export default function RequestEmail() {
         axiosAuth().post("/admin/utility_email_requests/mark_as_received", {request, complete})
         .then(res => {
             request.last_received_date = res.data.request.last_received_date
-            setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), request])
-            setCompleteList([...completeList.filter(r =>  !equalRequests(request, r)), request])
+            if (fullRequestList.find(r => equalRequests(request, r))) {
+                setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), request])
+            }
+            if (completeList.find(r => equalRequests(request, r))) {
+                setCompleteList([...completeList.filter(r =>  !equalRequests(request, r)), request])
+            }
             if (issues.find(i => equalRequests(request, i))) {
                 setIssues([...issues.filter(r =>  !equalRequests(request, r)), request])
             }
         })
         .catch(err => console.log(err))
+    }
+    
+    const setFollowUpDate = (r, date) => {
+        axiosAuth().post("/admin/utility_email_requests/set_follow_up_date", {request: r, date})
+        .then(r => console.log(r))
+        .catch(err => console.log(err.response))
+        if (fullRequestList.find(req => equalRequests(r, req))) {
+            setFullRequestList([...fullRequestList.filter(req => !equalRequests(req, r) ), {...r, follow_up_date: date}])
+        }
+        if (completeList.find(req => equalRequests(r, req))) {
+            setCompleteList([...completeList.filter(req =>  !equalRequests(req, r)), {...r, follow_up_date: date}])
+        }
+        if (issues.find(i => equalRequests(r, i))) {
+            setIssues([...issues.filter(i =>  !equalRequests(r, i)), {...r, follow_up_date: date}])
+        }
     }
     
     const previewEmail = request => {
@@ -232,17 +255,6 @@ export default function RequestEmail() {
         }
         
         return mailToText
-    }
-    
-    const setFollowUpDate = (r, date) => {
-        axiosAuth().post("/admin/utility_email_requests/set_follow_up_date", {request: r, date})
-        .then(r => console.log(r))
-        .catch(err => console.log(err.response))
-        setFullRequestList([...fullRequestList.filter(req => !equalRequests(req, r) ), {...r, follow_up_date: date}])
-        setCompleteList([...completeList.filter(req =>  !equalRequests(req, r)), {...r, follow_up_date: date}])
-        if (issues.find(i => equalRequests(r, i))) {
-            setIssues([...issues.filter(i =>  !equalRequests(r, i)), {...r, follow_up_date: date}])
-        }
     }
     
     const setEmailTemplateId = (r, email_template_id)=> {
