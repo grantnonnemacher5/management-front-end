@@ -114,6 +114,8 @@ export default function EmailTemplates() {
                     <li>{"{{ONLINE_ACCESS_URL}}"}</li>
                     <li>{"{{ONLINE_ACCESS_USERNAME}}"}</li>
                     <li>{"{{ONLINE_ACCESS_PASSWORD}}"}</li>
+                    <li>{"{{ENERGY_TYPE}}"}</li>
+                    <li>{"{{ASSOCIATION_TYPE}}"}</li>
                 </ul>
             </div>
         )

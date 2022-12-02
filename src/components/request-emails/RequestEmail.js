@@ -135,8 +135,12 @@ export default function RequestEmail() {
     const markAsSent = (request,complete) => {
         axiosAuth().post("/admin/utility_email_requests/mark_as_sent", {request, complete})
         .then(res => {
-            setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
-            setCompleteList([...completeList.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
+            if (fullRequestList.find(r => equalRequests(request, r))) {
+                setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
+            }
+            if (completeList.find(r => equalRequests(request, r))) {
+                setCompleteList([...completeList.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
+            }
             if (issues.find(i => equalRequests(request, i))) {
                 setIssues([...issues.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
             }
@@ -147,13 +151,32 @@ export default function RequestEmail() {
         axiosAuth().post("/admin/utility_email_requests/mark_as_received", {request, complete})
         .then(res => {
             request.last_received_date = res.data.request.last_received_date
-            setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), request])
-            setCompleteList([...completeList.filter(r =>  !equalRequests(request, r)), request])
+            if (fullRequestList.find(r => equalRequests(request, r))) {
+                setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), request])
+            }
+            if (completeList.find(r => equalRequests(request, r))) {
+                setCompleteList([...completeList.filter(r =>  !equalRequests(request, r)), request])
+            }
             if (issues.find(i => equalRequests(request, i))) {
                 setIssues([...issues.filter(r =>  !equalRequests(request, r)), request])
             }
         })
         .catch(err => console.log(err))
+    }
+    
+    const setFollowUpDate = (r, date) => {
+        axiosAuth().post("/admin/utility_email_requests/set_follow_up_date", {request: r, date})
+        .then(r => console.log(r))
+        .catch(err => console.log(err.response))
+        if (fullRequestList.find(req => equalRequests(r, req))) {
+            setFullRequestList([...fullRequestList.filter(req => !equalRequests(req, r) ), {...r, follow_up_date: date}])
+        }
+        if (completeList.find(req => equalRequests(r, req))) {
+            setCompleteList([...completeList.filter(req =>  !equalRequests(req, r)), {...r, follow_up_date: date}])
+        }
+        if (issues.find(i => equalRequests(r, i))) {
+            setIssues([...issues.filter(i =>  !equalRequests(r, i)), {...r, follow_up_date: date}])
+        }
     }
     
     const previewEmail = request => {
@@ -181,6 +204,8 @@ export default function RequestEmail() {
         body = body.replace(/{{ACCOUNT_NUMBER}}/g, request.acct_num)
         body = body.replace(/{{C1_NAME}}/g, request.c1_name || '')
         body = body.replace(/{{C2_NAME}}/g, `${request.c2_name}`)
+        body = body.replace(/{{ASSOCIATION_TYPE}}/g, `${request.association_type}`)
+        body = body.replace(/{{ENERGY_TYPE}}/g, `${request.energy_type_name}`)
         body = body.replace(/{{LATEST_INVOICE_DATE}}/g, getFormattedDate(new Date(request.latest_invoice_date).getTime() + (1000 * 60 * 60 * 24)) )
         body = body.replace(/{{ELIGIBILITY_END_MONTH}}/g, moment(new Date(request.eligibility_end_month).getTime() + (1000 * 60 * 60 * 24)).format("MMMM YYYY"))
         if (request.tax_id) {
@@ -225,24 +250,13 @@ export default function RequestEmail() {
             mailToText= request.delivery_email
         } else {
             if (issue) {
-                mailToText = `mailto:${request.property_issue_contact || request.company_issue_contact || 'no_issue_contact'}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
+                mailToText = `mailto:${request.property_issue_contact || request.company_issue_contact || request.c1_issue_contact || 'no_issue_contact'}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
             } else {
                 mailToText = `mailto:${deliveryEmailMatch[0].trim()}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
             }
         }
         
         return mailToText
-    }
-    
-    const setFollowUpDate = (r, date) => {
-        axiosAuth().post("/admin/utility_email_requests/set_follow_up_date", {request: r, date})
-        .then(r => console.log(r))
-        .catch(err => console.log(err.response))
-        setFullRequestList([...fullRequestList.filter(req => !equalRequests(req, r) ), {...r, follow_up_date: date}])
-        setCompleteList([...completeList.filter(req =>  !equalRequests(req, r)), {...r, follow_up_date: date}])
-        if (issues.find(i => equalRequests(r, i))) {
-            setIssues([...issues.filter(i =>  !equalRequests(r, i)), {...r, follow_up_date: date}])
-        }
     }
     
     const setEmailTemplateId = (r, email_template_id)=> {
