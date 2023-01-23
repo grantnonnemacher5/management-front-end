@@ -32,6 +32,8 @@ export default function RequestEmail() {
     const [openNotesModal, setOpenNotesModal] = useState(false)
     const [completeList, setCompleteList] = useState([])
 
+    const OPEN_TAB_OMITTED_DELIVERY_METHODS = ["Emailed", "Emailed Quarterly", "Emailed Bi-monthly", "ARDEM Emailed", "ARDEM Emailed Quarterly", "ARDEM Emailed Bi-monthly"]
+
     const useStyles= makeStyles(theme => ({
         paper: {
             position: 'absolute',
@@ -118,12 +120,12 @@ export default function RequestEmail() {
     useEffect(_ => {
         setSentReceivedList(completeList.filter(r => r.last_sent_date || r.last_received_date))
         setFollowUpList(completeList.filter(r => r.follow_up_date))
-        setRequestList(fullRequestList.filter(r => (!r.last_sent_date 
+        setRequestList(fullRequestList.filter(r => !OPEN_TAB_OMITTED_DELIVERY_METHODS.includes(r.delivery_method) && ((!r.last_sent_date 
                                                     && !r.last_received_date 
                                                     && !r.follow_up_date) 
                                                 || ( r.follow_up_date 
                                                     && new Date(r.follow_up_date) <= new Date() ) 
-                                                || (requestHasAlarm(r))
+                                                || (requestHasAlarm(r)))
                         ))
     }, [fullRequestList, completeList])
 
