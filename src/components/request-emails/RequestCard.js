@@ -22,7 +22,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
     function formatUTCDate(d) {
         var date = new Date(d)
         var userTimezoneOffset = date.getTimezoneOffset() * 60000;
-        return moment(new Date(date.getTime() - userTimezoneOffset)).format("l");
+        return moment(new Date(date.getTime() - userTimezoneOffset)).add(1,'days').format("l");
     }
 
 
