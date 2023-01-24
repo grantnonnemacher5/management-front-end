@@ -63,8 +63,8 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                                 </Select>
                             </FormControl>
                             <br/>
-                            {!!r.loa_signed_date && <h3 style={{testAlign: "right"}}>LOA Signed: {formatUTCDate(r.loa_signed_date)}</h3>}
-                            {!!r.loa_expiry_date && <h3 style={{testAlign: "right"}}>LOA Expires: {formatUTCDate(r.loa_expiry_date)}</h3>}
+                            {!!r.loa_signed_date && <h3 style={{textAlign: "right"}}>LOA Signed: {formatUTCDate(r.loa_signed_date)}</h3>}
+                            {!!r.loa_expiry_date && <h3 style={{textAlign: "right"}}>LOA Expires: {formatUTCDate(r.loa_expiry_date)}</h3>}
                         </div>
                     </div>
                     <div style={{textAlign: "left"}}>
