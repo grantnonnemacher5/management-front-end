@@ -55,6 +55,9 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                                     {templates.map(t => <MenuItem value={t.id}>{t.name}</MenuItem>)}
                                 </Select>
                             </FormControl>
+                            <br/>
+                            {!!r.loa_signed_date && <span>LOA Signed {`${r.loa_signed_date}`}</span>}
+                            {!!r.loa_expiry_date && <span>LOA Expires {`${r.loa_expiry_date}`}</span>}
                         </div>
                     </div>
                     <div style={{textAlign: "left"}}>

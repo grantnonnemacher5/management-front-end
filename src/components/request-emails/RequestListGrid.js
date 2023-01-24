@@ -483,6 +483,20 @@ export default function RequestListGrid({requests, issue}) {
             }
         },
         {
+            field: "loa_signed_date",
+            headerName: "LOA Signed Date",
+            headerAlign: "center",
+            width: 100,
+            hide: true
+        },
+        {
+            field: "loa_expiry_date",
+            headerName: "LOA Expiry Date",
+            headerAlign: "center",
+            width: 100,
+            hide: true
+        },
+        {
             field: "utility_company_id",
             headerName: "UC id",
             headerAlign: 'center',
