@@ -25,6 +25,7 @@ export default function RequestEmail() {
     const [followUpList, setFollowUpList] = useState([])
     const [selectedRequestList, setSelectedRequestList] = useState("all_requests")
     const [issues, setIssues] = useState([])
+    const [onboardings, setOnboardings] = useState([])
     const [loading, setLoading] = useState(false)
     const [previewEmailHtml, setPreviewEmailHtml] = useState("")
     const [templates, setTemplates] = useState([])
@@ -59,7 +60,8 @@ export default function RequestEmail() {
         axiosAuth().get("/admin/utility_email_requests/issues/")
             .then(r => {
                 console.log(r.data.requests)
-                setIssues(r.data.requests)
+                setIssues(r.data.requests.issues)
+                setOnboardings(r.data.requests.onboardings)
             })
             .catch(err => console.log(err.response))
     }, [])
@@ -146,6 +148,9 @@ export default function RequestEmail() {
             if (issues.find(i => equalRequests(request, i))) {
                 setIssues([...issues.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
             }
+            if (onboardings.find(i => equalRequests(request, i))) {
+                setOnboardings([...onboardings.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
+            }
         })
         .catch(err => console.log(err))
     }
@@ -161,6 +166,9 @@ export default function RequestEmail() {
             }
             if (issues.find(i => equalRequests(request, i))) {
                 setIssues([...issues.filter(r =>  !equalRequests(request, r)), request])
+            }
+            if (onboardings.find(i => equalRequests(request, i))) {
+                setOnboardings([...onboardings.filter(r =>  !equalRequests(request, r)), request])
             }
         })
         .catch(err => console.log(err))
@@ -178,6 +186,9 @@ export default function RequestEmail() {
         }
         if (issues.find(i => equalRequests(r, i))) {
             setIssues([...issues.filter(i =>  !equalRequests(r, i)), {...r, follow_up_date: date}])
+        }
+        if (onboardings.find(i => equalRequests(r, i))) {
+            setOnboardings([...onboardings.filter(i =>  !equalRequests(r, i)), {...r, follow_up_date: date}])
         }
     }
     
@@ -351,7 +362,8 @@ export default function RequestEmail() {
                     <Tab label="Sent/Received" {...a11yProps(2)} />
                     <Tab label="Follow Up" {...a11yProps(3)} />
                     <Tab label="On Issue" {...a11yProps(4)} />
-                    <Tab label="Manage Templates" {...a11yProps(5)} />
+                    <Tab label="Onboarding" {...a11yProps(5)} />
+                    <Tab label="Manage Templates" {...a11yProps(6)} />
                 </Tabs>
             </AppBar>
 
@@ -371,6 +383,9 @@ export default function RequestEmail() {
                 <RequestListGrid requests={sortByCompanyName(issues)} issue={true} />
             </TabPanel>
             <TabPanel value={tabIndex} index={5}>
+                <RequestListGrid requests={sortByCompanyName(onboardings)} issue={true} />
+            </TabPanel>
+            <TabPanel value={tabIndex} index={6}>
                 <EmailTemplateForm />
             </TabPanel>
             
