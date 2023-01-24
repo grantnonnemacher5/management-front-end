@@ -3,6 +3,7 @@ import {Button, Snackbar, Alert, TextField, Select, MenuItem, InputLabel, FormCo
 import RequestListContext from "../../contexts/RequestListContext"
 import SendEmailModal from "./SendEmailModal";
 import {requestHasAlarm} from "../helpers/date-helpers";
+import moment from 'moment'
 
 export default function RequestCard({r, setSelectedRequest, issue}) {
     const {templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
@@ -17,6 +18,12 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
         getAuthLetters(r)
     },[r])
     useEffect(_ => console.log(r),[r])
+
+    function formatUTCDate(d) {
+        var date = new Date(d)
+        var userTimezoneOffset = date.getTimezoneOffset() * 60000;
+        return moment(new Date(date.getTime() - userTimezoneOffset)).format("l");
+    }
 
 
     return(
@@ -56,8 +63,8 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                                 </Select>
                             </FormControl>
                             <br/>
-                            {!!r.loa_signed_date && <span>LOA Signed {`${r.loa_signed_date}`}</span>}
-                            {!!r.loa_expiry_date && <span>LOA Expires {`${r.loa_expiry_date}`}</span>}
+                            {!!r.loa_signed_date && <h3>LOA Signed {formatUTCDate(r.loa_signed_date)}</h3>}
+                            {!!r.loa_expiry_date && <h3>LOA Expires {formatUTCDate(r.loa_expiry_date)}</h3>}
                         </div>
                     </div>
                     <div style={{textAlign: "left"}}>
