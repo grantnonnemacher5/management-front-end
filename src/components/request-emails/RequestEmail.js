@@ -383,7 +383,7 @@ export default function RequestEmail() {
                 <RequestListGrid requests={sortByCompanyName(issues)} issue={true} />
             </TabPanel>
             <TabPanel value={tabIndex} index={5}>
-                <RequestListGrid requests={sortByCompanyName(onboardings)} issue={true} />
+                <RequestListGrid requests={sortByCompanyName(onboardings)} />
             </TabPanel>
             <TabPanel value={tabIndex} index={6}>
                 <EmailTemplateForm />
