@@ -245,7 +245,7 @@ export default function RequestEmail() {
         return body
     }
 
-    const handleMailToClick = (mailto, request) => {
+    const handleMailToClick = (e, mailto, request) => {
         console.log(mailto)
         if (mailto.includes("{{CUSTOMER_REQUEST_ACCOUNTS}}")) {
             e.preventDefault()

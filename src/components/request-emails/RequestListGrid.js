@@ -338,7 +338,7 @@ export default function RequestListGrid({requests, issue}) {
                                 {/* <Button onClick={_ => previewEmail(row)}><LaunchIcon /></Button> */}
                             {row.delivery_email && row.delivery_email.includes("[CALL]")
                                 ? <Button onClick={_ => window.alert(row.delivery_email)}><PhoneInTalkIcon /></Button>
-                                : <a onClick={e => handleMailToClick(generateMailToLink(row, null, issue), row)} title="Use selected template" className="action-button" href={generateMailToLink(row, null, issue)}>
+                                : <a onClick={e => handleMailToClick(e, generateMailToLink(row, null, issue), row)} title="Use selected template" className="action-button" href={generateMailToLink(row, null, issue)}>
                                 <Button><LaunchIcon /></Button>
                             </a>}
                             {!!row.delivery_email && !row.delivery_email.includes("[CALL]") && row.email_template_id ?
