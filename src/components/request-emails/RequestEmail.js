@@ -254,10 +254,11 @@ export default function RequestEmail() {
             .then(r => {
                 console.log(r)
                 const newUrl = mailto.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/gi, r.data.accountsString)
+                console.log(newUrl)
                 if (r.data.accountsString) {
-                    window.open(encodeURI(newUrl),"_self")
+                    window.location.href = (encodeURI(newUrl))
                 } else {
-                    window.open(encodeURI(mailto),"_self")
+                    window.location.href = (encodeURI(mailto))
                 }
             })
         }
