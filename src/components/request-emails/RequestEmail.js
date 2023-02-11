@@ -245,12 +245,13 @@ export default function RequestEmail() {
         return body
     }
 
-    const handleMailToClick = (e, request) => {
-        if (e.target.href.includes("{{CUSTOMER_REQUEST_ACCOUNTS}}")) {
+    const handleMailToClick = (mailto, request) => {
+        console.log(mailto)
+        if (mailto.includes("{{CUSTOMER_REQUEST_ACCOUNTS}}")) {
             e.preventDefault()
             axiosAuth().post("/admin/utility_email_requests/get_request_accounts", {request})
             .then(r => {
-                const newUrl = e.href.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/i, r.accountsString)
+                const newUrl = mailto.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/i, r.accountsString)
                 window.open(newUrl)
             })
         }
