@@ -285,18 +285,6 @@ export default function RequestListGrid({requests, issue}) {
                 }
         },
         {
-            field: "delivery_name",
-            headerName: "Delivery Name",
-            hide: true,
-            width: 300
-        },
-        {
-            field: "delivery_email",
-            headerName: "Delivery Email",
-            hide: true,
-            width: 300
-        },
-        {
             field: "energy_type_name",
             headerName: "Energy Type",
             hide: true,
@@ -305,6 +293,12 @@ export default function RequestListGrid({requests, issue}) {
         {
             field: "association_type",
             headerName: "Association Type",
+            hide: true,
+            width: 300
+        },
+        {
+            field: "delivery_name",
+            headerName: "Delivery Name",
             hide: true,
             width: 300
         },
