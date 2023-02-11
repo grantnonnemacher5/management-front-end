@@ -246,19 +246,19 @@ export default function RequestEmail() {
     }
 
     const handleMailToClick = (e, mailto, request) => {
-        console.log(mailto)
         mailto = decodeURIComponent(decodeURIComponent(mailto))
+        console.log(mailto)
         if (mailto.includes("{{CUSTOMER_REQUEST_ACCOUNTS}}")) {
             e.preventDefault()
             axiosAuth().post("/admin/utility_email_requests/get_request_accounts", {request})
             .then(r => {
                 console.log(r)
+                const newUrl = mailto.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/gi, r.data.accountsString)
                 if (r.data.accountsString) {
-                    window.open(encodeURI(newUrl))
+                    window.open(encodeURI(newUrl),"_self")
                 } else {
-                    window.open(encodeURI(mailto))
+                    window.open(encodeURI(mailto),"_self")
                 }
-                const newUrl = mailto.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/i, r.data.accountsString)
             })
         }
     }
