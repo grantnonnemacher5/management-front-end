@@ -59,7 +59,7 @@ export default function RequestEmail() {
     useEffect(_ => {
         axiosAuth().get("/admin/utility_email_requests/issues/")
             .then(r => {
-                console.log(r.data.requests)
+                console.log("issues", r.data.requests)
                 setIssues(r.data.requests.issues)
                 setOnboardings(r.data.requests.onboardings)
             })
@@ -239,7 +239,21 @@ export default function RequestEmail() {
         if (request.delivery_name) {
             body = body.replace(/{{DELIVERY_NAME}}/g, request.delivery_name)
         }
+        if (request.delivery_email) {
+            body = body.replace(/{{DELIVERY_EMAIL}}/g, request.delivery_email)
+        }
         return body
+    }
+
+    const handleMailToClick = (e, request) => {
+        if (e.target.href.includes("{{CUSTOMER_REQUEST_ACCOUNTS}}")) {
+            e.preventDefault()
+            axiosAuth().post("/admin/utility_email_requests/get_request_accounts", {request})
+            .then(r => {
+                const newUrl = e.href.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/i, r.accountsString)
+                window.open(newUrl)
+            })
+        }
     }
     
     
@@ -309,7 +323,7 @@ export default function RequestEmail() {
     }, [fullRequestList, completeList])
     const styles=useStyles()
     return (
-        <RequestListContext.Provider value={{openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
+        <RequestListContext.Provider value={{openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
 
             <AppBar position="static" color="default">
             {!!previewEmailHtml && <div>
