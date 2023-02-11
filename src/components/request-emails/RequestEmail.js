@@ -252,7 +252,8 @@ export default function RequestEmail() {
             e.preventDefault()
             axiosAuth().post("/admin/utility_email_requests/get_request_accounts", {request})
             .then(r => {
-                const newUrl = mailto.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/i, r.accountsString)
+                console.log(r)
+                const newUrl = mailto.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/i, r.data.accountsString)
                 window.open(encodeURI(newUrl))
             })
         }
