@@ -72,8 +72,8 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                                 </Select>
                             </FormControl>
                             <br/>
-                            <Typography variant='body1'>{!r.exclude_from_automated_requests ? "Automation Active 🤖" : "Automation Paused 🚧"}</Typography>
-                            <Button onClick={e => handleAutomationToggle(r)} >{!r.exclude_from_automated_requests ? "Exclude from Automation" : "Activate Automation"}</Button>
+                            <Typography variant='h6' color='primary'>{!r.exclude_from_automated_requests ? "Automation Active 🤖" : "Automation Paused 🚧"}</Typography>
+                            <Button variant="contained" onClick={e => handleAutomationToggle(r)} >{!r.exclude_from_automated_requests ? "Exclude from Automation" : "Activate Automation"}</Button>
                             {!!r.loa_signed_date && <h3 style={{textAlign: "right"}}>LOA Signed: {formatUTCDate(r.loa_signed_date)}</h3>}
                             {!!r.loa_expiry_date && <h3 style={{textAlign: "right"}}>LOA Expires: {formatUTCDate(r.loa_expiry_date)}</h3>}
                         </div>
