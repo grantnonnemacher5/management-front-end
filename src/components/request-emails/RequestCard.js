@@ -6,7 +6,7 @@ import {requestHasAlarm} from "../helpers/date-helpers";
 import moment from 'moment'
 
 export default function RequestCard({r, setSelectedRequest, issue}) {
-    const {templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
+    const {handleAutomationToggle, templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
     const [openModal, setOpenModal] = useState(false)
     const [openSnackbar, setOpenSnackbar] = useState(false)
     const handleClose= _ => setOpenModal(false)
@@ -64,7 +64,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                             </FormControl>
                             <br/>
                             {!r.exclude_from_automated_requests ? "🤖" : "🚧"}
-                            <Button onClick={console.log} >{!r.exclude_from_automated_requests ? "Deactivate Automation" : "Reactivate Automation"}</Button>
+                            <Button onClick={e => handleAutomationToggle(r)} >{!r.exclude_from_automated_requests ? "Deactivate Automation" : "Reactivate Automation"}</Button>
                             {!!r.loa_signed_date && <h3 style={{textAlign: "right"}}>LOA Signed: {formatUTCDate(r.loa_signed_date)}</h3>}
                             {!!r.loa_expiry_date && <h3 style={{textAlign: "right"}}>LOA Expires: {formatUTCDate(r.loa_expiry_date)}</h3>}
                         </div>

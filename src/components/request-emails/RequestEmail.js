@@ -173,6 +173,33 @@ export default function RequestEmail() {
         })
         .catch(err => console.log(err))
     }
+
+    function handleAutomationToggle(request) {
+        const setting = !request.exclude_from_automated_requests
+        if (!window.confirm(`Are you sure you want to *${setting ? "deactivate" : "activate"}* this Account's automated requests?`)) return
+        const body = {
+            setting,
+            acctId: request.utility_account_id
+        }
+        axiosAuth().post("/admin/utility_email_requests/update-automation", body)
+        .then(response => {
+            console.log(response)
+            const newRequest = {...request, exclude_from_automated_requests: setting}
+            if (fullRequestList.find(r => equalRequests(request, r))) {
+                setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), newRequest])
+            }
+            if (completeList.find(r => equalRequests(request, r))) {
+                setCompleteList([...completeList.filter(r =>  !equalRequests(request, r)), newRequest])
+            }
+            if (issues.find(i => equalRequests(request, i))) {
+                setIssues([...issues.filter(r =>  !equalRequests(request, r)), newRequest])
+            }
+            if (onboardings.find(i => equalRequests(request, i))) {
+                setOnboardings([...onboardings.filter(r =>  !equalRequests(request, r)), newRequest])
+            }
+        })
+        .catch(e => console.log(e))
+    }
     
     const setFollowUpDate = (r, date) => {
         axiosAuth().post("/admin/utility_email_requests/set_follow_up_date", {request: r, date})
@@ -265,6 +292,7 @@ export default function RequestEmail() {
     }
     
     
+    
     const generateMailToLink = (request, template_id, issue) => {
         if (process.env.REACT_APP_ENV == "qa") {
             request.delivery_email = "requests@energyprint.com"
@@ -329,7 +357,7 @@ export default function RequestEmail() {
     }, [fullRequestList, completeList])
     const styles=useStyles()
     return (
-        <RequestListContext.Provider value={{openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
+        <RequestListContext.Provider value={{handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
 
             <AppBar position="static" color="default">
             {!!previewEmailHtml && <div>
