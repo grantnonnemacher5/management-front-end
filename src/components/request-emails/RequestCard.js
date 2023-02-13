@@ -1,5 +1,5 @@
 import {useEffect, useContext, useState} from "react";
-import {Button, Snackbar, Alert, TextField, Select, MenuItem, InputLabel, FormControl} from "@material-ui/core"
+import {Typography, Button, Snackbar, Alert, TextField, Select, MenuItem, InputLabel, FormControl} from "@material-ui/core"
 import RequestListContext from "../../contexts/RequestListContext"
 import SendEmailModal from "./SendEmailModal";
 import {requestHasAlarm} from "../helpers/date-helpers";
@@ -63,8 +63,8 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                                 </Select>
                             </FormControl>
                             <br/>
+                            <Typography variant='body1'>{!r.exclude_from_automated_requests ? "Automation Active 🤖" : "Automation Paused 🚧"}</Typography>
                             <Button onClick={e => handleAutomationToggle(r)} >{!r.exclude_from_automated_requests ? "Exclude from Automation" : "Activate Automation"}</Button>
-                            {!r.exclude_from_automated_requests ? "🤖" : "🚧"}
                             {!!r.loa_signed_date && <h3 style={{textAlign: "right"}}>LOA Signed: {formatUTCDate(r.loa_signed_date)}</h3>}
                             {!!r.loa_expiry_date && <h3 style={{textAlign: "right"}}>LOA Expires: {formatUTCDate(r.loa_expiry_date)}</h3>}
                         </div>
