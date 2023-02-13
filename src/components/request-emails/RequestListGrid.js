@@ -167,6 +167,12 @@ export default function RequestListGrid({requests, issue}) {
             hide: true
         },
         {
+            field: 'exclude_from_automated_requests',
+            headerName: 'Exclude from Automation',
+            width: 300,
+            hide: true
+        },
+        {
             field: 'master_acct_num',
             headerName: 'Master Account #',
             width: 150,
