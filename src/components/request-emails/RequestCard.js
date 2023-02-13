@@ -37,9 +37,18 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
             <div className={`request-container ${requestHasAlarm(r) ? "alarm-request-card" : ""}`} key={r.id}>
 
                     <div className="request-title-bar">
+                    <div style={{textAlign: "left"}}>
                         <h3 style={{marginTop: 0}}>
                             Acct: {r.acct_num} - {r.utility_company_name}
                         </h3>
+                        <h3 style={{margin: 0}}>Property: {r.property_name}</h3>
+                        {r.delivery_name && <h3>Delivery Name: {r.delivery_name}</h3>}
+                        {r.delivery_email && <h3>Delivery Email: {r.delivery_email}</h3>}
+                        {r.master_acct_num && <h3>Master Acct #: {r.master_acct_num}</h3>}
+                        {r.service_name && <h3>Service Name: {r.service_name}</h3>}
+                        {r.service_address && <h3>Service Address: {r.service_address}</h3>}
+                    </div>
+                        
                         
                         
                         <div>
@@ -69,14 +78,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                             {!!r.loa_expiry_date && <h3 style={{textAlign: "right"}}>LOA Expires: {formatUTCDate(r.loa_expiry_date)}</h3>}
                         </div>
                     </div>
-                    <div style={{textAlign: "left"}}>
-                        <h3 style={{margin: 0}}>Property: {r.property_name}</h3>
-                        {r.delivery_name && <h3>Delivery Name: {r.delivery_name}</h3>}
-                        {r.delivery_email && <h3>Delivery Email: {r.delivery_email}</h3>}
-                        {r.master_acct_num && <h3>Master Acct #: {r.master_acct_num}</h3>}
-                        {r.service_name && <h3>Service Name: {r.service_name}</h3>}
-                        {r.service_address && <h3>Service Address: {r.service_address}</h3>}
-                    </div>
+                    
                     <div style={{margin: "0 auto", maxWidth: 800, textAlign: "left", display: 'flex', justifyContent: "space-between"}}>
                         <h3>Latest invoice: {formatDateTime(r.latest_invoice_date)}</h3>
                         <h3>|</h3> 
