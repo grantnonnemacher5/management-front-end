@@ -1,5 +1,5 @@
 import {useContext, useEffect, useState} from "react";
-import {Modal, TextField, Button, Typography, Select, MenuItem, Snackbar, Alert} from "@material-ui/core";
+import {Checkbox, FormGroup, FormControlLabel, Modal, TextField, Button, Typography, Select, MenuItem, Snackbar, Alert} from "@material-ui/core";
 import RequestListContext from "../../contexts/RequestListContext";
 import {makeStyles} from "@material-ui/core/styles";
 import axiosAuth from "../../utils/axiosWithAuth";
@@ -87,6 +87,12 @@ export default function EmailTemplates() {
                 .catch(e => console.log(e.response))
         } 
 
+    }
+
+    const handleCheckboxChange = e => {
+        console.log(e)
+        setEditing(true)
+        setSelectedTemplate({...selectedTemplate, automated: e.target.checked})
     }
 
     const isValidTemplate = template => {
@@ -231,6 +237,10 @@ export default function EmailTemplates() {
                             error={!selectedTemplate.body}
                             helperText={!selectedTemplate.body.trim() ? "A body is required" : ""}
                         />
+                        <FormGroup>
+                            <FormControlLabel control={<Checkbox onChange={handleCheckboxChange} name="automated" checked={selectedTemplate.automated} />} label="Automated" />
+
+                        </FormGroup>
                         <Button variant="contained" disabled={!selectedTemplate} onClick={handleDeleteTemplate}>Archive Template</Button>
                         <Button variant="contained" disabled={
                                                             !selectedTemplate || 

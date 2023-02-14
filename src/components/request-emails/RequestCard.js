@@ -16,6 +16,10 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
     }
     useEffect(_ => {
         getAuthLetters(r)
+        console.log("filtered templates", templates.filter(t => t.automated).map(t => t.id))
+        console.log("template id", r.email_template_id)
+
+
     },[r])
     useEffect(_ => console.log(r),[r])
 
