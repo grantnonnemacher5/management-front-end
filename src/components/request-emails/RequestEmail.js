@@ -284,7 +284,7 @@ export default function RequestEmail() {
             .then(r => {
                 console.log(r)
                 const newData = rest.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/gi, r.data.accountsString)
-                console.log(newUrl)
+        
                 if (r.data.accountsString) {
                     window.location.href = start + encodeURIComponent(newData)
                 } else {
