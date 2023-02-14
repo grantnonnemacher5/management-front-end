@@ -284,7 +284,7 @@ export default function RequestEmail() {
                 const newUrl = mailto.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/gi, r.data.accountsString)
                 console.log(newUrl)
                 if (r.data.accountsString) {
-                    window.location.href = (encodeURIComponent(newUrl))
+                    window.location.href = encodeURI(newUrl)
                 } else {
                     window.location.href = startValue
                 }
