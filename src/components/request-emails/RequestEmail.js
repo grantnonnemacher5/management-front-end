@@ -269,6 +269,9 @@ export default function RequestEmail() {
         if (request.delivery_email) {
             body = body.replace(/{{DELIVERY_EMAIL}}/g, request.delivery_email)
         }
+        if (request.non_invoice_request) {
+            body = body.replace(/{{NON_INVOICE_REQUEST}}/g, request.non_invoice_request)
+        }
         return body
     }
 

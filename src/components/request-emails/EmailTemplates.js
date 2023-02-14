@@ -109,6 +109,7 @@ export default function EmailTemplates() {
                     <li>{"{{ACCOUNT_NUMBER}}"}</li>
                     <li>{"{{MASTER_ACCOUNT_NUMBER}}"}</li>
                     <li>{"{{CUSTOMER_REQUEST_ACCOUNTS}}"}</li>
+                    <li>{"{{NON_INVOICE_REQUEST}}"}</li>
                     <li>{"{{DELIVERY_NAME}}"}</li>
                     <li>{"{{DELIVERY_EMAIL}}"}</li>
                     <li>{"{{SERVICE_NAME}}"}</li>
