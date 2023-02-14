@@ -278,7 +278,7 @@ export default function RequestEmail() {
         const start = mailto.split("?subject")[0]
         const rest = "?subject" + mailto.split("?subject")[1]
         console.log(mailto)
-        if (mailto.includes("{{CUSTOMER_REQUEST_ACCOUNTS}}")) {
+        if (mailto.includes("{{CUSTOMER_REQUEST_ACCOUNTS}}") && start && rest) {
             e.preventDefault()
             axiosAuth().post("/admin/utility_email_requests/get_request_accounts", {request})
             .then(r => {
@@ -291,6 +291,8 @@ export default function RequestEmail() {
                     window.location.href = startValue
                 }
             })
+        } else {
+            window.location.href = startValue
         }
     }
     
