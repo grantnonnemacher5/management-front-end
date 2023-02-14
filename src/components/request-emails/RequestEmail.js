@@ -274,7 +274,7 @@ export default function RequestEmail() {
 
     const handleMailToClick = (e, mailto, request) => {
         const startValue = mailto
-        mailto = decodeURIComponent(decodeURIComponent(mailto)).replace(/[\–\-]/ig, "-")
+        mailto = decodeURIComponent(decodeURIComponent(mailto))
         console.log("mailto", mailto)
         console.log("after replace", mailto.replace(/\-|\–/ig, "-"))
         if (mailto.includes("{{CUSTOMER_REQUEST_ACCOUNTS}}")) {
