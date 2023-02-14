@@ -348,7 +348,7 @@ export default function RequestListGrid({requests, issue}) {
                                 <Button><LaunchIcon /></Button>
                             </a>}
                             {!!row.delivery_email && !row.delivery_email.includes("[CALL]") && row.email_template_id ?
-                            <a title="Use favorite template" className="action-button" href={generateMailToLink(row, row.email_template_id, issue)}>
+                            <a onClick={e => handleMailToClick(e, generateMailToLink(row, row.email_template_id, issue), row)} title="Use favorite template" className="action-button" href={generateMailToLink(row, row.email_template_id, issue)}>
                                 <Button><StarIcon /></Button>
                             </a>
                             : <Button disabled><StarBorderIcon title="This account doesn't have a favorite template." /></Button>
