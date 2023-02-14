@@ -276,16 +276,19 @@ export default function RequestEmail() {
         const startValue = mailto
         mailto = decodeURIComponent(decodeURIComponent(mailto))
         console.log("mailto", mailto)
-        console.log("after replace", mailto.replace(/–/ig, "-"))
-        if (mailto.includes("{{CUSTOMER_REQUEST_ACCOUNTS}}")) {
+        const mailtoStart = mailto.split("?subject=")[0]
+        const subject = mailto.split("subject=")[1].split("&body=")[0]
+        const body = mailto.split("&body=")[1]
+        console.log("body", body)
+        if (body.includes("{{CUSTOMER_REQUEST_ACCOUNTS}}")) {
             e.preventDefault()
             axiosAuth().post("/admin/utility_email_requests/get_request_accounts", {request})
             .then(r => {
                 console.log(r)
-                const newUrl = mailto.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/gi, r.data.accountsString.replace(/–/ig, "-"))
-                console.log(newUrl)
+                const newBody = body.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/gi, r.data.accountsString)// .replace(/–/ig, "-"))
+                console.log(newBody)
                 if (r.data.accountsString) {
-                    window.location.href = encodeURI(newUrl)
+                    window.location.href = `${mailtoStart}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(newBody)}`
                 } else {
                     window.location.href = startValue
                 }
