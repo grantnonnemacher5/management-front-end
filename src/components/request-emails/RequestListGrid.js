@@ -538,6 +538,12 @@ export default function RequestListGrid({requests, issue}) {
             headerAlign: 'center',
             hide: true
         },
+        {
+            field: "non_invoice_request",
+            headerName: "Non Invoice Request",
+            headerAlign: 'center',
+            hide: true
+        },
         ];
 
         
