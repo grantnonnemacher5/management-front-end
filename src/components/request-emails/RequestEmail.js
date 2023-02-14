@@ -176,7 +176,7 @@ export default function RequestEmail() {
 
     function handleAutomationToggle(request) {
         const setting = !request.exclude_from_automated_requests
-        if (!window.confirm(`Are you sure you want to *${setting ? "deactivate" : "activate"}* this Account's automated requests?`)) return
+        
         const body = {
             setting,
             acctId: request.utility_account_id
