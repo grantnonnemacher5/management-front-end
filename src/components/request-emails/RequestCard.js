@@ -4,6 +4,7 @@ import RequestListContext from "../../contexts/RequestListContext"
 import SendEmailModal from "./SendEmailModal";
 import {requestHasAlarm} from "../helpers/date-helpers";
 import moment from 'moment'
+import HiveLink from "./HiveLink"
 
 export default function RequestCard({r, setSelectedRequest, issue}) {
     const {handleAutomationToggle, templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
@@ -149,6 +150,11 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                             </div>
                         }
                     </div>
+                    {!!r.hive_action_id &&
+                        <div style={{textAlign: "right"}}>
+                            <HiveLink hive_action_id={r.hive_action_id} hive_action_simple_id={r.hive_action_simple_id} />
+                        </div>
+                    }
                     {!!r.loa_required && <p style={{textAlign: 'left'}}><strong>Auth Path:</strong> {[r.c1_name, r.c2_name].filter(v => v).join(" -> ")} {"->"} authorization folder</p>}
                     <Snackbar 
                         anchorOrigin={{ vertical:"bottom", horizontal: "center" }}
