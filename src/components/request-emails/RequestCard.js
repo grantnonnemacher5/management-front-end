@@ -151,7 +151,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                         }
                     </div>
                     {!!r.hive_action_id &&
-                        <div style={{display: "flex", justifyContent: "flex-end", alignItems: "center"}}>
+                        <div>
                             <HiveLink hive_action_id={r.hive_action_id} hive_action_simple_id={r.hive_action_simple_id} />
                         </div>
                     }
