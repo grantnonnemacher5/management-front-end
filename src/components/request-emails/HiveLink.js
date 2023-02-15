@@ -6,9 +6,9 @@ export default function HiveLink({hive_action_id, hive_action_simple_id}) {
 
     
     return (
-        <Link href={`https://Linkpp.hive.com/workspace/rBJLFzyBuurbhkXpj?actionId=${hive_action_id}`}>
+        <Link target="_blank" href={`https://app.hive.com/workspace/rBJLFzyBuurbhkXpj?actionId=${hive_action_id}`}>
             <span>{hive_action_simple_id}</span>
-            <img src={hiveLogo}></img>
+            <img style={{width: 24, height: 24, marginLeft: 3}} src={hiveLogo}></img>
         </Link>
     )    
 }
