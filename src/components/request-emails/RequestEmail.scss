@@ -76,6 +76,12 @@
     margin-bottom: 10px;
 }
 
+.request-container.placeholder-request-container {
+    min-height: 390px;
+    padding-top: 160px;
+    box-sizing:border-box;
+}
+
 .request-container {
     
     border: 1px solid black;

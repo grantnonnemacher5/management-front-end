@@ -13,6 +13,7 @@ import PhoneInTalkIcon from '@material-ui/icons/PhoneInTalk';
 import {olderThanDays, getLaterDate, requestHasAlarm, getFormattedDate} from "../helpers/date-helpers";
 import RequestCard from "./RequestCard"
 import UamNotesModal from "./UamNotesModal"
+import PlaceholderCard  from "./PlaceholderCard";
 
 const styles= {
     follow_up_input: {
@@ -558,7 +559,7 @@ export default function RequestListGrid({requests, issue}) {
                 />
                 {!!selectedRequest 
                 ? <RequestCard r={selectedRequest} setSelectedRequest={setSelectedRequest} issue={!!issue}  />
-                : null }
+                : <PlaceholderCard /> }
                 <DataGrid
                     rows={requests}
                     columns={INITIAL_COLUMNS}
