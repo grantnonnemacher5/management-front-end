@@ -25,12 +25,15 @@ export default function RequestEmail() {
     const [followUpList, setFollowUpList] = useState([])
     const [selectedRequestList, setSelectedRequestList] = useState("all_requests")
     const [issues, setIssues] = useState([])
+    const [onboardings, setOnboardings] = useState([])
     const [loading, setLoading] = useState(false)
     const [previewEmailHtml, setPreviewEmailHtml] = useState("")
     const [templates, setTemplates] = useState([])
     const [authLetters,  setAuthLetters] = useState([])
     const [openNotesModal, setOpenNotesModal] = useState(false)
     const [completeList, setCompleteList] = useState([])
+
+    const OPEN_TAB_OMITTED_DELIVERY_METHODS = ["Emailed", "Emailed Quarterly", "Emailed Bi-monthly", "ARDEM Emailed", "ARDEM Emailed Quarterly", "ARDEM Emailed Bi-monthly"]
 
     const useStyles= makeStyles(theme => ({
         paper: {
@@ -56,8 +59,9 @@ export default function RequestEmail() {
     useEffect(_ => {
         axiosAuth().get("/admin/utility_email_requests/issues/")
             .then(r => {
-                console.log(r.data.requests)
-                setIssues(r.data.requests)
+                console.log("issues", r.data.requests)
+                setIssues(r.data.requests.issues)
+                setOnboardings(r.data.requests.onboardings)
             })
             .catch(err => console.log(err.response))
     }, [])
@@ -118,12 +122,12 @@ export default function RequestEmail() {
     useEffect(_ => {
         setSentReceivedList(completeList.filter(r => r.last_sent_date || r.last_received_date))
         setFollowUpList(completeList.filter(r => r.follow_up_date))
-        setRequestList(fullRequestList.filter(r => (!r.last_sent_date 
+        setRequestList(fullRequestList.filter(r => !OPEN_TAB_OMITTED_DELIVERY_METHODS.includes(r.delivery_method) && ((!r.last_sent_date 
                                                     && !r.last_received_date 
                                                     && !r.follow_up_date) 
                                                 || ( r.follow_up_date 
                                                     && new Date(r.follow_up_date) <= new Date() ) 
-                                                || (requestHasAlarm(r))
+                                                || (requestHasAlarm(r)))
                         ))
     }, [fullRequestList, completeList])
 
@@ -144,6 +148,9 @@ export default function RequestEmail() {
             if (issues.find(i => equalRequests(request, i))) {
                 setIssues([...issues.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
             }
+            if (onboardings.find(i => equalRequests(request, i))) {
+                setOnboardings([...onboardings.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
+            }
         })
         .catch(err => console.log(err))
     }
@@ -160,8 +167,38 @@ export default function RequestEmail() {
             if (issues.find(i => equalRequests(request, i))) {
                 setIssues([...issues.filter(r =>  !equalRequests(request, r)), request])
             }
+            if (onboardings.find(i => equalRequests(request, i))) {
+                setOnboardings([...onboardings.filter(r =>  !equalRequests(request, r)), request])
+            }
         })
         .catch(err => console.log(err))
+    }
+
+    function handleAutomationToggle(request) {
+        const setting = !request.exclude_from_automated_requests
+        
+        const body = {
+            setting,
+            acctId: request.utility_account_id
+        }
+        axiosAuth().post("/admin/utility_email_requests/update-automation", body)
+        .then(response => {
+            console.log(response)
+            const newRequest = {...request, exclude_from_automated_requests: setting}
+            if (fullRequestList.find(r => equalRequests(request, r))) {
+                setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), newRequest])
+            }
+            if (completeList.find(r => equalRequests(request, r))) {
+                setCompleteList([...completeList.filter(r =>  !equalRequests(request, r)), newRequest])
+            }
+            if (issues.find(i => equalRequests(request, i))) {
+                setIssues([...issues.filter(r =>  !equalRequests(request, r)), newRequest])
+            }
+            if (onboardings.find(i => equalRequests(request, i))) {
+                setOnboardings([...onboardings.filter(r =>  !equalRequests(request, r)), newRequest])
+            }
+        })
+        .catch(e => console.log(e))
     }
     
     const setFollowUpDate = (r, date) => {
@@ -176,6 +213,9 @@ export default function RequestEmail() {
         }
         if (issues.find(i => equalRequests(r, i))) {
             setIssues([...issues.filter(i =>  !equalRequests(r, i)), {...r, follow_up_date: date}])
+        }
+        if (onboardings.find(i => equalRequests(r, i))) {
+            setOnboardings([...onboardings.filter(i =>  !equalRequests(r, i)), {...r, follow_up_date: date}])
         }
     }
     
@@ -226,8 +266,39 @@ export default function RequestEmail() {
         if (request.delivery_name) {
             body = body.replace(/{{DELIVERY_NAME}}/g, request.delivery_name)
         }
+        if (request.delivery_email) {
+            body = body.replace(/{{DELIVERY_EMAIL}}/g, request.delivery_email)
+        }
+        if (request.non_invoice_request) {
+            body = body.replace(/{{NON_INVOICE_REQUEST}}/g, request.non_invoice_request)
+        }
         return body
     }
+
+    const handleMailToClick = (e, mailto, request) => {
+        const startValue = mailto
+        mailto = decodeURIComponent(decodeURIComponent(mailto))
+        console.log("mailto", mailto)
+        const mailtoStart = mailto.split("?subject=")[0]
+        const subject = mailto.split("subject=")[1].split("&body=")[0]
+        const body = mailto.split("&body=")[1]
+        console.log("body", body)
+        if (body.includes("{{CUSTOMER_REQUEST_ACCOUNTS}}")) {
+            e.preventDefault()
+            axiosAuth().post("/admin/utility_email_requests/get_request_accounts", {request})
+            .then(r => {
+                console.log(r)
+                const newBody = body.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/gi, r.data.accountsString)// .replace(/–/ig, "-"))
+                console.log(newBody)
+                if (r.data.accountsString) {
+                    window.location.href = `${mailtoStart}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(newBody)}`
+                } else {
+                    window.location.href = startValue
+                }
+            })
+        }
+    }
+    
     
     
     const generateMailToLink = (request, template_id, issue) => {
@@ -241,18 +312,16 @@ export default function RequestEmail() {
         let body = populateDynamicFields(savedTemplate ? savedTemplate.body : selectedTemplate.body, request);
         let subject = populateDynamicFields(savedTemplate ? savedTemplate.subject : selectedTemplate.subject, request)
         
-        let deliveryEmailMatch = ( request.delivery_email && request.delivery_email.match(emailRegex)) || ["NO EMAIL MATCHED"]
+        // let deliveryEmailMatch = ( request.delivery_email && request.delivery_email.match(emailRegex)) || ["NO EMAIL MATCHED"]
         if (!request.delivery_email && !issue) {
             mailToText = `mailto:no_email?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
         }
         
-        else if (request.delivery_email && !request.delivery_email.match(emailRegex)) {
-            mailToText= request.delivery_email
-        } else {
+         else {
             if (issue) {
                 mailToText = `mailto:${request.property_issue_contact || request.company_issue_contact || request.c1_issue_contact || 'no_issue_contact'}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
             } else {
-                mailToText = `mailto:${deliveryEmailMatch[0].trim()}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
+                mailToText = `mailto:${request.delivery_email.replace(/\s/ig, "")}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
             }
         }
         
@@ -296,7 +365,7 @@ export default function RequestEmail() {
     }, [fullRequestList, completeList])
     const styles=useStyles()
     return (
-        <RequestListContext.Provider value={{openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
+        <RequestListContext.Provider value={{handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
 
             <AppBar position="static" color="default">
             {!!previewEmailHtml && <div>
@@ -349,7 +418,8 @@ export default function RequestEmail() {
                     <Tab label="Sent/Received" {...a11yProps(2)} />
                     <Tab label="Follow Up" {...a11yProps(3)} />
                     <Tab label="On Issue" {...a11yProps(4)} />
-                    <Tab label="Manage Templates" {...a11yProps(5)} />
+                    <Tab label="Onboarding" {...a11yProps(5)} />
+                    <Tab label="Manage Templates" {...a11yProps(6)} />
                 </Tabs>
             </AppBar>
 
@@ -369,6 +439,9 @@ export default function RequestEmail() {
                 <RequestListGrid requests={sortByCompanyName(issues)} issue={true} />
             </TabPanel>
             <TabPanel value={tabIndex} index={5}>
+                <RequestListGrid requests={sortByCompanyName(onboardings)} />
+            </TabPanel>
+            <TabPanel value={tabIndex} index={6}>
                 <EmailTemplateForm />
             </TabPanel>
             

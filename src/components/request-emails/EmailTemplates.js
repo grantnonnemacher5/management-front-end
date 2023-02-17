@@ -1,5 +1,5 @@
 import {useContext, useEffect, useState} from "react";
-import {Modal, TextField, Button, Typography, Select, MenuItem, Snackbar, Alert} from "@material-ui/core";
+import {Checkbox, FormGroup, FormControlLabel, Modal, TextField, Button, Typography, Select, MenuItem, Snackbar, Alert} from "@material-ui/core";
 import RequestListContext from "../../contexts/RequestListContext";
 import {makeStyles} from "@material-ui/core/styles";
 import axiosAuth from "../../utils/axiosWithAuth";
@@ -89,6 +89,12 @@ export default function EmailTemplates() {
 
     }
 
+    const handleCheckboxChange = e => {
+        console.log(e)
+        setEditing(true)
+        setSelectedTemplate({...selectedTemplate, automated: e.target.checked})
+    }
+
     const isValidTemplate = template => {
         const keys = ["name", "subject", "body"]
         return keys.every(key => template[key].trim())
@@ -102,7 +108,10 @@ export default function EmailTemplates() {
                     <li>{"{{UTILITY_COMPANY_NAME}}"}</li>
                     <li>{"{{ACCOUNT_NUMBER}}"}</li>
                     <li>{"{{MASTER_ACCOUNT_NUMBER}}"}</li>
+                    <li>{"{{CUSTOMER_REQUEST_ACCOUNTS}}"}</li>
+                    <li>{"{{NON_INVOICE_REQUEST}}"}</li>
                     <li>{"{{DELIVERY_NAME}}"}</li>
+                    <li>{"{{DELIVERY_EMAIL}}"}</li>
                     <li>{"{{SERVICE_NAME}}"}</li>
                     <li>{"{{SERVICE_ADDRESS}}"}</li>
                     <li>{"{{PROPERTY_NAME}}"}</li>
@@ -229,6 +238,10 @@ export default function EmailTemplates() {
                             error={!selectedTemplate.body}
                             helperText={!selectedTemplate.body.trim() ? "A body is required" : ""}
                         />
+                        <FormGroup>
+                            <FormControlLabel control={<Checkbox onChange={handleCheckboxChange} name="automated" checked={selectedTemplate.automated} />} label="Automated" />
+
+                        </FormGroup>
                         <Button variant="contained" disabled={!selectedTemplate} onClick={handleDeleteTemplate}>Archive Template</Button>
                         <Button variant="contained" disabled={
                                                             !selectedTemplate || 

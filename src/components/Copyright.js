@@ -12,8 +12,8 @@ export default function Copyright() {
                 {new Date().getFullYear()}
                 {''}
             </Typography>
-            <a href="https://energyprint.com" target="blank" rel="noopener noreferrer">
-                <img style={{marginTop: 20, height: 20, width: 100}}src={logo} />
+            <a href="https://energyprint.com" target="_blank" rel="noopener noreferrer">
+                <img style={{marginTop: 20, height: 24, width: 102}}src={logo} />
             </a>
         </Box>
     );

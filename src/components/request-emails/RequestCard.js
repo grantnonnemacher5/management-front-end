@@ -1,11 +1,13 @@
 import {useEffect, useContext, useState} from "react";
-import {Button, Snackbar, Alert, TextField, Select, MenuItem, InputLabel, FormControl} from "@material-ui/core"
+import {Typography, Button, Snackbar, Alert, TextField, Select, MenuItem, InputLabel, FormControl} from "@material-ui/core"
 import RequestListContext from "../../contexts/RequestListContext"
 import SendEmailModal from "./SendEmailModal";
 import {requestHasAlarm} from "../helpers/date-helpers";
+import moment from 'moment'
+import HiveLink from "./HiveLink"
 
 export default function RequestCard({r, setSelectedRequest, issue}) {
-    const {templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
+    const {handleAutomationToggle, templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
     const [openModal, setOpenModal] = useState(false)
     const [openSnackbar, setOpenSnackbar] = useState(false)
     const handleClose= _ => setOpenModal(false)
@@ -15,8 +17,18 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
     }
     useEffect(_ => {
         getAuthLetters(r)
+        console.log("filtered templates", templates.filter(t => t.automated).map(t => t.id))
+        console.log("template id", r.email_template_id)
+
+
     },[r])
     useEffect(_ => console.log(r),[r])
+
+    function formatUTCDate(d) {
+        var date = new Date(d)
+        var userTimezoneOffset = date.getTimezoneOffset() * 60000;
+        return moment(new Date(date.getTime() - userTimezoneOffset)).add(1,'days').format("l");
+    }
 
 
     return(
@@ -30,9 +42,18 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
             <div className={`request-container ${requestHasAlarm(r) ? "alarm-request-card" : ""}`} key={r.id}>
 
                     <div className="request-title-bar">
+                    <div style={{textAlign: "left"}}>
                         <h3 style={{marginTop: 0}}>
                             Acct: {r.acct_num} - {r.utility_company_name}
                         </h3>
+                        <h3 style={{margin: 0}}>Property: {r.property_name}</h3>
+                        {r.delivery_name && <h3>Delivery Name: {r.delivery_name}</h3>}
+                        {r.delivery_email && <h3>Delivery Email: {r.delivery_email}</h3>}
+                        {r.master_acct_num && <h3>Master Acct #: {r.master_acct_num}</h3>}
+                        {r.service_name && <h3>Service Name: {r.service_name}</h3>}
+                        {r.service_address && <h3>Service Address: {r.service_address}</h3>}
+                    </div>
+                        
                         
                         
                         <div>
@@ -55,16 +76,19 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                                     {templates.map(t => <MenuItem value={t.id}>{t.name}</MenuItem>)}
                                 </Select>
                             </FormControl>
+                            <br/>
+                            {
+                                !!r.email_template_id &&
+                                <>
+                                    <Typography variant='h6' color='primary'>{!r.exclude_from_automated_requests ? "Automation Active 🤖" : "Automation Paused 🚧"}</Typography>
+                                    <Button variant="contained" onClick={e => handleAutomationToggle(r)} >{!r.exclude_from_automated_requests ? "Exclude from Automation" : "Activate Automation"}</Button>
+                                </>
+                            }
+                            {!!r.loa_signed_date && <h3 style={{textAlign: "right"}}>LOA Signed: {formatUTCDate(r.loa_signed_date)}</h3>}
+                            {!!r.loa_expiry_date && <h3 style={{textAlign: "right"}}>LOA Expires: {formatUTCDate(r.loa_expiry_date)}</h3>}
                         </div>
                     </div>
-                    <div style={{textAlign: "left"}}>
-                        <h3 style={{margin: 0}}>Property: {r.property_name}</h3>
-                        {r.delivery_name && <h3>Delivery Name: {r.delivery_name}</h3>}
-                        {r.delivery_email && <h3>Delivery Email: {r.delivery_email}</h3>}
-                        {r.master_acct_num && <h3>Master Acct #: {r.master_acct_num}</h3>}
-                        {r.service_name && <h3>Service Name: {r.service_name}</h3>}
-                        {r.service_address && <h3>Service Address: {r.service_address}</h3>}
-                    </div>
+                    
                     <div style={{margin: "0 auto", maxWidth: 800, textAlign: "left", display: 'flex', justifyContent: "space-between"}}>
                         <h3>Latest invoice: {formatDateTime(r.latest_invoice_date)}</h3>
                         <h3>|</h3> 
@@ -126,6 +150,11 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                             </div>
                         }
                     </div>
+                    {!!r.hive_action_id &&
+                        <div>
+                            <HiveLink hive_action_id={r.hive_action_id} hive_action_simple_id={r.hive_action_simple_id} />
+                        </div>
+                    }
                     {!!r.loa_required && <p style={{textAlign: 'left'}}><strong>Auth Path:</strong> {[r.c1_name, r.c2_name].filter(v => v).join(" -> ")} {"->"} authorization folder</p>}
                     <Snackbar 
                         anchorOrigin={{ vertical:"bottom", horizontal: "center" }}

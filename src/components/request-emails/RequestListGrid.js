@@ -13,6 +13,7 @@ import PhoneInTalkIcon from '@material-ui/icons/PhoneInTalk';
 import {olderThanDays, getLaterDate, requestHasAlarm, getFormattedDate} from "../helpers/date-helpers";
 import RequestCard from "./RequestCard"
 import UamNotesModal from "./UamNotesModal"
+import PlaceholderCard  from "./PlaceholderCard";
 
 const styles= {
     follow_up_input: {
@@ -30,7 +31,7 @@ const styles= {
 }
 
 export default function RequestListGrid({requests, issue}) {
-    const {templates, openNotesModal, setOpenNotesModal, selectedRequest, getAuthLetters, setSelectedRequest, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, setEmailTemplateId, handleDateRemoval} = useContext(RequestListContext)
+    const {handleMailToClick, templates, openNotesModal, setOpenNotesModal, selectedRequest, getAuthLetters, setSelectedRequest, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, setEmailTemplateId, handleDateRemoval} = useContext(RequestListContext)
     const handleSelectionChange = newSelection => {
         const dataGridId = newSelection.selectionModel[0]
         const foundRequest = requests.find(r => r.id == dataGridId)
@@ -167,6 +168,12 @@ export default function RequestListGrid({requests, issue}) {
             hide: true
         },
         {
+            field: 'exclude_from_automated_requests',
+            headerName: 'Exclude from Automation',
+            width: 300,
+            hide: true
+        },
+        {
             field: 'master_acct_num',
             headerName: 'Master Account #',
             width: 150,
@@ -285,12 +292,6 @@ export default function RequestListGrid({requests, issue}) {
                 }
         },
         {
-            field: "delivery_name",
-            headerName: "Delivery Name",
-            hide: true,
-            width: 300
-        },
-        {
             field: "energy_type_name",
             headerName: "Energy Type",
             hide: true,
@@ -299,6 +300,12 @@ export default function RequestListGrid({requests, issue}) {
         {
             field: "association_type",
             headerName: "Association Type",
+            hide: true,
+            width: 300
+        },
+        {
+            field: "delivery_name",
+            headerName: "Delivery Name",
             hide: true,
             width: 300
         },
@@ -338,11 +345,11 @@ export default function RequestListGrid({requests, issue}) {
                                 {/* <Button onClick={_ => previewEmail(row)}><LaunchIcon /></Button> */}
                             {row.delivery_email && row.delivery_email.includes("[CALL]")
                                 ? <Button onClick={_ => window.alert(row.delivery_email)}><PhoneInTalkIcon /></Button>
-                                : <a title="Use selected template" className="action-button" href={generateMailToLink(row, null, issue)}>
+                                : <a onClick={e => handleMailToClick(e, generateMailToLink(row, null, issue), row)} title="Use selected template" className="action-button" href={generateMailToLink(row, null, issue)}>
                                 <Button><LaunchIcon /></Button>
                             </a>}
                             {!!row.delivery_email && !row.delivery_email.includes("[CALL]") && row.email_template_id ?
-                            <a title="Use favorite template" className="action-button" href={generateMailToLink(row, row.email_template_id, issue)}>
+                            <a onClick={e => handleMailToClick(e, generateMailToLink(row, row.email_template_id, issue), row)} title="Use favorite template" className="action-button" href={generateMailToLink(row, row.email_template_id, issue)}>
                                 <Button><StarIcon /></Button>
                             </a>
                             : <Button disabled><StarBorderIcon title="This account doesn't have a favorite template." /></Button>
@@ -483,6 +490,20 @@ export default function RequestListGrid({requests, issue}) {
             }
         },
         {
+            field: "loa_signed_date",
+            headerName: "LOA Signed Date",
+            headerAlign: "center",
+            width: 100,
+            hide: true
+        },
+        {
+            field: "loa_expiry_date",
+            headerName: "LOA Expiry Date",
+            headerAlign: "center",
+            width: 100,
+            hide: true
+        },
+        {
             field: "utility_company_id",
             headerName: "UC id",
             headerAlign: 'center',
@@ -518,6 +539,12 @@ export default function RequestListGrid({requests, issue}) {
             headerAlign: 'center',
             hide: true
         },
+        {
+            field: "non_invoice_request",
+            headerName: "Non Invoice Request",
+            headerAlign: 'center',
+            hide: true
+        },
         ];
 
         
@@ -532,7 +559,7 @@ export default function RequestListGrid({requests, issue}) {
                 />
                 {!!selectedRequest 
                 ? <RequestCard r={selectedRequest} setSelectedRequest={setSelectedRequest} issue={!!issue}  />
-                : null }
+                : <PlaceholderCard /> }
                 <DataGrid
                     rows={requests}
                     columns={INITIAL_COLUMNS}
