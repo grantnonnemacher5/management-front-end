@@ -340,6 +340,19 @@ export default function RequestEmail() {
         setFullRequestList([...fullRequestList.filter(req => !equalRequests(req, r) ), {...r, email_template_id}])
         setCompleteList([...completeList.filter(req =>  !equalRequests(req, r)), {...r, email_template_id}])
     }
+
+    const setRequestOnWeek = (r, n)=> {
+
+        const req = {
+            request: r,
+            request_on_week: n
+        }
+        axiosAuth().put("/admin/utility_email_requests/setRequestOnWeek", req)
+        .then(console.log).catch(console.error)
+
+        setFullRequestList([...fullRequestList.filter(req => !equalRequests(req, r) ), {...r, request_on_week: n}])
+        setCompleteList([...completeList.filter(req =>  !equalRequests(req, r)), {...r, request_on_week: n}])
+    }
     
     const handleDateRemoval = r => {
         setFollowUpDate(r, null)
@@ -365,7 +378,7 @@ export default function RequestEmail() {
     }, [fullRequestList, completeList])
     const styles=useStyles()
     return (
-        <RequestListContext.Provider value={{handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
+        <RequestListContext.Provider value={{setRequestOnWeek, handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
 
             <AppBar position="static" color="default">
             {!!previewEmailHtml && <div>
