@@ -72,7 +72,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                         
                         
                         <div>
-                            <a onClick={e => handleMailToClick(e, generateMailToLink(r, null, issue), row)}>
+                            <a onClick={e => handleMailToClick(e, generateMailToLink(r, null, issue), r)}>
                                 <Button>Open in Outlook</Button>
                             </a>
                             <Button onClick={_ => setOpenModal(true)}>Preview</Button>
