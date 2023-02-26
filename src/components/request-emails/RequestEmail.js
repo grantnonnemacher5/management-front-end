@@ -321,7 +321,7 @@ export default function RequestEmail() {
             if (issue) {
                 mailToText = `mailto:${request.property_issue_contact || request.company_issue_contact || request.c1_issue_contact || 'no_issue_contact'}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
             } else {
-                mailToText = `mailto:${deliveryEmailMatch[0].replace(/\w/g, "")}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
+                mailToText = `mailto:${deliveryEmailMatch[0].replace(/\s/g, "")}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
             }
         }
         
