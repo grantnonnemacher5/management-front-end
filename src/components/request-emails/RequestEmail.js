@@ -312,7 +312,7 @@ export default function RequestEmail() {
         let body = populateDynamicFields(savedTemplate ? savedTemplate.body : selectedTemplate.body, request);
         let subject = populateDynamicFields(savedTemplate ? savedTemplate.subject : selectedTemplate.subject, request)
         
-        // let deliveryEmailMatch = ( request.delivery_email && request.delivery_email.match(emailRegex)) || ["NO EMAIL MATCHED"]
+        let deliveryEmailMatch = ( request.delivery_email && request.delivery_email.match(emailRegex)) || ["NO EMAIL MATCHED"]
         if (!request.delivery_email && !issue) {
             mailToText = `mailto:no_email?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
         }
@@ -321,7 +321,7 @@ export default function RequestEmail() {
             if (issue) {
                 mailToText = `mailto:${request.property_issue_contact || request.company_issue_contact || request.c1_issue_contact || 'no_issue_contact'}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
             } else {
-                mailToText = `mailto:${request.delivery_email.replace(/\s/ig, "")}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
+                mailToText = `mailto:${deliveryEmailMatch[0].replace(/\s/g, "").replace(/[^\w]$/, "").replace(/[;&]/g, ",")}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
             }
         }
         
@@ -339,6 +339,19 @@ export default function RequestEmail() {
 
         setFullRequestList([...fullRequestList.filter(req => !equalRequests(req, r) ), {...r, email_template_id}])
         setCompleteList([...completeList.filter(req =>  !equalRequests(req, r)), {...r, email_template_id}])
+    }
+
+    const setRequestOnWeek = (r, n)=> {
+
+        const req = {
+            request: r,
+            request_on_week: n
+        }
+        axiosAuth().put("/admin/utility_email_requests/setRequestOnWeek", req)
+        .then(console.log).catch(console.error)
+
+        setFullRequestList([...fullRequestList.filter(req => !equalRequests(req, r) ), {...r, request_on_week: n}])
+        setCompleteList([...completeList.filter(req =>  !equalRequests(req, r)), {...r, request_on_week: n}])
     }
     
     const handleDateRemoval = r => {
@@ -365,7 +378,7 @@ export default function RequestEmail() {
     }, [fullRequestList, completeList])
     const styles=useStyles()
     return (
-        <RequestListContext.Provider value={{handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
+        <RequestListContext.Provider value={{setRequestOnWeek, handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
 
             <AppBar position="static" color="default">
             {!!previewEmailHtml && <div>

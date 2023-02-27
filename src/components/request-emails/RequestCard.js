@@ -7,7 +7,7 @@ import moment from 'moment'
 import HiveLink from "./HiveLink"
 
 export default function RequestCard({r, setSelectedRequest, issue}) {
-    const {handleAutomationToggle, templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
+    const {handleMailToClick, setRequestOnWeek, handleAutomationToggle, templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
     const [openModal, setOpenModal] = useState(false)
     const [openSnackbar, setOpenSnackbar] = useState(false)
     const handleClose= _ => setOpenModal(false)
@@ -23,6 +23,21 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
 
     },[r])
     useEffect(_ => console.log(r),[r])
+
+    function englishOrdinal(n) {
+        return n == 1 
+            ? "First"
+            : n == 2
+                ? "Second"
+                : n == 3
+                    ? "Third"
+                    : n == 4
+                        ? "Fourth"
+                        : n == 5
+                        ? "Fifth"
+                        : "Sixth"
+                    
+    }
 
     function formatUTCDate(d) {
         var date = new Date(d)
@@ -57,7 +72,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                         
                         
                         <div>
-                            <a href={generateMailToLink(r, null, issue)}>
+                            <a onClick={e => handleMailToClick(e, generateMailToLink(r, null, issue), r)}>
                                 <Button>Open in Outlook</Button>
                             </a>
                             <Button onClick={_ => setOpenModal(true)}>Preview</Button>
@@ -80,8 +95,23 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                             {
                                 !!r.email_template_id &&
                                 <>
-                                    <Typography variant='h6' color='primary'>{!r.exclude_from_automated_requests ? "Automation Active 🤖" : "Automation Paused 🚧"}</Typography>
-                                    <Button variant="contained" onClick={e => handleAutomationToggle(r)} >{!r.exclude_from_automated_requests ? "Exclude from Automation" : "Activate Automation"}</Button>
+                                <FormControl  variant="standard" sx={{ m: 1, minWidth: 300 }}>
+                                    <InputLabel shrink id="request-on-week-select-label">Request on Week of Month</InputLabel>
+                                    <Select
+                                        labelId="request-on-week-select-label"
+                                        id="request-on-week-select"
+                                        value={r.request_on_week}
+                                        label="Request on Week of Month"
+                                        onChange={e => setRequestOnWeek(r, e.target.value)}
+                                        displayEmpty
+                                        >
+                                        <MenuItem value={null}>Any</MenuItem>
+                                        {[1,2,3,4].map(n => <MenuItem value={n}>{englishOrdinal(n)}</MenuItem>)}
+                                    </Select>
+                                </FormControl>
+                                <Typography variant='h6' color='primary'>{!r.exclude_from_automated_requests ? "Automation Active 🤖" : "Automation Paused 🚧"}</Typography>
+                                <Button variant="contained" onClick={e => handleAutomationToggle(r)} >{!r.exclude_from_automated_requests ? "Exclude from Automation" : "Activate Automation"}</Button>
+                                
                                 </>
                             }
                             {!!r.loa_signed_date && <h3 style={{textAlign: "right"}}>LOA Signed: {formatUTCDate(r.loa_signed_date)}</h3>}
