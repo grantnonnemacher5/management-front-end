@@ -302,9 +302,9 @@ export default function RequestEmail() {
     
     
     const generateMailToLink = (request, template_id, issue) => {
-        if (process.env.REACT_APP_ENV == "qa") {
-            request.delivery_email = "requests@energyprint.com"
-        }
+        // if (process.env.REACT_APP_ENV == "qa") {
+        //     request.delivery_email = "requests@energyprint.com"
+        // }
         if (!selectedTemplate) return `mailto:${request.delivery_email.split("-")[0].trim()}`
         let mailToText;
         let savedTemplate;
