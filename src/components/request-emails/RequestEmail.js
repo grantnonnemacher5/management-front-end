@@ -272,6 +272,10 @@ export default function RequestEmail() {
         if (request.non_invoice_request) {
             body = body.replace(/{{NON_INVOICE_REQUEST}}/g, request.non_invoice_request)
         }
+        const meterNum = request.uam_meter_num || request.um_meter_num
+        if (meterNum) {
+            body = body.replace(/{{METER_NUMBER}}/g, meterNum)
+        }
         return body
     }
 

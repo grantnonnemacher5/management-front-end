@@ -298,6 +298,18 @@ export default function RequestListGrid({requests, issue}) {
             width: 300
         },
         {
+            field: "um_meter_num",
+            headerName: "UM Meter Number",
+            hide: true,
+            width: 300
+        },
+        {
+            field: "uam_meter_num",
+            headerName: "UAM Meter Number",
+            hide: true,
+            width: 300
+        },
+        {
             field: "association_type",
             headerName: "Association Type",
             hide: true,
