@@ -272,6 +272,10 @@ export default function RequestEmail() {
         if (request.non_invoice_request) {
             body = body.replace(/{{NON_INVOICE_REQUEST}}/g, request.non_invoice_request)
         }
+        const meterNum = request.uam_meter_num || request.um_meter_num
+        if (meterNum) {
+            body = body.replace(/{{METER_NUMBER}}/g, meterNum)
+        }
         return body
     }
 
@@ -302,9 +306,9 @@ export default function RequestEmail() {
     
     
     const generateMailToLink = (request, template_id, issue) => {
-        if (process.env.REACT_APP_ENV == "qa") {
-            request.delivery_email = "requests@energyprint.com"
-        }
+        // if (process.env.REACT_APP_ENV == "qa") {
+        //     request.delivery_email = "requests@energyprint.com"
+        // }
         if (!selectedTemplate) return `mailto:${request.delivery_email.split("-")[0].trim()}`
         let mailToText;
         let savedTemplate;
