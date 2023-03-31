@@ -358,11 +358,11 @@ export default function RequestListGrid({requests, issue}) {
                             {row.delivery_email && row.delivery_email.includes("[CALL]")
                                 ? <Button onClick={_ => window.alert(row.delivery_email)}><PhoneInTalkIcon /></Button>
                                 : <a onClick={e => handleMailToClick(e, generateMailToLink(row, null, issue), row)} title="Use selected template" className="action-button" href={generateMailToLink(row, null, issue)}>
-                                <Button><LaunchIcon style={row.exclude_from_automated_requests ? {color: 'rgb(66,66,255)'} : {}} /></Button>
+                                <Button><LaunchIcon style={row.exclude_from_automated_requests ? {color: '#1d9bf0'} : {}} /></Button>
                             </a>}
                             {!!row.delivery_email && !row.delivery_email.includes("[CALL]") && row.email_template_id ?
                             <a onClick={e => handleMailToClick(e, generateMailToLink(row, row.email_template_id, issue), row)} title="Use favorite template" className="action-button" href={generateMailToLink(row, row.email_template_id, issue)}>
-                                <Button><StarIcon style={row.exclude_from_automated_requests ? {color: 'rgb(66,66,255)'} : {}} /></Button>
+                                <Button><StarIcon style={row.exclude_from_automated_requests ? {color: '#1d9bf0'} : {}} /></Button>
                             </a>
                             : <Button disabled><StarBorderIcon title="This account doesn't have a favorite template." /></Button>
                         }
