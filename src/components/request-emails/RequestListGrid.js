@@ -54,7 +54,7 @@ export default function RequestListGrid({requests, issue}) {
         return thisRow
     }
 
-    const getRowClassName = params => `super-app-theme--${params.getValue(params.id, 'property_name')}`
+    const getRowClassName = params => `super-app-theme--${params.getValue(params.id, 'property_name')} ${params.exclude_from_automated_requests ? "paused-automation" : ""}`
   
 
     const INITIAL_COLUMNS = [
