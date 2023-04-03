@@ -126,6 +126,8 @@ export default function EmailTemplates() {
                     <li>{"{{ONLINE_ACCESS_PASSWORD}}"}</li>
                     <li>{"{{ENERGY_TYPE}}"}</li>
                     <li>{"{{ASSOCIATION_TYPE}}"}</li>
+                    <li>{"{{GAP_START}}"}</li>
+                    <li>{"{{GAP_END}}"}</li>
                 </ul>
             </div>
         )
