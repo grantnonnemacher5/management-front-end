@@ -287,14 +287,22 @@ export default function RequestEmail() {
         const subject = mailto.split("subject=")[1].split("&body=")[0]
         const body = mailto.split("&body=")[1]
         console.log("body", body)
-        if (body.includes("{{CUSTOMER_REQUEST_ACCOUNTS}}")) {
+        if (body.includes("{{CUSTOMER_REQUEST_ACCOUNTS}}") || body.includes("{{GAP_START}}")) {
             e.preventDefault()
-            axiosAuth().post("/admin/utility_email_requests/get_request_accounts", {request})
+            axiosAuth().post("/admin/utility_email_requests/get_request_data", {request})
             .then(r => {
                 console.log(r)
-                const newBody = body.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/gi, r.data.accountsString)// .replace(/–/ig, "-"))
-                console.log(newBody)
+                const {gaps} = r.data;
+                let newBody = body;
                 if (r.data.accountsString) {
+                    newBody = newBody.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/gi, r.data.accountsString)
+                }
+                if (gaps.length) {
+                    newBody = newBody.replace(/{{GAP_START}}/g, gaps[gaps.length - 1][0])
+                    newBody = newBody.replace(/{{GAP_END}}/g, gaps[gaps.length - 1][1])
+                }
+                console.log(newBody)
+                if (r.data.accountsString || gaps.length) {
                     window.location.href = `${mailtoStart}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(newBody)}`
                 } else {
                     window.location.href = startValue
