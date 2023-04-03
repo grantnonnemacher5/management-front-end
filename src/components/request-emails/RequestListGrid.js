@@ -280,6 +280,12 @@ export default function RequestListGrid({requests, issue}) {
             width: 200,
         },
         {
+            field: "utility_company_issue_contact",
+            headerName: "Utility Issue Contact",
+            hide: true,
+            width: 200,
+        },
+        {
             field: "issue_contact",
             headerName: "Issue Contact",
             hide: true,
