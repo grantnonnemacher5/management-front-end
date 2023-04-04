@@ -292,7 +292,7 @@ export default function RequestEmail() {
             axiosAuth().post("/admin/utility_email_requests/get_request_data", {request})
             .then(r => {
                 console.log(r)
-                const {gaps} = r.data;
+                const {gaps, loginStrings} = r.data;
                 let newBody = body;
                 if (r.data.accountsString) {
                     newBody = newBody.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/gi, r.data.accountsString)
@@ -300,6 +300,10 @@ export default function RequestEmail() {
                 if (gaps.length) {
                     newBody = newBody.replace(/{{GAP_START}}/g, gaps[gaps.length - 1][0])
                     newBody = newBody.replace(/{{GAP_END}}/g, gaps[gaps.length - 1][1])
+                }
+                if (request.billing_status == "Login Issue" && loginStrings) {
+                    newBody = newBody.replace(/{{PROPERTY_NAMES_FOR_LOGIN}}/g, loginStrings.propertyNames)
+                    newBody = newBody.replace(/{{ACCOUNT_NUMBERS_FOR_LOGIN}}/g, loginSTrings.accountNumbers)
                 }
                 console.log(newBody)
                 if (r.data.accountsString || gaps.length) {
