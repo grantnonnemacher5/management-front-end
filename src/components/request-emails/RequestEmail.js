@@ -287,7 +287,7 @@ export default function RequestEmail() {
         const subject = mailto.split("subject=")[1].split("&body=")[0]
         const body = mailto.split("&body=")[1]
         console.log("body", body)
-        if (body.includes("{{CUSTOMER_REQUEST_ACCOUNTS}}") || body.includes("{{GAP_START}}")) {
+        if (body.includes("{{CUSTOMER_REQUEST_ACCOUNTS}}") || body.includes("{{GAP_START}}") || body.includes("{{PROPERTY_NAMES_FOR_LOGIN}}") || body.includes("ACCOUNT_NUMBERS_FOR_LOGIN")) {
             e.preventDefault()
             axiosAuth().post("/admin/utility_email_requests/get_request_data", {request})
             .then(r => {
