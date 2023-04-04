@@ -303,7 +303,7 @@ export default function RequestEmail() {
                 }
                 if (request.billing_status == "Login Issue" && loginStrings) {
                     newBody = newBody.replace(/{{PROPERTY_NAMES_FOR_LOGIN}}/g, loginStrings.propertyNames)
-                    newBody = newBody.replace(/{{ACCOUNT_NUMBERS_FOR_LOGIN}}/g, loginSTrings.accountNumbers)
+                    newBody = newBody.replace(/{{ACCOUNT_NUMBERS_FOR_LOGIN}}/g, loginStrings.accountNumbers)
                 }
                 console.log(newBody)
                 if (r.data.accountsString || gaps.length) {
