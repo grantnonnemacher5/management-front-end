@@ -121,11 +121,14 @@ export default function EmailTemplates() {
                     <li>{"{{C2_NAME}}"}</li>
                     <li>{"{{LATEST_INVOICE_DATE}}"}</li>
                     <li>{"{{ELIGIBILITY_END_MONTH}}"}</li>
+                    <li>{"{{ENERGY_TYPE}}"}</li>
+                    <li>{"{{ASSOCIATION_TYPE}}"}</li>
+                    <li>---- ON ISSUE Variables ----</li>
                     <li>{"{{ONLINE_ACCESS_URL}}"}</li>
                     <li>{"{{ONLINE_ACCESS_USERNAME}}"}</li>
                     <li>{"{{ONLINE_ACCESS_PASSWORD}}"}</li>
-                    <li>{"{{ENERGY_TYPE}}"}</li>
-                    <li>{"{{ASSOCIATION_TYPE}}"}</li>
+                    <li>{"{{PROPERTY_NAMES_FOR_LOGIN}}"}</li>
+                    <li>{"{{ACCOUNT_NUMBERS_FOR_LOGIN}}"}</li>
                     <li>{"{{GAP_START}}"}</li>
                     <li>{"{{GAP_END}}"}</li>
                 </ul>
