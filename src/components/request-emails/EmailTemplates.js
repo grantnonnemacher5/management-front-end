@@ -123,7 +123,7 @@ export default function EmailTemplates() {
                     <li>{"{{ELIGIBILITY_END_MONTH}}"}</li>
                     <li>{"{{ENERGY_TYPE}}"}</li>
                     <li>{"{{ASSOCIATION_TYPE}}"}</li>
-                    <li>---- ON ISSUE Variables ----</li>
+                    <li><strong>---- ON ISSUE Variables ----</strong></li>
                     <li>{"{{ONLINE_ACCESS_URL}}"}</li>
                     <li>{"{{ONLINE_ACCESS_USERNAME}}"}</li>
                     <li>{"{{ONLINE_ACCESS_PASSWORD}}"}</li>
