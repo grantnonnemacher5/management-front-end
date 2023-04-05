@@ -262,7 +262,7 @@ export default function EmailTemplates() {
                                     onChange={handleSelectedTemplateChange} 
                                     value={selectedTemplate ? selectedTemplate.template_type : ""}>
                                         <MenuItem value="Ongoing">Ongoing</MenuItem>
-                                        <MenuItem value="Issue">Issue</MenuItem>
+                                        <MenuItem value="Issue">On-Issue</MenuItem>
                                         <MenuItem value="Onboarding">Onboarding</MenuItem>
                                         <MenuItem value="Hive">Hive</MenuItem>
                                 </Select>                                
