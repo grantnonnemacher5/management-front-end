@@ -31,7 +31,7 @@ export default function EmailTemplates() {
         subject: "",
         body: ""
     }
-    const {selectedTemplate, setSelectedTemplate} = useContext(UserContext)
+    const {groupedTemplates, selectedTemplate, setSelectedTemplate} = useContext(UserContext)
     const {templates, setTemplates} = useContext(RequestListContext)
     const [editing, setEditing] = useState(false)
     const [addingTemplate, setAddingTemplate] = useState(false);
