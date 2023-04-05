@@ -451,9 +451,7 @@ export default function RequestEmail() {
                     className={styles.templateSelect}
                     onChange={handleTemplateChange} 
                     value={selectedTemplate.id || ""}>
-                    {templates.map(t => {
-                        return <MenuItem key={"template-" + t.id} value={t.id}>{t.name}</MenuItem>
-                    })}
+                    {groupedTemplates}
                 </Select>
                 {loading && <Loader
                     type="Oval"
