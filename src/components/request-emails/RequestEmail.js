@@ -29,7 +29,7 @@ export default function RequestEmail() {
     const [loading, setLoading] = useState(false)
     const [previewEmailHtml, setPreviewEmailHtml] = useState("")
     const [templates, setTemplates] = useState([])
-    const [groupedTemplates, setGroupedTemplates] = useState({})
+    const [groupedTemplates, setGroupedTemplates] = useState([<ListSubheader>Loading...</ListSubheader>])
     const [authLetters,  setAuthLetters] = useState([])
     const [openNotesModal, setOpenNotesModal] = useState(false)
     const [completeList, setCompleteList] = useState([])
@@ -451,9 +451,7 @@ export default function RequestEmail() {
                     className={styles.templateSelect}
                     onChange={handleTemplateChange} 
                     value={selectedTemplate.id || ""}>
-                    {templates.map(t => {
-                        return <MenuItem key={"template-" + t.id} value={t.id}>{t.name}</MenuItem>
-                    })}
+                    {groupedTemplates}
                 </Select>
                 {loading && <Loader
                     type="Oval"
