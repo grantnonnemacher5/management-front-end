@@ -2,7 +2,7 @@ import {useState, useEffect, useContext} from "react";
 import "./RequestEmail.scss";
 import axiosAuth from "../../utils/axiosWithAuth";
 import RequestListGrid from "./RequestListGrid";
-import {TextField, MenuItem, AppBar, Tabs, Tab, InputLabel, Select, makeStyles} from "@material-ui/core"
+import {ListSubheader, TextField, MenuItem, AppBar, Tabs, Tab, InputLabel, Select, makeStyles} from "@material-ui/core"
 import TabPanel from "./TabPanel"
 import {a11yProps} from "../helpers/a11y"
 import RequestListContext from "../../contexts/RequestListContext";
@@ -29,9 +29,17 @@ export default function RequestEmail() {
     const [loading, setLoading] = useState(false)
     const [previewEmailHtml, setPreviewEmailHtml] = useState("")
     const [templates, setTemplates] = useState([])
+    const [groupedTemplates, setGroupedTemplates] = useState([<ListSubheader>Loading...</ListSubheader>])
     const [authLetters,  setAuthLetters] = useState([])
     const [openNotesModal, setOpenNotesModal] = useState(false)
     const [completeList, setCompleteList] = useState([])
+
+    const INITIAL_TEMPLATE = {
+        Ongoing: [],
+        Issue: [],
+        Onboarding: [],
+        Hive: []
+    }
 
     const OPEN_TAB_OMITTED_DELIVERY_METHODS = ["Emailed", "Emailed Quarterly", "Emailed Bi-monthly", "ARDEM Emailed", "ARDEM Emailed Quarterly", "ARDEM Emailed Bi-monthly"]
 
@@ -65,6 +73,22 @@ export default function RequestEmail() {
             })
             .catch(err => console.log(err.response))
     }, [])
+
+    useEffect(_ => {
+        const h = {...INITIAL_TEMPLATE}
+        console.log("templates", templates)
+        templates.forEach((t) => h[t.template_type].push(t))
+        console.log(h)
+        const templateSelect = []
+        Object.keys(h).forEach(key => {
+            templateSelect.push(<ListSubheader style={{fontSize: "1.25rem"}}>{key == "Issue" ? "On-Issue" : key}</ListSubheader>)
+            h[key].forEach(t => {
+                templateSelect.push(<MenuItem key={"template-" + t.id} value={t.id}>{t.name}</MenuItem>)
+            })
+        })
+        setGroupedTemplates(templateSelect)
+
+    }, [templates])
     
 
     useEffect(_ => {
@@ -287,14 +311,26 @@ export default function RequestEmail() {
         const subject = mailto.split("subject=")[1].split("&body=")[0]
         const body = mailto.split("&body=")[1]
         console.log("body", body)
-        if (body.includes("{{CUSTOMER_REQUEST_ACCOUNTS}}")) {
+        if (body.includes("{{CUSTOMER_REQUEST_ACCOUNTS}}") || body.includes("{{GAP_START}}") || body.includes("{{PROPERTY_NAMES_FOR_LOGIN}}") || body.includes("ACCOUNT_NUMBERS_FOR_LOGIN")) {
             e.preventDefault()
-            axiosAuth().post("/admin/utility_email_requests/get_request_accounts", {request})
+            axiosAuth().post("/admin/utility_email_requests/get_request_data", {request})
             .then(r => {
                 console.log(r)
-                const newBody = body.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/gi, r.data.accountsString)// .replace(/–/ig, "-"))
-                console.log(newBody)
+                const {gaps, loginStrings} = r.data;
+                let newBody = body;
                 if (r.data.accountsString) {
+                    newBody = newBody.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/gi, r.data.accountsString)
+                }
+                if (gaps.length) {
+                    newBody = newBody.replace(/{{GAP_START}}/g, gaps[gaps.length - 1][0])
+                    newBody = newBody.replace(/{{GAP_END}}/g, gaps[gaps.length - 1][1])
+                }
+                if (request.billing_status == "Login Issue" && loginStrings) {
+                    newBody = newBody.replace(/{{PROPERTY_NAMES_FOR_LOGIN}}/g, loginStrings.propertyNames)
+                    newBody = newBody.replace(/{{ACCOUNT_NUMBERS_FOR_LOGIN}}/g, loginStrings.accountNumbers)
+                }
+                console.log(newBody)
+                if (r.data.accountsString || gaps.length || (loginStrings && (loginStrings.propertyNames || loginStrings.accountNumbers))) {
                     window.location.href = `${mailtoStart}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(newBody)}`
                 } else {
                     window.location.href = startValue
@@ -382,7 +418,7 @@ export default function RequestEmail() {
     }, [fullRequestList, completeList])
     const styles=useStyles()
     return (
-        <RequestListContext.Provider value={{setRequestOnWeek, handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
+        <RequestListContext.Provider value={{groupedTemplates, setRequestOnWeek, handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
 
             <AppBar position="static" color="default">
             {!!previewEmailHtml && <div>
@@ -415,9 +451,7 @@ export default function RequestEmail() {
                     className={styles.templateSelect}
                     onChange={handleTemplateChange} 
                     value={selectedTemplate.id || ""}>
-                    {templates.map(t => {
-                        return <MenuItem key={"template-" + t.id} value={t.id}>{t.name}</MenuItem>
-                    })}
+                    {groupedTemplates}
                 </Select>
                 {loading && <Loader
                     type="Oval"

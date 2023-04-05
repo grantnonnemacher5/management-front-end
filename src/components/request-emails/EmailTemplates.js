@@ -1,5 +1,5 @@
 import {useContext, useEffect, useState} from "react";
-import {Checkbox, FormGroup, FormControlLabel, Modal, TextField, Button, Typography, Select, MenuItem, Snackbar, Alert} from "@material-ui/core";
+import {FormLabel, Checkbox, FormGroup, FormControlLabel, Modal, TextField, Button, Typography, Select, MenuItem, Snackbar, Alert} from "@material-ui/core";
 import RequestListContext from "../../contexts/RequestListContext";
 import {makeStyles} from "@material-ui/core/styles";
 import axiosAuth from "../../utils/axiosWithAuth";
@@ -21,6 +21,11 @@ const useStyles= makeStyles(theme => ({
         marginLeft: 5, 
         textAlign: 'left', 
         padding: 5
+    },
+    templateTypeSelect: {
+        width: 120,
+        marginLeft: 5,
+        padding: 5
     }
 }))
 
@@ -29,10 +34,12 @@ export default function EmailTemplates() {
     const INITIAL_TEMPLATE = {
         name: "",
         subject: "",
-        body: ""
+        body: "",
+        template_type: "Ongoing",
+        automated: false
     }
     const {selectedTemplate, setSelectedTemplate} = useContext(UserContext)
-    const {templates, setTemplates} = useContext(RequestListContext)
+    const {groupedTemplates, templates, setTemplates} = useContext(RequestListContext)
     const [editing, setEditing] = useState(false)
     const [addingTemplate, setAddingTemplate] = useState(false);
     const [newTemplate, setNewTemplate] = useState(INITIAL_TEMPLATE)
@@ -121,11 +128,16 @@ export default function EmailTemplates() {
                     <li>{"{{C2_NAME}}"}</li>
                     <li>{"{{LATEST_INVOICE_DATE}}"}</li>
                     <li>{"{{ELIGIBILITY_END_MONTH}}"}</li>
+                    <li>{"{{ENERGY_TYPE}}"}</li>
+                    <li>{"{{ASSOCIATION_TYPE}}"}</li>
+                    <li><strong>---- ON ISSUE Variables ----</strong></li>
                     <li>{"{{ONLINE_ACCESS_URL}}"}</li>
                     <li>{"{{ONLINE_ACCESS_USERNAME}}"}</li>
                     <li>{"{{ONLINE_ACCESS_PASSWORD}}"}</li>
-                    <li>{"{{ENERGY_TYPE}}"}</li>
-                    <li>{"{{ASSOCIATION_TYPE}}"}</li>
+                    <li>{"{{PROPERTY_NAMES_FOR_LOGIN}}"}</li>
+                    <li>{"{{ACCOUNT_NUMBERS_FOR_LOGIN}}"}</li>
+                    <li>{"{{GAP_START}}"}</li>
+                    <li>{"{{GAP_END}}"}</li>
                 </ul>
             </div>
         )
@@ -193,10 +205,9 @@ export default function EmailTemplates() {
                             className={styles.templateSelect}
                             onChange={handleTemplateChange} 
                             value={selectedTemplate ? selectedTemplate.id : ""}>
-                            {templates.map(t => {
-                                {console.log(t)}
-                                return <MenuItem key={"template-" + t.id} value={t.id}>{t.name}</MenuItem>
-                            })}
+
+                            
+                            {groupedTemplates} 
                         </Select>
                         <Button onClick={_ => setAddingTemplate(true)}>Create New +</Button>
                         <TextField
@@ -239,9 +250,23 @@ export default function EmailTemplates() {
                             error={!selectedTemplate.body}
                             helperText={!selectedTemplate.body.trim() ? "A body is required" : ""}
                         />
-                        <FormGroup>
+                        <FormGroup style={{display: 'flex', alignItems: 'center', flexDirection: "row", justifyContent: "space-between"}}>
                             <FormControlLabel control={<Checkbox onChange={handleCheckboxChange} name="automated" checked={selectedTemplate.automated} />} label="Automated" />
-
+                            <div>
+                                <FormLabel style={{color: 'black'}}>Template Type:</FormLabel>
+                                <Select 
+                                    label="Template Type"
+                                    variant='standard'
+                                    className={styles.templateTypeSelect}
+                                    name="template_type"
+                                    onChange={handleSelectedTemplateChange} 
+                                    value={selectedTemplate ? selectedTemplate.template_type : ""}>
+                                        <MenuItem value="Ongoing">Ongoing</MenuItem>
+                                        <MenuItem value="Issue">On-Issue</MenuItem>
+                                        <MenuItem value="Onboarding">Onboarding</MenuItem>
+                                        <MenuItem value="Hive">Hive</MenuItem>
+                                </Select>                                
+                            </div>
                         </FormGroup>
                         <Button variant="contained" disabled={!selectedTemplate} onClick={handleDeleteTemplate}>Archive Template</Button>
                         <Button variant="contained" disabled={
