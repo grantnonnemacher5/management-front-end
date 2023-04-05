@@ -83,7 +83,7 @@ export default function RequestEmail() {
         Object.keys(h).forEach(key => {
             templateSelect.push(<ListSubheader style={{fontSize: "1.25rem"}}>{key == "Issue" ? "On-Issue" : key}</ListSubheader>)
             h[key].forEach(t => {
-                templateSelect.push(<MenuItem key={"template-" + t.id} value={t.id}>{t.name} Templates</MenuItem>)
+                templateSelect.push(<MenuItem key={"template-" + t.id} value={t.id}>{t.name}</MenuItem>)
             })
         })
         setGroupedTemplates(templateSelect)
