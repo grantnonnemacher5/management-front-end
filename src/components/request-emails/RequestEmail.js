@@ -29,6 +29,7 @@ export default function RequestEmail() {
     const [loading, setLoading] = useState(false)
     const [previewEmailHtml, setPreviewEmailHtml] = useState("")
     const [templates, setTemplates] = useState([])
+    const [groupedTemplates, setGroupedTemplates] = useState({})
     const [authLetters,  setAuthLetters] = useState([])
     const [openNotesModal, setOpenNotesModal] = useState(false)
     const [completeList, setCompleteList] = useState([])
@@ -65,6 +66,17 @@ export default function RequestEmail() {
             })
             .catch(err => console.log(err.response))
     }, [])
+
+    useEffect(_ => {
+        const h = {
+            Ongoing: [],
+            Issue: [],
+            Onboarding: [],
+            Hive: []
+        }
+        templates.forEach((a,t) => h[t.template_type].push(t))
+        setGroupedTemplates(h)
+    }, [templates])
     
 
     useEffect(_ => {
@@ -394,7 +406,7 @@ export default function RequestEmail() {
     }, [fullRequestList, completeList])
     const styles=useStyles()
     return (
-        <RequestListContext.Provider value={{setRequestOnWeek, handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
+        <RequestListContext.Provider value={{groupedTemplates, setRequestOnWeek, handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
 
             <AppBar position="static" color="default">
             {!!previewEmailHtml && <div>

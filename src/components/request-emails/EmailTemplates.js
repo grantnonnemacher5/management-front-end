@@ -1,5 +1,5 @@
 import {useContext, useEffect, useState} from "react";
-import {Checkbox, FormGroup, FormControlLabel, Modal, TextField, Button, Typography, Select, MenuItem, Snackbar, Alert} from "@material-ui/core";
+import {ListSubheader, Checkbox, FormGroup, FormControlLabel, Modal, TextField, Button, Typography, Select, MenuItem, Snackbar, Alert} from "@material-ui/core";
 import RequestListContext from "../../contexts/RequestListContext";
 import {makeStyles} from "@material-ui/core/styles";
 import axiosAuth from "../../utils/axiosWithAuth";
@@ -198,9 +198,13 @@ export default function EmailTemplates() {
                             className={styles.templateSelect}
                             onChange={handleTemplateChange} 
                             value={selectedTemplate ? selectedTemplate.id : ""}>
-                            {templates.map(t => {
-                                {console.log(t)}
-                                return <MenuItem key={"template-" + t.id} value={t.id}>{t.name}</MenuItem>
+                            
+
+                            {Object.keys(groupedTemplates).map(key => {
+                                <ListSubheader>{key}</ListSubheader>
+                                groupedTemplates[key].map(t => {
+                                    return <MenuItem key={"template-" + t.id} value={t.id}>{t.name}</MenuItem>
+                                })
                             })}
                         </Select>
                         <Button onClick={_ => setAddingTemplate(true)}>Create New +</Button>
