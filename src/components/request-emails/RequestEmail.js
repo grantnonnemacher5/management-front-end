@@ -34,6 +34,13 @@ export default function RequestEmail() {
     const [openNotesModal, setOpenNotesModal] = useState(false)
     const [completeList, setCompleteList] = useState([])
 
+    const INITIAL_TEMPLATE = {
+        Ongoing: [],
+        Issue: [],
+        Onboarding: [],
+        Hive: []
+    }
+
     const OPEN_TAB_OMITTED_DELIVERY_METHODS = ["Emailed", "Emailed Quarterly", "Emailed Bi-monthly", "ARDEM Emailed", "ARDEM Emailed Quarterly", "ARDEM Emailed Bi-monthly"]
 
     const useStyles= makeStyles(theme => ({
@@ -68,13 +75,9 @@ export default function RequestEmail() {
     }, [])
 
     useEffect(_ => {
-        const h = {
-            Ongoing: [],
-            Issue: [],
-            Onboarding: [],
-            Hive: []
-        }
-        templates.forEach((a,t) => h[t.template_type].push(t))
+        const h = {...INITIAL_TEMPLATE}
+        console.log("templates", templates)
+        templates.forEach((t) => h[t.template_type].push(t))
         setGroupedTemplates(h)
     }, [templates])
     
