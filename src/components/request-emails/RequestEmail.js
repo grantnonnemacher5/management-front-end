@@ -330,7 +330,7 @@ export default function RequestEmail() {
                     newBody = newBody.replace(/{{ACCOUNT_NUMBERS_FOR_LOGIN}}/g, loginStrings.accountNumbers)
                 }
                 console.log(newBody)
-                if (r.data.accountsString || gaps.length) {
+                if (r.data.accountsString || gaps.length || (loginStrings && (loginStrings.propertyNames || loginStrings.accountNumbers))) {
                     window.location.href = `${mailtoStart}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(newBody)}`
                 } else {
                     window.location.href = startValue
