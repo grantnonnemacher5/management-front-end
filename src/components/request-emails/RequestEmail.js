@@ -2,7 +2,7 @@ import {useState, useEffect, useContext} from "react";
 import "./RequestEmail.scss";
 import axiosAuth from "../../utils/axiosWithAuth";
 import RequestListGrid from "./RequestListGrid";
-import {TextField, MenuItem, AppBar, Tabs, Tab, InputLabel, Select, makeStyles} from "@material-ui/core"
+import {ListSubheader, TextField, MenuItem, AppBar, Tabs, Tab, InputLabel, Select, makeStyles} from "@material-ui/core"
 import TabPanel from "./TabPanel"
 import {a11yProps} from "../helpers/a11y"
 import RequestListContext from "../../contexts/RequestListContext";
@@ -78,7 +78,16 @@ export default function RequestEmail() {
         const h = {...INITIAL_TEMPLATE}
         console.log("templates", templates)
         templates.forEach((t) => h[t.template_type].push(t))
-        setGroupedTemplates(h)
+        console.log(h)
+        const templateSelect = []
+        Object.keys(h).forEach(key => {
+            templateSelect.push(<ListSubheader>{key}</ListSubheader>)
+            h[key].forEach(t => {
+                templateSelect.push(<MenuItem key={"template-" + t.id} value={t.id}>{t.name}</MenuItem>)
+            })
+        })
+        setGroupedTemplates(templateSelect)
+
     }, [templates])
     
 

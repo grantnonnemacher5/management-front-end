@@ -31,8 +31,8 @@ export default function EmailTemplates() {
         subject: "",
         body: ""
     }
-    const {groupedTemplates, selectedTemplate, setSelectedTemplate} = useContext(UserContext)
-    const {templates, setTemplates} = useContext(RequestListContext)
+    const {selectedTemplate, setSelectedTemplate} = useContext(UserContext)
+    const {groupedTemplates, templates, setTemplates} = useContext(RequestListContext)
     const [editing, setEditing] = useState(false)
     const [addingTemplate, setAddingTemplate] = useState(false);
     const [newTemplate, setNewTemplate] = useState(INITIAL_TEMPLATE)
@@ -198,14 +198,9 @@ export default function EmailTemplates() {
                             className={styles.templateSelect}
                             onChange={handleTemplateChange} 
                             value={selectedTemplate ? selectedTemplate.id : ""}>
-                            
 
-                            {Object.keys(groupedTemplates).map(key => {
-                                <ListSubheader>{key}</ListSubheader>
-                                groupedTemplates[key].map(t => {
-                                    return <MenuItem key={"template-" + t.id} value={t.id}>{t.name}</MenuItem>
-                                })
-                            })}
+                            
+                            {groupedTemplates} 
                         </Select>
                         <Button onClick={_ => setAddingTemplate(true)}>Create New +</Button>
                         <TextField
