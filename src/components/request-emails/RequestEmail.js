@@ -328,6 +328,7 @@ export default function RequestEmail() {
                 if (newBody.includes("FOR_LOGIN") && loginStrings) {
                     newBody = newBody.replace(/{{PROPERTY_NAMES_FOR_LOGIN}}/g, loginStrings.propertyNames)
                     newBody = newBody.replace(/{{ACCOUNT_NUMBERS_FOR_LOGIN}}/g, loginStrings.accountNumbers)
+                    newBody = newBody.replace(/{{UTILITY_COMPANIES_FOR_LOGIN}}/g, loginStrings.companyNames)
                 }
                 if (newBody.includes("FOR_DELIVERY_EMAIL") && deliveryStrings) {
                     newBody = newBody.replace(/{{PROPERTY_NAMES_FOR_DELIVERY_EMAIL}}/g, deliveryStrings.propertyNames)
