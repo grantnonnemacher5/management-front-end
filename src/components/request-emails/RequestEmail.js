@@ -331,12 +331,13 @@ export default function RequestEmail() {
                 }
                 if (newBody.includes("FOR_DELIVERY_EMAIL") && deliveryStrings) {
                     newBody = newBody.replace(/{{PROPERTY_NAMES_FOR_DELIVERY_EMAIL}}/g, deliveryStrings.propertyNames)
+                    newBody = newBody.replace(/{{UTILITY_COMPANIES_FOR_DELIVERY_EMAIL}}/g, deliveryStrings.companyNames)
                     newBody = newBody.replace(/{{ACCOUNT_NUMBERS_FOR_DELIVERY_EMAIL}}/g, deliveryStrings.accountNumbers)
                 }
                 console.log(newBody)
                 if (r.data.accountsString || gaps.length || 
                     (loginStrings && (loginStrings.propertyNames || loginStrings.accountNumbers)) ||
-                    (deliveryStrings && (deliveryStrings.propertyNames || deliveryStrings.accountNumbers))
+                    (deliveryStrings && (deliveryStrings.propertyNames || deliveryStrings.accountNumbers || deliveryStrings.companyNames))
                     ) {
                     window.location.href = `${mailtoStart}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(newBody)}`
                 } else {
