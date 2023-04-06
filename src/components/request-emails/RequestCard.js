@@ -24,6 +24,18 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
     },[r])
     useEffect(_ => console.log(r),[r])
 
+    function isOnIssue(r) {
+        return ["Missing Invoice",
+                "Website Issue",
+                "Login Issue",
+                "Contact Info Needed",
+                "Account Update",
+                "Data Repair",
+                "Authorization Update",
+                "Non-Responsive",
+                "Delayed Invoice"].includes(r.billing_status)
+    }
+
     function englishOrdinal(n) {
         return n == 1 
             ? "First"
@@ -93,7 +105,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                             </FormControl>
                             <br/>
                             {
-                                !!r.email_template_id &&
+                                (!!r.email_template_id || isOnIssue(r)) &&
                                 <>
                                 <FormControl  variant="standard" sx={{ m: 1, minWidth: 300 }}>
                                     <InputLabel shrink id="request-on-week-select-label">Request on Week of Month</InputLabel>
