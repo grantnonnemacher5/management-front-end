@@ -329,8 +329,15 @@ export default function RequestEmail() {
                     newBody = newBody.replace(/{{PROPERTY_NAMES_FOR_LOGIN}}/g, loginStrings.propertyNames)
                     newBody = newBody.replace(/{{ACCOUNT_NUMBERS_FOR_LOGIN}}/g, loginStrings.accountNumbers)
                 }
+                if (request.billing_status == "Login Issue" && deliveryStrings) {
+                    newBody = newBody.replace(/{{PROPERTY_NAMES_FOR_DELIVERY_EMAIL}}/g, deliveryStrings.propertyNames)
+                    newBody = newBody.replace(/{{ACCOUNT_NUMBERS_FOR_DELIVERY_EMAIL}}/g, deliveryStrings.accountNumbers)
+                }
                 console.log(newBody)
-                if (r.data.accountsString || gaps.length || (loginStrings && (loginStrings.propertyNames || loginStrings.accountNumbers))) {
+                if (r.data.accountsString || gaps.length || 
+                    (loginStrings && (loginStrings.propertyNames || loginStrings.accountNumbers)) ||
+                    (deliveryStrings && (deliveryStrings.propertyNames || deliveryStrings.accountNumbers))
+                    ) {
                     window.location.href = `${mailtoStart}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(newBody)}`
                 } else {
                     window.location.href = startValue

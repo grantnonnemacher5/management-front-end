@@ -136,6 +136,8 @@ export default function EmailTemplates() {
                     <li>{"{{ONLINE_ACCESS_PASSWORD}}"}</li>
                     <li>{"{{PROPERTY_NAMES_FOR_LOGIN}}"}</li>
                     <li>{"{{ACCOUNT_NUMBERS_FOR_LOGIN}}"}</li>
+                    <li>{"{{PROPERTY_NAMES_FOR_DELIVERY_EMAIL}}"}</li>
+                    <li>{"{{ACCOUNT_NUMBERS_FOR_DELIVERY_EMAIL}}"}</li>
                     <li>{"{{GAP_START}}"}</li>
                     <li>{"{{GAP_END}}"}</li>
                 </ul>
