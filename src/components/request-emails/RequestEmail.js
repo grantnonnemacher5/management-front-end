@@ -303,6 +303,16 @@ export default function RequestEmail() {
         return body
     }
 
+      
+      function copyToClipboard(str) {
+        let el = document.createElement('textarea');
+        el.value = str;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+      };
+
     const handleMailToClick = (e, mailto, request) => {
         const startValue = mailto
         mailto = decodeURIComponent(decodeURIComponent(mailto))
@@ -340,6 +350,11 @@ export default function RequestEmail() {
                     (loginStrings && (loginStrings.propertyNames || loginStrings.accountNumbers)) ||
                     (deliveryStrings && (deliveryStrings.propertyNames || deliveryStrings.accountNumbers || deliveryStrings.companyNames))
                     ) {
+
+                    if (newBody.length >= 1800) {
+                        copyToClipboard(newBody)
+                        newBody = "** Press Ctrl-V to paste large email message **"
+                    }
                     window.location.href = `${mailtoStart}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(newBody)}`
                 } else {
                     window.location.href = startValue
