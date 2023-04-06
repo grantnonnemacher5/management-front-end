@@ -325,11 +325,11 @@ export default function RequestEmail() {
                     newBody = newBody.replace(/{{GAP_START}}/g, gaps[gaps.length - 1][0])
                     newBody = newBody.replace(/{{GAP_END}}/g, gaps[gaps.length - 1][1])
                 }
-                if (request.billing_status == "Login Issue" && loginStrings) {
+                if (newBody.includes("FOR_LOGIN") && loginStrings) {
                     newBody = newBody.replace(/{{PROPERTY_NAMES_FOR_LOGIN}}/g, loginStrings.propertyNames)
                     newBody = newBody.replace(/{{ACCOUNT_NUMBERS_FOR_LOGIN}}/g, loginStrings.accountNumbers)
                 }
-                if (request.billing_status == "Login Issue" && deliveryStrings) {
+                if (newBody.includes("FOR_DELIVERY_EMAIL") && deliveryStrings) {
                     newBody = newBody.replace(/{{PROPERTY_NAMES_FOR_DELIVERY_EMAIL}}/g, deliveryStrings.propertyNames)
                     newBody = newBody.replace(/{{ACCOUNT_NUMBERS_FOR_DELIVERY_EMAIL}}/g, deliveryStrings.accountNumbers)
                 }
