@@ -351,9 +351,11 @@ export default function RequestEmail() {
                     (deliveryStrings && (deliveryStrings.propertyNames || deliveryStrings.accountNumbers || deliveryStrings.companyNames))
                     ) {
 
-                    if (`${mailtoStart}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(newBody)}`.length >= 1900) {
-                        copyToClipboard(newBody)
-                        newBody = "** Press Ctrl-V to paste large email message **"
+                    if (!$.browser.mozilla) {
+                        if (`${mailtoStart}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(newBody)}`.length >= 1900) {
+                            copyToClipboard(newBody)
+                            newBody = "** Press Ctrl-V to paste large email message **"
+                        }
                     }
                     window.location.href = `${mailtoStart}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(newBody)}`
                 } else {
