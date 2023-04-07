@@ -200,7 +200,7 @@ export default function RequestEmail() {
     }
 
     function handleAutomationToggle(request) {
-        const setting = viewingIssues ? !request.exclude_from_automated_requests : !request.exclude_from_automated_requests
+        const setting = viewingIssues ? !request.exclude_from_automated_issues : !request.exclude_from_automated_requests
         
         const body = {
             issue: viewingIssues,
