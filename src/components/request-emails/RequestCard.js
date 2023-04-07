@@ -129,8 +129,8 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                             {
                                 viewingIssues &&
                                 <>
-                                    <Typography variant='h6' color='primary'>{!r.exclude_from_automated_issues ? "Issue Automation Active ⚠️🤖" : "Issue Automation Paused ⚠️🚧"}</Typography>
-                                    <Button variant="contained" onClick={e => handleAutomationToggle(r)} >{!r.exclude_from_automated_issues ? "Pause Issue Automation" : "Activate Issue Automation"}</Button>
+                                    <Typography variant='h6' color='primary'>{!r.exclude_from_automated_issues ? "On-Issue Automation Active ⚠️🤖" : "On-Issue Automation Paused ⚠️🚧"}</Typography>
+                                    <Button variant="contained" onClick={e => handleAutomationToggle(r)} >{!r.exclude_from_automated_issues ? "Pause On-Issue Automation" : "Activate On-Issue Automation"}</Button>
                                 </>
                             }
                             {!!r.loa_signed_date && <h3 style={{textAlign: "right"}}>LOA Signed: {formatUTCDate(r.loa_signed_date)}</h3>}

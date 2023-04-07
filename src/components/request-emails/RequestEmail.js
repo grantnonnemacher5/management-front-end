@@ -211,7 +211,9 @@ export default function RequestEmail() {
         axiosAuth().post("/admin/utility_email_requests/update-automation", body)
         .then(response => {
             console.log(response)
+            console.log(`exclude_from_automated_${viewingIssues ? "issues": "requests"}`)
             const newRequest = {...request, [`exclude_from_automated_${viewingIssues ? "issues": "requests"}`]: setting}
+            console.log("newRequest", newRequest)
             if (fullRequestList.find(r => equalRequests(request, r))) {
                 setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), newRequest])
             }
@@ -224,6 +226,7 @@ export default function RequestEmail() {
             if (onboardings.find(i => equalRequests(request, i))) {
                 setOnboardings([...onboardings.filter(r =>  !equalRequests(request, r)), newRequest])
             }
+            setSelectedRequest(newRequest)
         })
         .catch(e => console.log(e))
     }
