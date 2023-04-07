@@ -7,7 +7,7 @@ import moment from 'moment'
 import HiveLink from "./HiveLink"
 
 export default function RequestCard({r, setSelectedRequest, issue}) {
-    const {handleMailToClick, setRequestOnWeek, handleAutomationToggle, templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
+    const {viewingIssues, handleMailToClick, setRequestOnWeek, handleAutomationToggle, templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
     const [openModal, setOpenModal] = useState(false)
     const [openSnackbar, setOpenSnackbar] = useState(false)
     const handleClose= _ => setOpenModal(false)
@@ -105,7 +105,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                             </FormControl>
                             <br/>
                             {
-                                (!!r.email_template_id || isOnIssue(r)) &&
+                                (!!r.email_template_id || !viewingIssues) &&
                                 <>
                                 <FormControl  variant="standard" sx={{ m: 1, minWidth: 300 }}>
                                     <InputLabel shrink id="request-on-week-select-label">Request on Week of Month</InputLabel>
@@ -124,6 +124,13 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                                 <Typography variant='h6' color='primary'>{!r.exclude_from_automated_requests ? "Automation Active 🤖" : "Automation Paused 🚧"}</Typography>
                                 <Button variant="contained" onClick={e => handleAutomationToggle(r)} >{!r.exclude_from_automated_requests ? "Exclude from Automation" : "Activate Automation"}</Button>
                                 
+                                </>
+                            }
+                            {
+                                viewingIssues &&
+                                <>
+                                    <Typography variant='h6' color='primary'>{!r.exclude_from_automated_issuess ? "Issue Automation Active ⚠️🤖" : "Issue Automation Paused ⚠️🚧"}</Typography>
+                                    <Button variant="contained" onClick={e => handleAutomationToggle(r)} >{!r.exclude_from_automated_issues ? "Pause Issue Automation" : "Activate Issue Automation"}</Button>
                                 </>
                             }
                             {!!r.loa_signed_date && <h3 style={{textAlign: "right"}}>LOA Signed: {formatUTCDate(r.loa_signed_date)}</h3>}

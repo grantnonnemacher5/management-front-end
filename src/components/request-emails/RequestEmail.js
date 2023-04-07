@@ -21,6 +21,7 @@ export default function RequestEmail() {
     const [fullRequestList, setFullRequestList] = useState([])
     const [dateVisible, setDateVisible] = useState([])
     const [tabIndex, setTabIndex] = useState(0)
+    const [viewingIssues, setViewingIssues] = useState(false)
     const [sentReceivedList, setSentReceivedList] = useState([])
     const [followUpList, setFollowUpList] = useState([])
     const [selectedRequestList, setSelectedRequestList] = useState("all_requests")
@@ -438,13 +439,17 @@ export default function RequestEmail() {
     }
 
     useEffect(_ => {
+        setViewingIssues(tabIndex == 4 ? true : false)
+    },[tabIndex])
+
+    useEffect(_ => {
         if (selectedRequest) {
             setSelectedRequest(completeList.find(r => r.id == selectedRequest.id))
         }
     }, [fullRequestList, completeList])
     const styles=useStyles()
     return (
-        <RequestListContext.Provider value={{groupedTemplates, setRequestOnWeek, handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
+        <RequestListContext.Provider value={{viewingIssues, groupedTemplates, setRequestOnWeek, handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
 
             <AppBar position="static" color="default">
             {!!previewEmailHtml && <div>
