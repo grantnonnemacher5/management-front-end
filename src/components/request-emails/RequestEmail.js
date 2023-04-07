@@ -226,7 +226,6 @@ export default function RequestEmail() {
             if (onboardings.find(i => equalRequests(request, i))) {
                 setOnboardings([...onboardings.filter(r =>  !equalRequests(request, r)), newRequest])
             }
-            setSelectedRequest(newRequest)
         })
         .catch(e => console.log(e))
     }
@@ -449,9 +448,9 @@ export default function RequestEmail() {
 
     useEffect(_ => {
         if (selectedRequest) {
-            setSelectedRequest(completeList.find(r => r.id == selectedRequest.id))
+            setSelectedRequest(completeList.find(r => r.id == selectedRequest.id) || issues.find(r => r.id == selectedRequest.id))
         }
-    }, [fullRequestList, completeList])
+    }, [fullRequestList, completeList, issues])
     const styles=useStyles()
     return (
         <RequestListContext.Provider value={{viewingIssues, groupedTemplates, setRequestOnWeek, handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
