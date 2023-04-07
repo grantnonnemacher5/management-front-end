@@ -350,8 +350,8 @@ export default function RequestEmail() {
                     (loginStrings && (loginStrings.propertyNames || loginStrings.accountNumbers)) ||
                     (deliveryStrings && (deliveryStrings.propertyNames || deliveryStrings.accountNumbers || deliveryStrings.companyNames))
                     ) {
-
-                    if (!$.browser.mozilla) {
+                    const isFirefox = typeof InstallTrigger !== 'undefined';
+                    if (!isFirefox) {
                         if (`${mailtoStart}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(newBody)}`.length >= 1900) {
                             copyToClipboard(newBody)
                             newBody = "** Press Ctrl-V to paste large email message **"
