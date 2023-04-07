@@ -129,7 +129,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                             {
                                 viewingIssues &&
                                 <>
-                                    <Typography variant='h6' color='primary'>{!r.exclude_from_automated_issuess ? "Issue Automation Active ⚠️🤖" : "Issue Automation Paused ⚠️🚧"}</Typography>
+                                    <Typography variant='h6' color='primary'>{!r.exclude_from_automated_issues ? "Issue Automation Active ⚠️🤖" : "Issue Automation Paused ⚠️🚧"}</Typography>
                                     <Button variant="contained" onClick={e => handleAutomationToggle(r)} >{!r.exclude_from_automated_issues ? "Pause Issue Automation" : "Activate Issue Automation"}</Button>
                                 </>
                             }
