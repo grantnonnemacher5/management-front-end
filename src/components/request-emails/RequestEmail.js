@@ -203,13 +203,14 @@ export default function RequestEmail() {
         const setting = !request.exclude_from_automated_requests
         
         const body = {
+            issue: viewingIssues,
             setting,
             acctId: request.utility_account_id
         }
         axiosAuth().post("/admin/utility_email_requests/update-automation", body)
         .then(response => {
             console.log(response)
-            const newRequest = {...request, exclude_from_automated_requests: setting}
+            const newRequest = {...request, [`exclude_from_automated_${viewingIssues ? "issues": "requests"}`]: setting}
             if (fullRequestList.find(r => equalRequests(request, r))) {
                 setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), newRequest])
             }
