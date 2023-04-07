@@ -105,7 +105,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                             </FormControl>
                             <br/>
                             {
-                                (!!r.email_template_id || !viewingIssues) &&
+                                (!!r.email_template_id && !viewingIssues) &&
                                 <>
                                 <FormControl  variant="standard" sx={{ m: 1, minWidth: 300 }}>
                                     <InputLabel shrink id="request-on-week-select-label">Request on Week of Month</InputLabel>
