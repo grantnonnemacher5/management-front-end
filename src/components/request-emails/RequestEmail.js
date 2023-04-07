@@ -200,13 +200,14 @@ export default function RequestEmail() {
     }
 
     function handleAutomationToggle(request) {
-        const setting = !request.exclude_from_automated_requests
+        const setting = viewingIssues ? !request.exclude_from_automated_requests : !request.exclude_from_automated_requests
         
         const body = {
             issue: viewingIssues,
             setting,
             acctId: request.utility_account_id
         }
+        console.log(body)
         axiosAuth().post("/admin/utility_email_requests/update-automation", body)
         .then(response => {
             console.log(response)
