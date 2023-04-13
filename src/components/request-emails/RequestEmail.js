@@ -333,11 +333,14 @@ export default function RequestEmail() {
                 console.log(r)
                 const {gaps, loginStrings, deliveryStrings, gapAcctNums, gapPropertyNames} = r.data;
                 let newBody = body;
+                console.log("gapPropertyNames", gapPropertyNames)
                 if (r.data.accountsString) {
                     newBody = newBody.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/gi, r.data.accountsString)
                 }
                 if (gapAcctNums) {
                     newBody = newBody.replace(/{{COMPANY_ACCOUNTS_WITH_SAME_GAP}}/ig, gapAcctNums)
+                }
+                if (gapPropertyNames) {
                     newBody = newBody.replace(/{{COMPANY_PROPERTIES_WITH_SAME_GAP}}/ig, gapPropertyNames)
                 }
                 if (gaps.length) {
