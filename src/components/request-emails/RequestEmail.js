@@ -331,10 +331,13 @@ export default function RequestEmail() {
             axiosAuth().post("/admin/utility_email_requests/get_request_data", {request})
             .then(r => {
                 console.log(r)
-                const {gaps, loginStrings, deliveryStrings} = r.data;
+                const {gaps, loginStrings, deliveryStrings, gapAcctNums} = r.data;
                 let newBody = body;
                 if (r.data.accountsString) {
                     newBody = newBody.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/gi, r.data.accountsString)
+                }
+                if (gapAcctNums) {
+                    newBody = newBody.replace(/{{COMPANY_ACCOUNTS_WITH_SAME_GAP}}/ig, gapAcctNums)
                 }
                 if (gaps.length) {
                     newBody = newBody.replace(/{{GAP_START}}/g, gaps[gaps.length - 1][0])

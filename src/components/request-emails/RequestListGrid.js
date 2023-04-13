@@ -169,13 +169,13 @@ export default function RequestListGrid({requests, issue}) {
         },
         {
             field: 'exclude_from_automated_requests',
-            headerName: 'Exclude from Automation',
+            headerName: 'Exclude from Request Automation',
             width: 300,
             hide: true
         },
         {
             field: 'exclude_from_automated_issues',
-            headerName: 'Exclude from Automation',
+            headerName: 'Exclude from Issue Automation',
             width: 300,
             hide: true
         },
