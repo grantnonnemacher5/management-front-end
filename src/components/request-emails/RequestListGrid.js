@@ -9,6 +9,7 @@ import MarkunreadMailboxIcon from '@material-ui/icons/MarkunreadMailbox';
 import NotificationsActiveIcon from '@material-ui/icons/NotificationsActive';
 import CustomToolbar from "./CustomToolbar";
 import RequestListContext from "../../contexts/RequestListContext"
+import UserContext from "../../contexts/UserContext"
 import PhoneInTalkIcon from '@material-ui/icons/PhoneInTalk';
 import {olderThanDays, getLaterDate, requestHasAlarm, getFormattedDate} from "../helpers/date-helpers";
 import RequestCard from "./RequestCard"
@@ -32,6 +33,7 @@ const styles= {
 
 export default function RequestListGrid({requests, issue}) {
     const {viewingIssues, handleMailToClick, templates, openNotesModal, setOpenNotesModal, selectedRequest, getAuthLetters, setSelectedRequest, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, setEmailTemplateId, handleDateRemoval} = useContext(RequestListContext)
+    const {selectedTemplate} = useContext(UserContext)
     const handleSelectionChange = newSelection => {
         const dataGridId = newSelection.selectionModel[0]
         const foundRequest = requests.find(r => r.id == dataGridId)
@@ -369,11 +371,11 @@ export default function RequestListGrid({requests, issue}) {
                                 {/* <Button onClick={_ => previewEmail(row)}><LaunchIcon /></Button> */}
                             {row.delivery_email && row.delivery_email.includes("[CALL]")
                                 ? <Button onClick={_ => window.alert(row.delivery_email)}><PhoneInTalkIcon /></Button>
-                                : <a onClick={e => handleMailToClick(e, generateMailToLink(row, null, issue), row)} title="Use selected template" className="action-button" href={generateMailToLink(row, null, issue)}>
+                                : <a onClick={e => handleMailToClick(e, generateMailToLink(row, null, issue), row, selectedTemplate)} title="Use selected template" className="action-button" href={generateMailToLink(row, null, issue)}>
                                 <Button><LaunchIcon style={(!viewingIssues && row.exclude_from_automated_requests) || (viewingIssues && row.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} /></Button>
                             </a>}
                             {!!row.delivery_email && !row.delivery_email.includes("[CALL]") && row.email_template_id ?
-                            <a onClick={e => handleMailToClick(e, generateMailToLink(row, row.email_template_id, issue), row)} title="Use favorite template" className="action-button" href={generateMailToLink(row, row.email_template_id, issue)}>
+                            <a onClick={e => handleMailToClick(e, generateMailToLink(row, row.email_template_id, issue), row, selectedTemplate)} title="Use favorite template" className="action-button" href={generateMailToLink(row, row.email_template_id, issue)}>
                                 <Button><StarIcon style={(!viewingIssues && row.exclude_from_automated_requests) || (viewingIssues && row.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} /></Button>
                             </a>
                             : <Button disabled><StarBorderIcon title="This account doesn't have a favorite template." /></Button>

@@ -1,12 +1,14 @@
 import {useEffect, useContext, useState} from "react";
 import {Typography, Button, Snackbar, Alert, TextField, Select, MenuItem, InputLabel, FormControl} from "@material-ui/core"
 import RequestListContext from "../../contexts/RequestListContext"
+import UserContext from "../../contexts/UserContext"
 import SendEmailModal from "./SendEmailModal";
 import {requestHasAlarm} from "../helpers/date-helpers";
 import moment from 'moment'
 import HiveLink from "./HiveLink"
 
 export default function RequestCard({r, setSelectedRequest, issue}) {
+    const {selectedTemplate} = useContext(UserContext)
     const {viewingIssues, handleMailToClick, setRequestOnWeek, handleAutomationToggle, templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
     const [openModal, setOpenModal] = useState(false)
     const [openSnackbar, setOpenSnackbar] = useState(false)
@@ -84,7 +86,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                         
                         
                         <div>
-                            <a onClick={e => handleMailToClick(e, generateMailToLink(r, null, issue), r)}>
+                            <a onClick={e => handleMailToClick(e, generateMailToLink(r, null, issue), r, selectedTemplate)}>
                                 <Button>Open in Outlook</Button>
                             </a>
                             <Button onClick={_ => setOpenModal(true)}>Preview</Button>

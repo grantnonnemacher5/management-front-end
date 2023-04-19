@@ -318,63 +318,24 @@ export default function RequestEmail() {
         document.body.removeChild(el);
       };
 
-    const handleMailToClick = (e, mailto, request) => {
-        const startValue = mailto
+    const handleMailToClick = (e, mailto, request, template) => {
+        e.preventDefault()
         mailto = decodeURIComponent(decodeURIComponent(mailto))
-        console.log("mailto", mailto)
         const mailtoStart = mailto.split("?subject=")[0]
-        const subject = mailto.split("subject=")[1].split("&body=")[0]
-        const body = mailto.split("&body=")[1]
-        console.log("body", body)
-        if (body.includes("{{CUSTOMER_REQUEST_ACCOUNTS}}") || body.includes("{{GAP_START}}") || body.includes("{{PROPERTY_NAMES_FOR}}") || body.includes("ACCOUNT_NUMBERS_FOR")) {
-            e.preventDefault()
-            axiosAuth().post("/admin/utility_email_requests/get_request_data", {request})
-            .then(r => {
-                console.log(r)
-                const {gaps, loginStrings, deliveryStrings, gapAcctNums, gapPropertyNames} = r.data;
-                let newBody = body;
-                console.log("gapPropertyNames", gapPropertyNames)
-                if (r.data.accountsString) {
-                    newBody = newBody.replace(/{{CUSTOMER_REQUEST_ACCOUNTS}}/gi, r.data.accountsString)
+
+        axiosAuth().post("/admin/utility_email_requests/build_email", {request, template})
+        .then(r => {
+            let {newSubject, newBody} = r.data;
+            const isFirefox = typeof InstallTrigger !== 'undefined';
+            if (!isFirefox) {
+                if (`${mailtoStart}?subject=${encodeURIComponent(newSubject)}&body=${encodeURIComponent(newBody)}`.length >= 1900) {
+                    copyToClipboard(newBody)
+                    newBody = "** Press Ctrl-A, Ctrl-V to paste large email message **"
                 }
-                if (gapAcctNums) {
-                    newBody = newBody.replace(/{{COMPANY_ACCOUNTS_WITH_SAME_GAP}}/ig, gapAcctNums)
-                }
-                if (gapPropertyNames) {
-                    newBody = newBody.replace(/{{COMPANY_PROPERTIES_WITH_SAME_GAP}}/ig, gapPropertyNames)
-                }
-                if (gaps.length) {
-                    newBody = newBody.replace(/{{GAP_START}}/g, gaps[gaps.length - 1][0])
-                    newBody = newBody.replace(/{{GAP_END}}/g, gaps[gaps.length - 1][1])
-                }
-                if (newBody.includes("FOR_LOGIN") && loginStrings) {
-                    newBody = newBody.replace(/{{PROPERTY_NAMES_FOR_LOGIN}}/g, loginStrings.propertyNames)
-                    newBody = newBody.replace(/{{ACCOUNT_NUMBERS_FOR_LOGIN}}/g, loginStrings.accountNumbers)
-                    newBody = newBody.replace(/{{UTILITY_COMPANIES_FOR_LOGIN}}/g, loginStrings.companyNames)
-                }
-                if (newBody.includes("FOR_DELIVERY_EMAIL") && deliveryStrings) {
-                    newBody = newBody.replace(/{{PROPERTY_NAMES_FOR_DELIVERY_EMAIL}}/g, deliveryStrings.propertyNames)
-                    newBody = newBody.replace(/{{UTILITY_COMPANIES_FOR_DELIVERY_EMAIL}}/g, deliveryStrings.companyNames)
-                    newBody = newBody.replace(/{{ACCOUNT_NUMBERS_FOR_DELIVERY_EMAIL}}/g, deliveryStrings.accountNumbers)
-                }
-                console.log(newBody)
-                if (r.data.accountsString || gaps.length || 
-                    (loginStrings && (loginStrings.propertyNames || loginStrings.accountNumbers)) ||
-                    (deliveryStrings && (deliveryStrings.propertyNames || deliveryStrings.accountNumbers || deliveryStrings.companyNames))
-                    ) {
-                    const isFirefox = typeof InstallTrigger !== 'undefined';
-                    if (!isFirefox) {
-                        if (`${mailtoStart}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(newBody)}`.length >= 1900) {
-                            copyToClipboard(newBody)
-                            newBody = "** Press Ctrl-A, Ctrl-V to paste large email message **"
-                        }
-                    }
-                    window.location.href = `${mailtoStart}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(newBody)}`
-                } else {
-                    window.location.href = startValue
-                }
-            })
-        }
+            }
+            window.location.href = `${mailtoStart}?subject=${encodeURIComponent(newSubject)}&body=${encodeURIComponent(newBody)}`
+            
+        }).catch(console.error)
     }
     
     
