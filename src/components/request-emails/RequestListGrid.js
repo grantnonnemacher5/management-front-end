@@ -375,7 +375,7 @@ export default function RequestListGrid({requests, issue}) {
                                 <Button><LaunchIcon style={(!viewingIssues && row.exclude_from_automated_requests) || (viewingIssues && row.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} /></Button>
                             </a>}
                             {!!row.delivery_email && !row.delivery_email.includes("[CALL]") && row.email_template_id ?
-                            <a onClick={e => handleMailToClick(e, generateMailToLink(row, row.email_template_id, issue), row, selectedTemplate)} title="Use favorite template" className="action-button" href={generateMailToLink(row, row.email_template_id, issue)}>
+                            <a onClick={e => handleMailToClick(e, generateMailToLink(row, row.email_template_id, issue), row, templates.find(t => t.id == row.email_template_id) || selectedTemplate)} title="Use favorite template" className="action-button" href={generateMailToLink(row, row.email_template_id, issue)}>
                                 <Button><StarIcon style={(!viewingIssues && row.exclude_from_automated_requests) || (viewingIssues && row.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} /></Button>
                             </a>
                             : <Button disabled><StarBorderIcon title="This account doesn't have a favorite template." /></Button>
