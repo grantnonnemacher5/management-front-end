@@ -90,7 +90,8 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                         
                         
                         <div>
-
+                            <div style={{display:'flex', justifyContent: 'flex-end'}}>
+                                
                             {r.delivery_email && r.delivery_email.includes("[CALL]")
                                 ? <Button onClick={_ => window.alert(r.delivery_email)}><PhoneInTalkIcon /></Button>
                                 : <a onClick={e => handleMailToClick(e, generateMailToLink(r, null, issue), r, selectedTemplate)} title="Use selected template" className="action-button">
@@ -105,6 +106,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                             }
 
                             <Button onClick={_ => setSelectedRequest(null)}>Close X</Button>
+                            </div>
                             <br/>
                             <FormControl  variant="standard" sx={{ m: 1, minWidth: 300 }}>
                                 <InputLabel id="email-template-select-label">Favorite Template</InputLabel>
