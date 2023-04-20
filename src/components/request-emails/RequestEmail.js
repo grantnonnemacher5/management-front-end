@@ -318,13 +318,13 @@ export default function RequestEmail() {
         document.body.removeChild(el);
       };
 
-    const handleMailToClick = (e, mailto, request, template) => {
+    const handleMailToClick = (e, mailto, request, template, isIssue) => {
         e.preventDefault()
         console.log(e, mailto, request, template)
         mailto = decodeURIComponent(decodeURIComponent(mailto))
         const mailtoStart = mailto.split("?subject=")[0]
 
-        axiosAuth().post("/admin/utility_email_requests/build_email", {request, template})
+        axiosAuth().post("/admin/utility_email_requests/build_email", {request, template, isIssue})
         .then(r => {
             let {newSubject, newBody} = r.data;
             const isFirefox = typeof InstallTrigger !== 'undefined';
