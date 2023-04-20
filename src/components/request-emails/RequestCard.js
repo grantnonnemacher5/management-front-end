@@ -2,6 +2,8 @@ import {useEffect, useContext, useState} from "react";
 import {Typography, Button, Snackbar, Alert, TextField, Select, MenuItem, InputLabel, FormControl} from "@material-ui/core"
 import RequestListContext from "../../contexts/RequestListContext"
 import UserContext from "../../contexts/UserContext"
+import StarIcon from '@material-ui/icons/Grade';
+import StarBorderIcon from '@material-ui/icons/StarBorder'
 import SendEmailModal from "./SendEmailModal";
 import {requestHasAlarm} from "../helpers/date-helpers";
 import moment from 'moment'
@@ -96,7 +98,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                             </Button>
                             : <Button disabled><StarBorderIcon title="This account doesn't have a favorite template." /></Button>
                             }
-                            
+
                             <Button onClick={_ => setSelectedRequest(null)}>Close X</Button>
                             <br/>
                             <FormControl  variant="standard" sx={{ m: 1, minWidth: 300 }}>
