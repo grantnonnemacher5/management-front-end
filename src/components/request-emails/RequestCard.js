@@ -6,6 +6,8 @@ import StarIcon from '@material-ui/icons/Grade';
 import StarBorderIcon from '@material-ui/icons/StarBorder'
 import SendEmailModal from "./SendEmailModal";
 import {requestHasAlarm} from "../helpers/date-helpers";
+import LaunchIcon from '@material-ui/icons/Launch';
+import PhoneInTalkIcon from '@material-ui/icons/PhoneInTalk';
 import moment from 'moment'
 import HiveLink from "./HiveLink"
 
@@ -88,9 +90,12 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                         
                         
                         <div>
-                            <Button onClick={e => handleMailToClick(e, generateMailToLink(r, null, issue), r, selectedTemplate)}>
-                                Open in Outlook
-                            </Button>
+
+                            {r.delivery_email && r.delivery_email.includes("[CALL]")
+                                ? <Button onClick={_ => window.alert(r.delivery_email)}><PhoneInTalkIcon /></Button>
+                                : <a onClick={e => handleMailToClick(e, generateMailToLink(r, null, issue), r, selectedTemplate)} title="Use selected template" className="action-button">
+                                <Button><LaunchIcon style={(!viewingIssues && r.exclude_from_automated_requests) || (viewingIssues && r.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} /></Button>
+                            </a>}
 
                             {!!r.delivery_email && !r.delivery_email.includes("[CALL]") && r.email_template_id ?
                             <Button onClick={e => handleMailToClick(e, generateMailToLink(r, r.email_template_id, issue), r, templates.find(t => t.id == r.email_template_id) || selectedTemplate)} title="Use favorite template" className="action-button">
