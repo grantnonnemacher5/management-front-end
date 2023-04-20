@@ -320,6 +320,7 @@ export default function RequestEmail() {
 
     const handleMailToClick = (e, mailto, request, template) => {
         e.preventDefault()
+        console.log(e, mailto, request, template)
         mailto = decodeURIComponent(decodeURIComponent(mailto))
         const mailtoStart = mailto.split("?subject=")[0]
 
