@@ -412,26 +412,39 @@ export default function RequestListGrid({requests, issue}) {
             }
         },
         {
+          field: 'last_issue_sent_date',
+          headerName: 'Last Issue Sent',
+          width: 160,
+          hide: !issue,
+          valueFormatter: function(v) { 
+              return v.row.last_issue_sent_date  
+              ? getFormattedDate(v.row.last_issue_sent_date)
+            : ""
+          }
+        },
+        {
             field: 'last_sent_date',
             headerName: 'Last Sent',
           width: 120,
+          hide: !!issue,
           valueFormatter: function(v) { 
             return v.row.last_sent_date  
             ? getFormattedDate(v.row.last_sent_date)
             : ""
         }
-    },
-    
-    {
+        },
+        {
           field: 'last_received_date',
           headerName: 'Last Received',
-          width: 160,
+          width: 160,  
           valueFormatter: function(v) { 
               return v.row.last_received_date  
               ? getFormattedDate(v.row.last_received_date)
             : ""
         }
     },
+
+    
         {
             field: "follow_up_date",
             headerName: "Follow Up",

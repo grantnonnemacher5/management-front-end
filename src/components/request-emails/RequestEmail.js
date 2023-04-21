@@ -18,6 +18,12 @@ export default function RequestEmail() {
     const {selectedTemplate, setSelectedTemplate} = useContext(UserContext)
     const [selectedRequest, setSelectedRequest] = useState(null)
     const [openGlobalSnackbar, setOpenGlobalSnackbar] = useState(false)
+    const [editEmail, setEditEmail] = useState({
+        to: "",
+        subject: "",
+        body: "",
+        attachments: [],
+    })
     const [globalSnackbarMessage, setGlobalSnackbarMessage] = useState("")
     const [globalSnackbarMode, setGlobalSnackbarMode] = useState("success")
     const [requestList, setRequestList] = useState([])
@@ -37,6 +43,7 @@ export default function RequestEmail() {
     const [authLetters,  setAuthLetters] = useState([])
     const [openNotesModal, setOpenNotesModal] = useState(false)
     const [completeList, setCompleteList] = useState([])
+    const [openModal, setOpenModal] = useState(false)
 
     const INITIAL_TEMPLATE = {
         Ongoing: [],
@@ -164,8 +171,8 @@ export default function RequestEmail() {
     const equalRequests = (r1, r2) => ["acct_num", "latest_invoice_date"].every(key => r1[key] === r2[key]) 
     
     
-    const markAsSent = (request,complete) => {
-        axiosAuth().post("/admin/utility_email_requests/mark_as_sent", {request, complete})
+    const markAsSent = (request,complete, issue="") => {
+        axiosAuth().post("/admin/utility_email_requests/mark_as_sent", {request, complete, issue})
         .then(res => {
             if (fullRequestList.find(r => equalRequests(request, r))) {
                 setFullRequestList([...fullRequestList.filter(r =>  !equalRequests(request, r)), res.data.sent_request])
@@ -321,19 +328,27 @@ export default function RequestEmail() {
         document.body.removeChild(el);
       };
 
-    const handleMailToClick = (e, request, template, isIssue, useTemplateLogic) => {
+      useEffect(_ => {console.log("editEmail", editEmail)}, [editEmail])
+
+    const handleMailToClick = (e, request, template, isIssue, useTemplateLogic, forModal) => {
         e.preventDefault()
 
         axiosAuth().post("/admin/utility_email_requests/build_email", {request, template, isIssue, useTemplateLogic})
         .then(r => {
-            let {recipient, newSubject, newBody} = r.data;
+            console.log(r)
+            let {recipient, newSubject, newBody, attachments} = r.data;
             if (!recipient) {
                 setOpenGlobalSnackbar(true)
                 setGlobalSnackbarMode("info")
                 setGlobalSnackbarMessage(r.data.message || "Something went wrong. No data was returned.")
                 return
             }
+            setEditEmail({body: newBody, to: recipient, subject: newSubject, attachments})
             const isFirefox = typeof InstallTrigger !== 'undefined';
+            if (forModal) {
+                setOpenModal(true)
+                return
+            }
             if (!isFirefox) {
                 if (`mailto:${recipient}?subject=${encodeURIComponent(newSubject)}&body=${encodeURIComponent(newBody)}`.length >= 1900) {
                     copyToClipboard(newBody)
@@ -399,7 +414,7 @@ export default function RequestEmail() {
     }, [fullRequestList, completeList, issues])
     const styles=useStyles()
     return (
-        <RequestListContext.Provider value={{viewingIssues, groupedTemplates, setRequestOnWeek, handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
+        <RequestListContext.Provider value={{openModal, setOpenModal, editEmail, setEditEmail, viewingIssues, groupedTemplates, setRequestOnWeek, handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
 
             <AppBar position="static" color="default">
             {!!previewEmailHtml && <div>

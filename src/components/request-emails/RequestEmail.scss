@@ -61,6 +61,11 @@
 
 }
 
+.preview-fields {
+    display:flex;
+    flex-direction: column;
+}
+
 .note-button-row {
     width: 100%; 
     display: flex;
