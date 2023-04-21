@@ -35,16 +35,18 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
         <Dialog maxWidth={1260} open={openModal} onClose={handleClose}>
             <div style={{width: 1260, height: '80vh', padding: 20}}>
                 <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: 8}}>
-                    <Typography variant="h3">Preview</Typography>
                     <div style={{display: 'flex' }}>
-                        <Button variant="outlined" onClick={handleClose}>Close X</Button>
-                        <Button variant="contained" onClick={_ => sendEmail(editEmail, selectedRequest)}>Send</Button>
+                        <Typography variant="h3">Preview</Typography>
+                        <Button style={{marginLeft: 20}} variant="contained" onClick={_ => sendEmail(editEmail, selectedRequest)}>Send</Button>
                         <Loader
                             style={{marginLeft: 5, opacity: loading ? 1 : 0}}
                             type="Oval"
                             color="orange"
                             height={40}
                             width={40} />
+                    </div>
+                    <div style={{display: 'flex' }}>
+                        <Button variant="outlined" onClick={handleClose}>Close X</Button>
                     </div>
                 </div>
                 <div className="preview-fields">
