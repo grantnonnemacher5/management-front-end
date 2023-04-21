@@ -329,7 +329,7 @@ export default function RequestEmail() {
             let {recipient, newSubject, newBody} = r.data;
             if (!recipient) {
                 setOpenGlobalSnackbar(true)
-                setGlobalSnackbarMode("warning")
+                setGlobalSnackbarMode("info")
                 setGlobalSnackbarMessage(r.data.message || "Something went wrong. No data was returned.")
                 return
             }
