@@ -222,6 +222,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                         </div>
                     }
                     {!!r.loa_required && <p style={{textAlign: 'left'}}><strong>Auth Path:</strong> {[r.c1_name, r.c2_name].filter(v => v).join(" -> ")} {"->"} authorization folder</p>}
+                    {viewingIssues && <p style={{textAlign: 'left'}}><strong>Issue Note:</strong>{issue_note}</p>}
                     <Snackbar 
                         anchorOrigin={{ vertical:"bottom", horizontal: "center" }}
                         open={openSnackbar} 
