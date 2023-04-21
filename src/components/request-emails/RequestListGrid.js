@@ -489,6 +489,11 @@ export default function RequestListGrid({requests, issue}) {
             }
         },
         {
+          field: "issue_note",
+          headerName: "Issue Note",
+          width: 200
+        },
+        {
             field: "notes",
             headerName: "Notes",
             headerAlign: "center",
