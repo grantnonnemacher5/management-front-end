@@ -2,7 +2,7 @@ import {useState, useEffect, useContext} from "react";
 import "./RequestEmail.scss";
 import axiosAuth from "../../utils/axiosWithAuth";
 import RequestListGrid from "./RequestListGrid";
-import {ListSubheader, TextField, MenuItem, AppBar, Tabs, Tab, InputLabel, Select, makeStyles} from "@material-ui/core"
+import {Snackbar, Alert, ListSubheader, TextField, MenuItem, AppBar, Tabs, Tab, InputLabel, Select, makeStyles} from "@material-ui/core"
 import TabPanel from "./TabPanel"
 import {a11yProps} from "../helpers/a11y"
 import RequestListContext from "../../contexts/RequestListContext";
@@ -17,6 +17,9 @@ import {emailRegex} from "../helpers/regex-helpers"
 export default function RequestEmail() {
     const {selectedTemplate, setSelectedTemplate} = useContext(UserContext)
     const [selectedRequest, setSelectedRequest] = useState(null)
+    const [openGlobalSnackbar, setOpenGlobalSnackbar] = useState(false)
+    const [globalSnackbarMessage, setGlobalSnackbarMessage] = useState("")
+    const [globalSnackbarMode, setGlobalSnackbarMode] = useState("success")
     const [requestList, setRequestList] = useState([])
     const [fullRequestList, setFullRequestList] = useState([])
     const [dateVisible, setDateVisible] = useState([])
@@ -318,54 +321,28 @@ export default function RequestEmail() {
         document.body.removeChild(el);
       };
 
-    const handleMailToClick = (e, mailto, request, template, isIssue) => {
+    const handleMailToClick = (e, request, template, isIssue, useTemplateLogic) => {
         e.preventDefault()
-        console.log(e, mailto, request, template)
-        mailto = decodeURIComponent(decodeURIComponent(mailto))
-        const mailtoStart = mailto.split("?subject=")[0]
 
-        axiosAuth().post("/admin/utility_email_requests/build_email", {request, template, isIssue})
+        axiosAuth().post("/admin/utility_email_requests/build_email", {request, template, isIssue, useTemplateLogic})
         .then(r => {
-            let {newSubject, newBody} = r.data;
+            let {recipient, newSubject, newBody} = r.data;
+            if (!recipient) {
+                setOpenGlobalSnackbar(true)
+                setGlobalSnackbarMode("warning")
+                setGlobalSnackbarMessage(r.data.message || "Something went wrong. No data was returned.")
+                return
+            }
             const isFirefox = typeof InstallTrigger !== 'undefined';
             if (!isFirefox) {
-                if (`${mailtoStart}?subject=${encodeURIComponent(newSubject)}&body=${encodeURIComponent(newBody)}`.length >= 1900) {
+                if (`mailto:${recipient}?subject=${encodeURIComponent(newSubject)}&body=${encodeURIComponent(newBody)}`.length >= 1900) {
                     copyToClipboard(newBody)
                     newBody = "** Press Ctrl-A, Ctrl-V to paste large email message **"
                 }
             }
-            window.location.href = `${mailtoStart}?subject=${encodeURIComponent(newSubject)}&body=${encodeURIComponent(newBody)}`
+            window.location.href = `mailto:${recipient}?subject=${encodeURIComponent(newSubject)}&body=${encodeURIComponent(newBody)}`
             
         }).catch(console.error)
-    }
-    
-    
-    
-    const generateMailToLink = (request, template_id, issue) => {
-        // if (process.env.REACT_APP_ENV == "qa") {
-        //     request.delivery_email = "requests@energyprint.com"
-        // }
-        if (!selectedTemplate) return `mailto:${request.delivery_email.split("-")[0].trim()}`
-        let mailToText;
-        let savedTemplate;
-        if (template_id) savedTemplate = templates.find(t => t.id == template_id)
-        let body = populateDynamicFields(savedTemplate ? savedTemplate.body : selectedTemplate.body, request);
-        let subject = populateDynamicFields(savedTemplate ? savedTemplate.subject : selectedTemplate.subject, request)
-        
-        let deliveryEmailMatch = ( request.delivery_email && request.delivery_email.match(emailRegex)) || ["NO EMAIL MATCHED"]
-        if (!request.delivery_email && !issue) {
-            mailToText = `mailto:no_email?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
-        }
-        
-         else {
-            if (issue) {
-                mailToText = `mailto:${request.property_issue_contact || request.company_issue_contact || request.c1_issue_contact || 'no_issue_contact'}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
-            } else {
-                mailToText = `mailto:${deliveryEmailMatch[0].replace(/\s/g, "").replace(/[^\w]$/, "").replace(/[;&]/g, ",")}?subject=${encodeURIComponent(subject + " - request #" + request.utility_account_meter_id + "-" + String(Date.now()) )}&body=${encodeURIComponent(body)}`
-            }
-        }
-        
-        return mailToText
     }
     
     const setEmailTemplateId = (r, email_template_id)=> {
@@ -422,7 +399,7 @@ export default function RequestEmail() {
     }, [fullRequestList, completeList, issues])
     const styles=useStyles()
     return (
-        <RequestListContext.Provider value={{viewingIssues, groupedTemplates, setRequestOnWeek, handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, generateMailToLink, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
+        <RequestListContext.Provider value={{viewingIssues, groupedTemplates, setRequestOnWeek, handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
 
             <AppBar position="static" color="default">
             {!!previewEmailHtml && <div>
@@ -500,7 +477,15 @@ export default function RequestEmail() {
                 <EmailTemplateForm />
             </TabPanel>
             
-
+            <Snackbar 
+                anchorOrigin={{ vertical:"top", horizontal: "right" }}
+                open={openGlobalSnackbar} 
+                autoHideDuration={6000} 
+                onClose={_ => setOpenGlobalSnackbar(false)}>
+                <Alert onClose={_ => setOpenGlobalSnackbar(false)} severity={globalSnackbarMode}>
+                    {globalSnackbarMessage}
+                </Alert>
+            </Snackbar>
             
         </RequestListContext.Provider>
     )

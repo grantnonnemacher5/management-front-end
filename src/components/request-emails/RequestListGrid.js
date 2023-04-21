@@ -32,7 +32,7 @@ const styles= {
 }
 
 export default function RequestListGrid({requests, issue}) {
-    const {viewingIssues, handleMailToClick, templates, openNotesModal, setOpenNotesModal, selectedRequest, getAuthLetters, setSelectedRequest, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, setEmailTemplateId, handleDateRemoval} = useContext(RequestListContext)
+    const {viewingIssues, handleMailToClick, templates, openNotesModal, setOpenNotesModal, selectedRequest, getAuthLetters, setSelectedRequest, previewEmail, markAsSent, markAsReceived, setFollowUpDate, setEmailTemplateId, handleDateRemoval} = useContext(RequestListContext)
     const {selectedTemplate} = useContext(UserContext)
     const handleSelectionChange = newSelection => {
         const dataGridId = newSelection.selectionModel[0]
@@ -370,14 +370,14 @@ export default function RequestListGrid({requests, issue}) {
                         {/* Launch Icon */}
                         {row.delivery_email && row.delivery_email.includes("[CALL]")
                             ? <Button onClick={_ => window.alert(row.delivery_email)}><PhoneInTalkIcon /></Button>
-                            : <Button onClick={e => handleMailToClick(e, generateMailToLink(row, null, issue), row, selectedTemplate, issue)} title="Use selected template" >
+                            : <Button onClick={e => handleMailToClick(e, row, selectedTemplate, issue)} title="Use selected template" >
                                 <LaunchIcon style={(!issue && row.exclude_from_automated_requests) || (issue && row.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} />
                             </Button>
                     
                         }
                         {/* Favorite Icon  */}
-                        {!!row.delivery_email && !row.delivery_email.includes("[CALL]") && row.email_template_id 
-                            ? <Button title="Use favorite template" onClick={e => handleMailToClick(e, generateMailToLink(row, row.email_template_id, issue, issue), row, templates.find(t => t.id == row.email_template_id) || selectedTemplate, issue)}>
+                        {(!!row.delivery_email && !row.delivery_email.includes("[CALL]") && row.email_template_id) || issue
+                            ? <Button title={issue ? "Auto-assign Issue Template" : "Use favorite template"} onClick={e => handleMailToClick(e, row, templates.find(t => t.id == row.email_template_id) || selectedTemplate, issue, true)}>
                                 <StarIcon style={(!issue && row.exclude_from_automated_requests) || (issue && row.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} />
                               </Button>
                             : <Button disabled>

@@ -13,7 +13,7 @@ import HiveLink from "./HiveLink"
 
 export default function RequestCard({r, setSelectedRequest, issue}) {
     const {selectedTemplate} = useContext(UserContext)
-    const {viewingIssues, handleMailToClick, setRequestOnWeek, handleAutomationToggle, templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
+    const {viewingIssues, handleMailToClick, setRequestOnWeek, handleAutomationToggle, templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
     const [openModal, setOpenModal] = useState(false)
     const [openSnackbar, setOpenSnackbar] = useState(false)
     const handleClose= _ => setOpenModal(false)
@@ -94,11 +94,11 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                                 
                                 {r.delivery_email && r.delivery_email.includes("[CALL]")
                                     ? <Button onClick={_ => window.alert(r.delivery_email)}><PhoneInTalkIcon /></Button>
-                                    : <Button onClick={e => handleMailToClick(e, generateMailToLink(r, null, issue), r, selectedTemplate, viewingIssues)} title="Use selected template"><LaunchIcon style={(!viewingIssues && r.exclude_from_automated_requests) || (viewingIssues && r.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} /></Button>
+                                    : <Button onClick={e => handleMailToClick(e, r, selectedTemplate, viewingIssues)} title="Use selected template"><LaunchIcon style={(!viewingIssues && r.exclude_from_automated_requests) || (viewingIssues && r.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} /></Button>
                                 }
 
-                                {!!r.delivery_email && !r.delivery_email.includes("[CALL]") && r.email_template_id ?
-                                <Button onClick={e => handleMailToClick(e, generateMailToLink(r, r.email_template_id, issue), r, templates.find(t => t.id == r.email_template_id) || selectedTemplate, viewingIssues)} title="Use favorite template" className="action-button">
+                                {viewingIssues || (!!r.delivery_email && !r.delivery_email.includes("[CALL]") && r.email_template_id) ?
+                                <Button onClick={e => handleMailToClick(e, r, templates.find(t => t.id == r.email_template_id) || selectedTemplate, viewingIssues, true)} title={issue ? "Auto-assign Issue Template" : "Use favorite template"} className="action-button">
                                     <StarIcon style={(!viewingIssues && r.exclude_from_automated_requests) || (viewingIssues && r.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} />
                                 </Button>
                                 : <Button disabled><StarBorderIcon title="This account doesn't have a favorite template." /></Button>
