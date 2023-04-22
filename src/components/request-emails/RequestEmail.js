@@ -75,7 +75,9 @@ export default function RequestEmail() {
     }))
 
 
-    useEffect(_ => {
+    useEffect(fetchIssues, [])
+
+    function fetchIssues() {
         axiosAuth().get("/admin/utility_email_requests/issues/")
             .then(r => {
                 console.log("issues", r.data.requests)
@@ -83,7 +85,7 @@ export default function RequestEmail() {
                 setOnboardings(r.data.requests.onboardings)
             })
             .catch(err => console.log(err.response))
-    }, [])
+    }
 
     useEffect(_ => {
         const h = {...INITIAL_TEMPLATE}
@@ -336,14 +338,14 @@ export default function RequestEmail() {
         axiosAuth().post("/admin/utility_email_requests/build_email", {request, template, isIssue, useTemplateLogic})
         .then(r => {
             console.log(r)
-            let {recipient, newSubject, newBody, attachments} = r.data;
+            let {recipient, newSubject, newBody, attachments, isIssue, traits} = r.data;
             if (!recipient) {
                 setOpenGlobalSnackbar(true)
                 setGlobalSnackbarMode("info")
                 setGlobalSnackbarMessage(r.data.message || "Something went wrong. No data was returned.")
                 return
             }
-            setEditEmail({body: newBody, to: recipient, subject: newSubject, attachments})
+            setEditEmail({body: newBody, to: recipient, subject: newSubject, attachments, isIssue, traits})
             const isFirefox = typeof InstallTrigger !== 'undefined';
             if (forModal) {
                 setOpenModal(true)
@@ -414,7 +416,7 @@ export default function RequestEmail() {
     }, [fullRequestList, completeList, issues])
     const styles=useStyles()
     return (
-        <RequestListContext.Provider value={{openModal, setOpenModal, editEmail, setEditEmail, viewingIssues, groupedTemplates, setRequestOnWeek, handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
+        <RequestListContext.Provider value={{fetchIssues, fetchRequestList, selectedRequestList, openModal, setOpenModal, editEmail, setEditEmail, viewingIssues, groupedTemplates, setRequestOnWeek, handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
 
             <AppBar position="static" color="default">
             {!!previewEmailHtml && <div>

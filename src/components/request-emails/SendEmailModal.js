@@ -6,7 +6,7 @@ import { emailRegex } from "../helpers/regex-helpers";
 import Loader from "react-loader-spinner";
 
 export default function SendEmailModal({setOpenSnackbar, openModal, request, handleClose}) {
-    const {editEmail, setEditEmail, populateDynamicFields, selectedTemplate, markAsSent, selectedRequest} = useContext(RequestListContext)
+    const {fetchIssues, fetchRequestList, selectedRequestList, editEmail, setEditEmail, populateDynamicFields, selectedTemplate, markAsSent, selectedRequest} = useContext(RequestListContext)
     const [loading, setLoading] = useState(false)
     let body = populateDynamicFields(selectedTemplate.body, request);
 
@@ -18,6 +18,11 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
                 handleClose()
                 setOpenSnackbar(true)
                 setLoading(false)
+                if (email.isIssue) {
+                    fetchIssues()
+                } else {
+                    fetchRequestList(selectedRequestList)
+                }
             })
             .catch(err => console.log(err))
 
