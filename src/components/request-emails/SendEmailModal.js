@@ -1,14 +1,25 @@
 import {Link, Modal, Typography, Dialog, Button, TextareaAutosize, TextField} from "@material-ui/core"
-import {useContext, useState} from 'react'
+import {useContext, useState, useEffect} from 'react'
 import RequestListContext from "../../contexts/RequestListContext";
 import axiosAuth from "../../utils/axiosWithAuth";
 import { emailRegex } from "../helpers/regex-helpers";
 import Loader from "react-loader-spinner";
 
 export default function SendEmailModal({setOpenSnackbar, openModal, request, handleClose}) {
-    const {fetchIssues, fetchRequestList, selectedRequestList, editEmail, setEditEmail, populateDynamicFields, selectedTemplate, markAsSent, selectedRequest} = useContext(RequestListContext)
+    const {editEmailInitial, fetchIssues, fetchRequestList, selectedRequestList, selectedTemplate, markAsSent, selectedRequest} = useContext(RequestListContext)
     const [loading, setLoading] = useState(false)
-    let body = populateDynamicFields(selectedTemplate.body, request);
+    const [editEmail, setEditEmail] = useState({
+        subject: "",
+        body: "",
+        attachments: [],
+        to: ""
+    })
+
+    useEffect(_ => {
+        if (openModal) {
+            setEditEmail(editEmailInitial)
+        }
+    }, [openModal])
 
     const sendEmail = (email, request) => {
 
@@ -81,7 +92,7 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
                         onChange={handleEditEmailChange}
                         />
                 </div>
-                {!!editEmail.attachments && editEmail.attachments.length && 
+                {!!editEmail.attachments && !!editEmail.attachments.length && 
                 <>
                 <Typography variant="h4">Attachments</Typography>
                     {editEmail.attachments.map(a => {

@@ -16,7 +16,7 @@ import HiveLink from "./HiveLink"
 
 export default function RequestCard({r, setSelectedRequest, issue}) {
     const {selectedTemplate} = useContext(UserContext)
-    const {openModal, setOpenModal, viewingIssues, handleMailToClick, setRequestOnWeek, handleAutomationToggle, templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
+    const {openModal, setOpenModal, viewingIssues, handleMailToClick, setRequestOnWeek, handleAutomationToggle, templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
 
     const [openSnackbar, setOpenSnackbar] = useState(false)
     const handleClose= _ => setOpenModal(false)
@@ -25,7 +25,6 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
         return dt.split("T")[0]
     }
     useEffect(_ => {
-        getAuthLetters(r)
         console.log("filtered templates", templates.filter(t => t.automated).map(t => t.id))
         console.log("template id", r.email_template_id)
 

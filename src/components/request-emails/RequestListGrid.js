@@ -32,14 +32,13 @@ const styles= {
 }
 
 export default function RequestListGrid({requests, issue}) {
-    const {viewingIssues, handleMailToClick, templates, openNotesModal, setOpenNotesModal, selectedRequest, getAuthLetters, setSelectedRequest, previewEmail, markAsSent, markAsReceived, setFollowUpDate, setEmailTemplateId, handleDateRemoval} = useContext(RequestListContext)
+    const {handleMailToClick, templates, openNotesModal, setOpenNotesModal, selectedRequest, setSelectedRequest, markAsSent, markAsReceived, setFollowUpDate, setEmailTemplateId, handleDateRemoval} = useContext(RequestListContext)
     const {selectedTemplate} = useContext(UserContext)
     const handleSelectionChange = newSelection => {
         const dataGridId = newSelection.selectionModel[0]
         const foundRequest = requests.find(r => r.id == dataGridId)
         setSelectedRequest(foundRequest)
     }
-    const handleAccountTemplateChange = e => console.log(e)
 
     const getEntry = params => {
         const {api} = params;

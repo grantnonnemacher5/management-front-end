@@ -18,7 +18,7 @@ export default function RequestEmail() {
     const {selectedTemplate, setSelectedTemplate} = useContext(UserContext)
     const [selectedRequest, setSelectedRequest] = useState(null)
     const [openGlobalSnackbar, setOpenGlobalSnackbar] = useState(false)
-    const [editEmail, setEditEmail] = useState({
+    const [editEmailInitial, setEditEmailInitial] = useState({
         to: "",
         subject: "",
         body: "",
@@ -37,7 +37,6 @@ export default function RequestEmail() {
     const [issues, setIssues] = useState([])
     const [onboardings, setOnboardings] = useState([])
     const [loading, setLoading] = useState(false)
-    const [previewEmailHtml, setPreviewEmailHtml] = useState("")
     const [templates, setTemplates] = useState([])
     const [groupedTemplates, setGroupedTemplates] = useState([<ListSubheader>Loading...</ListSubheader>])
     const [authLetters,  setAuthLetters] = useState([])
@@ -105,17 +104,13 @@ export default function RequestEmail() {
     
 
     useEffect(_ => {
-
-
         fetchRequestList(selectedRequestList)
-
     },[selectedRequestList])
 
     useEffect(_ => {
         axiosAuth().post("/admin/utility_email_requests/authorization_letters/", selectedRequest)
             .then(r => setAuthLetters(r.data.letters))
             .catch(err => console.log(err.response))
-
     }, [selectedRequest])
 
     useEffect( _ => {
@@ -259,67 +254,6 @@ export default function RequestEmail() {
             setOnboardings([...onboardings.filter(i =>  !equalRequests(r, i)), {...r, follow_up_date: date}])
         }
     }
-    
-    const previewEmail = request => {
-        if (!selectedTemplate) return // don't send blank emails
-        
-        let body = populateDynamicFields(selectedTemplate.body, request);
-        
-        let subject = selectedTemplate.subject + "-request-#" + request.utility_account_meter_id + "-" + String(Date.now())
-        
-        let to = request.delivery_email
-        const email = { body, subject, to }
-        axiosAuth().post("/admin/utility_email_requests/preview", email)
-        .then(r => setPreviewEmailHtml(r.data))
-        .catch(e => console.log(e.response))
-        
-    }
-    
-    const getAuthLetters = request => {
-        
-    }
-    
-    const populateDynamicFields = (body, request) => {
-        body = body.replace(/{{UTILITY_COMPANY_NAME}}/g, request.utility_company_name)
-        body = body.replace(/{{PROPERTY_NAME}}/g, request.property_name)
-        body = body.replace(/{{ACCOUNT_NUMBER}}/g, request.acct_num)
-        body = body.replace(/{{C1_NAME}}/g, request.c1_name || '')
-        body = body.replace(/{{C2_NAME}}/g, `${request.c2_name}`)
-        body = body.replace(/{{ASSOCIATION_TYPE}}/g, `${request.association_type}`)
-        body = body.replace(/{{ENERGY_TYPE}}/g, `${request.energy_type_name}`)
-        body = body.replace(/{{LATEST_INVOICE_DATE}}/g, getFormattedDate(new Date(request.latest_invoice_date).getTime() + (1000 * 60 * 60 * 24)) )
-        body = body.replace(/{{ELIGIBILITY_END_MONTH}}/g, moment(new Date(request.eligibility_end_month).getTime() + (1000 * 60 * 60 * 24)).format("MMMM YYYY"))
-        if (request.tax_id) {
-            body = body.replace(/{{TAX_ID}}/g, request.tax_id )
-        } 
-        if (request.online_access_username) body = body.replace(/{{ONLINE_ACCESS_USERNAME}}/g, request.online_access_username)
-        if (request.online_access_password) body = body.replace(/{{ONLINE_ACCESS_PASSWORD}}/g, request.online_access_password)
-        if (request.online_access_url) body = body.replace(/{{ONLINE_ACCESS_URL}}/g, request.online_access_url)
-        if (request.service_address) {
-            body = body.replace(/{{SERVICE_ADDRESS}}/g, request.service_address )
-        } 
-        if (request.master_acct_num) {
-            body = body.replace(/{{MASTER_ACCOUNT_NUMBER}}/g, request.master_acct_num)
-        }
-        if (request.service_name) {
-            body = body.replace(/{{SERVICE_NAME}}/g, request.service_name)
-        }
-        if (request.delivery_name) {
-            body = body.replace(/{{DELIVERY_NAME}}/g, request.delivery_name)
-        }
-        if (request.delivery_email) {
-            body = body.replace(/{{DELIVERY_EMAIL}}/g, request.delivery_email)
-        }
-        if (request.non_invoice_request) {
-            body = body.replace(/{{NON_INVOICE_REQUEST}}/g, request.non_invoice_request)
-        }
-        const meterNum = request.uam_meter_num || request.um_meter_num
-        if (meterNum) {
-            body = body.replace(/{{METER_NUMBER}}/g, meterNum)
-        }
-        return body
-    }
-
       
       function copyToClipboard(str) {
         let el = document.createElement('textarea');
@@ -329,8 +263,6 @@ export default function RequestEmail() {
         document.execCommand('copy');
         document.body.removeChild(el);
       };
-
-      useEffect(_ => {console.log("editEmail", editEmail)}, [editEmail])
 
     const handleMailToClick = (e, request, template, isIssue, useTemplateLogic, forModal) => {
         e.preventDefault()
@@ -345,7 +277,7 @@ export default function RequestEmail() {
                 setGlobalSnackbarMessage(r.data.message || "Something went wrong. No data was returned.")
                 return
             }
-            setEditEmail({body: newBody, to: recipient, subject: newSubject, attachments, isIssue, traits})
+            setEditEmailInitial({body: newBody, to: recipient, subject: newSubject, attachments, isIssue, traits})
             const isFirefox = typeof InstallTrigger !== 'undefined';
             if (forModal) {
                 setOpenModal(true)
@@ -416,14 +348,9 @@ export default function RequestEmail() {
     }, [fullRequestList, completeList, issues])
     const styles=useStyles()
     return (
-        <RequestListContext.Provider value={{fetchIssues, fetchRequestList, selectedRequestList, openModal, setOpenModal, editEmail, setEditEmail, viewingIssues, groupedTemplates, setRequestOnWeek, handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, populateDynamicFields, selectedRequest, getAuthLetters, setSelectedRequest, templates, setTemplates, previewEmail, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
+        <RequestListContext.Provider value={{fetchIssues, fetchRequestList, selectedRequestList, openModal, setOpenModal, editEmailInitial, setEditEmailInitial, viewingIssues, groupedTemplates, setRequestOnWeek, handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, selectedRequest, setSelectedRequest, templates, setTemplates, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
 
             <AppBar position="static" color="default">
-            {!!previewEmailHtml && <div>
-                <div dangerouslySetInnerHTML={{__html: previewEmailHtml }}>
-
-                </div>
-            </div>}
             <h1>Utility Request List</h1>
             <div className="select-container">
                 <InputLabel htmlFor="request-list-select">Request Type:</InputLabel>
