@@ -6,6 +6,7 @@ import StarIcon from '@material-ui/icons/Grade';
 import StarBorderIcon from '@material-ui/icons/StarBorder'
 import SendEmailModal from "./SendEmailModal";
 import MailOutlineIcon from '@material-ui/icons/MailOutline';
+import EmailIcon from '@material-ui/icons/Email';
 import StarMail from "../icons/StarMail.png"
 import BlueStarMail from "../icons/BlueStarMail.png"
 import {requestHasAlarm} from "../helpers/date-helpers";
@@ -92,26 +93,27 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                         
                         
                         <div>
-                            <div style={{display:'flex', justifyContent: 'flex-end'}}>
-                                
-                                {r.delivery_email && r.delivery_email.includes("[CALL]")
-                                    ? <Button onClick={_ => window.alert(r.delivery_email)}><PhoneInTalkIcon /></Button>
-                                    : <Button onClick={e => handleMailToClick(e, r, selectedTemplate, viewingIssues)} title="Use selected template"><LaunchIcon style={(!viewingIssues && r.exclude_from_automated_requests) || (viewingIssues && r.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} /></Button>    
-                                }
-                                <Button title="Preview with selected template" style={(!viewingIssues && r.exclude_from_automated_requests) || (viewingIssues && r.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} onClick={e => {handleMailToClick(e, r, selectedTemplate, viewingIssues, false, true)}}><MailOutlineIcon /></Button>
-
-                                {viewingIssues || (!!r.delivery_email && !r.delivery_email.includes("[CALL]") && r.email_template_id) ?
-                                <Button onClick={e => handleMailToClick(e, r, templates.find(t => t.id == r.email_template_id) || selectedTemplate, viewingIssues, true)} title={issue ? "Auto-assign Issue Template" : "Use favorite template"} className="action-button">
-                                    <StarIcon style={(!viewingIssues && r.exclude_from_automated_requests) || (viewingIssues && r.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} />
-                                </Button>
-                                : <Button disabled><StarBorderIcon title="This account doesn't have a favorite template." /></Button>
-                                }
-                                {(viewingIssues || (!!r.delivery_email && !r.delivery_email.includes("[CALL]") && r.email_template_id)) && <><Button title="Preview with assigned template"  onClick={e => {handleMailToClick(e, r, templates.find(t => t.id == r.email_template_id), viewingIssues, true, true, true)}}><img style={{width: 28, height: 27}} src={(!viewingIssues && r.exclude_from_automated_requests) || (viewingIssues && r.exclude_from_automated_issues) ? BlueStarMail : StarMail} /></Button></>}
+                            <div style={{display:'flex', justifyContent: 'flex-end', alignItems: 'flex-start'}}>
+                                <div style={{display: 'flex', flexDirection: 'row'}}>    
+                                    {r.delivery_email && r.delivery_email.includes("[CALL]")
+                                        ? <Button onClick={_ => window.alert(r.delivery_email)}><PhoneInTalkIcon /></Button>
+                                        : <Button onClick={e => handleMailToClick(e, r, selectedTemplate, viewingIssues)} title="Use selected template"><LaunchIcon style={(!viewingIssues && r.exclude_from_automated_requests) || (viewingIssues && r.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} /></Button>    
+                                    }
+                                    <Button title="Preview with selected template" style={(!viewingIssues && r.exclude_from_automated_requests) || (viewingIssues && r.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} onClick={e => {handleMailToClick(e, r, selectedTemplate, viewingIssues, false, true)}}><MailOutlineIcon /></Button>
+                                </div>
+                                <div style={{display: 'flex', flexDirection: 'row'}}>
+                                    {viewingIssues || (!!r.delivery_email && !r.delivery_email.includes("[CALL]") && r.email_template_id) ?
+                                    <Button onClick={e => handleMailToClick(e, r, templates.find(t => t.id == r.email_template_id) || selectedTemplate, viewingIssues, true)} title={issue ? "Auto-assign Issue Template" : "Use favorite template"} className="action-button">
+                                        <StarIcon style={(!viewingIssues && r.exclude_from_automated_requests) || (viewingIssues && r.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} />
+                                    </Button>
+                                    : <Button disabled><StarBorderIcon title="This account doesn't have a favorite template." /></Button>
+                                    }
+                                    {(viewingIssues || (!!r.delivery_email && !r.delivery_email.includes("[CALL]") && r.email_template_id)) && <><Button title="Preview with assigned template"  onClick={e => {handleMailToClick(e, r, templates.find(t => t.id == r.email_template_id), viewingIssues, true, true, true)}}><EmailIcon style={(!viewingIssues && r.exclude_from_automated_requests) || (viewingIssues && r.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} /> </Button></>}
+                                </div>
 
 
                                 <Button onClick={_ => setSelectedRequest(null)}>Close X</Button>
                             </div>
-                            <br/>
                             <FormControl  variant="standard" sx={{ m: 1, minWidth: 300 }}>
                                 <InputLabel id="email-template-select-label">Favorite Template</InputLabel>
                                 <Select

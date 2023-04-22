@@ -270,14 +270,14 @@ export default function RequestEmail() {
         axiosAuth().post("/admin/utility_email_requests/build_email", {request, template, isIssue, useTemplateLogic})
         .then(r => {
             console.log(r)
-            let {recipient, newSubject, newBody, attachments, isIssue, traits} = r.data;
+            let {recipient, newSubject, newBody, attachments, isIssue, traits, accounts} = r.data;
             if (!recipient) {
                 setOpenGlobalSnackbar(true)
                 setGlobalSnackbarMode("info")
                 setGlobalSnackbarMessage(r.data.message || "Something went wrong. No data was returned.")
                 return
             }
-            setEditEmailInitial({body: newBody, to: recipient, subject: newSubject, attachments, isIssue, traits})
+            setEditEmailInitial({body: newBody, to: recipient, subject: newSubject, attachments, isIssue, traits, accounts})
             const isFirefox = typeof InstallTrigger !== 'undefined';
             if (forModal) {
                 setOpenModal(true)

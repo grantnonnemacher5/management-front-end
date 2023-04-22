@@ -53,13 +53,7 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
                 <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: 8}}>
                     <div style={{display: 'flex' }}>
                         <Typography variant="h3">Preview</Typography>
-                        <Button style={{marginLeft: 20}} variant="contained" onClick={_ => sendEmail(editEmail, selectedRequest)}>Send</Button>
-                        <Loader
-                            style={{marginLeft: 5, opacity: loading ? 1 : 0}}
-                            type="Oval"
-                            color="orange"
-                            height={40}
-                            width={40} />
+                        
                     </div>
                     <div style={{display: 'flex' }}>
                         <Button variant="outlined" onClick={handleClose}>Close X</Button>
@@ -94,11 +88,28 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
                 </div>
                 {!!editEmail.attachments && !!editEmail.attachments.length && 
                 <>
-                <Typography variant="h4">Attachments</Typography>
+                <Typography variant="h5">Attachments</Typography>
                     {editEmail.attachments.map(a => {
                         return <Link href={a.download_url} target="_blank">{a.filename}</Link>
                     })}
                 </>}
+                {!!editEmail.accounts && !!editEmail.accounts.length 
+                ? <>
+                    <Typography variant="h5">These accounts will be marked sent:</Typography>
+                    {editEmail.accounts.map((a,i) => {
+                        return <Link href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_accounts/${a.id}/edit`} target="_blank">{a.acct_num}{i == editEmail.accounts.length - 1 ? "" : ", "}</Link>
+                    })}
+                </>
+                : <Typography variant="h5">No accounts will be marked sent.</Typography>}
+                <div style={{alignItems: "center", display: 'flex', justifyContent: "flex-end", paddingBottom: 20}}>
+                    <Loader
+                    style={{display:'flex', justifyContent: 'center', alignItems: "center", marginRight: 5, opacity: loading ? 1 : 0}}
+                    type="Oval"
+                    color="orange"
+                    height={40}
+                    width={40} />
+                    <Button disabled={loading} variant="contained" onClick={_ => sendEmail(editEmail, selectedRequest)}>Send</Button>
+                </div>
             </div>
         </Dialog>
     )
