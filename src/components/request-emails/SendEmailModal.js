@@ -1,4 +1,4 @@
-import {Link, Modal, Typography, Dialog, Button, TextareaAutosize, TextField} from "@material-ui/core"
+import {Checkbox, Link, Modal, Typography, Dialog, Button, TextareaAutosize, TextField} from "@material-ui/core"
 import {useContext, useState, useEffect} from 'react'
 import RequestListContext from "../../contexts/RequestListContext";
 import axiosAuth from "../../utils/axiosWithAuth";
@@ -14,6 +14,9 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
         attachments: [],
         to: ""
     })
+    const [includedAttachments, setIncludedAttachments] = useState([])
+
+    useEffect( _ => setIncludedAttachments(editEmail.attachments.map(a => a.filename)), [editEmail])
 
     useEffect(_ => {
         if (openModal) {
@@ -42,6 +45,16 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
     const styles = {
         field: {
             marginBottom: 10,
+        }
+    }
+
+    const handleCheckboxChange = e => {
+        console.log(e.target.checked)
+
+        if (e.target.checked) {
+            setIncludedAttachments([...includedAttachments, e.target.value])
+        } else {
+            setIncludedAttachments(includedAttachments.filter(a => a != e.target.value))
         }
     }
 
@@ -90,12 +103,20 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
                 <>
                 <Typography variant="h5">Attachments</Typography>
                     {editEmail.attachments.map(a => {
-                        return <Link href={a.download_url} target="_blank">{a.filename}</Link>
+                        return <>
+                            <Link href={a.download_url} target="_blank">{a.filename}</Link>
+                            {/* <Checkbox
+                                value={a.filename}
+                                checked={includedAttachments.includes(a.filename)}
+                                onChange={handleCheckboxChange}
+                                inputProps={{ 'aria-label': 'controlled' }}
+                            /> */}
+                        </>
                     })}
                 </>}
                 {!!editEmail.accounts && !!editEmail.accounts.length 
                 ? <>
-                    <Typography variant="h5">These accounts will be marked sent:</Typography>
+                    <Typography variant="h5">{editEmail.accounts.length} account{editEmail.accounts.length != 1 && "s"} will be marked sent:</Typography>
                     {editEmail.accounts.map((a,i) => {
                         return <Link href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_accounts/${a.id}/edit`} target="_blank">{a.acct_num}{i == editEmail.accounts.length - 1 ? "" : ", "}</Link>
                     })}

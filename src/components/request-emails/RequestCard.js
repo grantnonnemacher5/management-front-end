@@ -124,7 +124,8 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                                     onChange={e => setEmailTemplateId(r, e.target.value)}
                                 >
                                     <MenuItem value={null}>None</MenuItem>
-                                    {templates.map(t => <MenuItem value={t.id}>{t.name}</MenuItem>)}
+                                    {groupedTemplates}
+                                    {/* {templates.map(t => <MenuItem value={t.id}>{t.name}</MenuItem>)} */}
                                 </Select>
                             </FormControl>
                           
