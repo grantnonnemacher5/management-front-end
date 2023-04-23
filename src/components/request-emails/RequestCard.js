@@ -120,7 +120,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                                     labelId="email-template-select-label"
                                     id="email-template-select"
                                     value={r.email_template_id}
-                                    label="Favorite Template"
+                                    label="Favorite Template (Ongoing)"
                                     onChange={e => setEmailTemplateId(r, e.target.value)}
                                 >
                                     <MenuItem value={null}>None</MenuItem>
