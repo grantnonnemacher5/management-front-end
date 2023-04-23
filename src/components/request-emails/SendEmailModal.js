@@ -1,8 +1,9 @@
 import {Checkbox, Link, Modal, Typography, Dialog, Button, TextareaAutosize, TextField} from "@material-ui/core"
 import {useContext, useState, useEffect} from 'react'
+import {emailRegex} from "../helpers/regex-helpers"
+import WarningIcon from '@material-ui/icons/Warning';
 import RequestListContext from "../../contexts/RequestListContext";
 import axiosAuth from "../../utils/axiosWithAuth";
-import { emailRegex } from "../helpers/regex-helpers";
 import Loader from "react-loader-spinner";
 
 export default function SendEmailModal({setOpenSnackbar, openModal, request, handleClose}) {
@@ -14,6 +15,17 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
         attachments: [],
         to: ""
     })
+
+    const [errors, setErrors] = useState([])
+
+    useEffect(_ => {
+        const newErrors = []
+        if (!emailRegex.test(editEmail.to)) newErrors.push("Email address is invalid.")
+        if (!editEmail.subject) newErrors.push("Please enter a subject.")
+        if (!editEmail.body) newErrors.push("Please enter an email body.")
+        if (/{{|}}/.test(editEmail.body + editEmail.subject)) newErrors.push("Some template strings could not be populated.")
+        setErrors(newErrors)
+    }, [editEmail])
     
     useEffect(_ => {
         if (openModal) {
@@ -103,15 +115,25 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
                     })}
                 </>
                 : <Typography variant="h5">No accounts will be marked sent.</Typography>}
-                <div style={{alignItems: "center", display: 'flex', justifyContent: "flex-end", paddingBottom: 20}}>
+                <div style={{alignItems: "center", display: 'flex', justifyContent: "space-between", paddingBottom: 20}}>
+                    <div>
+                    {!!errors.length && 
+                        <ul style={{listStyleType: 'none', paddingLeft: 0}}>
+                            {errors.map(e => 
+                                <li>⚠️ {e}</li>
+                                )}
+                        </ul>
+                    }
+                    </div>
                     <Loader
                     style={{display:'flex', justifyContent: 'center', alignItems: "center", marginRight: 5, opacity: loading ? 1 : 0}}
                     type="Oval"
                     color="orange"
                     height={40}
                     width={40} />
-                    <Button disabled={loading} variant="contained" onClick={_ => sendEmail(editEmail, selectedRequest)}>Send</Button>
+                    <Button disabled={loading || errors.length} variant="contained" onClick={_ => sendEmail(editEmail, selectedRequest)}>Send</Button>
                 </div>
+                
             </div>
         </Dialog>
     )
