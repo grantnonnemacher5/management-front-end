@@ -78,21 +78,19 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
             <div className={`request-container ${requestHasAlarm(r) ? "alarm-request-card" : ""}`} key={r.id}>
 
                     <div className="request-title-bar">
-                    <div style={{textAlign: "left"}}>
-                        <h3 style={{marginTop: 0}}>
-                            Acct: {r.acct_num} - {r.utility_company_name}
-                        </h3>
-                        <h3 style={{margin: 0}}>Property: {r.property_name}</h3>
-                        {r.delivery_name && <h3>Delivery Name: {r.delivery_name}</h3>}
-                        {r.delivery_email && <h3>Delivery Email: {r.delivery_email}</h3>}
-                        {r.master_acct_num && <h3>Master Acct #: {r.master_acct_num}</h3>}
-                        {r.service_name && <h3>Service Name: {r.service_name}</h3>}
-                        {r.service_address && <h3>Service Address: {r.service_address}</h3>}
-                    </div>
+                        <div style={{textAlign: "left"}}>
+                            <h3 style={{marginTop: 0}}>
+                                Acct: {r.acct_num} - {r.utility_company_name}
+                            </h3>
+                            <h3 style={{margin: 0}}>Property: {r.property_name}</h3>
+                            {r.delivery_name && <h3>Delivery Name: {r.delivery_name}</h3>}
+                            {r.delivery_email && <h3>Delivery Email: {r.delivery_email}</h3>}
+                            {r.master_acct_num && <h3>Master Acct #: {r.master_acct_num}</h3>}
+                            {r.service_name && <h3>Service Name: {r.service_name}</h3>}
+                            {r.service_address && <h3>Service Address: {r.service_address}</h3>}
+                        </div>
                         
-                        
-                        
-                        <div>
+                        <div style={{marginTop: -4}}>
                             <div style={{display:'flex', justifyContent: 'flex-end', alignItems: 'flex-start'}}>
                                 <div style={{display: 'flex', flexDirection: 'row'}}>    
                                     {r.delivery_email && r.delivery_email.includes("[CALL]")
