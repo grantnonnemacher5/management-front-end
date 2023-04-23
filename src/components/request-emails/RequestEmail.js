@@ -278,7 +278,12 @@ export default function RequestEmail() {
                 setGlobalSnackbarMessage(r.data.message || "Something went wrong. No data was returned.")
                 return
             }
-            setEditEmailInitial({...editEmailInitial, body: newBody, to: recipient, subject: newSubject, attachments, isIssue, traits, accounts})
+            setEditEmailInitial({...editEmailInitial, 
+                body: newBody, 
+                to: recipient, 
+                subject: newSubject, 
+                attachments: attachments || [], 
+                isIssue, traits, accounts})
             const isFirefox = typeof InstallTrigger !== 'undefined';
             if (forModal) {
                 setOpenModal(true)

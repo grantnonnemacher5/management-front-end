@@ -14,10 +14,7 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
         attachments: [],
         to: ""
     })
-    const [includedAttachments, setIncludedAttachments] = useState([])
-
-    useEffect( _ => setIncludedAttachments(editEmail.attachments.map(a => a.filename)), [editEmail])
-
+    
     useEffect(_ => {
         if (openModal) {
             setEditEmail(editEmailInitial)
@@ -45,16 +42,6 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
     const styles = {
         field: {
             marginBottom: 10,
-        }
-    }
-
-    const handleCheckboxChange = e => {
-        console.log(e.target.checked)
-
-        if (e.target.checked) {
-            setIncludedAttachments([...includedAttachments, e.target.value])
-        } else {
-            setIncludedAttachments(includedAttachments.filter(a => a != e.target.value))
         }
     }
 
@@ -105,12 +92,6 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
                     {editEmail.attachments.map(a => {
                         return <>
                             <Link href={a.download_url} target="_blank">{a.filename}</Link>
-                            {/* <Checkbox
-                                value={a.filename}
-                                checked={includedAttachments.includes(a.filename)}
-                                onChange={handleCheckboxChange}
-                                inputProps={{ 'aria-label': 'controlled' }}
-                            /> */}
                         </>
                     })}
                 </>}
