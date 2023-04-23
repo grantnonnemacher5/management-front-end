@@ -17,7 +17,7 @@ import HiveLink from "./HiveLink"
 
 export default function RequestCard({r, setSelectedRequest, issue}) {
     const {selectedTemplate} = useContext(UserContext)
-    const {openModal, setOpenModal, viewingIssues, handleMailToClick, setRequestOnWeek, handleAutomationToggle, templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
+    const {groupedTemplates, openModal, setOpenModal, viewingIssues, handleMailToClick, setRequestOnWeek, handleAutomationToggle, templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
 
     const [openSnackbar, setOpenSnackbar] = useState(false)
     const handleClose= _ => setOpenModal(false)
