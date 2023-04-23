@@ -90,7 +90,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                             {r.service_address && <h3>Service Address: {r.service_address}</h3>}
                         </div>
                         
-                        <div style={{marginTop: -4}}>
+                        <div style={{marginTop: -7}}>
                             <div style={{display:'flex', justifyContent: 'flex-end', alignItems: 'flex-start'}}>
                                 <div style={{display: 'flex', flexDirection: 'row'}}>    
                                     {r.delivery_email && r.delivery_email.includes("[CALL]")
