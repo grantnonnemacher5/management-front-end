@@ -115,7 +115,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                                 <Button onClick={_ => setSelectedRequest(null)}>Close X</Button>
                             </div>
                             <FormControl  variant="standard" sx={{ m: 1, minWidth: 300 }}>
-                                <InputLabel id="email-template-select-label">Favorite Template</InputLabel>
+                                <InputLabel id="email-template-select-label">Favorite Template (Ongoing)</InputLabel>
                                 <Select
                                     labelId="email-template-select-label"
                                     id="email-template-select"
