@@ -8,7 +8,7 @@ import Loader from "react-loader-spinner";
 import HiveLink from "./HiveLink"
 
 export default function SendEmailModal({setOpenSnackbar, openModal, request, handleClose}) {
-    const {editEmailInitial, fetchIssues, fetchRequestList, selectedRequestList, selectedTemplate, markAsSent, selectedRequest} = useContext(RequestListContext)
+    const {editEmailInitial, fetchIssues, viewingIssues, fetchRequestList, selectedRequestList, selectedTemplate, markAsSent, selectedRequest} = useContext(RequestListContext)
     const [loading, setLoading] = useState(false)
     const [editEmail, setEditEmail] = useState({
         subject: "",
@@ -117,9 +117,9 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
                     })}
                 </>
                 : <Typography variant="h5">No accounts will be marked sent.</Typography>}
-                {!!selectedRequest.hive_action_id && /issue/i.test(selectedTemplate.template_type) && 
+                {!!selectedRequest.hive_action_id && viewingIssues && 
                 <>
-                    <Typography variant="h5">This email will be logged on Hive. <HiveLink hive_action_id={selectedRequest.hive_action_id} hive_action_simple_id={selectedRequest.hive_action_simple_id} /></Typography>
+                    <Typography variant="h5">If this is an On-Issue email, it will be logged here on Hive: <HiveLink hive_action_id={selectedRequest.hive_action_id} hive_action_simple_id={selectedRequest.hive_action_simple_id} /></Typography>
                 </>
                 }
                 <div style={{alignItems: "center", display: 'flex', justifyContent: "space-between", paddingBottom: 20}}>
