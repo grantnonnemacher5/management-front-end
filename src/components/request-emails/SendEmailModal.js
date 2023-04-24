@@ -125,13 +125,15 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
                         </ul>
                     }
                     </div>
-                    <Loader
-                    style={{display:'flex', justifyContent: 'center', alignItems: "center", marginRight: 5, opacity: loading ? 1 : 0}}
-                    type="Oval"
-                    color="orange"
-                    height={40}
-                    width={40} />
-                    <Button disabled={loading || errors.length} variant="contained" onClick={_ => sendEmail(editEmail, selectedRequest)}>Send</Button>
+                    <div style={{alignItems: "center", display: 'flex'}}>
+                        <Loader
+                        style={{display:'flex', justifyContent: 'center', alignItems: "center", marginRight: 5, opacity: loading ? 1 : 0}}
+                        type="Oval"
+                        color="orange"
+                        height={40}
+                        width={40} />
+                        <Button disabled={loading || errors.length} variant="contained" onClick={_ => sendEmail(editEmail, selectedRequest)}>Send</Button>
+                    </div>
                 </div>
                 
             </div>
