@@ -9,6 +9,7 @@ import MarkunreadMailboxIcon from '@material-ui/icons/MarkunreadMailbox';
 import NotificationsActiveIcon from '@material-ui/icons/NotificationsActive';
 import CustomToolbar from "./CustomToolbar";
 import RequestListContext from "../../contexts/RequestListContext"
+import UserContext from "../../contexts/UserContext"
 import PhoneInTalkIcon from '@material-ui/icons/PhoneInTalk';
 import {olderThanDays, getLaterDate, requestHasAlarm, getFormattedDate} from "../helpers/date-helpers";
 import RequestCard from "./RequestCard"
@@ -31,13 +32,13 @@ const styles= {
 }
 
 export default function RequestListGrid({requests, issue}) {
-    const {handleMailToClick, templates, openNotesModal, setOpenNotesModal, selectedRequest, getAuthLetters, setSelectedRequest, previewEmail, generateMailToLink, markAsSent, markAsReceived, setFollowUpDate, setEmailTemplateId, handleDateRemoval} = useContext(RequestListContext)
+    const {handleMailToClick, templates, openNotesModal, setOpenNotesModal, selectedRequest, setSelectedRequest, markAsSent, markAsReceived, setFollowUpDate, setEmailTemplateId, handleDateRemoval} = useContext(RequestListContext)
+    const {selectedTemplate} = useContext(UserContext)
     const handleSelectionChange = newSelection => {
         const dataGridId = newSelection.selectionModel[0]
         const foundRequest = requests.find(r => r.id == dataGridId)
         setSelectedRequest(foundRequest)
     }
-    const handleAccountTemplateChange = e => console.log(e)
 
     const getEntry = params => {
         const {api} = params;
@@ -169,7 +170,13 @@ export default function RequestListGrid({requests, issue}) {
         },
         {
             field: 'exclude_from_automated_requests',
-            headerName: 'Exclude from Automation',
+            headerName: 'Exclude from Request Automation',
+            width: 300,
+            hide: true
+        },
+        {
+            field: 'exclude_from_automated_issues',
+            headerName: 'Exclude from Issue Automation',
             width: 300,
             hide: true
         },
@@ -359,18 +366,22 @@ export default function RequestListGrid({requests, issue}) {
                 const row = getEntry(params)
                 
                 return  <div style={{display: 'flex', justifyContent: "center", width: "100%"}}>
-                            
-                                {/* <Button onClick={_ => previewEmail(row)}><LaunchIcon /></Button> */}
-                            {row.delivery_email && row.delivery_email.includes("[CALL]")
-                                ? <Button onClick={_ => window.alert(row.delivery_email)}><PhoneInTalkIcon /></Button>
-                                : <a onClick={e => handleMailToClick(e, generateMailToLink(row, null, issue), row)} title="Use selected template" className="action-button" href={generateMailToLink(row, null, issue)}>
-                                <Button><LaunchIcon style={row.exclude_from_automated_requests ? {color: '#1d9bf0'} : {}} /></Button>
-                            </a>}
-                            {!!row.delivery_email && !row.delivery_email.includes("[CALL]") && row.email_template_id ?
-                            <a onClick={e => handleMailToClick(e, generateMailToLink(row, row.email_template_id, issue), row)} title="Use favorite template" className="action-button" href={generateMailToLink(row, row.email_template_id, issue)}>
-                                <Button><StarIcon style={row.exclude_from_automated_requests ? {color: '#1d9bf0'} : {}} /></Button>
-                            </a>
-                            : <Button disabled><StarBorderIcon title="This account doesn't have a favorite template." /></Button>
+                        {/* Launch Icon */}
+                        {row.delivery_email && row.delivery_email.includes("[CALL]")
+                            ? <Button onClick={_ => window.alert(row.delivery_email)}><PhoneInTalkIcon /></Button>
+                            : <Button onClick={e => handleMailToClick(e, row, selectedTemplate, issue)} title="Use selected template" >
+                                <LaunchIcon style={(!issue && row.exclude_from_automated_requests) || (issue && row.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} />
+                            </Button>
+                    
+                        }
+                        {/* Favorite Icon  */}
+                        {(!!row.delivery_email && !row.delivery_email.includes("[CALL]") && row.email_template_id) || issue
+                            ? <Button title={issue ? "Auto-assign Issue Template" : "Use favorite template"} onClick={e => handleMailToClick(e, row, templates.find(t => t.id == row.email_template_id) || selectedTemplate, issue, true)}>
+                                <StarIcon style={(!issue && row.exclude_from_automated_requests) || (issue && row.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} />
+                              </Button>
+                            : <Button disabled>
+                                <StarBorderIcon title="This account doesn't have a favorite template." />
+                              </Button>
                         }
                             
                         </div>
@@ -400,26 +411,39 @@ export default function RequestListGrid({requests, issue}) {
             }
         },
         {
+          field: 'last_issue_sent_date',
+          headerName: 'Last Issue Sent',
+          width: 160,
+          hide: !issue,
+          valueFormatter: function(v) { 
+              return v.row.last_issue_sent_date  
+              ? getFormattedDate(v.row.last_issue_sent_date)
+            : ""
+          }
+        },
+        {
             field: 'last_sent_date',
             headerName: 'Last Sent',
           width: 120,
+          hide: !!issue,
           valueFormatter: function(v) { 
             return v.row.last_sent_date  
             ? getFormattedDate(v.row.last_sent_date)
             : ""
         }
-    },
-    
-    {
+        },
+        {
           field: 'last_received_date',
           headerName: 'Last Received',
-          width: 160,
+          width: 160,  
           valueFormatter: function(v) { 
               return v.row.last_received_date  
               ? getFormattedDate(v.row.last_received_date)
             : ""
         }
     },
+
+    
         {
             field: "follow_up_date",
             headerName: "Follow Up",
@@ -475,6 +499,12 @@ export default function RequestListGrid({requests, issue}) {
                             </div>}
                 </>
             }
+        },
+        {
+          field: "issue_note",
+          headerName: "Issue Note",
+          width: 200,
+          hide: true
         },
         {
             field: "notes",

@@ -130,12 +130,21 @@ export default function EmailTemplates() {
                     <li>{"{{ELIGIBILITY_END_MONTH}}"}</li>
                     <li>{"{{ENERGY_TYPE}}"}</li>
                     <li>{"{{ASSOCIATION_TYPE}}"}</li>
-                    <li><strong>---- ON ISSUE Variables ----</strong></li>
+                    <li><strong>---- ON-ISSUE Variables ----</strong></li>
+                    <li>---- Login Issue ----</li>
                     <li>{"{{ONLINE_ACCESS_URL}}"}</li>
                     <li>{"{{ONLINE_ACCESS_USERNAME}}"}</li>
                     <li>{"{{ONLINE_ACCESS_PASSWORD}}"}</li>
                     <li>{"{{PROPERTY_NAMES_FOR_LOGIN}}"}</li>
                     <li>{"{{ACCOUNT_NUMBERS_FOR_LOGIN}}"}</li>
+                    <li>{"{{UTILITY_COMPANIES_FOR_LOGIN}}"}</li>
+                    <li>---- Contact Info Needed ----</li>
+                    <li>{"{{PROPERTY_NAMES_FOR_DELIVERY_EMAIL}}"}</li>
+                    <li>{"{{ACCOUNT_NUMBERS_FOR_DELIVERY_EMAIL}}"}</li>
+                    <li>{"{{UTILITY_COMPANIES_FOR_DELIVERY_EMAIL}}"}</li>
+                    <li>---- Missing Invoice ----</li>
+                    <li>{"{{COMPANY_ACCOUNTS_WITH_SAME_GAP}}"}</li>
+                    <li>{"{{COMPANY_PROPERTIES_WITH_SAME_GAP}}"}</li>
                     <li>{"{{GAP_START}}"}</li>
                     <li>{"{{GAP_END}}"}</li>
                 </ul>

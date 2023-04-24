@@ -61,6 +61,11 @@
 
 }
 
+.preview-fields {
+    display:flex;
+    flex-direction: column;
+}
+
 .note-button-row {
     width: 100%; 
     display: flex;
@@ -108,7 +113,7 @@
     .request-title-bar {
         display: flex;
         justify-content: space-between;
-        align-items: center;
+        align-items: flex-start;
     }
 
     a:hover {

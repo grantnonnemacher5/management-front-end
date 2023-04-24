@@ -1,14 +1,24 @@
 import {useEffect, useContext, useState} from "react";
 import {Typography, Button, Snackbar, Alert, TextField, Select, MenuItem, InputLabel, FormControl} from "@material-ui/core"
 import RequestListContext from "../../contexts/RequestListContext"
+import UserContext from "../../contexts/UserContext"
+import StarIcon from '@material-ui/icons/Grade';
+import StarBorderIcon from '@material-ui/icons/StarBorder'
 import SendEmailModal from "./SendEmailModal";
+import MailOutlineIcon from '@material-ui/icons/MailOutline';
+import EmailIcon from '@material-ui/icons/Email';
+import StarMail from "../icons/StarMail.png"
+import BlueStarMail from "../icons/BlueStarMail.png"
 import {requestHasAlarm} from "../helpers/date-helpers";
+import LaunchIcon from '@material-ui/icons/Launch';
+import PhoneInTalkIcon from '@material-ui/icons/PhoneInTalk';
 import moment from 'moment'
 import HiveLink from "./HiveLink"
 
 export default function RequestCard({r, setSelectedRequest, issue}) {
-    const {handleMailToClick, setRequestOnWeek, handleAutomationToggle, templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, generateMailToLink, getAuthLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
-    const [openModal, setOpenModal] = useState(false)
+    const {selectedTemplate} = useContext(UserContext)
+    const {groupedTemplates, openModal, setOpenModal, viewingIssues, handleMailToClick, setRequestOnWeek, handleAutomationToggle, templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
+
     const [openSnackbar, setOpenSnackbar] = useState(false)
     const handleClose= _ => setOpenModal(false)
     const formatDateTime = dt => {
@@ -16,13 +26,24 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
         return dt.split("T")[0]
     }
     useEffect(_ => {
-        getAuthLetters(r)
         console.log("filtered templates", templates.filter(t => t.automated).map(t => t.id))
         console.log("template id", r.email_template_id)
 
 
     },[r])
     useEffect(_ => console.log(r),[r])
+
+    function isOnIssue(r) {
+        return ["Missing Invoice",
+                "Website Issue",
+                "Login Issue",
+                "Contact Info Needed",
+                "Account Update",
+                "Data Repair",
+                "Authorization Update",
+                "Non-Responsive",
+                "Delayed Invoice"].includes(r.billing_status)
+    }
 
     function englishOrdinal(n) {
         return n == 1 
@@ -57,43 +78,58 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
             <div className={`request-container ${requestHasAlarm(r) ? "alarm-request-card" : ""}`} key={r.id}>
 
                     <div className="request-title-bar">
-                    <div style={{textAlign: "left"}}>
-                        <h3 style={{marginTop: 0}}>
-                            Acct: {r.acct_num} - {r.utility_company_name}
-                        </h3>
-                        <h3 style={{margin: 0}}>Property: {r.property_name}</h3>
-                        {r.delivery_name && <h3>Delivery Name: {r.delivery_name}</h3>}
-                        {r.delivery_email && <h3>Delivery Email: {r.delivery_email}</h3>}
-                        {r.master_acct_num && <h3>Master Acct #: {r.master_acct_num}</h3>}
-                        {r.service_name && <h3>Service Name: {r.service_name}</h3>}
-                        {r.service_address && <h3>Service Address: {r.service_address}</h3>}
-                    </div>
+                        <div style={{textAlign: "left"}}>
+                            <h3 style={{marginTop: 0}}>
+                                Acct: {r.acct_num} - {r.utility_company_name}
+                            </h3>
+                            <h3 style={{margin: 0}}>Property: {r.property_name}</h3>
+                            {r.delivery_name && <h3>Delivery Name: {r.delivery_name}</h3>}
+                            {r.delivery_email && <h3>Delivery Email: {r.delivery_email}</h3>}
+                            {r.master_acct_num && <h3>Master Acct #: {r.master_acct_num}</h3>}
+                            {r.service_name && <h3>Service Name: {r.service_name}</h3>}
+                            {r.service_address && <h3>Service Address: {r.service_address}</h3>}
+                        </div>
                         
-                        
-                        
-                        <div>
-                            <a onClick={e => handleMailToClick(e, generateMailToLink(r, null, issue), r)}>
-                                <Button>Open in Outlook</Button>
-                            </a>
-                            <Button onClick={_ => setOpenModal(true)}>Preview</Button>
-                            <Button onClick={_ => setSelectedRequest(null)}>Close X</Button>
-                            <br/>
+                        <div style={{marginTop: -7}}>
+                            <div style={{display:'flex', justifyContent: 'flex-end', alignItems: 'flex-start'}}>
+                                <div style={{display: 'flex', flexDirection: 'row'}}>    
+                                    {r.delivery_email && r.delivery_email.includes("[CALL]")
+                                        ? <Button onClick={_ => window.alert(r.delivery_email)}><PhoneInTalkIcon /></Button>
+                                        : <Button onClick={e => handleMailToClick(e, r, selectedTemplate, viewingIssues)} title="Use selected template"><LaunchIcon style={(!viewingIssues && r.exclude_from_automated_requests) || (viewingIssues && r.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} /></Button>    
+                                    }
+                                    <Button title="Preview with selected template" style={(!viewingIssues && r.exclude_from_automated_requests) || (viewingIssues && r.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} onClick={e => {handleMailToClick(e, r, selectedTemplate, viewingIssues, false, true)}}><MailOutlineIcon /></Button>
+                                </div>
+                                <div style={{display: 'flex', flexDirection: 'row'}}>
+                                    {viewingIssues || (!!r.delivery_email && !r.delivery_email.includes("[CALL]") && r.email_template_id) ?
+                                    <Button onClick={e => handleMailToClick(e, r, templates.find(t => t.id == r.email_template_id) || selectedTemplate, viewingIssues, true)} title={issue ? "Auto-assign Issue Template" : "Use favorite template"} className="action-button">
+                                        <StarIcon style={(!viewingIssues && r.exclude_from_automated_requests) || (viewingIssues && r.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} />
+                                    </Button>
+                                    : <Button disabled><StarBorderIcon title="This account doesn't have a favorite template." /></Button>
+                                    }
+                                    {(viewingIssues || (!!r.delivery_email && !r.delivery_email.includes("[CALL]") && r.email_template_id)) && <><Button title="Preview with assigned template"  onClick={e => {handleMailToClick(e, r, templates.find(t => t.id == r.email_template_id), viewingIssues, true, true, true)}}><EmailIcon style={(!viewingIssues && r.exclude_from_automated_requests) || (viewingIssues && r.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} /> </Button></>}
+                                </div>
+
+
+                                <Button onClick={_ => setSelectedRequest(null)}>Close X</Button>
+                            </div>
                             <FormControl  variant="standard" sx={{ m: 1, minWidth: 300 }}>
-                                <InputLabel id="email-template-select-label">Favorite Template</InputLabel>
+                                <InputLabel id="email-template-select-label">Favorite Template (Ongoing)</InputLabel>
                                 <Select
                                     labelId="email-template-select-label"
                                     id="email-template-select"
                                     value={r.email_template_id}
-                                    label="Favorite Template"
+                                    label="Favorite Template (Ongoing)"
                                     onChange={e => setEmailTemplateId(r, e.target.value)}
                                 >
                                     <MenuItem value={null}>None</MenuItem>
-                                    {templates.map(t => <MenuItem value={t.id}>{t.name}</MenuItem>)}
+                                    {groupedTemplates}
+                                    {/* {templates.map(t => <MenuItem value={t.id}>{t.name}</MenuItem>)} */}
                                 </Select>
                             </FormControl>
+                          
                             <br/>
                             {
-                                !!r.email_template_id &&
+                                (!!r.email_template_id && !viewingIssues) &&
                                 <>
                                 <FormControl  variant="standard" sx={{ m: 1, minWidth: 300 }}>
                                     <InputLabel shrink id="request-on-week-select-label">Request on Week of Month</InputLabel>
@@ -114,6 +150,13 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                                 
                                 </>
                             }
+                            {
+                                viewingIssues &&
+                                <>
+                                    <Typography variant='h6' color='primary'>{!r.exclude_from_automated_issues ? "On-Issue Automation Active ⚠️🤖" : "On-Issue Automation Paused ⚠️🚧"}</Typography>
+                                    <Button variant="contained" onClick={e => handleAutomationToggle(r)} >{!r.exclude_from_automated_issues ? "Pause On-Issue Automation" : "Activate On-Issue Automation"}</Button>
+                                </>
+                            }
                             {!!r.loa_signed_date && <h3 style={{textAlign: "right"}}>LOA Signed: {formatUTCDate(r.loa_signed_date)}</h3>}
                             {!!r.loa_expiry_date && <h3 style={{textAlign: "right"}}>LOA Expires: {formatUTCDate(r.loa_expiry_date)}</h3>}
                         </div>
@@ -122,12 +165,19 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                     <div style={{margin: "0 auto", maxWidth: 800, textAlign: "left", display: 'flex', justifyContent: "space-between"}}>
                         <h3>Latest invoice: {formatDateTime(r.latest_invoice_date)}</h3>
                         <h3>|</h3> 
-                        <h3>Last sent: {formatDateTime(r.last_sent_date)} {!!r.last_sent_date && <span title="Remove Sent Date" style={{cursor: "pointer"}} onClick={_ => markAsSent(r, false)}>❌</span>}</h3>
+                        {viewingIssues
+                        ? <h3>Last Issue sent: {formatDateTime(r.last_issue_sent_date)} {!!r.last_issue_sent_date && <span title="Remove Sent Date" style={{cursor: "pointer"}} onClick={_ => markAsSent(r, false, "ISSUE")}>❌</span>}</h3>
+                         : <h3>Last sent: {formatDateTime(r.last_sent_date)} {!!r.last_sent_date && <span title="Remove Sent Date" style={{cursor: "pointer"}} onClick={_ => markAsSent(r, false)}>❌</span>}</h3>
+                        }
                         <h3>|</h3>
                         <h3>Last received: {formatDateTime(r.last_received_date)} {!!r.last_received_date && <span title="Remove Received Date" style={{cursor: "pointer"}} onClick={_ => markAsReceived(r, false)}>❌</span>}</h3>
                     </div>
                     <div className="request-card-controls">
-                        <Button variant='outlined' onClick={_ => markAsSent(r, true)}>Mark as Sent</Button>
+                        {
+                            viewingIssues 
+                                ? <Button variant='outlined' onClick={_ => markAsSent(r, true, "ISSUE")}>Mark Issue as Sent</Button>
+                                : <Button variant='outlined' onClick={_ => markAsSent(r, true)}>Mark as Sent</Button>
+                        }
                         <Button variant='outlined' onClick={_ => markAsReceived(r, true)}>Mark as Received</Button>
                         <TextField
                             id="date"
@@ -180,12 +230,13 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                             </div>
                         }
                     </div>
+                    {!!r.loa_required && <p style={{textAlign: 'left'}}><strong>Auth Path:</strong> {[r.c1_name, r.c2_name].filter(v => v).join(" -> ")} {"->"} authorization folder</p>}
+                    {viewingIssues && <p style={{textAlign: 'left'}}><strong>Issue Note:</strong> {r.issue_note || "Not Found ❓"}</p>}
                     {!!r.hive_action_id &&
                         <div>
                             <HiveLink hive_action_id={r.hive_action_id} hive_action_simple_id={r.hive_action_simple_id} />
                         </div>
                     }
-                    {!!r.loa_required && <p style={{textAlign: 'left'}}><strong>Auth Path:</strong> {[r.c1_name, r.c2_name].filter(v => v).join(" -> ")} {"->"} authorization folder</p>}
                     <Snackbar 
                         anchorOrigin={{ vertical:"bottom", horizontal: "center" }}
                         open={openSnackbar} 
