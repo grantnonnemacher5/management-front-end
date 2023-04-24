@@ -106,7 +106,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                                     </Button>
                                     : <Button disabled><StarBorderIcon title="This account doesn't have a favorite template." /></Button>
                                     }
-                                    {(viewingIssues || (!!r.delivery_email && !r.delivery_email.includes("[CALL]") && r.email_template_id)) && <><Button title="Preview with assigned template"  onClick={e => {handleMailToClick(e, r, templates.find(t => t.id == r.email_template_id), viewingIssues, true, true, true)}}><EmailIcon style={(!viewingIssues && r.exclude_from_automated_requests) || (viewingIssues && r.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} /> </Button></>}
+                                    {(viewingIssues || (!!r.delivery_email && !r.delivery_email.includes("[CALL]") && r.email_template_id)) && <><Button title={viewingIssues ? "Activate Izzy" : "Activate Oscar" } onClick={e => {handleMailToClick(e, r, templates.find(t => t.id == r.email_template_id), viewingIssues, true, true, true)}}><EmailIcon style={(!viewingIssues && r.exclude_from_automated_requests) || (viewingIssues && r.exclude_from_automated_issues) ? {color: '#1d9bf0'} : {}} /> </Button></>}
                                 </div>
 
 
