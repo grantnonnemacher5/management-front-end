@@ -116,6 +116,11 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
                     })}
                 </>
                 : <Typography variant="h5">No accounts will be marked sent.</Typography>}
+                {!!selectedRequest.hive_action_id && /issue/i.test(selectedTemplate.template_type) && 
+                <>
+                    <Typography variant="h5">This email will be logged on Hive. <HiveLink hive_action_id={selectedRequest.hive_action_id} hive_action_simple_id={selectedRequest.hive_action_simple_id} /></Typography>
+                </>
+                }
                 <div style={{alignItems: "center", display: 'flex', justifyContent: "space-between", paddingBottom: 20}}>
                     <div>
                     {!!errors.length && 
