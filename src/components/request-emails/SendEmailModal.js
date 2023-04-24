@@ -30,6 +30,7 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
     useEffect(_ => {
         if (openModal) {
             setEditEmail(editEmailInitial)
+            setLoading(false)
         }
     }, [openModal])
 
