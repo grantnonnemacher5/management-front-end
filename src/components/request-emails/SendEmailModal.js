@@ -5,6 +5,7 @@ import WarningIcon from '@material-ui/icons/Warning';
 import RequestListContext from "../../contexts/RequestListContext";
 import axiosAuth from "../../utils/axiosWithAuth";
 import Loader from "react-loader-spinner";
+import HiveLink from "./HiveLink"
 
 export default function SendEmailModal({setOpenSnackbar, openModal, request, handleClose}) {
     const {editEmailInitial, fetchIssues, fetchRequestList, selectedRequestList, selectedTemplate, markAsSent, selectedRequest} = useContext(RequestListContext)
