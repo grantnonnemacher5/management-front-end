@@ -119,7 +119,7 @@ export default function SendEmailModal({setOpenSnackbar, openModal, request, han
                 : <Typography variant="h5">No accounts will be marked sent.</Typography>}
                 {!!selectedRequest.hive_action_id && viewingIssues && 
                 <>
-                    <Typography variant="h5">If this is an On-Issue email, it will be logged here on Hive: <HiveLink hive_action_id={selectedRequest.hive_action_id} hive_action_simple_id={selectedRequest.hive_action_simple_id} /></Typography>
+                    <Typography style={{marginTop: 5}} variant="h5">If this is an On-Issue email, it will be logged on Hive: <HiveLink linkStylesFromProps={{display: 'inline-flex'}} hive_action_id={selectedRequest.hive_action_id} hive_action_simple_id={selectedRequest.hive_action_simple_id} /></Typography>
                 </>
                 }
                 <div style={{alignItems: "center", display: 'flex', justifyContent: "space-between", paddingBottom: 20}}>
