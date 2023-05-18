@@ -11,6 +11,7 @@ import UserContext from "../../contexts/UserContext"
 import EmailTemplateForm from "./EmailTemplates"
 import {getFormattedDate, requestHasAlarm} from "../helpers/date-helpers"
 import moment from 'moment'
+import {seo} from "../helpers/seo"
 
 import {emailRegex} from "../helpers/regex-helpers"
 
@@ -115,6 +116,9 @@ export default function RequestEmail() {
     }, [selectedRequest])
 
     useEffect( _ => {
+        seo({
+            title: 'Request Emailer'
+          });
         axiosAuth().get("/admin/utility_email_requests/templates")
         .then(r => {
             console.log(r.data.templates)
