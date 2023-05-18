@@ -45,6 +45,8 @@ export default function SignUp({history}) {
 
   const handleChange = e => setCreds({...creds, [e.target.name] : e.target.value })
 
+  const credsAreValid = creds => creds.full_name && creds.email && creds.password && creds.password_confirmation
+
 
   const handleSubmit = e => {
     e.preventDefault()
@@ -52,8 +54,8 @@ export default function SignUp({history}) {
     // SIGN UP form validations
     setErrors([])
 
-    if (Object.values(creds).filter(v => !v).length) {
-      errorBuilder.push("All fields are required.")
+    if (!credsAreValid(creds)) {
+      errorBuilder.push("Fields marked with a star are required.")
     } if (creds.email && !emailValidationRegex.test(creds.email)) {
       errorBuilder.push("Please enter a valid email.")
     } if (creds.password && !passwordValidationRegex.test(creds.password)) {
@@ -109,7 +111,6 @@ export default function SignUp({history}) {
           <TextField
             variant="outlined"
             margin="normal"
-            required
             fullWidth
             name="company_name"
             label="Company"
