@@ -39,14 +39,16 @@ export default function SignUp({history}) {
     email: "",
     password: "",
     password_confirmation: "",
-    company_name: ""
+    company_name: "",
+    phone: ""
   })
   const {user, setUser} = React.useContext(UserContext);
 
   const handleChange = e => setCreds({...creds, [e.target.name] : e.target.value })
 
-  const credsAreValid = creds => creds.full_name && creds.email && creds.password && creds.password_confirmation
+  const credsAreValid = creds => creds.full_name && creds.email && creds.password && creds.password_confirmation && creds.phone
 
+  const phoneIsValid = num => /^\d{10,15}$/.test(num.replace(/[^\d]/ig, ""))
 
   const handleSubmit = e => {
     e.preventDefault()
@@ -56,6 +58,8 @@ export default function SignUp({history}) {
 
     if (!credsAreValid(creds)) {
       errorBuilder.push("Fields marked with a star are required.")
+    } if (creds.phone && !phoneIsValid(creds.phone)) {
+      errorBuilder.push("Please enter a valid phone number.")
     } if (creds.email && !emailValidationRegex.test(creds.email)) {
       errorBuilder.push("Please enter a valid email.")
     } if (creds.password && !passwordValidationRegex.test(creds.password)) {
@@ -118,6 +122,18 @@ export default function SignUp({history}) {
             value={creds.company_name}
             onChange={handleChange}
             autoComplete="current-password"
+          />
+          <TextField
+            variant="outlined"
+            margin="normal"
+            required
+            fullWidth
+            id="phone"
+            label="Phone Number"
+            name="phone"
+            value={creds.phone}
+            onChange={handleChange}
+            autoComplete="phone"
           />
           <TextField
             variant="outlined"
