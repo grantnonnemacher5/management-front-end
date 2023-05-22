@@ -357,7 +357,7 @@ export default function RequestEmail() {
         }
     }, [fullRequestList, completeList, issues])
     const styles=useStyles()
-    return ()
+    return (
         <RequestListContext.Provider value={{fetchIssues, fetchRequestList, selectedRequestList, openModal, setOpenModal, editEmailInitial, setEditEmailInitial, viewingIssues, groupedTemplates, setRequestOnWeek, handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, selectedRequest, setSelectedRequest, templates, setTemplates, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
 
             <AppBar position="static" color="default">
