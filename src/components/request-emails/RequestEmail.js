@@ -361,7 +361,7 @@ export default function RequestEmail() {
         <RequestListContext.Provider value={{fetchIssues, fetchRequestList, selectedRequestList, openModal, setOpenModal, editEmailInitial, setEditEmailInitial, viewingIssues, groupedTemplates, setRequestOnWeek, handleAutomationToggle, openNotesModal, setOpenNotesModal, authLetters, selectedRequest, setSelectedRequest, templates, setTemplates, handleMailToClick, markAsSent, markAsReceived, setFollowUpDate, handleDateRemoval, selectedTemplate, setEmailTemplateId }}>
 
             <AppBar position="static" color="default">
-            <h1>Utility Request List</h1>
+            <h1>CRAPPY HEADER TO TEST</h1>
             <div className="select-container">
                 <InputLabel htmlFor="request-list-select">Request Type:</InputLabel>
                 <Select style={{height: 40, textAlign: 'left', width: 200, margin: "0px 10px" }}
