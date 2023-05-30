@@ -82,6 +82,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                             <h3 style={{marginTop: 0}}>
                                 Acct: {r.acct_num} - {r.utility_company_name}
                             </h3>
+                            <h3>{r.delivery_method || ""}</h3>
                             <h3 style={{margin: 0}}>Property: {r.property_name}</h3>
                             {r.delivery_name && <h3>Delivery Name: {r.delivery_name}</h3>}
                             {r.delivery_email && <h3>Delivery Email: {r.delivery_email}</h3>}
