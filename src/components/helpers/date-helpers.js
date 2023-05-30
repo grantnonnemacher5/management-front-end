@@ -19,10 +19,10 @@ export function isDue(request) {
     let delivery_method = request.delivery_method || ""
     let cadence = 35
     if (/bi-monthly/i.test(delivery_method)) {
-        cadence = 65
+        cadence = 70
     }
     if (/quarterly/i.test(delivery_method)) {
-        cadence = 95
+        cadence = 100
     }
     if (/bi-annual/i.test(delivery_method)) {
         cadence = 185
