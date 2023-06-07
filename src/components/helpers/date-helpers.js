@@ -15,6 +15,24 @@ export function olderThanDays(date, days) {
     return (new Date() - new Date(date)) > (oneDayInMs * days)
 }
 
+export function isDue(request) {
+    let delivery_method = request.delivery_method || ""
+    let cadence = 35
+    if (/bi-monthly/i.test(delivery_method)) {
+        cadence = 70
+    }
+    if (/quarterly/i.test(delivery_method)) {
+        cadence = 100
+    }
+    if (/bi-annual/i.test(delivery_method)) {
+        cadence = 185
+    }
+    if (/annual/i.test(delivery_method)) {
+        cadence = 365
+    }
+    return olderThanDays(request.latest_invoice_date, cadence)
+}
+
 export function getLaterDate(d1, d2) {
     if (!d1 && !d2) return null
     if (!d1) return d2
@@ -27,7 +45,7 @@ export function getLaterDate(d1, d2) {
 
 export const requestHasAlarm = request => {
     return  (request.follow_up_date && new Date() > new Date(request.follow_up_date)) ||
-            ((request.last_received_date || request.last_sent_date) && olderThanDays( getLaterDate(request.last_sent_date, request.last_received_date), 14) && olderThanDays(request.latest_invoice_date, 35))
+            ((request.last_received_date || request.last_sent_date) && olderThanDays( getLaterDate(request.last_sent_date, request.last_received_date), 14) && isDue(request))
 }
 
 export function getFormattedDate(date) {

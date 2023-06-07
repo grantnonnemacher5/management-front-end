@@ -187,6 +187,12 @@ export default function RequestListGrid({requests, issue}) {
             hide: true
         },
         {
+            field: 'premise_num',
+            headerName: 'Premise/ESI #',
+            width: 150,
+            hide: true
+        },
+        {
             field: 'service_address',
             headerName: 'Service Address',
             width: 150,
@@ -503,6 +509,12 @@ export default function RequestListGrid({requests, issue}) {
         {
           field: "issue_note",
           headerName: "Issue Note",
+          width: 200,
+          hide: true
+        },
+        {
+          field: "request_on_week",
+          headerName: "Request On Week",
           width: 200,
           hide: true
         },
