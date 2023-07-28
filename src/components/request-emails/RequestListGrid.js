@@ -71,7 +71,7 @@ export default function RequestListGrid({requests, issue}) {
                 const row = getEntry(params)
                 
                 return <div style={{display: 'flex', justifyContent: "center", width: "100%"}}>
-                    <Button onClick={_ => markAsSent(row, true)}>Sent</Button>
+                    <Button onClick={_ => markAsSent(row, true, (issue ? "ISSUE" : ""))}>Sent</Button>
                     <Button onClick={_ => markAsReceived(row, true)}>Received</Button>
                 </div>
             }
