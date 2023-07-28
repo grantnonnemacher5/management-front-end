@@ -62,7 +62,7 @@ export default function RequestListGrid({requests, issue}) {
         { field: 'id', headerName: 'DataGrid uuid', width: 100, hide: true },
         {
             field: "mark_request",
-            headerName: "Mark Request",
+            headerName: `Mark ${issue? "Issue" : "Request"}`,
             headerAlign: "center",
             align: "center",
             width: 200,
