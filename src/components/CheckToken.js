@@ -2,6 +2,8 @@ import {useEffect, useContext} from "react";
 import {useHistory, useLocation} from "react-router-dom";
 import UserContext from "../contexts/UserContext";
 import decodeJwt from 'jwt-decode';
+import {redirectToRails} from "./helpers/rails-helpers";
+
 export default function CheckToken() {
     const {user, setUser} = useContext(UserContext)
     const url = window.location.href
@@ -24,7 +26,7 @@ export default function CheckToken() {
                 qboId ? history.push("/quickbooks?qbo_id=" + qboId) : history.push("/quickbooks")
             }
             else {
-                history.push("/checkout")
+                redirectToRails();
             }
             // right now just always redirect rails traffic to checkout
         } else if (storedJwt) {
