@@ -9,11 +9,23 @@ export default function Navigation() {
     const location = useLocation()
     const {user, setUser} = React.useContext(UserContext)
     const history = useHistory();
-    const [activeTab, setActiveTab] = React.useState(0)
+    
+    const getActiveTab = pathname => {
+        if (pathname.includes("confirm") || pathname.includes("quickbooks")) {
+            return 1
+        } else if (pathname.includes("textract")) {
+            return 2
+        } else {
+            return 0
+        }
+    }
+
+    const [activeTab, setActiveTab] = React.useState(getActiveTab(location.pathname))
+
     React.useEffect(_ => {
-        location.pathname.includes("confirm") ? setActiveTab(1) : setActiveTab(0)
-        location.pathname.includes("request") ? setActiveTab(0) : setActiveTab(0)
-        location.pathname.includes("quickbooks") ? setActiveTab(1) : setActiveTab(0)
+        const {pathname} = location;
+        setActiveTab(getActiveTab(pathname))
+
     }, [location.pathname])
 
     const logout = _ => {
@@ -38,7 +50,8 @@ export default function Navigation() {
                     {user.admin 
                     ? [
                             <Tab style={{color: 'white'}} onClick={_ => pushTo("/request")} className="nav-tab" label="Utility Requests" />,
-                            <Tab style={{color: 'white'}} onClick={_ => pushTo("/quickbooks")} className="nav-tab" label="Quickbooks" />
+                            <Tab style={{color: 'white'}} onClick={_ => pushTo("/quickbooks")} className="nav-tab" label="Quickbooks" />,
+                            <Tab style={{color: 'white'}} onClick={_ => pushTo("/textract")} className="nav-tab" label="Textract" />,
                     ]
                      
                     : null

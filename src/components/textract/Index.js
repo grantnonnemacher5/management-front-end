@@ -1,0 +1,113 @@
+import {Button, Link, TextField, Typography} from "@material-ui/core"
+import {DataGrid} from "@material-ui/data-grid"
+import {useState, useEffect, useContext} from "react";
+import TextractContext from "../../contexts/TextractContext";
+import axiosAuth from "../../utils/axiosWithAuth";
+import Loader from "react-loader-spinner";
+
+export default function Index() {
+  const [loading, setLoading] = useState(false)
+  const {textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, setSelectedTextractBillId, setSnackbar} = useContext(TextractContext)
+  // Get bills from api and list them
+  useEffect(_ => {
+    axiosAuth().get("/admin/textract_bills")
+      .then(r => {
+        console.log(r)
+        setTextractBills(r.data.textractBills)
+      })
+      .catch(console.error)
+  },[])
+
+  const onFileLoad = e => {
+    if (e.target.files[0]) {
+      setLoading(true)
+      const formData = new FormData();
+      formData.append("data", e.target.files[0])
+      formData.append("fileName", e.target.files[0].name)
+      
+      console.log(formData)
+      
+      setSnackbar({message: "Extracting Data...", severity: "info"})
+      axiosAuth().post("admin/textract_bills/upload", formData)
+      .then(r => {
+        setSnackbar({message: "Extraction Complete!", severity: "success"})
+        setLoading(false)
+        console.log(r)
+        setTextractBills([...textractBills, ...r.data.result])
+        e.target.value = ""; // clears file input
+      }).catch(err => {
+        setLoading(false)
+        setSnackbar({message: "Extraction Failed.", severity: "error"})
+        console.log(err)
+        e.target.value = ""; // clears file input
+        
+      })
+    }
+  }
+
+  const columns = [
+    {
+        width: 100,
+        field: "s3_key",
+        headerName: "File",
+        disableClickEventBubbling: true,
+        renderCell: (params) => {
+          const name = params.getValue('s3_key')
+          const onClick = () => {
+            const api = params.api;
+            const fields = api
+              .getAllColumns()
+              .map((c) => c.field)
+              .filter((c) => c !== "__check__" && !!c);
+            const thisRow = {};
+            setSelectedTextractBillId(params.getValue("id")) 
+            fields.forEach((f) => {
+              thisRow[f] = params.getValue(f);
+            });
+            return thisRow.id
+          };
+          return <Link style={{cursor: "pointer"}} onClick={onClick}>{name}</Link>;
+        }
+    },
+    { field: 'id', headerName: "ID", width: 80 },
+    { field: 'status', headerName: "Status", width: 130},
+    { field: 'utility_account_id', headerName: "Utility Account", width: 200},
+    { field: 'utility_company_id', headerName: "Utility Company", width: 200},
+    { field: 'invoice_date', headerName: 'Invoice Date', width: 200 ,renderCell: params => new Date(params.value).toLocaleString().split(",")[0]},
+    { field: 'acct_num', headerName: 'Acct Num', width: 200 },
+    { field: 'utility_company_name', headerName: 'Utility', width: 200 },
+    { field: 'created_at', renderCell: params => new Date(params.value).toLocaleString(), headerName: 'Created At', width: 200 },
+  ];
+
+  return (
+    <div>            
+      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', margin: 10}}>
+        <Typography variant="p">Upload File:&nbsp;</Typography>
+        <TextField
+          fillWidth
+          style={{display: 'block'}}
+          name='upload-document'
+          type='file' 
+          onChange={onFileLoad} />
+        <Loader
+          style={{opacity: loading ? 1 : 0, marginLeft: "8px"}}
+          type="Grid"
+          height={40}
+          color = 'orange'
+          width={40} /> 
+      </div>
+      <DataGrid 
+        getRowId={(row) => row.id}
+        autoHeight 
+        initialState={{
+          sorting: {
+            sortModel: [{ field: 'id', sort: 'desc' }],
+          }
+        }}
+        rows={textractBills} 
+        columns={columns} 
+        pageSize={10} />
+
+    </div>
+  )
+}

@@ -1,0 +1,65 @@
+import { MenuItem, Typography, AppBar, Tabs, Tab, InputLabel, Select, makeStyles} from "@material-ui/core"
+import {useState, useContext} from "react";
+import {a11yProps} from "../helpers/a11y"
+import axiosAuth from "../../utils/axiosWithAuth";
+import TextractContext from "../../contexts/TextractContext"
+
+export default function TextractAppBar() {
+
+  const {configurations, setConfigurations, selectedConfiguration, setSelectedConfiguration, tabIndex, setTabIndex} = useContext(TextractContext)
+
+  const handleConfigChange = e => {
+    axiosAuth().get("/admin/textract_configurations/" + e.target.value).then(r => {
+      setSelectedConfiguration(r.data.configuration)
+    })
+  }
+  const useStyles= makeStyles(theme => ({
+    paper: {
+        position: 'absolute',
+        width: '50%',
+        backgroundColor: 'white',
+        border: '2px solid black',
+        boxShadow: "2px 2px 2px #888888",
+        padding: theme.spacing(2,4,3),
+        top: `${5}%`,
+        left: `${50}%`,
+        transform: `translate(-${50}%, 0%)`
+    },
+    configSelect: {
+        width: 400, 
+        marginLeft: 5, 
+        textAlign: 'left', 
+        padding: 5
+    }
+  }))
+  const styles=useStyles()
+  return (
+    <AppBar position="static" color="default">
+    <Typography variant="h2">Textract</Typography>
+    <div className="select-container">
+
+        <InputLabel style={{marginLeft: 20}}  htmlFor="request-list-select">Selected Configuration:</InputLabel>
+
+        <Select
+            name="main-config-select"
+            label="Configuration"
+            variant='standard'
+            className={styles.configSelect}
+            onChange={handleConfigChange} 
+            value={(selectedConfiguration && selectedConfiguration.id) || ""}>
+          {configurations.map(c => {
+                    return <MenuItem key={"config-" + c.id} value={c.id}>{c.name}</MenuItem>
+          })}
+        </Select>
+    </div>
+        <Tabs   
+            centered 
+            indicatorColor="primary" 
+            value={tabIndex} 
+            onChange={(e, val) => setTabIndex(val)}>
+            <Tab label="Configurations" {...a11yProps(0)} />
+            <Tab label="Bills" {...a11yProps(1)} />
+        </Tabs>
+    </AppBar>
+  )
+}
