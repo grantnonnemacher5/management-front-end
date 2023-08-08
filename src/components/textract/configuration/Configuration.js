@@ -66,7 +66,7 @@ export default function Configuration() {
     axiosAuth().post(`/admin/textract_configurations/new`, CONFIGURATION_BASE)
       .then(r => {
         setConfigurations(prevState => [...prevState, r.data.configuration])
-        setSelectedConfiguration(r.data.configuration)
+        setSelectedConfiguration({...r.data.configuration, queries: []} )
       })
       .catch(console.error)
   }
