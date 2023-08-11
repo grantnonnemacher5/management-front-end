@@ -62,7 +62,7 @@ export default function RequestListGrid({requests, issue}) {
         { field: 'id', headerName: 'DataGrid uuid', width: 100, hide: true },
         {
             field: "mark_request",
-            headerName: "Mark Request",
+            headerName: `Mark ${issue? "Issue" : "Request"}`,
             headerAlign: "center",
             align: "center",
             width: 200,
@@ -71,7 +71,7 @@ export default function RequestListGrid({requests, issue}) {
                 const row = getEntry(params)
                 
                 return <div style={{display: 'flex', justifyContent: "center", width: "100%"}}>
-                    <Button onClick={_ => markAsSent(row, true)}>Sent</Button>
+                    <Button onClick={_ => markAsSent(row, true, (issue ? "ISSUE" : ""))}>Sent</Button>
                     <Button onClick={_ => markAsReceived(row, true)}>Received</Button>
                 </div>
             }
