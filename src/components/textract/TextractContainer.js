@@ -1,11 +1,13 @@
 import {useState, useEffect} from "react";
-import {Button, Link, TextField, Snackbar, Alert} from "@material-ui/core"
+
 import TabPanel from "../request-emails/TabPanel"
 import Index from "./Index"
 import ShowBill from "./bill/ShowBill"
 import TextractContext from "../../contexts/TextractContext"
 import TextractAppBar from "./TextractAppBar";
+import TextractSnackbar from "./snackbar/TextractSnackbar";
 import Configuration from "./configuration/Configuration"
+
 import axiosAuth from "../../utils/axiosWithAuth";
 import "./Textract.scss";
 export default function TextractContainer() {
@@ -27,6 +29,11 @@ export default function TextractContainer() {
     message: "",
     severity: "success"
   })
+
+  const deselectBill = _ => {
+    setSelectedTextractBillId(null)
+    setSelectedTextractBill(null)
+  }
 
   useEffect(_ => {
     axiosAuth().get("/admin/textract_configurations")
@@ -53,7 +60,7 @@ export default function TextractContainer() {
   }, [selectedTextractBillId])
 
   return (
-    <TextractContext.Provider value={{CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, setSelectedTextractBillId, snackbar, setSnackbar}}>
+    <TextractContext.Provider value={{deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, setSelectedTextractBillId, snackbar, setSnackbar}}>
       <>
         <TextractAppBar />
         <TabPanel value={tabIndex} index={0}>
@@ -66,15 +73,10 @@ export default function TextractContainer() {
             : <Index />
           }
         </TabPanel>
-          <Snackbar 
-            anchorOrigin={{ vertical:"top", horizontal: "right" }}
-            open={!!snackbar.message} 
-            autoHideDuration={6000} 
-            onClose={_ => setSnackbar({...snackbar, message: ""})}>
-            <Alert onClose={_ => setSnackbar({...snackbar, message: ""})} severity={snackbar.severity}>
-                {snackbar.message}
-            </Alert>
-        </Snackbar>
+        <TextractSnackbar 
+          snackbar={snackbar}
+          setSnackbar={setSnackbar}
+        />
       </>
     </TextractContext.Provider>
     

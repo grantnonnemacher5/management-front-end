@@ -4,7 +4,7 @@ import TextractContext from "../../../contexts/TextractContext";
 export default function Queries({queries, handleQueryChange, handleNewQuery}) {
   const {selectedConfiguration} = useContext(TextractContext)
   return (
-    <>
+    queries.length ? <>
       <Typography variant="h5">Queries</Typography>
       {queries.map((q, idx) => <div>
         <TextField
@@ -31,5 +31,6 @@ export default function Queries({queries, handleQueryChange, handleNewQuery}) {
       )}
       <Button onClick={_ => handleNewQuery(selectedConfiguration)}>New Query +</Button>
     </>
+    : <></>
   )
 }

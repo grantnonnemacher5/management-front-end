@@ -20,7 +20,7 @@ export default function Tables({bill}) {
                     key={""}
                     sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
                   >
-                    {row.map(cell => <TableCell align="left">{cell}</TableCell>)}
+                    {row.map(cell => <TableCell align="left">{cell.content}</TableCell>)}
                   </TableRow>
                 ))}
               </TableBody>

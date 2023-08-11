@@ -9,14 +9,24 @@ import TabPanel from "../../request-emails/TabPanel";
 import Forms from "./Forms";
 import Tables from "./Tables";
 import Expenses from "./Expenses"
+import Expenses from "./GPTBill"
+import SnackbarLoader from "../snackbar/SnackbarLoader";
 
 export default function ShowBill(props) {
   // Get bills from api and list them
-  const {textractBills, setTextractBills, selectedConfiguration, selectedTextractBill, setSelectedTextractBill, snackbar, setSnackbar} = useContext(TextractContext)
+  const {deselectBill, textractBills, setTextractBills, selectedConfiguration, selectedTextractBill, setSelectedTextractBill, snackbar, setSnackbar} = useContext(TextractContext)
   const [subTabIndex, setSubTabIndex] = useState(0)
 
+  const parseWithGPT = (selectedTextractBill) => {
+    const body = {textract_bill_id: selectedTextractBill.id}
+    setSnackbar({message: "Parsing with GPT...", severity: "info", loader: <SnackbarLoader />})
+    axiosAuth().post(`/admin/openai/parse_tables`, body)
+      .then(r => console.log(r))
+      .catch(err => console.log(err))
+  }
+
   const extractBill = (selectedTextractBill, config) => {
-    setSnackbar({message: "Beginning extract...", severity: "info"})
+    setSnackbar({message: "Beginning extract...", severity: "info", loader: <SnackbarLoader />})
     axiosAuth().post(`/admin/textract_bills/${selectedTextractBill.id}/extract`, {s3Key: selectedTextractBill.s3_key, config})
     .then(r => {
       if (selectedTextractBill.id == r.data.id) {
@@ -33,7 +43,8 @@ export default function ShowBill(props) {
         Textract Bill #{selectedTextractBill.id} &nbsp;
         <Link href={selectedTextractBill.download_url} target="_blank">View Bill <Launch /></Link>&nbsp;
         <Button variant="contained"  onClick={_ => extractBill(selectedTextractBill, selectedConfiguration)}>Extract Bill</Button>&nbsp;
-        <Button onClick={_ => setSelectedTextractBill(null)}>Close X</Button>
+        <Button variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>Parse with GPT ⚛</Button>&nbsp;
+        <Button onClick={_ => deselectBill()}>Close X</Button>
       </Typography>
       <div style={{display: 'flex'}}>
 
@@ -47,6 +58,7 @@ export default function ShowBill(props) {
             <Tab label="Forms" {...a11yProps(1)} />
             <Tab label="Tables" {...a11yProps(2)} />
             <Tab label="Line Items" {...a11yProps(3)} />
+            <Tab label="GPT Data" {...a11yProps(4)} />
         </Tabs>
         
 
@@ -61,6 +73,9 @@ export default function ShowBill(props) {
         </TabPanel>
         <TabPanel value={subTabIndex} index={3}>
           <Expenses bill={selectedTextractBill} />
+        </TabPanel>
+        <TabPanel value={subTabIndex} index={4}>
+          <GPTBill bill={selectedTextractBill} />
         </TabPanel>
       </div>
 

@@ -4,10 +4,12 @@ import {useState, useEffect, useContext} from "react";
 import TextractContext from "../../contexts/TextractContext";
 import axiosAuth from "../../utils/axiosWithAuth";
 import Loader from "react-loader-spinner";
+import SnackbarLoader from "./snackbar/SnackbarLoader"
 
 export default function Index() {
   const [loading, setLoading] = useState(false)
   const {textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, setSelectedTextractBillId, setSnackbar} = useContext(TextractContext)
+
   // Get bills from api and list them
   useEffect(_ => {
     axiosAuth().get("/admin/textract_bills")
@@ -27,7 +29,7 @@ export default function Index() {
       
       console.log(formData)
       
-      setSnackbar({message: "Extracting Data...", severity: "info"})
+      setSnackbar({message: "Extracting Data...", severity: "info",  loader: <SnackbarLoader /> })
       axiosAuth().post("admin/textract_bills/upload", formData)
       .then(r => {
         setSnackbar({message: "Extraction Complete!", severity: "success"})

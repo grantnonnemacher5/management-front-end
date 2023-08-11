@@ -3,6 +3,7 @@ import {useState, useContext} from "react";
 import axiosAuth from "../../../utils/axiosWithAuth";
 import TextractContext from "../../../contexts/TextractContext"
 import Queries from "./Queries"
+import Loader from "react-loader-spinner";
 
 export default function Configuration() {
   const {CONFIGURATION_BASE, snackbar, setSnackbar, selectedConfiguration, setSelectedConfiguration, setConfigurations} = useContext(TextractContext)
@@ -28,7 +29,7 @@ export default function Configuration() {
   const handleSave = config => {
     axiosAuth().post(`/admin/textract_configurations/${config.id}/save`, config)
     .then(r => {
-      setSnackbar({message: "Saved configuration", severity: "success"})
+      setSnackbar({message: "Saved configuration", severity: "success" })
       setConfigurations(prevState => [
         ...prevState.filter(c => c.id != config.id),
         selectedConfiguration
@@ -66,7 +67,7 @@ export default function Configuration() {
     axiosAuth().post(`/admin/textract_configurations/new`, CONFIGURATION_BASE)
       .then(r => {
         setConfigurations(prevState => [...prevState, r.data.configuration])
-        setSelectedConfiguration({...r.data.configuration, queries: []} )
+        setSelectedConfiguration({...r.data.configuration, queries: [] } )
       })
       .catch(console.error)
   }
