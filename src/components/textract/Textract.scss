@@ -7,3 +7,15 @@
 .forms-card {
   text-align: left;
 }
+
+a { 
+  color: #fb8c00
+}
+.bill-nave{
+  display: flex;
+  justify-content: center;
+  .nav-link {
+    display: flex;
+    align-items: center;
+  }
+}

@@ -51,7 +51,7 @@ export default function Navigation() {
                     ? [
                             <Tab style={{color: 'white'}} onClick={_ => pushTo("/request")} className="nav-tab" label="Utility Requests" />,
                             <Tab style={{color: 'white'}} onClick={_ => pushTo("/quickbooks")} className="nav-tab" label="Quickbooks" />,
-                            <Tab style={{color: 'white'}} onClick={_ => pushTo("/textract")} className="nav-tab" label="Textract" />,
+                            <Tab style={{color: 'white'}} onClick={_ => pushTo("/textract")} className="nav-tab" label="Invoyage" />,
                     ]
                      
                     : null

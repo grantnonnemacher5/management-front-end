@@ -3,30 +3,34 @@ import {Typography, Button, Link, Table, TableRow, TableBody, TableContainer, Ta
 export default function Queries({bill}) {
   console.log(bill.expenses)
   return (
-    !!bill.expenses && bill.expenses.tables.length
+    !!bill.expenses 
       && <div>
-        <Typography variant="h4">Line Items</Typography>
-        {bill.expenses.tables.sort((a,b) => a.ord - b.ord).map((t, idx) => {
-          return  <TableContainer style={{marginTop: 10}} component={Paper}>
-            <Table sx={{ minWidth: 650 }} aria-label="Tables Data">
-              <TableHead>
-                <TableRow>
-                  <TableCell colSpan={5}>Table {idx + 1}</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {t.map((row) => (
-                  <TableRow
-                    key={""}
-                    sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
-                  >
-                    {row.slice(0,-1).map(cell => <TableCell align="left">{cell.value}</TableCell>)}
+        {bill.expenses.tables && 
+          <>
+          <Typography variant="h4">Line Items</Typography>
+          {bill.expenses.tables.sort((a,b) => a.ord - b.ord).map((t, idx) => {
+            return  <TableContainer style={{marginTop: 10}} component={Paper}>
+              <Table sx={{ minWidth: 650 }} aria-label="Tables Data">
+                <TableHead>
+                  <TableRow>
+                    <TableCell colSpan={5}>Table {idx + 1}</TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        })}
+                </TableHead>
+                <TableBody>
+                  {t.map((row) => (
+                    <TableRow
+                      key={""}
+                      sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
+                    >
+                      {row.map(cell => <TableCell align="left">{cell.value}</TableCell>)}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          })}
+          </>
+        }
 
 
           <Paper style={{padding: 20, marginTop: 20}}>

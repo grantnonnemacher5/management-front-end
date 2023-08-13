@@ -5,6 +5,7 @@ import TextractContext from "../../contexts/TextractContext";
 import axiosAuth from "../../utils/axiosWithAuth";
 import Loader from "react-loader-spinner";
 import SnackbarLoader from "./snackbar/SnackbarLoader"
+import {Link as RouterLink} from "react-router-dom"
 
 export default function Index() {
   const [loading, setLoading] = useState(false)
@@ -35,7 +36,7 @@ export default function Index() {
         setSnackbar({message: "Extraction Complete!", severity: "success"})
         setLoading(false)
         console.log(r)
-        setTextractBills([...textractBills, ...r.data.result])
+        setTextractBills([...textractBills, r.data.result])
         e.target.value = ""; // clears file input
       }).catch(err => {
         setLoading(false)
@@ -55,6 +56,7 @@ export default function Index() {
         disableClickEventBubbling: true,
         renderCell: (params) => {
           const name = params.getValue('s3_key')
+          const tb_id = params.getValue("id")
           const onClick = () => {
             const api = params.api;
             const fields = api
@@ -62,13 +64,14 @@ export default function Index() {
               .map((c) => c.field)
               .filter((c) => c !== "__check__" && !!c);
             const thisRow = {};
-            setSelectedTextractBillId(params.getValue("id")) 
+            setSelectedTextractBillId(tb_id) 
+            console.log("you clicked ", tb_id)
             fields.forEach((f) => {
               thisRow[f] = params.getValue(f);
             });
             return thisRow.id
           };
-          return <Link style={{cursor: "pointer"}} onClick={onClick}>{name}</Link>;
+          return <Link style={{cursor: "pointer"}} onClick={onClick}><RouterLink to={`/textract/${tb_id}`} >{name}</RouterLink></Link>;
         }
     },
     { field: 'id', headerName: "ID", width: 80 },

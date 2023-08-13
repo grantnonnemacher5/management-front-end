@@ -11,11 +11,11 @@ export default function Tables({bill}) {
             <Table sx={{ minWidth: 650 }} aria-label="Tables Data">
               <TableHead>
                 <TableRow>
-                  <TableCell colSpan={5}>Table {idx + 1}</TableCell>
+                  <TableCell colSpan={5}>{t.title} - Page {t.page}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {t.map((row) => (
+                {t.rows.map((row) => (
                   <TableRow
                     key={""}
                     sx={{ '&:last-child td, &:last-child th': { border: 0 } }}

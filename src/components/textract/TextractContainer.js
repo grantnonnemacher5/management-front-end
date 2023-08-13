@@ -7,10 +7,13 @@ import TextractContext from "../../contexts/TextractContext"
 import TextractAppBar from "./TextractAppBar";
 import TextractSnackbar from "./snackbar/TextractSnackbar";
 import Configuration from "./configuration/Configuration"
+import {Route} from "react-router-dom"
+import {useHistory, useParams} from 'react-router-dom'
 
 import axiosAuth from "../../utils/axiosWithAuth";
 import "./Textract.scss";
 export default function TextractContainer() {
+  const history = useHistory()
   const CONFIGURATION_BASE = {
     name: "Loading...",
     queries: [],
@@ -19,7 +22,7 @@ export default function TextractContainer() {
     use_queries: true,
     use_expense: false
   }
-  const [tabIndex, setTabIndex] = useState(0)
+  const [tabIndex, setTabIndex] = useState(1)
   const [textractBills, setTextractBills] = useState([])
   const [configurations, setConfigurations] = useState([])
   const [selectedTextractBill, setSelectedTextractBill] = useState(null)
@@ -33,6 +36,7 @@ export default function TextractContainer() {
   const deselectBill = _ => {
     setSelectedTextractBillId(null)
     setSelectedTextractBill(null)
+    history.push("/textract")
   }
 
   useEffect(_ => {
@@ -46,32 +50,29 @@ export default function TextractContainer() {
   }, [])
 
   useEffect(_ => {
+    console.log("useEffect in TextractContainer.js for selection")
     if (!selectedTextractBillId) {
       setSelectedTextractBill(null)
       return
     }
 
-    axiosAuth().get(`/admin/textract_bills/${selectedTextractBillId}`)
-      .then(r => {
-        console.log(r.data)
-        setSelectedTextractBill(r.data)
-      }).catch(console.error)
-
   }, [selectedTextractBillId])
 
   return (
-    <TextractContext.Provider value={{deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, setSelectedTextractBillId, snackbar, setSnackbar}}>
+    <TextractContext.Provider value={{deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
       <>
         <TextractAppBar />
         <TabPanel value={tabIndex} index={0}>
           <Configuration />
         </TabPanel>
         <TabPanel value={tabIndex} index={1}>
-          {
+          <Route exact path="/textract" component={Index} />
+          <Route path="/textract/:id" component={ShowBill} />
+          {/* {
             !!selectedTextractBill 
             ? <ShowBill />
             : <Index />
-          }
+          } */}
         </TabPanel>
         <TextractSnackbar 
           snackbar={snackbar}

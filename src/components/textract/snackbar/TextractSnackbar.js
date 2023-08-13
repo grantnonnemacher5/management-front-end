@@ -1,11 +1,19 @@
 import {Snackbar, Alert} from "@material-ui/core"
 
-const TextractSnackbar = ({snackbar, setSnackbar}) => (
-  <Snackbar 
+
+
+const TextractSnackbar = ({snackbar, setSnackbar}) => {
+  const handleClose = (event, reason) => {
+    if (reason === 'clickaway') {
+      return;
+    }
+    setSnackbar({...snackbar, message: ""})
+  };
+   return <Snackbar 
     anchorOrigin={{ vertical:"top", horizontal: "right" }}
     open={!!snackbar.message} 
-    autoHideDuration={snackbar.severity == "info" ? 6000 : null} 
-    onClose={_ => setSnackbar({...snackbar, message: ""})}>
+    autoHideDuration={10000} 
+    onClose={handleClose}>
     <Alert styleonClose={_ => setSnackbar({...snackbar, message: ""})} severity={snackbar.severity}>
         <div style={{display: 'flex'}}>
           {snackbar.message}
@@ -13,6 +21,6 @@ const TextractSnackbar = ({snackbar, setSnackbar}) => (
         </div>
     </Alert>
   </Snackbar>
-)
+}
 
 export default TextractSnackbar;

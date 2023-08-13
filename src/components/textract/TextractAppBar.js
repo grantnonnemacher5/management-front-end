@@ -3,6 +3,7 @@ import {useState, useContext} from "react";
 import {a11yProps} from "../helpers/a11y"
 import axiosAuth from "../../utils/axiosWithAuth";
 import TextractContext from "../../contexts/TextractContext"
+import DirectionsBoat from "@material-ui/icons/DirectionsBoat"
 
 export default function TextractAppBar() {
 
@@ -35,7 +36,7 @@ export default function TextractAppBar() {
   const styles=useStyles()
   return (
     <AppBar position="static" color="default">
-    <Typography variant="h2">Textract</Typography>
+    <Typography variant="h2">Invoyage <DirectionsBoat style={{fontSize: 40}} /></Typography>
     <div className="select-container">
 
         <InputLabel style={{marginLeft: 20}}  htmlFor="request-list-select">Selected Configuration:</InputLabel>
