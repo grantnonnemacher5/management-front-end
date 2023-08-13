@@ -49,7 +49,7 @@ function App() {
               <PrivateRoute exact path="/request" component={RequestEmail} />
               <PrivateRoute exact path="/quickbooks" component={Quickbooks} />
               <PrivateRoute exact path="/source_bill_files" component={SourceBillFiles} />
-              <PrivateRoute path="/textract" component={TextractContainer} />
+              <PrivateRoute path="/invoyage" component={TextractContainer} />
               <Route exact path="/confirm" component={ConfirmEmail} />
               <Route path="/login" component={SignIn} />
               <Route path="/signup" component={SignUp} />

@@ -36,7 +36,7 @@ export default function TextractContainer() {
   const deselectBill = _ => {
     setSelectedTextractBillId(null)
     setSelectedTextractBill(null)
-    history.push("/textract")
+    history.push("/invoyage")
   }
 
   useEffect(_ => {
@@ -66,8 +66,8 @@ export default function TextractContainer() {
           <Configuration />
         </TabPanel>
         <TabPanel value={tabIndex} index={1}>
-          <Route exact path="/textract" component={Index} />
-          <Route path="/textract/:id" component={ShowBill} />
+          <Route exact path="/invoyage" component={Index} />
+          <Route path="/invoyage/:id" component={ShowBill} />
           {/* {
             !!selectedTextractBill 
             ? <ShowBill />
