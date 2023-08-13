@@ -71,7 +71,7 @@ export default function Index() {
             });
             return thisRow.id
           };
-          return <Link style={{cursor: "pointer"}} onClick={onClick}><RouterLink to={`/textract/${tb_id}`} >{name}</RouterLink></Link>;
+          return <Link style={{cursor: "pointer"}} onClick={onClick}><RouterLink to={`/invoyage/${tb_id}`} >{name}</RouterLink></Link>;
         }
     },
     { field: 'id', headerName: "ID", width: 80 },

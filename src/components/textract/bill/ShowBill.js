@@ -60,8 +60,8 @@ export default function ShowBill(props) {
     <div style={{textAlign: "center"}}>
       <div className="bill-nav">
 
-        {id != 1 && <RouterLink className='nav-link' to={`/textract/${+id - 1}`}><Button><ArrowBackOutlined /> Prev</Button></RouterLink>}
-        {Math.max(...textractBills.map(b => b.id)) != id &&  <RouterLink className='nav-link'to={`/textract/${+id + 1}`}><Button>Next <ArrowForwardOutlined /></Button></RouterLink>}
+        {id != 1 && <RouterLink className='nav-link' to={`/invoyage/${+id - 1}`}><Button><ArrowBackOutlined /> Prev</Button></RouterLink>}
+        {Math.max(...textractBills.map(b => b.id)) != id &&  <RouterLink className='nav-link'to={`/invoyage/${+id + 1}`}><Button>Next <ArrowForwardOutlined /></Button></RouterLink>}
       </div>
       <Typography variant="h4">
         Textract Bill #{selectedTextractBill.id} &nbsp;
