@@ -34,7 +34,9 @@ export default function ShowBill(props) {
     }
 
   useEffect(_ => {
-    
+    console.log(id)
+    console.log(textractBills.map(b => b.id))
+    console.log("max", Math.max(...textractBills.map(b => b.id)))
 
     axiosAuth().get(`/admin/textract_bills/${id}`)
     .then(r => {
