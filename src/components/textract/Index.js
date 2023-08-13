@@ -11,16 +11,6 @@ export default function Index() {
   const [loading, setLoading] = useState(false)
   const {textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, setSelectedTextractBillId, setSnackbar} = useContext(TextractContext)
 
-  // Get bills from api and list them
-  useEffect(_ => {
-    axiosAuth().get("/admin/textract_bills")
-      .then(r => {
-        console.log(r)
-        setTextractBills(r.data.textractBills)
-      })
-      .catch(console.error)
-  },[])
-
   const onFileLoad = e => {
     if (e.target.files[0]) {
       setLoading(true)

@@ -47,6 +47,13 @@ export default function TextractContainer() {
         setSelectedConfiguration(r.data.configuration)
       })
     }).catch(console.error)
+
+    axiosAuth().get("/admin/textract_bills")
+    .then(r => {
+      console.log(r)
+      setTextractBills(r.data.textractBills)
+    })
+    .catch(console.error)
   }, [])
 
   useEffect(_ => {
