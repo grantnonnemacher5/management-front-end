@@ -12,21 +12,26 @@ export default function Index() {
   const {textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, setSelectedTextractBillId, setSnackbar} = useContext(TextractContext)
 
   const onFileLoad = e => {
+    const {files} = e.target;
+    console.log(files)
     if (e.target.files[0]) {
       setLoading(true)
       const formData = new FormData();
-      formData.append("data", e.target.files[0])
-      formData.append("fileName", e.target.files[0].name)
-      
-      console.log(formData)
-      
+      for (let i = 0; i < files.length; i++) {
+        // Append each file to the FormData object
+        console.log("appending")
+        formData.append('fileData[]', files[i]);
+    }
+
+    console.log(...formData)
+       
       setSnackbar({message: "Extracting Data...", severity: "info",  loader: <SnackbarLoader /> })
-      axiosAuth().post("admin/textract_bills/upload", formData)
+      axiosAuth().post("admin/textract_bills/upload", formData, {headers: {"Content-Type": "multipart/form-data"}})
       .then(r => {
         setSnackbar({message: "Extraction Complete!", severity: "success"})
         setLoading(false)
         console.log(r)
-        setTextractBills([...textractBills, r.data.result])
+        setTextractBills([...textractBills, ...r.data.result])
         e.target.value = ""; // clears file input
       }).catch(err => {
         setLoading(false)
@@ -77,11 +82,14 @@ export default function Index() {
   return (
     <div>            
       <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', margin: 10}}>
-        <Typography variant="p">Upload File:&nbsp;</Typography>
+        <Typography variant="p">Upload Files:&nbsp;</Typography>
         <TextField
           fillWidth
+          inputProps={{
+            multiple: true
+          }}
           style={{display: 'block'}}
-          name='upload-document'
+          name='fileData[]'
           type='file' 
           onChange={onFileLoad} />
         <Loader
