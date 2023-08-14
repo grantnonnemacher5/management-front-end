@@ -11,6 +11,16 @@ export default function Index() {
   const [loading, setLoading] = useState(false)
   const {textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, setSelectedTextractBillId, setSnackbar} = useContext(TextractContext)
 
+  const handleImportS3Directory = e => {
+    const dirName = prompt("Please provide the s3 directory name")
+
+    axiosAuth().post("/admin/textract_bills/s3dir", {dirName})
+      .then(r => {
+        console.log(r)
+        setSnackbar({message: "Started bulk processing from S3 directory...", severity: "success"})
+      }).catch(err => console.log(err))
+  }
+
   const onFileLoad = e => {
     const {files} = e.target;
     console.log(files)
@@ -98,6 +108,7 @@ export default function Index() {
           height={40}
           color = 'orange'
           width={40} /> 
+        <Button onClick={handleImportS3Directory}>Import S3 Directory</Button>
       </div>
       <DataGrid 
         getRowId={(row) => row.id}
