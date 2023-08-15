@@ -17,7 +17,7 @@ export default function Index() {
     axiosAuth().post("/admin/textract_bills/s3dir", {dirName})
       .then(r => {
         console.log(r)
-        setSnackbar({message: "Started bulk processing from S3 directory...", severity: "success"})
+        setSnackbar({message: `Started bulk processing ${r.data.fileCount} files from ${dirName}...`, severity: "success"})
       }).catch(err => console.log(err))
   }
 
