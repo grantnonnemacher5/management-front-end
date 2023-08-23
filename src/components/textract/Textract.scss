@@ -19,3 +19,14 @@ a {
     align-items: center;
   }
 }
+
+.bill-creation-controls {
+  display: flex;
+  margin-top: 10px;
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.control-button {
+  margin: 10px;
+}

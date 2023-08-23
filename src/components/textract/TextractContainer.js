@@ -57,7 +57,6 @@ export default function TextractContainer() {
   }, [])
 
   useEffect(_ => {
-    console.log("useEffect in TextractContainer.js for selection")
     if (!selectedTextractBillId) {
       setSelectedTextractBill(null)
       return

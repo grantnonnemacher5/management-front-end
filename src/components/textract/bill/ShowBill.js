@@ -28,20 +28,20 @@ export default function ShowBill(props) {
         setSnackbar({message: "Parsing complete!", severity: "success" })
         console.log("Parse_tables response", r)
         setSelectedTextractBill(r.data.bill)
+        
 
       })
       .catch(err => setSnackbar({message: "GPT parsing failed", severity: "error" }))
     }
 
   useEffect(_ => {
-    console.log(id)
-    console.log(textractBills.map(b => b.id))
-    console.log("max", Math.max(...textractBills.map(b => b.id)))
-
     axiosAuth().get(`/admin/textract_bills/${id}`)
     .then(r => {
       console.log(r.data)
       setSelectedTextractBill(r.data)
+      if (r.data.gpt_bill) {
+        setSubTabIndex(4)
+      }
     }).catch(console.error)
   },[id])
 
