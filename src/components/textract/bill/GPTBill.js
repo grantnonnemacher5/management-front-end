@@ -6,7 +6,9 @@ import GPTBillData from "./GPTBillData"
 import DateInput from "./form/DateInput"
 import GPTBillContext from "../../../contexts/GPTBillContext"
 import ApplicableCheckbox from "./form/ApplicableCheckbox"
+import ChargeTypeSelect from "./form/ChargeTypeSelect"
 import UamSelect from "./form/UamSelect"
+import UsageTypeSelect from "./form/UsageTypeSelect"
 
 export default function GPTBill({bill}) {
   const [gptBill, setGptBill] = useState(bill.gpt_bill)
@@ -35,6 +37,8 @@ export default function GPTBill({bill}) {
     })
     .catch(err => console.error(err.response))
   },[bill])
+
+  useEffect(_ => console.log(uams), [uams])
 
   useEffect(_ => {
     if (!selectedUtilityCompany) {
@@ -98,7 +102,7 @@ export default function GPTBill({bill}) {
         <GPTBillContext.Provider value={{setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
         <Typography variant="h4">GPT Parsing</Typography>
         <GPTBillData textractBill={bill} gptBill={gptBill} />
-        <TableContainer style={{marginTop: 10}} component={Paper}>
+        <TableContainer style={{marginTop: 10}} component={Paper} elevation={5}>
           <Table sx={{ minWidth: 800 }} aria-label="Tables Data">
             <TableHead>
               <TableRow>
@@ -141,7 +145,9 @@ export default function GPTBill({bill}) {
                     />
                   </TableCell>
                   <TableCell align="left">{c.description}</TableCell>
-                  <TableCell align="left">Usage Cost</TableCell>
+                  <TableCell align="left">
+                    <ChargeTypeSelect charge={c} liIndex={idx} setGptBill={setGptBill} />
+                  </TableCell>
                   <TableCell align="center">
                     <TextField
                       style={{width: 200}}
@@ -175,7 +181,7 @@ export default function GPTBill({bill}) {
           </Table>
         </TableContainer>
 
-        <TableContainer style={{marginTop: 10}} component={Paper}>
+        <TableContainer style={{marginTop: 10}} component={Paper} elevation={5}>
             <Table sx={{ minWidth: 800 }} aria-label="Tables Data">
               <TableHead>
                 <TableRow>
@@ -217,7 +223,13 @@ export default function GPTBill({bill}) {
                       />
                     </TableCell>
                     <TableCell align="left">{u.description}</TableCell>
-                    <TableCell align="left">General Usage</TableCell>
+                    <TableCell align="left">
+                      <UsageTypeSelect 
+                        usage={u}
+                        liIndex={idx}
+                        setGptBill={setGptBill}
+                      />
+                    </TableCell>
                     <TableCell align="center">
                       <div style={{display: 'flex', alignItems: 'center', justifyContent: "center"}}>
 

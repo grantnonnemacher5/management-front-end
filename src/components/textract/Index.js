@@ -28,10 +28,8 @@ export default function Index() {
       setLoading(true)
       const formData = new FormData();
       for (let i = 0; i < files.length; i++) {
-        // Append each file to the FormData object
-        console.log("appending")
         formData.append('fileData[]', files[i]);
-    }
+      }
 
     console.log(...formData)
        

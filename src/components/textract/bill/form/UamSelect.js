@@ -32,10 +32,10 @@ export default function UamSelect({li, liIndex, liType, setGptBill}) {
     },[uams])
     return (
         !!uams.length && <Select
-        value={selectedUam}
+        value={li.utility_account_meter_id || selectedUam}
         onChange={handleUamChange}
         >
-            {uams.map(uam => <MenuItem key={uam.id} value={uam.id}>{uam.meter_num || uam.um_meter_num}</MenuItem>)}
+            {uams.map(uam => <MenuItem key={uam.id} value={uam.id}>{uam.meter_num || uam.um_meter_num} - {uam.display_name}</MenuItem>)}
         </Select>
     )
 }
