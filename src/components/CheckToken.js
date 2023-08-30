@@ -13,7 +13,7 @@ export default function CheckToken() {
     useEffect(_ => {
         const urlJwt = new URLSearchParams(location.search).get('jwt');
         const qboId = new URLSearchParams(location.search).get('qbo_id');
-        const tbId = new URLSearchParams(location.search).get('tb_id');
+        const tbId = new URLSearchParams(location.search).get('tb_id') || "";
         if (urlJwt) {
             const decodedJwt = decodeJwt(urlJwt)
             localStorage.setItem('jwt', urlJwt)   
