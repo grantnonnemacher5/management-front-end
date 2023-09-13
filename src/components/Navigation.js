@@ -13,7 +13,7 @@ export default function Navigation() {
     const getActiveTab = pathname => {
         if (pathname.includes("confirm") || pathname.includes("quickbooks")) {
             return 1
-        } else if (pathname.includes("textract")) {
+        } else if (pathname.includes("invoyage")) {
             return 2
         } else {
             return 0
