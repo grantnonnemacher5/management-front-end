@@ -9,6 +9,7 @@ import TextractSnackbar from "./snackbar/TextractSnackbar";
 import Configuration from "./configuration/Configuration"
 import {Route} from "react-router-dom"
 import {useHistory, useParams} from 'react-router-dom'
+import Mappings from "./mappings/Mappings"
 
 import axiosAuth from "../../utils/axiosWithAuth";
 import "./Textract.scss";
@@ -79,6 +80,9 @@ export default function TextractContainer() {
             ? <ShowBill />
             : <Index />
           } */}
+        </TabPanel>
+        <TabPanel value={tabIndex} index={2}>
+          <Mappings />
         </TabPanel>
         <TextractSnackbar 
           snackbar={snackbar}

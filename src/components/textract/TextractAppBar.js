@@ -58,8 +58,9 @@ export default function TextractAppBar() {
             indicatorColor="primary" 
             value={tabIndex} 
             onChange={(e, val) => setTabIndex(val)}>
-            <Tab label="Configurations" {...a11yProps(0)} />
+            <Tab label="Extract Config" {...a11yProps(0)} />
             <Tab label="Bills" {...a11yProps(1)} />
+            <Tab label="Line Item Mappings" {...a11yProps(2)} />
         </Tabs>
     </AppBar>
   )
