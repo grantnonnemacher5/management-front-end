@@ -1,0 +1,93 @@
+import {Typography, Button, Link, Table, TableRow, TableBody, TableContainer, TableHead, TableCell, Paper} from "@material-ui/core"
+import ApplicableCheckbox from "./form/ApplicableCheckbox"
+import MappingTypeSelect from "./form/MappingTypeSelect"
+import axiosAuth
+
+from "../../../utils/axiosWithAuth"
+export default ({mappings, setMappings}) => {
+
+  const saveUpdate = (mapping, params, role) => {
+    axiosAuth().put(`/admin/textract_bills/mappings/${role}/${mapping.id}`, params)
+    .then(console.log)
+    .catch(e => console.log(e))
+  }
+  return (
+    <div className="mappings-editor">
+
+      <Typography variant="h4" style={{marginTop: 20}}>Charges</Typography>
+      <TableContainer style={{marginTop: 10}} component={Paper}>
+        <Table sx={{ minWidth: 650 }} aria-label="Tables Data">
+          <TableHead>
+            <TableRow>
+              <TableCell>Description</TableCell>
+              <TableCell>Charge Type</TableCell>
+              <TableCell>Applicable</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {mappings.chargeMappings.map((cm, idx) => {
+              return <TableRow
+                key={""}
+                sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
+              >
+                <TableCell align="left">{cm.description}</TableCell>
+                <TableCell align="left">
+                  <MappingTypeSelect
+                    role="charge"
+                    mapping={cm}
+                    setMappings={setMappings}
+                    saveUpdate={saveUpdate}
+                    /></TableCell>
+                <TableCell>
+                  <ApplicableCheckbox
+                    mapping={cm}
+                    setMappings={setMappings}
+                    saveUpdate={saveUpdate}
+                    role="charge"
+                  />
+                </TableCell>
+              </TableRow>
+            })}
+          
+          </TableBody>
+        </Table>
+      </TableContainer>
+      <Typography variant="h4" style={{marginTop: 20}}>Usages</Typography>
+      <TableContainer style={{marginTop: 10}} component={Paper}>
+        <Table sx={{ minWidth: 650 }} aria-label="Tables Data">
+          <TableHead>
+            <TableRow>
+              <TableCell>Description</TableCell>
+              <TableCell>Usage Type</TableCell>
+              <TableCell>Applicable</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {mappings.usageMappings.map((um, idx) => {
+              return <TableRow
+                key={""}
+                sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
+              >
+                <TableCell align="left">{um.description}</TableCell>
+                <TableCell align="left">
+                  <MappingTypeSelect
+                    role="usage"
+                    mapping={um}
+                    setMappings={setMappings}
+                  /></TableCell>
+                <TableCell>
+                  <ApplicableCheckbox
+                  mapping={um}
+                  setMappings={setMappings}
+                  role="usage"
+                  />
+                </TableCell>
+              </TableRow>
+            })}
+          
+          </TableBody>
+        </Table>
+      </TableContainer>
+    </div>
+  )
+}

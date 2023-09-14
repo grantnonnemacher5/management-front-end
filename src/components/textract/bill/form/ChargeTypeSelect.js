@@ -2,17 +2,9 @@ import {Select, MenuItem} from "@material-ui/core"
 import {useContext, useState, useEffect} from "react"
 import GPTBillContext from "../../../../contexts/GPTBillContext"
 import {titleize} from "../../../helpers/string-helpers"
-
+import { UTILITY_CHARGE_TYPES } from "../../../helpers/constants"
 export default function ChargeTypeSelect({charge, liIndex, setGptBill}) {
-    const UTILITY_CHARGE_TYPES = [
-        {id:1,	name:"usage_cost"},
-        {id:2,	name:"tax_cost"},
-        {id:3,	name:"other_applied_cost"},
-        {id:4,	name:"other_unapplied_cost"},
-        {id:5,	name:"interim_rate_cost"},
-        {id:6,	name:"service_cost"},
-        {id:7,	name:"demand_cost"}
-    ]
+
     const handleChargeTypeChange = e => {
         const chargeTypeId = e.target.value;
         setGptBill(prevState => {

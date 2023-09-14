@@ -2,12 +2,9 @@ import {Select, MenuItem} from "@material-ui/core"
 import {useContext, useState, useEffect} from "react"
 import GPTBillContext from "../../../../contexts/GPTBillContext"
 import {titleize} from "../../../helpers/string-helpers"
-
+import { UTILITY_USAGE_TYPES } from "../../../helpers/constants"
 export default function UsageTypeSelect({usage, liIndex, setGptBill}) {
-    const UTILITY_USAGE_TYPES = [
-        {id:1,	name:"general_usage"},
-        {id:2,	name:"demand_consumption"}
-    ]
+
     const handleUsageTypeChange = e => {
         const usageTypeId = e.target.value;
         setGptBill(prevState => {
