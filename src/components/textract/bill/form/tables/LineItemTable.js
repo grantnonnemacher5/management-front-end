@@ -38,7 +38,7 @@ export default ({role, lineItems, handleChange, setGptBill, uams}) => {
               </TableCell>
               <TableCell align="left">{li.description}</TableCell>
               <TableCell align="left">
-                { role == "charge" 
+                { role == "charges" 
                   ? <ChargeTypeSelect charge={li} liIndex={idx} setGptBill={setGptBill} />
                   : <UsageTypeSelect usage={li} liIndex={idx} setGptBill={setGptBill} />
                 }

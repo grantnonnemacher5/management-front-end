@@ -94,15 +94,18 @@ export default function GPTBill({bill, setSelectedBill}) {
   const handleReprocess = bill => {
     axiosAuth().post("/admin/openai/revert", {textract_bill_id: gptBill.textract_bill_id})
     .then(r => {
-      console.log(r)
-      r.success && setSelectedBill({...bill, status: "GPT_PARSED"})
+      console.log(r);
+      r.data.success && setSelectedBill({...bill, status: "GPT_PARSED"})
     })
     .catch(console.error)
   }
 
   const handleSave = bill => {
     axiosAuth().post("/admin/openai/create_bill", {bill: gptBill})
-    .then(r => r.success && setSelectedBill({...bill, status: "PROCESSED_MANUAL"}))
+    .then(r => {
+      console.log(r)
+      r.data.success && setSelectedBill({...bill, status: "PROCESSED_MANUAL"})
+    })
     .catch(console.error)
   }
 
