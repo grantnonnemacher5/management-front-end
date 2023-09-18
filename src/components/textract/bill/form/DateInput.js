@@ -3,7 +3,6 @@ import { useContext } from "react";
 import GPTBillContext from "../../../../contexts/GPTBillContext";
 function DateInput(props) {
     const {setGptBill} = useContext(GPTBillContext)
-    console.log(props.gptBill)
     const handleChange = e => {
       setGptBill(prevState => ({
         ...prevState,

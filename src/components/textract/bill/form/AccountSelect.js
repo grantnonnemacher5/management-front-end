@@ -1,17 +1,13 @@
 import {useContext} from "react"
-import {Select, MenuItem, Autocomplete, TextField} from "@material-ui/core"
+import {Autocomplete, TextField} from "@material-ui/core"
 import GPTBillContext from "../../../../contexts/GPTBillContext";
-
-
-
 
 const AccountSelect = () => {
     const {selectedAccount, accounts, setSelectedAccount} = useContext(GPTBillContext)
     const handleChange = (e, newValue) => {
-        console.log(newValue)
-        console.log(accounts)
         setSelectedAccount(accounts.find(ua => ua.id == newValue.id))
     }
+
     return (
         <Autocomplete
             id="combo-box-demo"

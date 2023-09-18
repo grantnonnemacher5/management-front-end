@@ -1,11 +1,7 @@
-import {Checkbox, FormControlLabel} from "@material-ui/core"
-import {useContext, useState, useEffect} from "react"
-import GPTBillContext from "../../../../contexts/GPTBillContext"
+import {Checkbox} from "@material-ui/core"
+import {useEffect} from "react"
 
 export default function UamSelect({li, liIndex, liType, setGptBill}) {
-    
-    const {uams} = useContext(GPTBillContext)
-    const [selectedUam, setSelectedUam] = useState(null)
     const handleApplicableChange = e => {
         const checked = e.target.checked;
         setGptBill(prevState => {
@@ -22,18 +18,14 @@ export default function UamSelect({li, liIndex, liType, setGptBill}) {
         });
     }
 
-
     useEffect(_ => {
-
         handleApplicableChange({target: {checked: li.applicable == undefined ? true : !!li.applicable}})
     },[])
     return (
-
-            <Checkbox
-                checked={!!li.applicable}
-                onChange={handleApplicableChange}
-                color="primary"
-            />
-
+        <Checkbox
+            checked={!!li.applicable}
+            onChange={handleApplicableChange}
+            color="primary"
+        />
     )
 }

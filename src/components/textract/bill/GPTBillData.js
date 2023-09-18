@@ -8,7 +8,6 @@ import DateInput from './form/DateInput';
 import GPTBill from './GPTBill';
 
 const GriddedCard = ({gptBill, textractBill}) => {
-  console.log(gptBill.invoice_date)
   const fields = [
     { name: 'Start Date', formatter: getFormattedDateTZ },
     { name: 'End Date', formatter: getFormattedDateTZ},

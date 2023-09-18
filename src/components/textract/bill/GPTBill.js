@@ -1,6 +1,6 @@
 import {TextField, Typography, Button, Link, Table, TableRow, TableBody, TableContainer, TableHead, TableCell, Paper} from "@material-ui/core"
 import axiosAuth from "../../../utils/axiosWithAuth"
-import {useEffect, useState} from "react"
+import {useEffect, useState, useContext} from "react"
 import {getFormattedDateTZ} from "../../helpers/date-helpers"
 import GPTBillData from "./GPTBillData"
 import DateInput from "./form/DateInput"
@@ -11,10 +11,16 @@ import UamSelect from "./form/UamSelect"
 import UsageTypeSelect from "./form/UsageTypeSelect"
 import BillControls from "./BillControls"
 import LineItemTable from "./form/tables/LineItemTable"
+import TextractContext from "../../../contexts/TextractContext"
+import ErrorMessages from "./form/ErrorMessages"
+import SnackbarLoader from "../snackbar/SnackbarLoader"
+
 
 export default function GPTBill({bill, setBill}) {
+  const {setSnackbar} = useContext(TextractContext)
+  const [errors, setErrors] = useState([])
+  const [loading, setLoading] = useState(false)
   const [gptBill, setGptBill] = useState(bill.gpt_bill)
-
   const [utilityCompanies, setUtilityCompanies] = useState([])
   const [accounts, setAccounts] = useState([])
   const [uams, setUams] = useState([])
@@ -27,7 +33,6 @@ export default function GPTBill({bill, setBill}) {
     setGptBill(bill.gpt_bill)
     axiosAuth().get(`/admin/utility_companies`)
     .then(r => {
-      console.log(r)
       setUtilityCompanies(r.data)
 
       axiosAuth().get(`/admin/utility_companies/${bill.utility_company_id || r.data.utilityCompanies[0].id}/accounts`)
@@ -39,9 +44,7 @@ export default function GPTBill({bill, setBill}) {
     })
     .catch(err => console.error(err.response))
   },[bill])
-
-  useEffect(_ => console.log(uams), [uams])
-
+  
   useEffect(_ => {
     if (!selectedUtilityCompany) {
       setAccounts([])
@@ -55,12 +58,7 @@ export default function GPTBill({bill, setBill}) {
   },[selectedUtilityCompany])
 
   useEffect(_ => {
-    console.log("gptBill", gptBill)
-  },[gptBill])
-
-  useEffect(_ => {
     if (bill.utility_company_id) {
-      console.log(bill.utility_company_id)
       setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == bill.utility_company_id) || utilityCompanies[0])
     }
     setSelectedAccount(accounts.find(a => a.id == bill.utility_account_id) || accounts[0])
@@ -91,22 +89,52 @@ export default function GPTBill({bill, setBill}) {
     });
   };
 
-  const handleReprocess = bill => {
-    axiosAuth().post("/admin/openai/revert", {textract_bill_id: gptBill.textract_bill_id})
+  const handleReprocess = b => {
+    setLoading(true)
+    axiosAuth().post("/admin/openai/revert", {textract_bill_id: b.textract_bill_id})
     .then(r => {
+      setLoading(false)
       console.log(r);
       r.data.success && setBill(prevState => ({...prevState, status: "GPT_PARSED"}))
+      setSnackbar({message: `Reverted Invoyage #${bill.id}`, severity: "info",  loader: null })
     })
     .catch(console.error)
   }
-
-  const handleSave = bill => {
-    axiosAuth().post("/admin/openai/create_bill", {bill: gptBill})
+  
+  const handleSkip = b => {
+    setLoading(true)
+    axiosAuth().post("/admin/openai/skip", {textract_bill_id: b.textract_bill_id})
     .then(r => {
-      console.log(r)
-      r.data.success && setBill(prevState => ({...prevState, status: "PROCESSED_MANUAL"}))
+      setLoading(false)
+      console.log(r);
+      r.data.success && setBill(prevState => ({...prevState, status: "PROCESSED_FORCE"}))
+      setSnackbar({message: `Skipped Invoyage #${bill.id}`, severity: "info",  loader: null })
     })
     .catch(console.error)
+    
+  }
+
+  const handleSave = b => {
+    setLoading(true)
+    setSnackbar({message: `Saving #${bill.id}...`, severity: "info",  loader: <SnackbarLoader /> })
+    axiosAuth().post("/admin/openai/create_bill", {bill: b})
+    .then(r => {
+      console.log(r)
+      setLoading(false)
+      if (r.data.errors) {
+        setErrors(r.data.errors)
+        setSnackbar({message: `Could not save Invoyage #${bill.id}`, severity: "error",  loader: null })
+      } else if (r.data.success) {
+        setBill(prevState => ({...prevState, status: "PROCESSED_MANUAL"}))
+        setSnackbar({message: `Saved Invoyage #${bill.id}`, severity: "success",  loader: null })
+      }
+    })
+    .catch(e => {
+      setSnackbar({message: `Could not save Invoyage #${bill.id}`, severity: "error",  loader: null })
+      setLoading(false)
+      console.log("ERROR")
+      console.log(e.response)
+    })
   }
 
   return (
@@ -130,12 +158,14 @@ export default function GPTBill({bill, setBill}) {
             handleChange={handleUsageChange}
             uams={uams}
           />
-
+          <ErrorMessages errors={errors} />
           <BillControls
+            loading={loading}
             handleReprocess={handleReprocess}
             gptBill={gptBill}
             textractBill={bill}
             handleSave={handleSave}
+            handleSkip={handleSkip}
           />
         </GPTBillContext.Provider>
       </div>
