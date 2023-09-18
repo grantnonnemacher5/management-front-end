@@ -12,7 +12,7 @@ import UsageTypeSelect from "./form/UsageTypeSelect"
 import BillControls from "./BillControls"
 import LineItemTable from "./form/tables/LineItemTable"
 
-export default function GPTBill({bill, setSelectedBill}) {
+export default function GPTBill({bill, setBill}) {
   const [gptBill, setGptBill] = useState(bill.gpt_bill)
 
   const [utilityCompanies, setUtilityCompanies] = useState([])
@@ -95,7 +95,7 @@ export default function GPTBill({bill, setSelectedBill}) {
     axiosAuth().post("/admin/openai/revert", {textract_bill_id: gptBill.textract_bill_id})
     .then(r => {
       console.log(r);
-      r.data.success && setSelectedBill({...bill, status: "GPT_PARSED"})
+      r.data.success && setBill(prevState => ({...prevState, status: "GPT_PARSED"}))
     })
     .catch(console.error)
   }
@@ -104,7 +104,7 @@ export default function GPTBill({bill, setSelectedBill}) {
     axiosAuth().post("/admin/openai/create_bill", {bill: gptBill})
     .then(r => {
       console.log(r)
-      r.data.success && setSelectedBill({...bill, status: "PROCESSED_MANUAL"})
+      r.data.success && setBill(prevState => ({...prevState, status: "PROCESSED_MANUAL"}))
     })
     .catch(console.error)
   }
