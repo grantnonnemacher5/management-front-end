@@ -11,6 +11,7 @@ export default ({role, mapping, setMappings, saveUpdate}) => {
       console.log(idx)
       console.log(newMappings[idx][`utility_${role}_type_id`])
       newMappings[idx][`utility_${role}_type_id`] = e.target.value
+      newMappings[idx].ack = true
       return {
         ...prevState,
         [newMappingsKey]: newMappings

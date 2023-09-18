@@ -101,7 +101,7 @@ export default function ShowBill(props) {
           <Expenses bill={selectedTextractBill} />
         </TabPanel>
         <TabPanel style={{width: "100%"}} value={subTabIndex} index={4}>
-          <GPTBill bill={selectedTextractBill} />
+          <GPTBill bill={selectedTextractBill} setBill={setSelectedTextractBill} />
         </TabPanel>
       </div>
 

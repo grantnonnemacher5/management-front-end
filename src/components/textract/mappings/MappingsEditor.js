@@ -1,9 +1,11 @@
 import {Typography, Button, Link, Table, TableRow, TableBody, TableContainer, TableHead, TableCell, Paper} from "@material-ui/core"
 import ApplicableCheckbox from "./form/ApplicableCheckbox"
 import MappingTypeSelect from "./form/MappingTypeSelect"
-import axiosAuth
+import axiosAuth from "../../../utils/axiosWithAuth"
+import {HIGHLIGHTED_ROW_STYLES} from "../../helpers/constants"
 
-from "../../../utils/axiosWithAuth"
+
+
 export default ({mappings, setMappings}) => {
 
   const saveUpdate = (mapping, params, role) => {
@@ -22,13 +24,17 @@ export default ({mappings, setMappings}) => {
               <TableCell>Description</TableCell>
               <TableCell>Charge Type</TableCell>
               <TableCell>Applicable</TableCell>
+              <TableCell>Date Created</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {mappings.chargeMappings.map((cm, idx) => {
               return <TableRow
                 key={""}
-                sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
+                sx={{ 
+                  ...(!cm.ack ? HIGHLIGHTED_ROW_STYLES : {}),
+                  '&:last-child td, &:last-child th': { border: 0 } 
+                }}
               >
                 <TableCell align="left">{cm.description}</TableCell>
                 <TableCell align="left">
@@ -46,6 +52,9 @@ export default ({mappings, setMappings}) => {
                     role="charge"
                   />
                 </TableCell>
+                <TableCell>
+                  {cm.created_at}
+                </TableCell>
               </TableRow>
             })}
           
@@ -60,13 +69,17 @@ export default ({mappings, setMappings}) => {
               <TableCell>Description</TableCell>
               <TableCell>Usage Type</TableCell>
               <TableCell>Applicable</TableCell>
+              <TableCell>Date Created</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {mappings.usageMappings.map((um, idx) => {
               return <TableRow
                 key={""}
-                sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
+                sx={{ 
+                  ...(!um.ack ? HIGHLIGHTED_ROW_STYLES : {}),   
+                  '&:last-child td, &:last-child th': { border: 0 } 
+                }}
               >
                 <TableCell align="left">{um.description}</TableCell>
                 <TableCell align="left">
@@ -74,13 +87,18 @@ export default ({mappings, setMappings}) => {
                     role="usage"
                     mapping={um}
                     setMappings={setMappings}
+                    saveUpdate={saveUpdate}
                   /></TableCell>
                 <TableCell>
                   <ApplicableCheckbox
                   mapping={um}
                   setMappings={setMappings}
                   role="usage"
+                  saveUpdate={saveUpdate}
                   />
+                </TableCell>
+                <TableCell>
+                  {um.created_at}
                 </TableCell>
               </TableRow>
             })}

@@ -9,8 +9,10 @@ import ApplicableCheckbox from "./form/ApplicableCheckbox"
 import ChargeTypeSelect from "./form/ChargeTypeSelect"
 import UamSelect from "./form/UamSelect"
 import UsageTypeSelect from "./form/UsageTypeSelect"
+import BillControls from "./BillControls"
+import LineItemTable from "./form/tables/LineItemTable"
 
-export default function GPTBill({bill}) {
+export default function GPTBill({bill, setSelectedBill}) {
   const [gptBill, setGptBill] = useState(bill.gpt_bill)
 
   const [utilityCompanies, setUtilityCompanies] = useState([])
@@ -89,9 +91,18 @@ export default function GPTBill({bill}) {
     });
   };
 
+  const handleReprocess = bill => {
+    axiosAuth().post("/admin/openai/revert", {textract_bill_id: gptBill.textract_bill_id})
+    .then(r => {
+      console.log(r)
+      r.success && setSelectedBill({...bill, status: "GPT_PARSED"})
+    })
+    .catch(console.error)
+  }
+
   const handleSave = bill => {
     axiosAuth().post("/admin/openai/create_bill", {bill: gptBill})
-    .then(console.log)
+    .then(r => r.success && setSelectedBill({...bill, status: "PROCESSED_MANUAL"}))
     .catch(console.error)
   }
 
@@ -100,182 +111,29 @@ export default function GPTBill({bill}) {
       ? 
       <div>
         <GPTBillContext.Provider value={{setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
-        <Typography variant="h4">GPT Parsing</Typography>
-        <GPTBillData textractBill={bill} gptBill={gptBill} />
-        <TableContainer style={{marginTop: 10}} component={Paper} elevation={5}>
-          <Table sx={{ minWidth: 800 }} aria-label="Tables Data">
-            <TableHead>
-              <TableRow>
-                <TableCell colSpan={10}>Charges (Total {gptBill.charges.reduce((a,c) => (a + +c.amount) || 0, 0).toFixed(2)})</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell sx={{ width: '100px' }}>Start Date</TableCell>
-                <TableCell sx={{ width: '100px' }}>End Date</TableCell>
-                <TableCell sx={{ width: '200px' }}>Description</TableCell>
-                <TableCell sx={{ width: '100px' }}>Charge Type</TableCell>
-                <TableCell align="center"  sx={{ width: '130px' }}>Amount</TableCell>
-                <TableCell align="center"  sx={{ width: '100px' }}>Meter Number</TableCell>
-                <TableCell align="center"  sx={{ width: '200px' }}>UAM</TableCell>
-                <TableCell align="center"  sx={{ width: '200px' }}>Applicable?</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {gptBill.charges.map((c, idx) => (
-                <TableRow
-                  key={`charge-${idx}`}
-                  sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
-                >
-                  <TableCell align="left">
-                    <TextField
-                      type="date"
-                      name="start_date"
-                      error={!c.start_date || new Date(c.start_date) >= new Date(c.end_date)}
-                      value={c.start_date && c.start_date.split("T")[0]}
-                      onChange={e => handleChargeChange(idx, e)}
-                      />
-                    {/* {getFormattedDateTZ(c.start_date)} */}
-                  </TableCell>
-                  <TableCell align="left">
-                    <TextField
-                      type="date"
-                      name="end_date"
-                      error={!c.end_date || new Date(c.start_date) >= new Date(c.end_date)}
-                      value={c.end_date && c.end_date.split("T")[0]}
-                      onChange={e => handleChargeChange(idx, e)}
-                    />
-                  </TableCell>
-                  <TableCell align="left">{c.description}</TableCell>
-                  <TableCell align="left">
-                    <ChargeTypeSelect charge={c} liIndex={idx} setGptBill={setGptBill} />
-                  </TableCell>
-                  <TableCell align="center">
-                    <TextField
-                      style={{width: 200}}
-                      type="number"
-                      name="amount"
-                      value={c.amount}
-                      onChange={e => handleChargeChange(idx, e)}
-                    />
-                  </TableCell>
-                  <TableCell align="center">{c.meter_num}</TableCell>
-                  <TableCell align="center">
-                    <UamSelect 
-                      uams={uams}
-                      li={c}
-                      liType="charge" 
-                      liIndex={idx} 
-                      setGptBill={setGptBill}
-                    />
-                  </TableCell>
-                  <TableCell align="center">
-                    <ApplicableCheckbox 
-                      li={c}
-                      liType="charge" 
-                      liIndex={idx} 
-                      setGptBill={setGptBill}
-                    />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
+          <Typography variant="h4">GPT Parsing</Typography>
+          <GPTBillData textractBill={bill} gptBill={gptBill} />
+          <LineItemTable
+            role="charges"
+            lineItems={gptBill.charges}
+            setGptBill={setGptBill}
+            handleChange={handleChargeChange}
+            uams={uams}
+          />
+          <LineItemTable
+            role="usages"
+            lineItems={gptBill.usages}
+            setGptBill={setGptBill}
+            handleChange={handleUsageChange}
+            uams={uams}
+          />
 
-        <TableContainer style={{marginTop: 10}} component={Paper} elevation={5}>
-            <Table sx={{ minWidth: 800 }} aria-label="Tables Data">
-              <TableHead>
-                <TableRow>
-                  <TableCell colSpan={10}>Usages</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell sx={{ width: '100px' }}>Start Date</TableCell>
-                  <TableCell sx={{ width: '100px' }}>End Date</TableCell>
-                  <TableCell sx={{ width: '200px' }}>Description</TableCell>
-                  <TableCell sx={{ width: '100px' }}>Usage Type</TableCell>
-                  <TableCell align="center" sx={{ width: '100px' }}>Amount</TableCell>
-                  <TableCell align="center" sx={{ width: '100px' }}>Meter Number</TableCell>
-                  <TableCell align="center" sx={{ width: '40px' }}>Est?</TableCell>
-                  <TableCell align="center" sx={{ width: '100px' }}>UAM</TableCell>
-                  <TableCell align="center" sx={{ width: '100px' }}>Applicable?</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {gptBill.usages.map((u, idx) => 
-                  <TableRow
-                    key={`usage-${idx}`}
-                    sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
-                  >
-                    <TableCell align="left">
-                      <TextField
-                        type="date"
-                        name="start_date"
-                        value={u.start_date && u.start_date.split("T")[0]}
-                        onChange={e => handleUsageChange(idx, e)}
-                      />
-                    </TableCell>
-                    <TableCell align="left">
-                      <TextField
-                        type="date"
-                        name="end_date"
-                        defaultValue={u.end_date && u.end_date.split("T")[0]}
-                        value={u.end_date && u.end_date.split("T")[0]}
-                        onChange={e => handleUsageChange(idx, e)}
-                      />
-                    </TableCell>
-                    <TableCell align="left">{u.description}</TableCell>
-                    <TableCell align="left">
-                      <UsageTypeSelect 
-                        usage={u}
-                        liIndex={idx}
-                        setGptBill={setGptBill}
-                      />
-                    </TableCell>
-                    <TableCell align="center">
-                      <div style={{display: 'flex', alignItems: 'center', justifyContent: "center"}}>
-
-                        <TextField
-                          style={{width: 200}}
-                          type="number"
-                          name="amount"
-                          value={u.amount}
-                          inputProps={{
-                            style: {textAlign: "right"}
-                          }}
-                          onChange={e => handleUsageChange(idx, e)}
-                        />
-                        &nbsp;
-                        {u.measurement_unit}
-                      </div>
-                    </TableCell>
-                    <TableCell align="center">{u.meter_num}</TableCell>
-                    <TableCell align="center">{u.estimated ? "✅" : ""}</TableCell>
-                    <TableCell align="center">
-                      <UamSelect 
-                        uams={uams}
-                        li={u}
-                        liType="usage" 
-                        liIndex={idx} 
-                        setGptBill={setGptBill}
-                      />
-                    </TableCell>
-                    <TableCell align="center">
-                    <ApplicableCheckbox 
-                      li={u}
-                      liType="usage" 
-                      liIndex={idx} 
-                      setGptBill={setGptBill}
-                    />
-                  </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
-          <div className='bill-creation-controls'>
-            <Button className='control-button' variant="outlined">Skip</Button>
-            
-            <Button onClick={_ => handleSave(gptBill)} className='control-button' variant="contained">Save Bill</Button>
-          </div>
+          <BillControls
+            handleReprocess={handleReprocess}
+            gptBill={gptBill}
+            textractBill={bill}
+            handleSave={handleSave}
+          />
         </GPTBillContext.Provider>
       </div>
       : <Typography variant="h4">{bill.tables && bill.tables.length 

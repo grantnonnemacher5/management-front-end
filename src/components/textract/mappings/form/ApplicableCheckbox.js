@@ -9,6 +9,7 @@ export default ({role, mapping, setMappings, saveUpdate}) => {
       const newMappings = prevState[newMappingsKey]
       const idx = newMappings.findIndex(m => m.id == e.target.name)
       newMappings[idx].applicable = !newMappings[idx].applicable
+      newMappings[idx].ack = true
       return {
         ...prevState,
         [newMappingsKey]: newMappings

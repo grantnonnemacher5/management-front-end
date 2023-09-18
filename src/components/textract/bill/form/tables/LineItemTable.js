@@ -1,0 +1,80 @@
+import {Paper, TableContainer, TableRow, TextField, TableCell, TableBody, Table} from "@material-ui/core"
+import ApplicableCheckbox from "../ApplicableCheckbox"
+import ChargeTypeSelect from "../ChargeTypeSelect"
+import UsageTypeSelect from "../UsageTypeSelect"
+import ChargeHeader from "./ChargeHeader"
+import UamSelect from "../UamSelect"
+
+export default ({role, lineItems, handleChange, setGptBill, uams}) => {
+
+  return ( 
+    <TableContainer style={{marginTop: 10}} component={Paper} elevation={5}>
+      <Table sx={{ minWidth: 800 }} aria-label="Tables Data">
+        <ChargeHeader charges={lineItems} role={role} />
+        <TableBody>
+          {lineItems.map((li, idx) => (
+            <TableRow
+              key={`charge-${idx}`}
+              sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
+            >
+              <TableCell align="left">
+                <TextField
+                  type="date"
+                  name="start_date"
+                  error={!li.start_date || new Date(li.start_date) >= new Date(li.end_date)}
+                  value={li.start_date && li.start_date.split("T")[0]}
+                  onChange={e => handleChange(idx, e)}
+                  />
+                {/* {getFormattedDateTZ(li.start_date)} */}
+              </TableCell>
+              <TableCell align="left">
+                <TextField
+                  type="date"
+                  name="end_date"
+                  error={!li.end_date || new Date(li.start_date) >= new Date(li.end_date)}
+                  value={li.end_date && li.end_date.split("T")[0]}
+                  onChange={e => handleChange(idx, e)}
+                />
+              </TableCell>
+              <TableCell align="left">{li.description}</TableCell>
+              <TableCell align="left">
+                { role == "charge" 
+                  ? <ChargeTypeSelect charge={li} liIndex={idx} setGptBill={setGptBill} />
+                  : <UsageTypeSelect usage={li} liIndex={idx} setGptBill={setGptBill} />
+                }
+              </TableCell>
+              <TableCell align="center">
+                <TextField
+                  style={{width: 200}}
+                  type="number"
+                  name="amount"
+                  value={li.amount}
+                  onChange={e => handleChange(idx, e)}
+                />
+              </TableCell>
+              <TableCell align="center">{li.meter_num}</TableCell>
+              {role == "usages" && <TableCell align="center">{li.estimated ? "✅" : ""}</TableCell>}
+              <TableCell align="center">
+                <UamSelect 
+                  uams={uams}
+                  li={li}
+                  liType="charge" 
+                  liIndex={idx} 
+                  setGptBill={setGptBill}
+                />
+              </TableCell>
+              <TableCell align="center">
+                <ApplicableCheckbox 
+                  li={li}
+                  liType="charge" 
+                  liIndex={idx} 
+                  setGptBill={setGptBill}
+                />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  )
+}

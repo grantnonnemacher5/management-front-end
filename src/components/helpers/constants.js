@@ -12,3 +12,12 @@ export const UTILITY_USAGE_TYPES = [
   {id:1,	name:"general_usage"},
   {id:2,	name:"demand_consumption"}
 ]
+
+export const EP_ORANGE = "#fb8c00"
+
+export const EP_ORANGE_HIGHLIGHT = "#ffc378"
+
+export const HIGHLIGHTED_ROW_STYLES = {
+  backgroundColor: EP_ORANGE_HIGHLIGHT, 
+  border: "3px solid #ce0000",
+}

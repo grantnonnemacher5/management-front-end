@@ -1,0 +1,22 @@
+import {TableCell, TableRow, TableHead} from "@material-ui/core"
+
+export default ({charges, role}) => {
+  return (
+    <TableHead>
+      <TableRow>
+        <TableCell colSpan={10}>Charges {role == "charges" && `(Total ${charges.reduce((a,c) => (a + +c.amount) || 0, 0).toFixed(2)})`}</TableCell>
+      </TableRow>
+      <TableRow>
+        <TableCell sx={{ width: '100px' }}>Start Date</TableCell>
+        <TableCell sx={{ width: '100px' }}>End Date</TableCell>
+        <TableCell sx={{ width: '200px' }}>Description</TableCell>
+        <TableCell sx={{ width: '100px' }}>Charge Type</TableCell>
+        <TableCell align="center"  sx={{ width: '130px' }}>Amount</TableCell>
+        <TableCell align="center"  sx={{ width: '100px' }}>Meter Number</TableCell>
+        { role == "usages" && <TableCell align="center" sx={{ width: '40px' }}>Est?</TableCell> }
+        <TableCell align="center"  sx={{ width: '200px' }}>UAM</TableCell>
+        <TableCell align="center"  sx={{ width: '200px' }}>Applicable?</TableCell>
+      </TableRow>
+    </TableHead>
+  )
+}
