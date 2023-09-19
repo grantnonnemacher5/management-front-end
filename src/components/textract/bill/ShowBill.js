@@ -14,6 +14,7 @@ import GPTBill from "./GPTBill"
 import {useParams, Link as RouterLink} from "react-router-dom"
 import { ArrowBackOutlined, ArrowForwardOutlined } from "@material-ui/icons";
 import SnackbarLoader from "../snackbar/SnackbarLoader";
+import BillNav from "./BillNav";
 
 export default function ShowBill(props) {
   // Get bills from api and list them
@@ -60,18 +61,15 @@ export default function ShowBill(props) {
   return (
     selectedTextractBill && 
     <div style={{textAlign: "center"}}>
-      <div className="bill-nav">
-
-        {id != 1 && <RouterLink className='nav-link' to={`/invoyage/${+id - 1}`}><Button><ArrowBackOutlined /> Prev</Button></RouterLink>}
-        {Math.max(...textractBills.map(b => b.id)) != +id &&  <RouterLink className='nav-link'to={`/invoyage/${+id + 1}`}><Button>Next <ArrowForwardOutlined /></Button></RouterLink>}
-      </div>
-      <Typography variant="h4">
-        Textract Bill #{selectedTextractBill.id} &nbsp;
-        <Link href={selectedTextractBill.download_url} target="_blank">View Bill <Launch /></Link>&nbsp;
-        <Button variant="contained"  onClick={_ => extractBill(selectedTextractBill, selectedConfiguration)}>Extract Bill</Button>&nbsp;
-        {!!selectedTextractBill.tables && selectedTextractBill.tables.length  && !selectedTextractBill.gpt_bill && <Button variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>Parse with GPT ⚛</Button>}&nbsp;
-        <Button onClick={_ => deselectBill()}>Close X</Button>
-      </Typography>
+      <BillNav 
+        id={id}
+        extractBill={extractBill}
+        selectedConfiguration={selectedConfiguration}
+        textractBills={textractBills}
+        selectedTextractBill={selectedTextractBill}
+        parseWithGPT={parseWithGPT}
+        deselectBill={deselectBill}
+      />
       <div style={{display: 'flex'}}>
 
         <Tabs   

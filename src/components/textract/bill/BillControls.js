@@ -14,15 +14,18 @@ export default ({handleSave, gptBill, textractBill, handleReprocess, handleSkip,
       {!!textractBill.status && !textractBill.status.includes("PROCESSED")
       ? <>
           <Button 
+              disabled={loading}
               onClick={_ => handleSkip(gptBill)} 
               className='control-button' 
               variant="outlined">Skip</Button>
           <Button 
+              disabled={loading}
               onClick={_ => handleSave(gptBill)} 
               className='control-button' 
               variant="contained">Save Bill</Button>
         </>
       : <Button 
+          disabled={loading}
           onClick={_ => handleReprocess(gptBill)} 
           className="control-button reprocess-button" 
           variant="outlined">Reprocess</Button>}

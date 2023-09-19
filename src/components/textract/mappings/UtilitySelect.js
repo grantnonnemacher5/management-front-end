@@ -22,7 +22,7 @@ export default ({utilities, selectedUtility, setSelectedUtility}) => {
         value={selectedUtility && selectedUtility.id} 
         onChange={handleUtilityChange}
       >
-        {utilities.map(u => <MenuItem key={u.id} value={u.id}>{u.name}</MenuItem>)}
+        {utilities.map(u => <MenuItem key={u.id} value={u.id}>{u.name} {u.has_unmapped && "🔴"}</MenuItem>)}
       </Select>
     )
   }

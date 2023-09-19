@@ -6,6 +6,7 @@ import axiosAuth from "../../utils/axiosWithAuth";
 import Loader from "react-loader-spinner";
 import SnackbarLoader from "./snackbar/SnackbarLoader"
 import {Link as RouterLink} from "react-router-dom"
+import InvoyageStatus from "./bill/InvoyageStatus";
 
 export default function Index() {
   const [loading, setLoading] = useState(false)
@@ -78,7 +79,13 @@ export default function Index() {
         }
     },
     { field: 'id', headerName: "ID", width: 80 },
-    { field: 'status', headerName: "Status", width: 130},
+    { field: 'status', headerName: "Status", width: 180,
+    renderCell: (params) => {
+
+      const status = params.getValue("status")
+
+      return <InvoyageStatus table={true} status={status} />;
+    }},
     { field: 'utility_account_id', headerName: "Utility Account", width: 200},
     { field: 'utility_company_id', headerName: "Utility Company", width: 200},
     { field: 'invoice_date', headerName: 'Invoice Date', width: 200 ,renderCell: params => new Date(params.value).toLocaleString().split(",")[0]},

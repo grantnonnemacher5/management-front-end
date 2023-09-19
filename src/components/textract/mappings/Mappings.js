@@ -11,6 +11,17 @@ export default ({}) => {
     usageMappings: []
   })
 
+  useEffect( _ => {
+    if (!selectedUtility) return
+    const allMappings = [...mappings.chargeMappings, ...mappings.usageMappings]
+    if (allMappings.every(m => m.ack) && selectedUtility.has_unmapped) {
+      const newUtility = {...selectedUtility, has_unmapped: false}
+      console.log("newUtility", newUtility)
+      setSelectedUtility(newUtility)
+      setUtilities([...utilities.filter(u => u.id != selectedUtility.id), newUtility].sort((a,b) => a.name - b.name))
+    }
+  }, [mappings])
+
   useEffect(_ => console.log(mappings), [mappings])
   useEffect(_ => {
     axiosAuth().get("/admin/textract_bills/mappings/utilities")
@@ -19,6 +30,7 @@ export default ({}) => {
   }, [])
 
   useEffect(_ => {
+    console.log("in selectedUtility UseEffect...")
     if (selectedUtility) {
       axiosAuth().get(`/admin/textract_bills/mappings/utility/${selectedUtility.id}`)
         .then(r => setMappings(r.data.line_items))

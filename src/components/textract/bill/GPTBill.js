@@ -98,7 +98,10 @@ export default function GPTBill({bill, setBill}) {
       r.data.success && setBill(prevState => ({...prevState, status: "GPT_PARSED"}))
       setSnackbar({message: `Reverted Invoyage #${bill.id}`, severity: "info",  loader: null })
     })
-    .catch(console.error)
+    .catch(e => {
+      setSnackbar({message: `Failed to revert Invoyage #${bill.id}`, severity: "error",  loader: null })
+      setLoading(false)
+    })
   }
   
   const handleSkip = b => {
@@ -110,7 +113,10 @@ export default function GPTBill({bill, setBill}) {
       r.data.success && setBill(prevState => ({...prevState, status: "PROCESSED_FORCE"}))
       setSnackbar({message: `Skipped Invoyage #${bill.id}`, severity: "info",  loader: null })
     })
-    .catch(console.error)
+    .catch(e => {
+      setSnackbar({message: `Could not skip Invoyage #${bill.id}`, severity: "error",  loader: null })
+      setLoading(false)
+    })
     
   }
 
