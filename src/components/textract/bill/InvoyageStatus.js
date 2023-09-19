@@ -7,6 +7,13 @@ const COLOR_MAP = {
   ERROR: "red"
 }
 
+const TEXT_MAP = {
+  PROCESSED_AUTO: "Auto Imported",
+  PROCESSED_MANUAL: "Manually Imported",
+  PROCESSED_FORCE: "Skipped",
+  ERROR: "Error"
+}
+
 export default ({table, status}) => {
   return (
     <Box 
@@ -22,7 +29,7 @@ export default ({table, status}) => {
       <Typography variant="body1" color="white">
         {["GPT_PARSED", "METADATA_APPLIED"].includes(status)
           ? "UNPROCESSED"
-          : status}
+          : TEXT_MAP[status] || "Unprocessed"}
       </Typography>
     </Box>
   );
