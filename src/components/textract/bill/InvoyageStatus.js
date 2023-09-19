@@ -27,9 +27,7 @@ export default ({table, status}) => {
       }}
     >
       <Typography variant="body1" color="white">
-        {["GPT_PARSED", "METADATA_APPLIED"].includes(status)
-          ? "UNPROCESSED"
-          : TEXT_MAP[status] || "Unprocessed"}
+        {TEXT_MAP[status] || "Unprocessed"}
       </Typography>
     </Box>
   );
