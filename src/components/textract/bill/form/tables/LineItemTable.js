@@ -58,7 +58,7 @@ export default ({role, lineItems, handleChange, setGptBill, uams}) => {
                 <UamSelect 
                   uams={uams}
                   li={li}
-                  liType="charge" 
+                  liType={role.replace(/s$/, "")} 
                   liIndex={idx} 
                   setGptBill={setGptBill}
                 />
@@ -66,7 +66,7 @@ export default ({role, lineItems, handleChange, setGptBill, uams}) => {
               <TableCell align="center">
                 <ApplicableCheckbox 
                   li={li}
-                  liType="charge" 
+                  liType={role.replace(/s$/, "")} 
                   liIndex={idx} 
                   setGptBill={setGptBill}
                 />

@@ -4,7 +4,11 @@ export default ({charges, role}) => {
   return (
     <TableHead>
       <TableRow>
-        <TableCell colSpan={10}>Charges {role == "charges" && `(Total ${charges.reduce((a,c) => (a + +c.amount) || 0, 0).toFixed(2)})`}</TableCell>
+        <TableCell colSpan={10}>{
+          role == "charges" 
+              ? `Charges (Total ${charges.reduce((a,c) => (a + +c.amount) || 0, 0).toFixed(2)})`
+              : `Usages`}
+          </TableCell>
       </TableRow>
       <TableRow>
         <TableCell sx={{ width: '100px' }}>Start Date</TableCell>

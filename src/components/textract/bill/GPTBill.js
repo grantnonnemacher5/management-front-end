@@ -122,6 +122,7 @@ export default function GPTBill({bill, setBill}) {
 
   const handleSave = b => {
     setLoading(true)
+    console.log("Bill from handleSave", b)
     setSnackbar({message: `Saving #${bill.id}...`, severity: "info",  loader: <SnackbarLoader /> })
     axiosAuth().post("/admin/openai/create_bill", {bill: b})
     .then(r => {
