@@ -1,9 +1,9 @@
 import {Box, Typography} from "@material-ui/core"
 
 const COLOR_MAP = {
-  PROCESSED_AUTO: "green",
-  PROCESSED_MANUAL: "green",
-  PROCESSED_FORCE: "orange",
+  PROCESSED_AUTO: "#1ab394",
+  PROCESSED_MANUAL: "#1ab394",
+  PROCESSED_FORCE: "#f8ac59",
   ERROR: "red"
 }
 

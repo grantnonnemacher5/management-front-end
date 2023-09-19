@@ -30,7 +30,7 @@ export default ({mappings, setMappings}) => {
           <TableBody>
             {mappings.chargeMappings.map((cm, idx) => {
               return <TableRow
-                key={""}
+                key={idx}
                 sx={{ 
                   ...(!cm.ack ? HIGHLIGHTED_ROW_STYLES : {}),
                   '&:last-child td, &:last-child th': { border: 0 } 
@@ -75,7 +75,7 @@ export default ({mappings, setMappings}) => {
           <TableBody>
             {mappings.usageMappings.map((um, idx) => {
               return <TableRow
-                key={""}
+                key={idx}
                 sx={{ 
                   ...(!um.ack ? HIGHLIGHTED_ROW_STYLES : {}),   
                   '&:last-child td, &:last-child th': { border: 0 } 

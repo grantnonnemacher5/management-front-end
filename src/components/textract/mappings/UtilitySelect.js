@@ -6,7 +6,7 @@ import CompanySelect from "./UtilitySelect"
 export default ({utilities, selectedUtility, setSelectedUtility}) => {
 
   useEffect(_ => {
-    if (utilities[0]) setSelectedUtility(utilities[0])
+    if (utilities[0] && !selectedUtility) setSelectedUtility(utilities[0])
   }, [utilities])
 
   useEffect(_ => {
