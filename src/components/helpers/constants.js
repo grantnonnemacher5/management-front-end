@@ -21,3 +21,14 @@ export const HIGHLIGHTED_ROW_STYLES = {
   backgroundColor: EP_ORANGE_HIGHLIGHT, 
   border: "3px solid #ce0000",
 }
+
+export const BILL_STATUS_OPTIONS = {
+  ALL: "All Statuses",
+  ALL_PROCESSED: "All Processed",
+  ERROR: "Error",
+  UNPROCESSED: "Unprocessed",
+  PROCESSED_FORCE: "Skipped",
+  PROCESSED_AUTO: "Auto Imported",
+  PROCESSED_MANUAL: "Manually Imported"
+
+}

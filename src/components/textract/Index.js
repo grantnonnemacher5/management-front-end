@@ -7,7 +7,7 @@ import Loader from "react-loader-spinner";
 import SnackbarLoader from "./snackbar/SnackbarLoader"
 import {Link as RouterLink} from "react-router-dom"
 import InvoyageStatus from "./bill/InvoyageStatus";
-
+import TextractIndexTable from "./TextractIndexTable"
 export default function Index() {
   const [loading, setLoading] = useState(false)
   const {textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, setSelectedTextractBillId, setSnackbar} = useContext(TextractContext)
@@ -115,7 +115,13 @@ export default function Index() {
           width={40} /> 
         <Button onClick={handleImportS3Directory}>Import S3 Directory</Button>
       </div>
-      <DataGrid 
+
+      <TextractIndexTable
+        rows={textractBills}
+        setTextractBills={setTextractBills}
+      />
+      
+      {/* <DataGrid 
         getRowId={(row) => row.id}
         autoHeight 
         initialState={{
@@ -125,7 +131,7 @@ export default function Index() {
         }}
         rows={textractBills} 
         columns={columns} 
-        pageSize={10} />
+        pageSize={10} /> */}
 
     </div>
   )
