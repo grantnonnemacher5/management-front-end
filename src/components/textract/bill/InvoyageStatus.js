@@ -14,21 +14,24 @@ const TEXT_MAP = {
   ERROR: "Error"
 }
 
-export default ({table, status}) => {
+export default ({table, status, title}) => {
   return (
-    <Box 
-      sx={{
-        margin: table ? 0 : "0 15px",
-        backgroundColor: COLOR_MAP[status] || '#999',
-        borderRadius: 15, // rounded corners
-        border: "2px solid gray",
-        padding: 1,
-        width: 'fit-content'
-      }}
-    >
-      <Typography variant="body1" color="white">
-        {TEXT_MAP[status] || "Unprocessed"}
-      </Typography>
-    </Box>
+    <div style={{display: 'flex', justifyContent: 'center'}}>
+      <Box 
+        sx={{
+          margin: table ? 0 : "0 15px",
+          backgroundColor: COLOR_MAP[status] || '#999',
+          borderRadius: 15, // rounded corners
+          border: "2px solid gray",
+          padding: "2px 8px",
+          width: 'fit-content'
+        }}
+        title={status == "ERROR" ? title : ""}
+        >
+        <Typography variant="body1" color="white">
+          {TEXT_MAP[status] || "Unprocessed"}
+        </Typography>
+      </Box>
+    </div>
   );
 }

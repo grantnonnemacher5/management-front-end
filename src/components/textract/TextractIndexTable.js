@@ -82,7 +82,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
   return (
     <Paper>
       <div style={{display: 'flex', justifyContent: "space-between", alignItems: 'center', padding: 10}}>
-        <Typography variant='h3'>
+        <Typography variant='h3' style={{marginLeft: 16}}>
           Invoyage Bills
         </Typography>
       
@@ -171,7 +171,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 Invoice Date
               </TableSortLabel>
             </TableCell>
-            <TableCell>
+            <TableCell style={{textAlign: 'center'}}>
               <TableSortLabel
                 active={filters.sort === 'status'}
                 direction={filters.order}
