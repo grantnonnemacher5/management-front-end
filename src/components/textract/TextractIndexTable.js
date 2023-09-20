@@ -66,7 +66,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
   
   const handleChangeRowsPerPage = (event) => {
     console.log("Hi from handleChangeRowsPerPage")
-    setFilters({...filters, rowsPerPage: +event.target.value})
+    setFilters({...filters, page: 0, rowsPerPage: +event.target.value})
     setPage(0);
   };
 
