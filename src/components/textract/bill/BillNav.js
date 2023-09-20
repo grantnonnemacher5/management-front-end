@@ -4,7 +4,7 @@ import InvoyageStatus from "./InvoyageStatus";
 import {Link as RouterLink} from "react-router-dom"
 import { ArrowBackOutlined, ArrowForwardOutlined } from "@material-ui/icons";
 
-export default ({id, textractBills, selectedTextractBill,parseWithGPT, deselectBill,extractBill,selectedConfiguration}) => {
+export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,selectedConfiguration}) => {
 
   return (
     

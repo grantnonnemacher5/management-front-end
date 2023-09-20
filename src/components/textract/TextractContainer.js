@@ -10,6 +10,7 @@ import Configuration from "./configuration/Configuration"
 import {Route} from "react-router-dom"
 import {useHistory, useParams} from 'react-router-dom'
 import Mappings from "./mappings/Mappings"
+import { seo } from "../helpers/seo";
 
 import axiosAuth from "../../utils/axiosWithAuth";
 import "./Textract.scss";
@@ -41,6 +42,11 @@ export default function TextractContainer() {
   }
 
   useEffect(_ => {
+    seo({
+      title: "Invoyage"
+    })
+
+
     axiosAuth().get("/admin/textract_configurations")
     .then(r => {
       setConfigurations(r.data.configurations)

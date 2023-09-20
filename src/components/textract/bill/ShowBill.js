@@ -1,7 +1,5 @@
-import {Button, Link, Typography, Tabs, Tab} from "@material-ui/core"
+import {Tabs, Tab} from "@material-ui/core"
 import {useState, useContext, useEffect} from "react";
-
-import Launch from "@material-ui/icons/Launch";
 import Queries from "./Queries";
 import TextractContext from "../../../contexts/TextractContext";
 import axiosAuth from "../../../utils/axiosWithAuth";
@@ -12,7 +10,6 @@ import Tables from "./Tables";
 import Expenses from "./Expenses"
 import GPTBill from "./GPTBill"
 import {useParams, Link as RouterLink} from "react-router-dom"
-import { ArrowBackOutlined, ArrowForwardOutlined } from "@material-ui/icons";
 import SnackbarLoader from "../snackbar/SnackbarLoader";
 import BillNav from "./BillNav";
 
@@ -82,7 +79,7 @@ export default function ShowBill(props) {
             <Tab label="Forms" {...a11yProps(1)} />
             <Tab label="Tables" {...a11yProps(2)} />
             <Tab label="Expenses" {...a11yProps(3)} />
-            <Tab label="GPT Data" {...a11yProps(4)} />
+            <Tab label="Process" {...a11yProps(4)} />
         </Tabs>
         
 

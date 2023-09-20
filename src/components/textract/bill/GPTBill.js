@@ -1,14 +1,8 @@
-import {TextField, Typography, Button, Link, Table, TableRow, TableBody, TableContainer, TableHead, TableCell, Paper} from "@material-ui/core"
+import {Typography, Alert} from "@material-ui/core"
 import axiosAuth from "../../../utils/axiosWithAuth"
 import {useEffect, useState, useContext} from "react"
-import {getFormattedDateTZ} from "../../helpers/date-helpers"
 import GPTBillData from "./GPTBillData"
-import DateInput from "./form/DateInput"
 import GPTBillContext from "../../../contexts/GPTBillContext"
-import ApplicableCheckbox from "./form/ApplicableCheckbox"
-import ChargeTypeSelect from "./form/ChargeTypeSelect"
-import UamSelect from "./form/UamSelect"
-import UsageTypeSelect from "./form/UsageTypeSelect"
 import BillControls from "./BillControls"
 import LineItemTable from "./form/tables/LineItemTable"
 import TextractContext from "../../../contexts/TextractContext"
@@ -17,7 +11,7 @@ import SnackbarLoader from "../snackbar/SnackbarLoader"
 
 
 export default function GPTBill({bill, setBill}) {
-  const {setSnackbar} = useContext(TextractContext)
+  const {setSnackbar, selectedTextractBill} = useContext(TextractContext)
   const [errors, setErrors] = useState([])
   const [loading, setLoading] = useState(false)
   const [gptBill, setGptBill] = useState(bill.gpt_bill)
@@ -28,8 +22,6 @@ export default function GPTBill({bill, setBill}) {
   const [selectedUtilityCompany, setSelectedUtilityCompany] = useState(null)
 
   useEffect(_ => {
-    // get companies
-    // fetch account
     setGptBill(bill.gpt_bill)
     axiosAuth().get(`/admin/utility_companies`)
     .then(r => {
@@ -149,7 +141,9 @@ export default function GPTBill({bill, setBill}) {
       ? 
       <div>
         <GPTBillContext.Provider value={{setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
-          <Typography variant="h4">GPT Parsing</Typography>
+          { bill.status == "ERROR" && <Alert severity="error">
+              Last Automation Error: {selectedTextractBill.last_error_cause}
+          </Alert>}
           <GPTBillData textractBill={bill} gptBill={gptBill} />
           <LineItemTable
             role="charges"
