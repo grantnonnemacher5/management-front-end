@@ -1,5 +1,4 @@
 import {Button, Link, TextField, Typography} from "@material-ui/core"
-import {DataGrid} from "@material-ui/data-grid"
 import {useState, useEffect, useContext} from "react";
 import TextractContext from "../../contexts/TextractContext";
 import axiosAuth from "../../utils/axiosWithAuth";
@@ -119,6 +118,7 @@ export default function Index() {
       <TextractIndexTable
         rows={textractBills}
         setTextractBills={setTextractBills}
+        setSelectedTextractBillId={setSelectedTextractBillId}
       />
       
       {/* <DataGrid 

@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import axiosAuth from '../../utils/axiosWithAuth';
 import { 
-  Select, MenuItem, Table, TableBody, TableCell, TableHead, TableRow, Paper, TablePagination, TableSortLabel, TextField 
+  Select, MenuItem, Table, TableBody, TableCell, TableHead, TableRow, Paper, TablePagination, TableSortLabel, TextField, Link, Button, Typography
 } from '@material-ui/core';
 import { BILL_STATUS_OPTIONS
  } from '../helpers/constants';
-import InvoyageStatus from './bill/InvoyageStatus';
-function PaginatedTable() {
+import InvoyageStatus from './bill/InvoyageStatus'
+import EditIcon from '@material-ui/icons/Edit';
+import {Link as RouterLink} from "react-router-dom"
+import {getFormattedDateTZ} from "../helpers/date-helpers"
+
+function PaginatedTable({setSelectedTextractBillId}) {
   const [bills, setBills] = useState([]);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -20,7 +24,7 @@ function PaginatedTable() {
     rowsPerPage: 25,
     sort: 'id',
     order: 'desc',
-    query: "text to query",
+    query: "",
     utility_company_id: "all"
   })
 
@@ -71,40 +75,53 @@ function PaginatedTable() {
     setFilters({...filters, [e.target.name]: e.target.value})
   }
 
+  const onClick = id => {
+    setSelectedTextractBillId(id)
+  }
+
   return (
     <Paper>
-      <div className="index-filters" style={{display: "flex", justifyContent: "flex-end"}}>
-        <Select
-          value={filters.status}
-          onChange={handleFilterChange}
-          style={{marginLeft: 10, width: 150}}
-          name="status"
+      <div style={{display: 'flex', justifyContent: "space-between", alignItems: 'center', padding: 10}}>
+        <Typography variant='h3'>
+          Invoyage Bills
+        </Typography>
+      
+        <div className="index-filters" style={{display: "flex", justifyContent: "flex-end", alignItems: "center"}}>
+          <Select
+            variant="outlined"
+            value={filters.status}
+            onChange={handleFilterChange}
+            style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}
+            name="status"
+            >
+            {Object.entries(BILL_STATUS_OPTIONS).map(pair => 
+              <MenuItem key={pair[0]} value={pair[0]}>{pair[1]}</MenuItem>
+            )}
+
+          </Select>
+          <Select
+            variant="outlined"
+            value={filters.utility_company_id}
+            onChange={handleFilterChange}
+            name="utility_company_id"
+            style={{marginLeft: 10, width: 250, height: 56, textAlign: 'left' }}
           >
-          {Object.entries(BILL_STATUS_OPTIONS).map(pair => 
-            <MenuItem key={pair[0]} value={pair[0]}>{pair[1]}</MenuItem>
-          )}
+            <MenuItem key={"all"} value={"all"}>All Utilities</MenuItem>
+            <MenuItem key={"unmapped"} value={"unmapped"}>Unmapped</MenuItem>
+            {utilities.map(uc => 
+              <MenuItem key={uc.id} value={uc.id}>{uc.name}</MenuItem>
+            )}
 
-        </Select>
-        <Select
-          value={filters.utility_company_id}
-          onChange={handleFilterChange}
-          name="utility_company_id"
-          style={{marginLeft: 10, width: 150}}
-        >
-          <MenuItem key={"all"} value={"all"}>All Companies</MenuItem>
-          <MenuItem key={"unmapped"} value={"unmapped"}>Unmapped</MenuItem>
-          {utilities.map(uc => 
-            <MenuItem key={uc.id} value={uc.id}>{uc.name}</MenuItem>
-          )}
-
-        </Select>
-        <TextField
-          label="Search"
-          variant="outlined"
-          value={searchTerm}
-          onChange={e => setSearchTerm(e.target.value)}
-          style={{ margin: '16px' }}
-        />
+          </Select>
+          <TextField
+            label="Search"
+            variant="outlined"
+            name="query"
+            value={filters.query}
+            onChange={handleFilterChange}
+            style={{ margin: '16px' }}
+          />
+        </div>
       </div>
       <Table>
         <TableHead>
@@ -163,6 +180,9 @@ function PaginatedTable() {
                 Status
               </TableSortLabel>
             </TableCell>
+            <TableCell>  
+              Actions
+            </TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -172,10 +192,20 @@ function PaginatedTable() {
               <TableCell>{bill.s3_key}</TableCell>
               <TableCell>{bill.acct_num}</TableCell>
               <TableCell>{bill.meter_num}</TableCell>
-              <TableCell>{bill.invoice_date}</TableCell>
+              <TableCell>{getFormattedDateTZ(bill.invoice_date)}</TableCell>
               <TableCell>
                 <InvoyageStatus status={bill.status} />
               </TableCell>
+              <TableCell>
+                <Link style={{cursor: "pointer"}} onClick={onClick}>
+                  
+                  <RouterLink to={`/invoyage/${bill.id}`} >
+                    <Button>
+                      Edit <EditIcon />
+                    </Button>
+                  </RouterLink>
+                </Link>
+                </TableCell>
             </TableRow>
           ))}
         </TableBody>
