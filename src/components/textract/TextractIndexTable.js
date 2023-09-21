@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axiosAuth from '../../utils/axiosWithAuth';
 import { 
-  Select, MenuItem, Table, TableBody, TableCell, TableHead, TableRow, Paper, TablePagination, TableSortLabel, TextField, Link, Button, Typography
+  FormControl, InputLabel, Select, MenuItem, Table, TableBody, TableCell, TableHead, TableRow, Paper, TablePagination, TableSortLabel, TextField, Link, Button, Typography
 } from '@material-ui/core';
 import { BILL_STATUS_OPTIONS
  } from '../helpers/constants';
@@ -29,7 +29,6 @@ function PaginatedTable({setSelectedTextractBillId}) {
   })
 
   useEffect(() => {
-    // const fetchURL = `https://jsonplaceholder.typicode.com/users?_start=${page * rowsPerPage}&_limit=${rowsPerPage}&_sort=${sort.field}&_order=${sort.direction}&q=${searchTerm}`;
     axiosAuth().post(`/admin/textract_bills/search`, filters)
       .then(response => {
         console.log(response)
@@ -87,32 +86,44 @@ function PaginatedTable({setSelectedTextractBillId}) {
         </Typography>
       
         <div className="index-filters" style={{display: "flex", justifyContent: "flex-end", alignItems: "center"}}>
-          <Select
-            variant="outlined"
-            value={filters.status}
-            onChange={handleFilterChange}
-            style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}
-            name="status"
+          <FormControl variant="outlined" style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}>
+            <InputLabel id="status-label" htmlFor="status-select">Status</InputLabel>
+            <Select
+              label="Status"
+              labelId="status-label"
+              id="status-select"
+              variant="outlined"
+              value={filters.status}
+              onChange={handleFilterChange}
+              
+              name="status"
+              >
+              {Object.entries(BILL_STATUS_OPTIONS).map(pair => 
+                <MenuItem key={pair[0]} value={pair[0]}>{pair[1]}</MenuItem>
+              )}
+
+            </Select>
+          </FormControl>
+          <FormControl variant="outlined" style={{marginLeft: 10}}>
+            <InputLabel id="utility-label" htmlFor="utility-select">Utility</InputLabel>
+            <Select
+              label="Utility"
+              labelId="utility-label"
+              id="utility-select"
+              variant="outlined"
+              value={filters.utility_company_id}
+              onChange={handleFilterChange}
+              style={{ width: 250, height: 56}}
+              name="utility_company_id"
             >
-            {Object.entries(BILL_STATUS_OPTIONS).map(pair => 
-              <MenuItem key={pair[0]} value={pair[0]}>{pair[1]}</MenuItem>
-            )}
+              <MenuItem key={"all"} value={"all"}>All Utilities</MenuItem>
+              <MenuItem key={"unmapped"} value={"unmapped"}>Unmapped</MenuItem>
+              {utilities.map(uc => 
+                <MenuItem key={uc.id} value={uc.id}>{uc.name}</MenuItem>
+              )}
 
-          </Select>
-          <Select
-            variant="outlined"
-            value={filters.utility_company_id}
-            onChange={handleFilterChange}
-            name="utility_company_id"
-            style={{marginLeft: 10, width: 250, height: 56, textAlign: 'left' }}
-          >
-            <MenuItem key={"all"} value={"all"}>All Utilities</MenuItem>
-            <MenuItem key={"unmapped"} value={"unmapped"}>Unmapped</MenuItem>
-            {utilities.map(uc => 
-              <MenuItem key={uc.id} value={uc.id}>{uc.name}</MenuItem>
-            )}
-
-          </Select>
+            </Select>
+          </FormControl>
           <TextField
             label="Search"
             variant="outlined"
