@@ -34,6 +34,15 @@ export default function TextractContainer() {
     message: "",
     severity: "success"
   })
+  const [filters, setFilters] = useState({
+    status: "ALL",
+    page: 0,
+    rowsPerPage: 25,
+    sort: 'id',
+    order: 'desc',
+    query: "",
+    utility_company_id: "all"
+  })
 
   const deselectBill = _ => {
     setSelectedTextractBillId(null)
@@ -72,7 +81,7 @@ export default function TextractContainer() {
   }, [selectedTextractBillId])
 
   return (
-    <TextractContext.Provider value={{deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
+    <TextractContext.Provider value={{filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
       <>
         <TextractAppBar />
         <TabPanel value={tabIndex} index={0}>

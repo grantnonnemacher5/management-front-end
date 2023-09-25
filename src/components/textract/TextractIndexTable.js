@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import axiosAuth from '../../utils/axiosWithAuth';
 import { 
   FormControl, InputLabel, Select, MenuItem, Table, TableBody, TableCell, TableHead, TableRow, Paper, TablePagination, TableSortLabel, TextField, Link, Button, Typography
@@ -9,24 +9,16 @@ import InvoyageStatus from './bill/InvoyageStatus'
 import EditIcon from '@material-ui/icons/Edit';
 import {Link as RouterLink} from "react-router-dom"
 import {getFormattedDateTZ} from "../helpers/date-helpers"
+import TextractContext from '../../contexts/TextractContext';
+import IndexLink from './IndexLink';
+import { PictureAsPdf } from '@material-ui/icons';
 
 function PaginatedTable({setSelectedTextractBillId}) {
+  const {filters, setFilters} = useContext(TextractContext)
   const [bills, setBills] = useState([]);
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
-  const [sort, setSort] = useState({ field: 'id', direction: 'asc' });
-  const [searchTerm, setSearchTerm] = useState('');
   const [utilities, setUtilities] = useState([])
-  const [filters, setFilters] = useState({
-    status: "ALL",
-    page: 0,
-    rowsPerPage: 25,
-    sort: 'id',
-    order: 'desc',
-    query: "",
-    utility_company_id: "all"
-  })
+
 
   useEffect(() => {
     axiosAuth().post(`/admin/textract_bills/search`, filters)
@@ -66,7 +58,6 @@ function PaginatedTable({setSelectedTextractBillId}) {
   const handleChangeRowsPerPage = (event) => {
     console.log("Hi from handleChangeRowsPerPage")
     setFilters({...filters, page: 0, rowsPerPage: +event.target.value})
-    setPage(0);
   };
 
   const handleFilterChange = e => {
@@ -76,6 +67,14 @@ function PaginatedTable({setSelectedTextractBillId}) {
 
   const onClick = id => {
     setSelectedTextractBillId(id)
+  }
+  const handlePdfClick = tb => {
+    axiosAuth().post(`/admin/textract_bills/file`, {bill: tb})
+    .then(r=> {
+      console.log(r)
+      window.open(r.data.link)
+    })
+    .catch(console.log)
   }
 
   return (
@@ -104,7 +103,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
 
             </Select>
           </FormControl>
-          <FormControl variant="outlined" style={{marginLeft: 10}}>
+          <FormControl variant="outlined" style={{marginLeft: 10, textAlign: 'left'}}>
             <InputLabel id="utility-label" htmlFor="utility-select">Utility</InputLabel>
             <Select
               label="Utility"
@@ -157,6 +156,15 @@ function PaginatedTable({setSelectedTextractBillId}) {
             </TableCell>
             <TableCell>
               <TableSortLabel
+                active={filters.sort === 'utility_company_name'}
+                direction={filters.order}
+                onClick={() => handleSortChange('utility_company_name')}
+              >
+                Utility
+              </TableSortLabel>
+            </TableCell>
+            <TableCell>
+              <TableSortLabel
                 active={filters.sort === 'acct_num'}
                 direction={filters.order}
                 onClick={() => handleSortChange('acct_num')}
@@ -200,9 +208,34 @@ function PaginatedTable({setSelectedTextractBillId}) {
           {bills.map(bill => (
             <TableRow key={bill.id}>
               <TableCell>{bill.id}</TableCell>
-              <TableCell>{bill.s3_key}</TableCell>
-              <TableCell>{bill.acct_num}</TableCell>
-              <TableCell>{bill.meter_num}</TableCell>
+              <TableCell>
+                <Link style={{cursor: "pointer"}} onClick={onClick}>
+                  <RouterLink to={`/invoyage/${bill.id}`} >
+                    {bill.s3_key}
+                  </RouterLink>
+                </Link>
+              </TableCell>
+              <TableCell>
+                <IndexLink
+                  resourceName="utility_companies"
+                  resourceText={bill.utility_company_name}
+                  resourceId={bill.utility_company_id}
+                />
+              </TableCell>
+              <TableCell>
+                <IndexLink
+                  resourceName="utility_accounts"
+                  resourceText={bill.acct_num}
+                  resourceId={bill.utility_account_id}
+                />
+              </TableCell>
+              <TableCell>
+                <IndexLink
+                  resourceName="utility_meters"
+                  resourceText={bill.meter_num}
+                  resourceId={bill.utility_meter_id}
+                />
+              </TableCell>
               <TableCell>{getFormattedDateTZ(bill.invoice_date)}</TableCell>
               <TableCell>
                 <InvoyageStatus status={bill.status} />
@@ -215,6 +248,11 @@ function PaginatedTable({setSelectedTextractBillId}) {
                       Edit <EditIcon />
                     </Button>
                   </RouterLink>
+                </Link>
+                <Link style={{cursor: "pointer"}} target="_blank" onClick={_ => handlePdfClick(bill)}>
+                  <Button>
+                    <PictureAsPdf />
+                  </Button>
                 </Link>
                 </TableCell>
             </TableRow>

@@ -51,48 +51,6 @@ export default function Index() {
     }
   }
 
-  const columns = [
-    {
-        width: 100,
-        field: "s3_key",
-        headerName: "File",
-        disableClickEventBubbling: true,
-        renderCell: (params) => {
-          const name = params.getValue('s3_key')
-          const tb_id = params.getValue("id")
-          const onClick = () => {
-            const api = params.api;
-            const fields = api
-              .getAllColumns()
-              .map((c) => c.field)
-              .filter((c) => c !== "__check__" && !!c);
-            const thisRow = {};
-            setSelectedTextractBillId(tb_id) 
-            console.log("you clicked ", tb_id)
-            fields.forEach((f) => {
-              thisRow[f] = params.getValue(f);
-            });
-            return thisRow.id
-          };
-          return <Link style={{cursor: "pointer"}} onClick={onClick}><RouterLink to={`/invoyage/${tb_id}`} >{name}</RouterLink></Link>;
-        }
-    },
-    { field: 'id', headerName: "ID", width: 80 },
-    { field: 'status', headerName: "Status", width: 180,
-    renderCell: (params) => {
-
-      const status = params.getValue("status")
-
-      return <InvoyageStatus table={true} status={status} />;
-    }},
-    { field: 'utility_account_id', headerName: "Utility Account", width: 200},
-    { field: 'utility_company_id', headerName: "Utility Company", width: 200},
-    { field: 'invoice_date', headerName: 'Invoice Date', width: 200 ,renderCell: params => new Date(params.value).toLocaleString().split(",")[0]},
-    { field: 'acct_num', headerName: 'Acct Num', width: 200 },
-    { field: 'utility_company_name', headerName: 'Utility', width: 200 },
-    { field: 'created_at', renderCell: params => new Date(params.value).toLocaleString(), headerName: 'Created At', width: 200 },
-  ];
-
   return (
     <div>            
       <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', margin: 10}}>
@@ -120,19 +78,6 @@ export default function Index() {
         setTextractBills={setTextractBills}
         setSelectedTextractBillId={setSelectedTextractBillId}
       />
-      
-      {/* <DataGrid 
-        getRowId={(row) => row.id}
-        autoHeight 
-        initialState={{
-          sorting: {
-            sortModel: [{ field: 'id', sort: 'desc' }],
-          }
-        }}
-        rows={textractBills} 
-        columns={columns} 
-        pageSize={10} /> */}
-
     </div>
   )
 }

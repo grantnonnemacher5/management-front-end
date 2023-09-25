@@ -25,6 +25,7 @@ export default function GPTBill({bill, setBill}) {
     setGptBill(bill.gpt_bill)
     axiosAuth().get(`/admin/utility_companies`)
     .then(r => {
+      setErrors([])
       setUtilityCompanies(r.data)
 
       axiosAuth().get(`/admin/utility_companies/${bill.utility_company_id || r.data.utilityCompanies[0].id}/accounts`)
@@ -114,6 +115,7 @@ export default function GPTBill({bill, setBill}) {
 
   const handleSave = b => {
     setLoading(true)
+    setErrors([])
     console.log("Bill from handleSave", b)
     setSnackbar({message: `Saving #${bill.id}...`, severity: "info",  loader: <SnackbarLoader /> })
     axiosAuth().post("/admin/openai/create_bill", {bill: b})
