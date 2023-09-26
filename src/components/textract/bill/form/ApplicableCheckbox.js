@@ -1,7 +1,7 @@
 import {Checkbox} from "@material-ui/core"
 import {useEffect} from "react"
 
-export default function UamSelect({li, liIndex, liType, setGptBill}) {
+export default function UamSelect({li, liIndex, liType, setGptBill, disabled}) {
     const handleApplicableChange = e => {
         const checked = e.target.checked;
         setGptBill(prevState => {
@@ -23,6 +23,7 @@ export default function UamSelect({li, liIndex, liType, setGptBill}) {
     },[])
     return (
         <Checkbox
+            disabled={disabled}
             checked={!!li.applicable}
             onChange={handleApplicableChange}
             color="primary"

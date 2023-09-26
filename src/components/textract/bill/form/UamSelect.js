@@ -2,7 +2,7 @@ import {Select, MenuItem, Menu} from "@material-ui/core"
 import {useContext, useState, useEffect} from "react"
 import GPTBillContext from "../../../../contexts/GPTBillContext"
 
-export default function UamSelect({li, liIndex, liType, setGptBill}) {
+export default function UamSelect({li, liIndex, liType, setGptBill, disabled}) {
     
     const {uams} = useContext(GPTBillContext)
     const [selectedUam, setSelectedUam] = useState(null)
@@ -34,6 +34,7 @@ export default function UamSelect({li, liIndex, liType, setGptBill}) {
         !!uams.length && <Select
         value={li.utility_account_meter_id || selectedUam}
         onChange={handleUamChange}
+        disabled={disabled}
         >
             {uams.map(uam => <MenuItem key={uam.id} value={uam.id}>{uam.meter_num || uam.um_meter_num} - {uam.display_name}</MenuItem>)}
         </Select>

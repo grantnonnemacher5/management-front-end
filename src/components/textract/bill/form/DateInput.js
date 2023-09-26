@@ -11,6 +11,7 @@ function DateInput(props) {
     }
     return (
       <TextField
+        disabled={props.disabled}
         name={props.name}
         type='date'
         onChange={handleChange}

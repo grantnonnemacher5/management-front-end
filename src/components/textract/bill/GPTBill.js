@@ -151,8 +151,9 @@ export default function GPTBill({bill, setBill}) {
           { bill.status == "ERROR" && <Alert severity="error">
               Last Automation Error: {selectedTextractBill.last_error_cause}
           </Alert>}
-          <GPTBillData textractBill={bill} gptBill={gptBill} />
+          <GPTBillData isDisabled={bill.status.includes("PROCESSED")} textractBill={bill} gptBill={gptBill} />
           <LineItemTable
+            isDisabled={bill.status.includes("PROCESSED")}
             role="charges"
             lineItems={gptBill.charges}
             setGptBill={setGptBill}
@@ -161,6 +162,7 @@ export default function GPTBill({bill, setBill}) {
             handleNewLineItem={handleNewLineItem}
           />
           <LineItemTable
+            isDisabled={bill.status.includes("PROCESSED")}
             role="usages"
             lineItems={gptBill.usages}
             setGptBill={setGptBill}

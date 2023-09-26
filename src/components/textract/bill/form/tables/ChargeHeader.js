@@ -1,15 +1,17 @@
 import {TableCell, TableRow, TableHead, Button} from "@material-ui/core"
 
-export default ({charges, role, handleNewLineItem}) => {
+export default ({charges, role, handleNewLineItem, isProcessed}) => {
   return (
     <TableHead>
       <TableRow>
-        <TableCell colSpan={10}>{
+        <TableCell colSpan={role=="charges" ? 7 : 8}>{
           role == "charges" 
               ? `Charges (Total ${charges.reduce((a,c) => (a + +c.amount) || 0, 0).toFixed(2)})`
               : `Usages`}
-          <Button onClick={_ => handleNewLineItem(role)}>Add {role.replace(/s$/, "")} +</Button>
-          </TableCell>
+        </TableCell>
+        <TableCell colSpan={2} align='right'>
+          <Button disabled={isProcessed} onClick={_ => handleNewLineItem(role)}>Add {role.replace(/s$/, "")} +</Button>
+        </TableCell>
       </TableRow>
       <TableRow>
         <TableCell sx={{ width: '100px' }}>Start Date</TableCell>

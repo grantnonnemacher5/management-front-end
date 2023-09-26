@@ -3,7 +3,7 @@ import { useContext } from "react";
 import GPTBillContext from "../../../../contexts/GPTBillContext";
 import { getFormattedDateTZ } from "../../../helpers/date-helpers";
 
-function DateInput({gptBill, role}) {
+function DateInput({gptBill, role, disabled}) {
     const {setGptBill} = useContext(GPTBillContext)
     const handleChange = e => {
       setGptBill(prevState => ({
@@ -15,6 +15,7 @@ function DateInput({gptBill, role}) {
     }
     return (
       <TextField
+        disabled={disabled}
         name={role}
         type='date'
         onChange={handleChange}

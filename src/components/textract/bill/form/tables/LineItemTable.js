@@ -5,12 +5,12 @@ import UsageTypeSelect from "../UsageTypeSelect"
 import ChargeHeader from "./ChargeHeader"
 import UamSelect from "../UamSelect"
 
-export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineItem}) => {
+export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineItem, isDisabled}) => {
 
   return ( 
     <TableContainer style={{marginTop: 10}} component={Paper} elevation={5}>
       <Table sx={{ minWidth: 800 }} aria-label="Tables Data">
-        <ChargeHeader handleNewLineItem={handleNewLineItem} charges={lineItems} role={role} />
+        <ChargeHeader isProcessed={isDisabled} handleNewLineItem={handleNewLineItem} charges={lineItems} role={role} />
         <TableBody>
           {lineItems.map((li, idx) => (
             <TableRow
@@ -19,6 +19,7 @@ export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineI
             >
               <TableCell align="left">
                 <TextField
+                  disabled={isDisabled}
                   type="date"
                   name="start_date"
                   error={!li.start_date || new Date(li.start_date) >= new Date(li.end_date)}
@@ -29,6 +30,7 @@ export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineI
               </TableCell>
               <TableCell align="left">
                 <TextField
+                  disabled={isDisabled}
                   type="date"
                   name="end_date"
                   error={!li.end_date || new Date(li.start_date) >= new Date(li.end_date)}
@@ -39,12 +41,13 @@ export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineI
               <TableCell align="left">{li.description}</TableCell>
               <TableCell align="left">
                 { role == "charges" 
-                  ? <ChargeTypeSelect charge={li} liIndex={idx} setGptBill={setGptBill} />
-                  : <UsageTypeSelect usage={li} liIndex={idx} setGptBill={setGptBill} />
+                  ? <ChargeTypeSelect disabled={isDisabled} charge={li} liIndex={idx} setGptBill={setGptBill} />
+                  : <UsageTypeSelect disabled={isDisabled} usage={li} liIndex={idx} setGptBill={setGptBill} />
                 }
               </TableCell>
               <TableCell align="center">
                 <TextField
+                  disabled={isDisabled}
                   style={{width: 200}}
                   type="number"
                   name="amount"
@@ -56,6 +59,7 @@ export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineI
               {role == "usages" && <TableCell align="center">{li.estimated ? "✅" : ""}</TableCell>}
               <TableCell align="center">
                 <UamSelect 
+                  disabled={isDisabled}
                   uams={uams}
                   li={li}
                   liType={role.replace(/s$/, "")} 
@@ -65,6 +69,7 @@ export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineI
               </TableCell>
               <TableCell align="center">
                 <ApplicableCheckbox 
+                  disabled={isDisabled} 
                   li={li}
                   liType={role.replace(/s$/, "")} 
                   liIndex={idx} 

@@ -3,7 +3,7 @@ import {useContext, useState, useEffect} from "react"
 import GPTBillContext from "../../../../contexts/GPTBillContext"
 import {titleize} from "../../../helpers/string-helpers"
 import { UTILITY_CHARGE_TYPES } from "../../../helpers/constants"
-export default function ChargeTypeSelect({charge, liIndex, setGptBill}) {
+export default function ChargeTypeSelect({charge, liIndex, setGptBill, disabled}) {
 
     const handleChargeTypeChange = e => {
         const chargeTypeId = e.target.value;
@@ -18,6 +18,7 @@ export default function ChargeTypeSelect({charge, liIndex, setGptBill}) {
         <Select
             value={charge.utility_charge_type_id || 'blank'}
             onChange={handleChargeTypeChange}
+            disabled={disabled}
         >
             <MenuItem key={'none'} value={'blank'}>Select Charge Type</MenuItem>
             {UTILITY_CHARGE_TYPES.map(ct => <MenuItem key={ct.id} value={ct.id}>{titleize(ct.name)}</MenuItem>)}
