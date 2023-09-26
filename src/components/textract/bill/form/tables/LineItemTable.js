@@ -4,9 +4,10 @@ import ChargeTypeSelect from "../ChargeTypeSelect"
 import UsageTypeSelect from "../UsageTypeSelect"
 import ChargeHeader from "./ChargeHeader"
 import UamSelect from "../UamSelect"
-
+import GPTBillContext from "../../../../../contexts/GPTBillContext"
+import { useContext } from "react"
 export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineItem, isDisabled}) => {
-
+  const {lineItemIsValid} = useContext(GPTBillContext)
   return ( 
     <TableContainer style={{marginTop: 10}} component={Paper} elevation={5}>
       <Table sx={{ minWidth: 800 }} aria-label="Tables Data">
@@ -15,7 +16,7 @@ export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineI
           {lineItems.map((li, idx) => (
             <TableRow
               key={`charge-${idx}`}
-              sx={{ '&:last-child td, &:last-child th': { border: 0 }, opacity: li.applicable ? 1 : 0.5, background: li.applicable && (!li.utility_charge_type_id && !li.utility_usage_type_id) ? '#ffc6c6' : 'none' }}
+              sx={{ '&:last-child td, &:last-child th': { border: 0 }, opacity: li.applicable ? 1 : 0.5, background: !lineItemIsValid(li) ? '#ffc6c6' : 'none' }}
             >
               <TableCell align="left">
                 <TextField

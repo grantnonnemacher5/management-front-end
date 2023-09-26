@@ -142,12 +142,28 @@ export default function GPTBill({bill, setBill}) {
       [lineItemType]: [...prevState[lineItemType], {start_date: gptBill.start_date, end_date: gptBill.end_date, amount: 0, [typeKey]: null, applicable: true}]
     }))
   }
+  const lineItemIsValid = li => (!li.applicable || (li.applicable && (li.utility_charge_type_id || li.utility_usage_type_id)))
+  && li.utility_charge_type_id != "blank"
+  && li.utility_usage_type_id != "blank"
+  && li.start_date && li.end_date
+  && new Date(li.start_date) < new Date(li.end_date)
+
+  const billIsValid = gptBill => {
+    console.log("runnign validation")
+    console.log(gptBill.charges)
+    const isValid = !!(gptBill.charges.every(c => lineItemIsValid(c)) &&
+    gptBill.usages.every(u => lineItemIsValid(u)) &&
+    gptBill.invoice_date)
+    console.log(isValid)
+    return isValid 
+  }
+  
 
   return (
     !!gptBill
       ? 
       <div>
-        <GPTBillContext.Provider value={{handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
+        <GPTBillContext.Provider value={{lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
           { bill.status == "ERROR" && <Alert severity="error">
               Last Automation Error: {selectedTextractBill.last_error_cause}
           </Alert>}
