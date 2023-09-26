@@ -207,7 +207,13 @@ function PaginatedTable({setSelectedTextractBillId}) {
         <TableBody>
           {bills.map(bill => (
             <TableRow key={bill.id}>
-              <TableCell>{bill.id}</TableCell>
+              <TableCell>
+                <Link style={{cursor: "pointer"}} onClick={onClick}>
+                  <RouterLink to={`/invoyage/${bill.id}`} >
+                    {bill.id}
+                  </RouterLink>
+                </Link>
+              </TableCell>
               <TableCell>
                 <Link style={{cursor: "pointer"}} onClick={onClick}>
                   <RouterLink to={`/invoyage/${bill.id}`} >

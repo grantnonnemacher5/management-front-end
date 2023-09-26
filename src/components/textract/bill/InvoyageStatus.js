@@ -19,7 +19,7 @@ export default ({table, status, title}) => {
     <div style={{display: 'flex', justifyContent: 'center'}}>
       <Box 
         sx={{
-          margin: table ? 0 : "0 15px",
+          margin: table ? 0 : "0 5px",
           backgroundColor: COLOR_MAP[status] || '#999',
           borderRadius: 15, // rounded corners
           border: "2px solid gray",

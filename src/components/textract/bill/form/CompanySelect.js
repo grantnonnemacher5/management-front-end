@@ -1,17 +1,17 @@
 import {useContext} from "react"
 import {Select, MenuItem, Autocomplete, TextField} from "@material-ui/core"
-import GPTBillContext from "../../../../contexts/GPTBillContext";
+import TextractContext from "../../../../contexts/TextractContext";
 
 
-const CompanySelect = () => {
-    const {selectedUtilityCompany, utilityCompanies, setSelectedUtilityCompany} = useContext(GPTBillContext)
+const CompanySelect = ({isDisabled}) => {
+    const {selectedUtilityCompany, utilityCompanies, setSelectedUtilityCompany} = useContext(TextractContext)
     const handleChange = (e, newValue) => {
         setSelectedUtilityCompany(!newValue ? null : utilityCompanies.find(uc => uc.id == newValue.id))
     }
     return (
     <Autocomplete
-        id="combo-box-demo"
         options={utilityCompanies}
+        disabled={isDisabled}
         value={selectedUtilityCompany}
         onChange={handleChange}
         getOptionLabel={(option) => option.name}

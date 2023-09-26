@@ -6,24 +6,25 @@ import CompanySelect from "./form/CompanySelect"
 import AccountSelect from "./form/AccountSelect"
 import DateInput from './form/DateInput';
 import GPTBill from './GPTBill';
+import LineItemDateInput from "./form/LineItemDateInput"
 
 const GriddedCard = ({gptBill, textractBill}) => {
   const fields = [
-    { name: 'Start Date', formatter: getFormattedDateTZ },
-    { name: 'End Date', formatter: getFormattedDateTZ},
-    { name: 'Invoice Date', formatter: v => <DateInput name="invoice_date" gptBill={gptBill} /> },
-    { name: '', formatter:  v => <CompanySelect /> },
-    { name: '', formatter:  v => <AccountSelect /> },
+    { name: 'Start Date', formatter: _ => <LineItemDateInput role="start_date" gptBill={gptBill} /> },
+    { name: 'End Date', formatter: _ => <LineItemDateInput role="end_date" gptBill={gptBill} />},
+    { name: 'Invoice Date', formatter: _ => <DateInput name="invoice_date" gptBill={gptBill} /> },
+    // { name: '', formatter:  _ => "More Stats" },
+    // { name: '', formatter:  _ => "More stats" },
     { name: 'Total Cost', formatter:  v => (v ? `$${v.toFixed(2)}` : v) }
   ];
 
   return (
-    <Container maxWidth="md">
-      <Card variant="outlined" style={{ width: 900, margin: '20px auto' }}>
-        <CardContent>
-          <Grid container spacing={3}>
+    <Container style={{marginLeft: 0, paddingLeft: 0}}>
+      <Card variant="outlined" style={{ paddingLeft: 0, width: 800, margin: '20px 0px' }}>
+        <CardContent style={{paddingLeft: 0}} >
+          <Grid container spacing={0}>
             {fields.map((field, index) => (
-              <Grid key={index} item xs={6} sm={4}>
+              <Grid key={index} item xs={6} sm={3}>
                   <Typography>{field.name}</Typography>
                   <Typography>{field.formatter(gptBill[toSnakeCase(field.name)] || textractBill[toSnakeCase(field.name)])}</Typography>
               </Grid>

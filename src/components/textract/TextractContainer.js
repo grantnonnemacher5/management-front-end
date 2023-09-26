@@ -11,7 +11,7 @@ import {Route} from "react-router-dom"
 import {useHistory, useParams} from 'react-router-dom'
 import Mappings from "./mappings/Mappings"
 import { seo } from "../helpers/seo";
-
+import AccountSelect from "./bill/form/AccountSelect";
 import axiosAuth from "../../utils/axiosWithAuth";
 import "./Textract.scss";
 export default function TextractContainer() {
@@ -24,6 +24,12 @@ export default function TextractContainer() {
     use_queries: true,
     use_expense: false
   }
+  const [utilityCompanies, setUtilityCompanies] = useState([])
+  const [accounts, setAccounts] = useState([])
+  const [uams, setUams] = useState([])
+  const [selectedAccount, setSelectedAccount] = useState(null)
+  const [selectedUtilityCompany, setSelectedUtilityCompany] = useState(null)
+
   const [tabIndex, setTabIndex] = useState(1)
   const [textractBills, setTextractBills] = useState([])
   const [configurations, setConfigurations] = useState([])
@@ -80,8 +86,9 @@ export default function TextractContainer() {
 
   }, [selectedTextractBillId])
 
+  
   return (
-    <TextractContext.Provider value={{filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
+    <TextractContext.Provider value={{uams, setUams,utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany, filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
       <>
         <TextractAppBar />
         <TabPanel value={tabIndex} index={0}>

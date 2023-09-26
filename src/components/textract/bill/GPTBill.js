@@ -9,18 +9,15 @@ import TextractContext from "../../../contexts/TextractContext"
 import ErrorMessages from "./form/ErrorMessages"
 import SnackbarLoader from "../snackbar/SnackbarLoader"
 
-
 export default function GPTBill({bill, setBill}) {
-  const {setSnackbar, selectedTextractBill} = useContext(TextractContext)
+  const {uams, setUams, setSnackbar, selectedTextractBill} = useContext(TextractContext)
   const [errors, setErrors] = useState([])
   const [loading, setLoading] = useState(false)
   const [gptBill, setGptBill] = useState(bill.gpt_bill)
   const [utilityCompanies, setUtilityCompanies] = useState([])
   const [accounts, setAccounts] = useState([])
-  const [uams, setUams] = useState([])
   const [selectedAccount, setSelectedAccount] = useState(null)
   const [selectedUtilityCompany, setSelectedUtilityCompany] = useState(null)
-
   useEffect(_ => {
     setGptBill(bill.gpt_bill)
     axiosAuth().get(`/admin/utility_companies`)
@@ -138,11 +135,19 @@ export default function GPTBill({bill, setBill}) {
     })
   }
 
+  const handleNewLineItem = lineItemType => {
+    const typeKey = `utility_${lineItemType.replace(/s$/,"")}_type_id` 
+    setGptBill(prevState => ({
+      ...prevState,
+      [lineItemType]: [...prevState[lineItemType], {start_date: gptBill.start_date, end_date: gptBill.end_date, amount: 0, [typeKey]: null, applicable: true}]
+    }))
+  }
+
   return (
     !!gptBill
       ? 
       <div>
-        <GPTBillContext.Provider value={{setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
+        <GPTBillContext.Provider value={{handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
           { bill.status == "ERROR" && <Alert severity="error">
               Last Automation Error: {selectedTextractBill.last_error_cause}
           </Alert>}
@@ -153,6 +158,7 @@ export default function GPTBill({bill, setBill}) {
             setGptBill={setGptBill}
             handleChange={handleChargeChange}
             uams={uams}
+            handleNewLineItem={handleNewLineItem}
           />
           <LineItemTable
             role="usages"
@@ -160,6 +166,7 @@ export default function GPTBill({bill, setBill}) {
             setGptBill={setGptBill}
             handleChange={handleUsageChange}
             uams={uams}
+            handleNewLineItem={handleNewLineItem}
           />
           <ErrorMessages errors={errors} />
           <BillControls

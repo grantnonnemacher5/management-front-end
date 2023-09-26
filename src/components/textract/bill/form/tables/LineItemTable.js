@@ -5,12 +5,12 @@ import UsageTypeSelect from "../UsageTypeSelect"
 import ChargeHeader from "./ChargeHeader"
 import UamSelect from "../UamSelect"
 
-export default ({role, lineItems, handleChange, setGptBill, uams}) => {
+export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineItem}) => {
 
   return ( 
     <TableContainer style={{marginTop: 10}} component={Paper} elevation={5}>
       <Table sx={{ minWidth: 800 }} aria-label="Tables Data">
-        <ChargeHeader charges={lineItems} role={role} />
+        <ChargeHeader handleNewLineItem={handleNewLineItem} charges={lineItems} role={role} />
         <TableBody>
           {lineItems.map((li, idx) => (
             <TableRow

@@ -1,10 +1,78 @@
 import {Button, Link, Typography} from "@material-ui/core"
+import { useEffect, useContext } from "react";
 import Launch from "@material-ui/icons/Launch";
 import InvoyageStatus from "./InvoyageStatus";
 import {Link as RouterLink} from "react-router-dom"
 import { ArrowBackOutlined, ArrowForwardOutlined } from "@material-ui/icons";
-
+import TextractContext from "../../../contexts/TextractContext";
+import axiosAuth from "../../../utils/axiosWithAuth";
+import AccountSelect from "./form/AccountSelect";
+import CompanySelect from "./form/CompanySelect";
+import { PictureAsPdf } from "@material-ui/icons";
 export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,selectedConfiguration}) => {
+
+  const {uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany } = useContext(TextractContext)
+  
+  useEffect(_ => {
+
+    if (selectedTextractBill.utility_company_id) {
+      setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedTextractBill.utility_company_id) || utilityCompanies[0])
+    }
+
+    axiosAuth().get(`/admin/utility_companies`)
+    .then(r => {
+      setUtilityCompanies(r.data)
+
+      axiosAuth().get(`/admin/utility_companies/${selectedTextractBill.utility_company_id || r.data.utilityCompanies[0].id}/accounts`)
+        .then(accounts => {
+          setAccounts(accounts.data)
+        })
+        .catch(err => console.error(err.response))
+    
+    })
+    .catch(err => console.error(err.response))
+  },[selectedTextractBill])
+  
+  useEffect(_ => {
+    if (!selectedUtilityCompany) {
+      setAccounts([])
+      return
+    }
+    axiosAuth().get(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts`)
+        .then(accounts => {
+          setAccounts(accounts.data)
+          setSelectedAccount(accounts.data[0])
+        })
+        .catch(err => console.error(err.response))
+  },[selectedUtilityCompany])
+
+  useEffect(_ => {
+
+    const foundAccount = accounts.find(a => a.id == selectedTextractBill.utility_account_id)
+    setSelectedAccount(foundAccount || accounts[0])
+    console.log("hi")
+    if (!selectedUtilityCompany && foundAccount) {
+      
+      setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == foundAccount.id))
+    }
+    
+  }, [accounts])
+
+  useEffect(_ => {
+    console.log("selectedUtilityCompany",selectedUtilityCompany)
+    console.log("selectedAccount",selectedAccount)
+    if (!selectedUtilityCompany && selectedAccount) {
+      setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedAccount.utility_company_id))
+    }
+    if (selectedAccount && selectedUtilityCompany) {
+      axiosAuth().get(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts/${selectedAccount.id}/uams`)
+        .then(r => {
+          console.log(r.data)
+          setUams(r.data || [])
+        })
+        .catch(console.error)
+    }
+  }, [selectedAccount, selectedUtilityCompany])
 
   return (
     
@@ -16,9 +84,16 @@ export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,sel
       <div className='textract-bill-header'>
         <Typography style={{display: 'inline-block'}} variant="h4"> Invoyage #{selectedTextractBill.id} </Typography>
         <InvoyageStatus status={selectedTextractBill.status} />
-        <Button variant="contained"  onClick={_ => extractBill(selectedTextractBill, selectedConfiguration)}>Extract Bill</Button>&nbsp;
+        <CompanySelect
+          isDisabled={selectedTextractBill.status.includes("PROCESSED")}
+        />
+        <AccountSelect 
+          isDisabled={selectedTextractBill.status.includes("PROCESSED")}
+        />
+        &nbsp;&nbsp;
+        <Button variant="contained" onClick={_ => extractBill(selectedTextractBill, selectedConfiguration)}>Extract Bill</Button>&nbsp;
         {!!selectedTextractBill.tables && selectedTextractBill.tables.length  && !selectedTextractBill.gpt_bill && <Button variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>Parse with GPT ⚛</Button>}&nbsp;
-        <Link href={selectedTextractBill.download_url} target="_blank"><Button>View Bill&nbsp; <Launch /></Button></Link>&nbsp;
+        <Link href={selectedTextractBill.download_url} target="_blank"><Button>View Original Bill&nbsp; <PictureAsPdf /></Button></Link>&nbsp;
       </div>
       <div>
         <Button variant='outlined' onClick={_ => deselectBill()}>Close X</Button>

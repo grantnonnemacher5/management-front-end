@@ -1,6 +1,6 @@
-import {TableCell, TableRow, TableHead} from "@material-ui/core"
+import {TableCell, TableRow, TableHead, Button} from "@material-ui/core"
 
-export default ({charges, role}) => {
+export default ({charges, role, handleNewLineItem}) => {
   return (
     <TableHead>
       <TableRow>
@@ -8,6 +8,7 @@ export default ({charges, role}) => {
           role == "charges" 
               ? `Charges (Total ${charges.reduce((a,c) => (a + +c.amount) || 0, 0).toFixed(2)})`
               : `Usages`}
+          <Button onClick={_ => handleNewLineItem(role)}>Add {role.replace(/s$/, "")} +</Button>
           </TableCell>
       </TableRow>
       <TableRow>
