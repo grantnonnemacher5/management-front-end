@@ -13,7 +13,7 @@ export default ({handleSave, gptBill, textractBill, handleReprocess, handleSkip,
         height={36}
         color = 'orange'
         width={36} /> 
-      {!!textractBill.status && !textractBill.status.includes("PROCESSED")
+      {!!textractBill.status && !textractBill.status.includes("PROCESSED_")
       ? <>
           <Button 
               disabled={loading}

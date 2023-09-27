@@ -14,13 +14,14 @@ import IndexLink from './IndexLink';
 import { PictureAsPdf } from '@material-ui/icons';
 
 function PaginatedTable({setSelectedTextractBillId}) {
-  const {filters, setFilters} = useContext(TextractContext)
+  const {filters, setFilters, fetchNew, setFetchNew} = useContext(TextractContext)
   const [bills, setBills] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [utilities, setUtilities] = useState([])
 
 
   useEffect(() => {
+    if (fetchNew) setFetchNew(false)
     axiosAuth().post(`/admin/textract_bills/search`, filters)
       .then(response => {
         console.log(response)
@@ -31,7 +32,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
       .catch(error => {
         console.error('Error fetching users:', error);
       });
-  }, [filters]);
+  }, [filters, fetchNew]);
 
   useEffect(_ => {
     axiosAuth().get("/admin/textract_bills/mappings/utilities")

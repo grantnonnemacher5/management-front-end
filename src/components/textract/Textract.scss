@@ -11,6 +11,13 @@
 a { 
   color: #fb8c00
 }
+
+.bill-save-errors {
+  margin-top: 10px;
+  .MuiAlert-root {
+    border: 1px solid pink;
+  }
+}
 .bill-nav {
   display: flex;
   justify-content: space-between;

@@ -24,6 +24,7 @@ export default function TextractContainer() {
     use_queries: true,
     use_expense: false
   }
+  const [fetchNew, setFetchNew] = useState(false)
   const [utilityCompanies, setUtilityCompanies] = useState([])
   const [accounts, setAccounts] = useState([])
   const [uams, setUams] = useState([])
@@ -88,7 +89,7 @@ export default function TextractContainer() {
 
   
   return (
-    <TextractContext.Provider value={{uams, setUams,utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany, filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
+    <TextractContext.Provider value={{fetchNew, setFetchNew, uams, setUams,utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany, filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
       <>
         <TextractAppBar />
         <TabPanel value={tabIndex} index={0}>

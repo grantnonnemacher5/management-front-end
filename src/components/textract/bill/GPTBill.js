@@ -10,7 +10,7 @@ import ErrorMessages from "./form/ErrorMessages"
 import SnackbarLoader from "../snackbar/SnackbarLoader"
 
 export default function GPTBill({bill, setBill}) {
-  const {uams, setUams, setSnackbar, selectedTextractBill} = useContext(TextractContext)
+  const {uams, setUams, setSnackbar, selectedTextractBill, setSelectedTextractBill} = useContext(TextractContext)
   const [errors, setErrors] = useState([])
   const [loading, setLoading] = useState(false)
   const [gptBill, setGptBill] = useState(bill.gpt_bill)
@@ -85,7 +85,14 @@ export default function GPTBill({bill, setBill}) {
     .then(r => {
       setLoading(false)
       console.log(r);
-      r.data.success && setBill(prevState => ({...prevState, status: "GPT_PARSED"}))
+      if (r.data.success) {
+        setBill(prevState => ({...prevState, status: "GPT_PARSED"}))
+        axiosAuth().get(`/admin/textract_bills/${ b.textract_bill_id}`)
+        .then(r => {
+          setSnackbar({message: `Saved Invoyage #${bill.id}`, severity: "success",  loader: null })
+          setSelectedTextractBill(r.data)
+        })
+      }
       setSnackbar({message: `Reverted Invoyage #${bill.id}`, severity: "info",  loader: null })
     })
     .catch(e => {
@@ -124,7 +131,12 @@ export default function GPTBill({bill, setBill}) {
         setSnackbar({message: `Could not save Invoyage #${bill.id}`, severity: "error",  loader: null })
       } else if (r.data.success) {
         setBill(prevState => ({...prevState, status: "PROCESSED_MANUAL"}))
-        setSnackbar({message: `Saved Invoyage #${bill.id}`, severity: "success",  loader: null })
+        axiosAuth().get(`/admin/textract_bills/${b.textract_bill_id}`)
+        .then(r => {
+          setSnackbar({message: `Saved Invoyage #${bill.id}`, severity: "success",  loader: null })
+          setSelectedTextractBill(r.data)
+        })
+          
       }
     })
     .catch(e => {
@@ -149,12 +161,9 @@ export default function GPTBill({bill, setBill}) {
   && new Date(li.start_date) < new Date(li.end_date)
 
   const billIsValid = gptBill => {
-    console.log("runnign validation")
-    console.log(gptBill.charges)
     const isValid = !!(gptBill.charges.every(c => lineItemIsValid(c)) &&
     gptBill.usages.every(u => lineItemIsValid(u)) &&
     gptBill.invoice_date)
-    console.log(isValid)
     return isValid 
   }
   
@@ -167,9 +176,9 @@ export default function GPTBill({bill, setBill}) {
           { bill.status == "ERROR" && <Alert severity="error">
               Last Automation Error: {selectedTextractBill.last_error_cause}
           </Alert>}
-          <GPTBillData isDisabled={bill.status.includes("PROCESSED")} textractBill={bill} gptBill={gptBill} />
+          <GPTBillData isDisabled={bill.status.includes("PROCESSED_")} textractBill={bill} gptBill={gptBill} />
           <LineItemTable
-            isDisabled={bill.status.includes("PROCESSED")}
+            isDisabled={bill.status.includes("PROCESSED_")}
             role="charges"
             lineItems={gptBill.charges}
             setGptBill={setGptBill}
@@ -178,7 +187,7 @@ export default function GPTBill({bill, setBill}) {
             handleNewLineItem={handleNewLineItem}
           />
           <LineItemTable
-            isDisabled={bill.status.includes("PROCESSED")}
+            isDisabled={bill.status.includes("PROCESSED_")}
             role="usages"
             lineItems={gptBill.usages}
             setGptBill={setGptBill}

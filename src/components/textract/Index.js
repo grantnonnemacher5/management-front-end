@@ -9,7 +9,7 @@ import InvoyageStatus from "./bill/InvoyageStatus";
 import TextractIndexTable from "./TextractIndexTable"
 export default function Index() {
   const [loading, setLoading] = useState(false)
-  const {textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, setSelectedTextractBillId, setSnackbar} = useContext(TextractContext)
+  const {setFetchNew, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, setSelectedTextractBillId, setSnackbar} = useContext(TextractContext)
 
   const handleImportS3Directory = e => {
     const dirName = prompt("Please provide the s3 directory name")
@@ -39,7 +39,7 @@ export default function Index() {
         setSnackbar({message: "Extraction Complete!", severity: "success"})
         setLoading(false)
         console.log(r)
-        setTextractBills([...textractBills, ...r.data.result])
+        setFetchNew(true)
         e.target.value = ""; // clears file input
       }).catch(err => {
         setLoading(false)
@@ -74,7 +74,6 @@ export default function Index() {
       </div>
 
       <TextractIndexTable
-        rows={textractBills}
         setTextractBills={setTextractBills}
         setSelectedTextractBillId={setSelectedTextractBillId}
       />

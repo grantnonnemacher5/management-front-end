@@ -3,7 +3,7 @@ import { useEffect, useContext } from "react";
 import Launch from "@material-ui/icons/Launch";
 import InvoyageStatus from "./InvoyageStatus";
 import {Link as RouterLink} from "react-router-dom"
-import { ArrowBackOutlined, ArrowForwardOutlined } from "@material-ui/icons";
+import { ArrowBackOutlined, ArrowForwardOutlined, Description } from "@material-ui/icons";
 import TextractContext from "../../../contexts/TextractContext";
 import axiosAuth from "../../../utils/axiosWithAuth";
 import AccountSelect from "./form/AccountSelect";
@@ -83,16 +83,20 @@ export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,sel
       </div>
       <div className='textract-bill-header'>
         <Typography style={{display: 'inline-block'}} variant="h4"> Invoyage #{selectedTextractBill.id} </Typography>
+        {selectedTextractBill.ep_bill && 
+          <Link title="View bill in EP" href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_accounts/${selectedTextractBill.ep_bill.utility_account_id}/utility_bills/new?edit_bill_id=${selectedTextractBill.ep_bill.id}`} target="_blank"><Description/></Link>
+        }
         <InvoyageStatus status={selectedTextractBill.status} />
+        &nbsp;
         <CompanySelect
-          isDisabled={selectedTextractBill.status.includes("PROCESSED")}
+          isDisabled={selectedTextractBill.status.includes("PROCESSED_")}
         />
         <AccountSelect 
-          isDisabled={selectedTextractBill.status.includes("PROCESSED")}
+          isDisabled={selectedTextractBill.status.includes("PROCESSED_")}
         />
         &nbsp;&nbsp;
         <Button variant="contained" onClick={_ => extractBill(selectedTextractBill, selectedConfiguration)}>Extract Bill</Button>&nbsp;
-        {!!selectedTextractBill.tables && selectedTextractBill.tables.length  && !selectedTextractBill.gpt_bill && <Button variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>Parse with GPT ⚛</Button>}&nbsp;
+        {!!selectedTextractBill.tables && selectedTextractBill.tables.length  && !selectedTextractBill.gpt_bill && selectedTextractBill.utility_company_id && <Button variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>Parse with GPT ⚛</Button>}&nbsp;
         <Link href={selectedTextractBill.download_url} target="_blank"><Button>View Original Bill&nbsp; <PictureAsPdf /></Button></Link>&nbsp;
       </div>
       <div>
