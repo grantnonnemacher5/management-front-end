@@ -2,11 +2,15 @@ import {useContext} from "react"
 import {Select, MenuItem, Autocomplete, TextField} from "@material-ui/core"
 import TextractContext from "../../../../contexts/TextractContext";
 import LaunchIcon from '@material-ui/icons/Launch';
+import axiosAuth from "../../../../utils/axiosWithAuth";
 
 
 const CompanySelect = ({isDisabled}) => {
-    const {selectedUtilityCompany, utilityCompanies, setSelectedUtilityCompany} = useContext(TextractContext)
+    const {selectedUtilityCompany, utilityCompanies, setSelectedUtilityCompany, selectedTextractBill} = useContext(TextractContext)
     const handleChange = (e, newValue) => {
+        axiosAuth().put(`/admin/textract_bills/${selectedTextractBill.id}`, {utility_company_id: newValue ? newValue.id : null})
+            .then(console.log)
+            .catch(console.error)
         setSelectedUtilityCompany(!newValue ? null : utilityCompanies.find(uc => uc.id == newValue.id))
     }
     const navigateToResource = (company) => {

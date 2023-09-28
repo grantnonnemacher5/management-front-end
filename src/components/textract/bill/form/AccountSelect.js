@@ -3,10 +3,14 @@ import {Autocomplete, TextField} from "@material-ui/core"
 import GPTBillContext from "../../../../contexts/GPTBillContext";
 import TextractContext from "../../../../contexts/TextractContext";
 import LaunchIcon from "@material-ui/icons/Launch"
+import axiosAuth from "../../../../utils/axiosWithAuth";
 
 const AccountSelect = ({isDisabled}) => {
-    const {selectedAccount, accounts, setSelectedAccount} = useContext(TextractContext)
+    const {selectedAccount, accounts, setSelectedAccount, selectedTextractBill} = useContext(TextractContext)
     const handleChange = (e, newValue) => {
+        axiosAuth().put(`/admin/textract_bills/${selectedTextractBill.id}`, {utility_account_id: newValue ? newValue.id : null})
+            .then(console.log)
+            .catch(console.error)
         setSelectedAccount(accounts.find(ua => ua.id == newValue.id))
     }
 
