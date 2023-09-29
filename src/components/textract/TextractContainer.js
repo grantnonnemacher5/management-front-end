@@ -11,7 +11,7 @@ import {Route} from "react-router-dom"
 import {useHistory, useParams} from 'react-router-dom'
 import Mappings from "./mappings/Mappings"
 import { seo } from "../helpers/seo";
-import AccountSelect from "./bill/form/AccountSelect";
+import PromptNotes from "./prompts/PromptNotes"
 import axiosAuth from "../../utils/axiosWithAuth";
 import "./Textract.scss";
 export default function TextractContainer() {
@@ -106,6 +106,9 @@ export default function TextractContainer() {
         </TabPanel>
         <TabPanel value={tabIndex} index={2}>
           <Mappings />
+        </TabPanel>
+        <TabPanel value={tabIndex} index={3}>
+          <PromptNotes />
         </TabPanel>
         <TextractSnackbar 
           snackbar={snackbar}

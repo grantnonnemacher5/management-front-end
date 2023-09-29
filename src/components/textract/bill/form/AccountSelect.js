@@ -1,6 +1,5 @@
 import {useContext} from "react"
-import {Autocomplete, TextField} from "@material-ui/core"
-import GPTBillContext from "../../../../contexts/GPTBillContext";
+import {Autocomplete, TextField, Tooltip} from "@material-ui/core"
 import TextractContext from "../../../../contexts/TextractContext";
 import LaunchIcon from "@material-ui/icons/Launch"
 import axiosAuth from "../../../../utils/axiosWithAuth";
@@ -36,7 +35,11 @@ const AccountSelect = ({isDisabled}) => {
                         ...params.InputProps,
                         endAdornment: (
                             <>
-                                {selectedAccount && <LaunchIcon style={{ color: "#fb8c00" , cursor: 'pointer' }} onClick={() => navigateToResource(selectedAccount)} />}
+                                {selectedAccount && 
+                                    <Tooltip title="View Account in EP">
+                                        <LaunchIcon style={{ color: "#fb8c00" , cursor: 'pointer' }} onClick={() => navigateToResource(selectedAccount)} />
+                                    </Tooltip>
+                                }
                                 {params.InputProps.endAdornment}
                             </>
                         )

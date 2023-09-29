@@ -1,8 +1,9 @@
 import {useContext} from "react"
-import {Select, MenuItem, Autocomplete, TextField} from "@material-ui/core"
+import {Tooltip, Autocomplete, TextField} from "@material-ui/core"
 import TextractContext from "../../../../contexts/TextractContext";
 import LaunchIcon from '@material-ui/icons/Launch';
 import axiosAuth from "../../../../utils/axiosWithAuth";
+
 
 
 const CompanySelect = ({isDisabled}) => {
@@ -41,7 +42,11 @@ const CompanySelect = ({isDisabled}) => {
                     ...params.InputProps,
                     endAdornment: (
                         <>
-                            {selectedUtilityCompany && <LaunchIcon style={{ color: "#fb8c00", cursor: 'pointer' }} onClick={() => navigateToResource(selectedUtilityCompany)} />}
+                            {selectedUtilityCompany && 
+                              <Tooltip title="View Utility Company in EP">
+                                <LaunchIcon style={{ color: "#fb8c00", cursor: 'pointer' }} onClick={() => navigateToResource(selectedUtilityCompany)} />
+                              </Tooltip>
+                            }
                             {params.InputProps.endAdornment}
                         </>
                     )

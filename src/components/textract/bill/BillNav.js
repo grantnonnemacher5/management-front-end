@@ -11,7 +11,7 @@ import CompanySelect from "./form/CompanySelect";
 import { PictureAsPdf } from "@material-ui/icons";
 export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,selectedConfiguration}) => {
 
-  const {uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany } = useContext(TextractContext)
+  const {snackbar, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany } = useContext(TextractContext)
   
   useEffect(_ => {
 
@@ -96,7 +96,11 @@ export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,sel
         />
         &nbsp;&nbsp;
         <Button variant="contained" onClick={_ => extractBill(selectedTextractBill, selectedConfiguration)}>Extract Bill</Button>&nbsp;
-        {!!selectedTextractBill.tables && selectedTextractBill.tables.length  && !selectedTextractBill.gpt_bill && selectedTextractBill.utility_company_id && <Button variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>Parse with GPT ⚛</Button>}&nbsp;
+        {!!selectedTextractBill.tables && selectedTextractBill.tables.length && selectedTextractBill.utility_company_id && !selectedTextractBill.status.includes("PROCESSED_") && 
+          <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>
+            {!selectedTextractBill.gpt_bill ? "Parse with GPT" : "Redo GPT Parsing"} ⚛ 
+          </Button>
+        }&nbsp;
         <Link href={selectedTextractBill.download_url} target="_blank"><Button>View Original Bill&nbsp; <PictureAsPdf /></Button></Link>&nbsp;
       </div>
       <div>

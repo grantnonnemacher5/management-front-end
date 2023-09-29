@@ -19,6 +19,9 @@ export default function ShowBill(props) {
   const [subTabIndex, setSubTabIndex] = useState(0)
   let { id } = useParams();
   const parseWithGPT = (selectedTextractBill) => {
+    if (!window.confirm("This bill has already been parsed by GPT. If you continue, the previous data will be archived before parsing again. Are you sure you wish to continue?")) {
+      return
+    }
     const body = {textract_bill_id: selectedTextractBill.id}
     setSnackbar({message: "Parsing with GPT...", severity: "info", loader: <SnackbarLoader />})
     axiosAuth().post(`/admin/openai/parse_tables`, body)
@@ -38,7 +41,7 @@ export default function ShowBill(props) {
       console.log(r.data)
       setSelectedTextractBill(r.data)
       if (r.data.gpt_bill) {
-        setSubTabIndex(4)
+        setSubTabIndex(2)
       }
     }).catch(console.error)
   },[id])
@@ -75,27 +78,27 @@ export default function ShowBill(props) {
             value={subTabIndex} 
             orientation="vertical"
             onChange={(e, val) => setSubTabIndex(val)}>
-              <Tab label="Queries" {...a11yProps(0)} />
-            <Tab label="Forms" {...a11yProps(1)} />
-            <Tab label="Tables" {...a11yProps(2)} />
-            <Tab label="Expenses" {...a11yProps(3)} />
-            <Tab label="Process" {...a11yProps(4)} />
+            <Tab label="Queries" {...a11yProps(0)} />
+            {/* <Tab label="Forms" {...a11yProps(1)} /> */}
+            <Tab label="Tables" {...a11yProps(1)} />
+            {/* <Tab label="Expenses" {...a11yProps(3)} /> */}
+            <Tab label="Process" {...a11yProps(2)} />
         </Tabs>
         
 
         <TabPanel style={{width: "100%"}} value={subTabIndex} index={0}>
           <Queries bill={selectedTextractBill} />
         </TabPanel>
-        <TabPanel style={{width: "100%"}} value={subTabIndex} index={1}>
+        {/* <TabPanel style={{width: "100%"}} value={subTabIndex} index={1}>
           <Forms bill={selectedTextractBill} />
-        </TabPanel>
-        <TabPanel style={{width: "100%"}} value={subTabIndex} index={2}>
+        </TabPanel> */}
+        <TabPanel style={{width: "100%"}} value={subTabIndex} index={1}>
           <Tables bill={selectedTextractBill} />
         </TabPanel>
-        <TabPanel style={{width: "100%"}} value={subTabIndex} index={3}>
+        {/* <TabPanel style={{width: "100%"}} value={subTabIndex} index={3}>
           <Expenses bill={selectedTextractBill} />
-        </TabPanel>
-        <TabPanel style={{width: "100%"}} value={subTabIndex} index={4}>
+        </TabPanel> */}
+        <TabPanel style={{width: "100%"}} value={subTabIndex} index={2}>
           <GPTBill bill={selectedTextractBill} setBill={setSelectedTextractBill} />
         </TabPanel>
       </div>
