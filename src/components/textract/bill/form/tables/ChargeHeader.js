@@ -6,7 +6,7 @@ export default ({charges, role, handleNewLineItem, isProcessed}) => {
       <TableRow>
         <TableCell colSpan={role=="charges" ? 7 : 8}>{
           role == "charges" 
-              ? `Charges (Total ${charges.reduce((a,c) => (a + +c.amount) || 0, 0).toFixed(2)})`
+              ? `Charges (Total ${charges.filter(c => c.applicable).reduce((a,c) => (a + +c.amount) || 0, 0).toFixed(2)})`
               : `Usages`}
         </TableCell>
         <TableCell colSpan={2} align='right'>
