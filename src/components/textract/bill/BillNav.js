@@ -1,4 +1,4 @@
-import {Button, Link, Typography} from "@material-ui/core"
+import {Tooltip, Button, Link, Typography, IconButton} from "@material-ui/core"
 import { useEffect, useContext } from "react";
 import Launch from "@material-ui/icons/Launch";
 import InvoyageStatus from "./InvoyageStatus";
@@ -84,7 +84,9 @@ export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,sel
       <div className='textract-bill-header'>
         <Typography style={{display: 'inline-block'}} variant="h4"> Invoyage #{selectedTextractBill.id} </Typography>
         {selectedTextractBill.ep_bill && 
-          <Link title="View bill in EP" href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_accounts/${selectedTextractBill.ep_bill.utility_account_id}/utility_bills/new?edit_bill_id=${selectedTextractBill.ep_bill.id}`} target="_blank"><Description/></Link>
+         <Tooltip title="View bill in EP">
+          <Link href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_accounts/${selectedTextractBill.ep_bill.utility_account_id}/utility_bills/new?edit_bill_id=${selectedTextractBill.ep_bill.id}`} target="_blank"><Description/></Link>
+         </Tooltip>
         }
         <InvoyageStatus status={selectedTextractBill.status} />
         &nbsp;
@@ -101,7 +103,9 @@ export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,sel
             {!selectedTextractBill.gpt_bill ? "Parse with GPT" : "Redo GPT Parsing"} ⚛ 
           </Button>
         }&nbsp;
-        <Link href={selectedTextractBill.download_url} target="_blank"><Button>View Original Bill&nbsp; <PictureAsPdf /></Button></Link>&nbsp;
+        <Tooltip title="View Original Bill" arrow>
+          <Link href={selectedTextractBill.download_url} target="_blank"><IconButton color='primary'><PictureAsPdf /></IconButton></Link>
+        </Tooltip>
       </div>
       <div>
         <Button variant='outlined' onClick={_ => deselectBill()}>Close X</Button>

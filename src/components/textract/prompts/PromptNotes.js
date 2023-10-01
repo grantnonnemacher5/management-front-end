@@ -1,7 +1,8 @@
 import {useState, useContext, useEffect} from "react";
-import { TextField, Select, MenuItem, Typography, Button, Autocomplete } from "@material-ui/core";
+import { Tooltip, IconButton, TextField, Select, MenuItem, Typography, Button, Autocomplete } from "@material-ui/core";
 import axiosAuth from "../../../utils/axiosWithAuth";
 import TextractContext from "../../../contexts/TextractContext";
+import {HelpOutline} from '@material-ui/icons';
 
 export default ({}) => {
   const [promptNotes, setPromptNotes] = useState([])
@@ -57,8 +58,14 @@ export default ({}) => {
   }
   return (
     <div className="prompt-notes-editor">
-      <Typography variant='h2'>Prompt Notes</Typography> 
-      <Button onClick={handleNewNote}>Create New Notes +</Button>
+      <Typography variant='h3'>Prompt Notes
+      <Tooltip title="Add special instructions in natural language for how to parse a specfic Utility's tables. Use this to tweak the line items returned by GPT. If the Textract Tables contain all the numbers you want, custom insructions here might help the bill. You can use positional words like 'Above' or 'Near' when describing where to find desired data." arrow>
+        <IconButton color='primary'>
+          <HelpOutline />
+        </IconButton>
+      </Tooltip>
+      </Typography> 
+      <Button onClick={handleNewNote}>Create New +</Button>
       <Select
         label="Saved Prompt Notes"
         value={selectedNote && selectedNote.id}

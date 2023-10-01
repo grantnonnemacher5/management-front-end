@@ -1,8 +1,9 @@
-import {Button, FormControlLabel, FormGroup, Switch, Typography, TextField} from "@material-ui/core"
+import {Tooltip, Button, FormControlLabel, FormGroup, Switch, Typography, TextField, IconButton} from "@material-ui/core"
 import {useState, useContext} from "react";
 import axiosAuth from "../../../utils/axiosWithAuth";
 import TextractContext from "../../../contexts/TextractContext"
 import Queries from "./Queries"
+import {HelpOutline} from '@material-ui/icons';
 
 export default function Configuration() {
   const {CONFIGURATION_BASE, snackbar, setSnackbar, selectedConfiguration, setSelectedConfiguration, setConfigurations} = useContext(TextractContext)
@@ -72,7 +73,15 @@ export default function Configuration() {
   }
   return (
     <div>
-      <Typography variant="h4">Manage Configuration <Button onClick={handleNewConfiguration}>Create New +</Button></Typography> 
+      <Typography variant="h4">Manage Configuration
+      &nbsp;<Button onClick={handleNewConfiguration}>Create New +</Button> 
+      <Tooltip title="Update a query configuration to extract any data that's not captured in the provided Tables. For example, usage or demand that aren't correctly parsed in tables." arrow>
+        <IconButton color='primary'>
+          <HelpOutline />
+        </IconButton>
+      </Tooltip>
+      
+      </Typography> 
       <div style={{display: 'flex', justifyContent: 'space-around'}} >
         <TextField
             InputLabelProps={{ shrink: true }}
