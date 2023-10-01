@@ -7,6 +7,8 @@ import {HelpOutline} from '@material-ui/icons';
 
 export default function Configuration() {
   const {CONFIGURATION_BASE, snackbar, setSnackbar, selectedConfiguration, setSelectedConfiguration, setConfigurations} = useContext(TextractContext)
+
+
   const handleQueryChange = e => {
     const { name, value } = e.target;
     const [changedProperty, changedQueryId] = name.split("-")
@@ -73,13 +75,13 @@ export default function Configuration() {
   }
   return (
     <div>
-      <Typography variant="h4">Manage Configuration
-      &nbsp;<Button onClick={handleNewConfiguration}>Create New +</Button> 
+      <Typography variant="h4">Manage Configuration&nbsp;
       <Tooltip title="Update a query configuration to extract any data that's not captured in the provided Tables. For example, usage or demand that aren't correctly parsed in tables." arrow>
         <IconButton color='primary'>
           <HelpOutline />
         </IconButton>
       </Tooltip>
+      <Button onClick={handleNewConfiguration}>Create New +</Button> 
       
       </Typography> 
       <div style={{display: 'flex', justifyContent: 'space-around'}} >

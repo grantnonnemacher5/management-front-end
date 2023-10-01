@@ -12,8 +12,18 @@ import {getFormattedDateTZ} from "../helpers/date-helpers"
 import TextractContext from '../../contexts/TextractContext';
 import IndexLink from './IndexLink';
 import { PictureAsPdf } from '@material-ui/icons';
+import { makeStyles } from '@material-ui/core/styles';
+
+const useStyles = makeStyles({
+  tableCell: {
+    fontSize: '1.2rem',
+    border: '1px solid #ccc'
+  },
+});
 
 function PaginatedTable({setSelectedTextractBillId}) {
+  
+  const classes = useStyles();
   const {filters, setFilters, fetchNew, setFetchNew} = useContext(TextractContext)
   const [bills, setBills] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -80,8 +90,8 @@ function PaginatedTable({setSelectedTextractBillId}) {
 
   return (
     <Paper>
-      <div style={{display: 'flex', justifyContent: "space-between", alignItems: 'center', padding: 10}}>
-        <Typography variant='h3' style={{marginLeft: 16}}>
+      <div style={{display: 'flex', justifyContent: "space-between", alignItems: 'center', padding: 10, border: '1px solid #ccc', borderWidth: "1px 1px 0px 1px", borderRadius: "15px 15px 0px 0px"}}>
+        <Typography variant='h3' style={{marginLeft: 16, paddingLeft: 50}}>
           Invoyage Bills
         </Typography>
       
@@ -137,7 +147,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
       <Table>
         <TableHead>
           <TableRow>
-            <TableCell>
+            <TableCell className={classes.tableCell}>
               <TableSortLabel
                 active={filters.sort === 'id'}
                 direction={filters.order}
@@ -146,7 +156,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 ID
               </TableSortLabel>
             </TableCell>
-            <TableCell>
+            <TableCell className={classes.tableCell}>
               <TableSortLabel
                 active={filters.sort === 's3_key'}
                 direction={filters.order}
@@ -155,7 +165,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 File
               </TableSortLabel>
             </TableCell>
-            <TableCell>
+            <TableCell className={classes.tableCell}>
               <TableSortLabel
                 active={filters.sort === 'utility_company_name'}
                 direction={filters.order}
@@ -164,7 +174,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 Utility
               </TableSortLabel>
             </TableCell>
-            <TableCell>
+            <TableCell className={classes.tableCell}>
               <TableSortLabel
                 active={filters.sort === 'acct_num'}
                 direction={filters.order}
@@ -173,7 +183,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 Account Number
               </TableSortLabel>
             </TableCell>
-            <TableCell>
+            <TableCell className={classes.tableCell}>
               <TableSortLabel
                 active={filters.sort === 'meter_num'}
                 direction={filters.order}
@@ -182,7 +192,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 Meter Number
               </TableSortLabel>
             </TableCell>
-            <TableCell>
+            <TableCell className={classes.tableCell}>
               <TableSortLabel
                 active={filters.sort === 'invoice_date'}
                 direction={filters.order}
@@ -191,7 +201,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 Invoice Date
               </TableSortLabel>
             </TableCell>
-            <TableCell style={{textAlign: 'center'}}>
+            <TableCell className={classes.tableCell} style={{textAlign: 'center'}}>
               <TableSortLabel
                 active={filters.sort === 'status'}
                 direction={filters.order}
@@ -200,7 +210,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 Status
               </TableSortLabel>
             </TableCell>
-            <TableCell>  
+            <TableCell className={classes.tableCell}>  
               Actions
             </TableCell>
           </TableRow>
@@ -208,46 +218,46 @@ function PaginatedTable({setSelectedTextractBillId}) {
         <TableBody>
           {bills.map(bill => (
             <TableRow key={bill.id}>
-              <TableCell>
+              <TableCell className={classes.tableCell}>
                 <Link style={{cursor: "pointer"}} onClick={onClick}>
                   <RouterLink to={`/invoyage/${bill.id}`} >
                     {bill.id}
                   </RouterLink>
                 </Link>
               </TableCell>
-              <TableCell>
+              <TableCell className={classes.tableCell}>
                 <Link style={{cursor: "pointer"}} onClick={onClick}>
                   <RouterLink to={`/invoyage/${bill.id}`} >
                     {bill.s3_key}
                   </RouterLink>
                 </Link>
               </TableCell>
-              <TableCell>
+              <TableCell className={classes.tableCell}>
                 <IndexLink
                   resourceName="utility_companies"
                   resourceText={bill.utility_company_name}
                   resourceId={bill.utility_company_id}
                 />
               </TableCell>
-              <TableCell>
+              <TableCell className={classes.tableCell}>
                 <IndexLink
                   resourceName="utility_accounts"
                   resourceText={bill.acct_num}
                   resourceId={bill.utility_account_id}
                 />
               </TableCell>
-              <TableCell>
+              <TableCell className={classes.tableCell}>
                 <IndexLink
                   resourceName="utility_meters"
                   resourceText={bill.meter_num}
                   resourceId={bill.utility_meter_id}
                 />
               </TableCell>
-              <TableCell>{getFormattedDateTZ(bill.invoice_date)}</TableCell>
-              <TableCell>
+              <TableCell className={classes.tableCell}>{getFormattedDateTZ(bill.invoice_date)}</TableCell>
+              <TableCell className={classes.tableCell}>
                 <InvoyageStatus status={bill.status} />
               </TableCell>
-              <TableCell>
+              <TableCell className={classes.tableCell}>
                 <Link style={{cursor: "pointer"}} onClick={onClick}>
                   
                   <RouterLink to={`/invoyage/${bill.id}`} >

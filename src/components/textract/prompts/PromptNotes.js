@@ -65,7 +65,7 @@ export default ({}) => {
         </IconButton>
       </Tooltip>
       </Typography> 
-      <Button onClick={handleNewNote}>Create New +</Button>
+      <br/>
       <Select
         label="Saved Prompt Notes"
         value={selectedNote && selectedNote.id}
@@ -74,6 +74,7 @@ export default ({}) => {
       >
         {promptNotes.map(pn => <MenuItem key={pn.id} value={pn.id}>{pn.name}</MenuItem>)}
       </Select>
+      <Button onClick={handleNewNote}>Create New +</Button>
       {selectedNote && 
         <div className="note-form">
           <TextField
