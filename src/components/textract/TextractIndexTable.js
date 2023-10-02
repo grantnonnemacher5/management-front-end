@@ -261,7 +261,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 <Link style={{cursor: "pointer"}} onClick={onClick}>
                   
                   <RouterLink to={`/invoyage/${bill.id}`} >
-                    <Button>
+                    <Button variant='outlined'>
                       Edit <EditIcon />
                     </Button>
                   </RouterLink>
