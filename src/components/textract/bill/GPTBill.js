@@ -1,6 +1,7 @@
 import {Typography, Alert} from "@material-ui/core"
 import axiosAuth from "../../../utils/axiosWithAuth"
 import {useEffect, useState, useContext} from "react"
+import {useHistory} from 'react-router-dom'
 import GPTBillData from "./GPTBillData"
 import GPTBillContext from "../../../contexts/GPTBillContext"
 import BillControls from "./BillControls"
@@ -11,6 +12,7 @@ import SnackbarLoader from "../snackbar/SnackbarLoader"
 
 export default function GPTBill({bill, setBill}) {
   const {uams, setUams, setSnackbar, selectedTextractBill, setSelectedTextractBill} = useContext(TextractContext)
+  const history = useHistory()
   const [errors, setErrors] = useState([])
   const [loading, setLoading] = useState(false)
   const [gptBill, setGptBill] = useState(bill.gpt_bill)
@@ -101,7 +103,7 @@ export default function GPTBill({bill, setBill}) {
     })
   }
   
-  const handleSkip = b => {
+  const handleSkip = (b, tb) => {
     setLoading(true)
     axiosAuth().post("/admin/openai/skip", {textract_bill_id: b.textract_bill_id})
     .then(r => {
@@ -109,6 +111,7 @@ export default function GPTBill({bill, setBill}) {
       console.log(r);
       r.data.success && setBill(prevState => ({...prevState, status: "PROCESSED_FORCE"}))
       setSnackbar({message: `Skipped Invoyage #${bill.id}`, severity: "info",  loader: null })
+      history.push(`/invoyage/${tb.queue.next || tb.queue.prev || ""}`)
     })
     .catch(e => {
       setSnackbar({message: `Could not skip Invoyage #${bill.id}`, severity: "error",  loader: null })
@@ -117,7 +120,7 @@ export default function GPTBill({bill, setBill}) {
     
   }
 
-  const handleSave = b => {
+  const handleSave = (b, tb) => {
     setLoading(true)
     setErrors([])
     console.log("Bill from handleSave", b)
@@ -135,6 +138,8 @@ export default function GPTBill({bill, setBill}) {
         .then(r => {
           setSnackbar({message: `Saved Invoyage #${bill.id}`, severity: "success",  loader: null })
           setSelectedTextractBill(r.data)
+          history.push(`/invoyage/${tb.queue.next || tb.queue.prev || ""}`)
+          
         })
           
       }
