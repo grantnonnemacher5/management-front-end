@@ -12,7 +12,7 @@ const TextractSnackbar = ({snackbar, setSnackbar}) => {
    return <Snackbar 
     anchorOrigin={{ vertical:"top", horizontal: "right" }}
     open={!!snackbar.message} 
-    autoHideDuration={10000} 
+    autoHideDuration={snackbar.timeout || 10000} 
     onClose={handleClose}>
     <Alert styleonClose={_ => setSnackbar({...snackbar, message: ""})} severity={snackbar.severity}>
         <div style={{display: 'flex'}}>

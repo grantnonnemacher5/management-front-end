@@ -19,11 +19,11 @@ export default function ShowBill(props) {
   const [subTabIndex, setSubTabIndex] = useState(0)
   let { id } = useParams();
   const parseWithGPT = (selectedTextractBill) => {
-    if (!window.confirm("This bill has already been parsed by GPT. If you continue, the previous data will be archived before parsing again. Are you sure you wish to continue?")) {
+    if (selectedTextractBill.gpt_bill && !window.confirm("This bill has already been parsed by GPT. If you continue, the previous data will be archived before parsing again. Are you sure you wish to continue?")) {
       return
     }
     const body = {textract_bill_id: selectedTextractBill.id}
-    setSnackbar({message: "Parsing with GPT...", severity: "info", loader: <SnackbarLoader />})
+    setSnackbar({message: "Parsing with GPT...", severity: "info", loader: <SnackbarLoader />, timeout: 40000})
     axiosAuth().post(`/admin/openai/parse_tables`, body)
       .then(r => {
         setSnackbar({message: "Parsing complete!", severity: "success" })

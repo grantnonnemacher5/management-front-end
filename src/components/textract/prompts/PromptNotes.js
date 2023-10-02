@@ -58,7 +58,7 @@ export default ({}) => {
   }
   return (
     <div className="prompt-notes-editor">
-      <Typography variant='h3'>Prompt Notes
+      <Typography variant='h3'>AI Instructions
       <Tooltip title="Add special instructions in natural language for how to parse a specfic Utility's tables. Use this to tweak the line items returned by GPT. If the Textract Tables contain all the numbers you want, custom insructions here might help the bill. You can use positional words like 'Above' or 'Near' when describing where to find desired data." arrow>
         <IconButton color='primary'>
           <HelpOutline />
@@ -67,7 +67,6 @@ export default ({}) => {
       </Typography> 
       <br/>
       <Select
-        label="Saved Prompt Notes"
         value={selectedNote && selectedNote.id}
         variant="outlined"
         onChange={handleNoteChange}

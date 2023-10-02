@@ -61,7 +61,7 @@ export default function TextractAppBar() {
             <Tab label="Extract Config" {...a11yProps(0)} />
             <Tab label="Bills" {...a11yProps(1)} />
             <Tab label="Line Item Mappings" {...a11yProps(2)} />
-            <Tab label="Prompt Notes" {...a11yProps(3)} />
+            <Tab label="AI Instructions" {...a11yProps(3)} />
         </Tabs>
     </AppBar>
   )
