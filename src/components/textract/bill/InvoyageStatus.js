@@ -24,7 +24,8 @@ export default ({table, status, title}) => {
           borderRadius: 15, // rounded corners
           border: "2px solid gray",
           padding: "2px 8px",
-          width: 'fit-content'
+          width: 'fit-content',
+          textAlign: 'center'
         }}
         title={status == "ERROR" ? title : ""}
         >

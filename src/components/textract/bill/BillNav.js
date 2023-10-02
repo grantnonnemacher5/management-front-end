@@ -15,8 +15,9 @@ export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,sel
   
   useEffect(_ => {
 
-    if (selectedTextractBill.utility_company_id) {
-      setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedTextractBill.utility_company_id) || utilityCompanies[0])
+    if (selectedTextractBill.utility_company_id && !selectedUtilityCompany) {
+      console.log("hi finding uc", selectedTextractBill.utility_company_id)
+      setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedTextractBill.utility_company_id))
     }
 
     axiosAuth().get(`/admin/utility_companies`)
@@ -41,16 +42,15 @@ export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,sel
     axiosAuth().get(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts`)
         .then(accounts => {
           setAccounts(accounts.data)
-          setSelectedAccount(accounts.data[0])
+
         })
         .catch(err => console.error(err.response))
   },[selectedUtilityCompany])
 
   useEffect(_ => {
-
     const foundAccount = accounts.find(a => a.id == selectedTextractBill.utility_account_id)
-    setSelectedAccount(foundAccount || accounts[0])
-    console.log("hi")
+    setSelectedAccount(foundAccount)
+
     if (!selectedUtilityCompany && foundAccount) {
       
       setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == foundAccount.id))
@@ -61,8 +61,10 @@ export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,sel
   useEffect(_ => {
     console.log("selectedUtilityCompany",selectedUtilityCompany)
     console.log("selectedAccount",selectedAccount)
-    if (!selectedUtilityCompany && selectedAccount) {
+    if (selectedAccount) {
       setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedAccount.utility_company_id))
+    } else {
+      setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedTextractBill.utility_company_id))
     }
     if (selectedAccount && selectedUtilityCompany) {
       axiosAuth().get(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts/${selectedAccount.id}/uams`)
@@ -72,7 +74,7 @@ export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,sel
         })
         .catch(console.error)
     }
-  }, [selectedAccount, selectedUtilityCompany])
+  }, [selectedAccount, selectedUtilityCompany, utilityCompanies])
 
   return (
     

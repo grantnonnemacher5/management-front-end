@@ -1,4 +1,4 @@
-import {useContext} from "react"
+import {useContext, useEffect} from "react"
 import {Tooltip, Autocomplete, TextField, IconButton} from "@material-ui/core"
 import TextractContext from "../../../../contexts/TextractContext";
 import LaunchIcon from '@material-ui/icons/Launch';
@@ -7,21 +7,24 @@ import axiosAuth from "../../../../utils/axiosWithAuth";
 
 
 const CompanySelect = ({isDisabled}) => {
-    const {selectedUtilityCompany, utilityCompanies, setSelectedUtilityCompany, selectedTextractBill} = useContext(TextractContext)
+    const {selectedUtilityCompany, utilityCompanies, setSelectedUtilityCompany, selectedTextractBill, setSelectedTextractBill} = useContext(TextractContext)
     const handleChange = (e, newValue) => {
-        axiosAuth().put(`/admin/textract_bills/${selectedTextractBill.id}`, {utility_company_id: newValue ? newValue.id : null})
+        const paramsToUpdate = {utility_company_id: newValue.id}
+        if (!newValue.id) paramsToUpdate.utility_account_id = null
+        axiosAuth().put(`/admin/textract_bills/${selectedTextractBill.id}`, paramsToUpdate)
             .then(console.log)
             .catch(console.error)
+        console.log("newValue", newValue)
         setSelectedUtilityCompany(!newValue ? null : utilityCompanies.find(uc => uc.id == newValue.id))
+        setSelectedTextractBill({...selectedTextractBill, ...paramsToUpdate})
     }
+    useEffect(_ => {console.log("selectedUtilityCompany", selectedUtilityCompany)}, [selectedUtilityCompany])
     const navigateToResource = (company) => {
-        // Navigate to the selected resource; logic here
-        console.log(`Navigating to ${company.name}`);
         window.open(`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_companies/${company.id}/edit`)
     }
     return (
     <Autocomplete
-        options={utilityCompanies}
+        options={[{name: "None", id: null}, ...utilityCompanies]}
         disabled={isDisabled}
         value={selectedUtilityCompany}
         onChange={handleChange}

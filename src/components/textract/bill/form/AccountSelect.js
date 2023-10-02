@@ -5,12 +5,13 @@ import LaunchIcon from "@material-ui/icons/Launch"
 import axiosAuth from "../../../../utils/axiosWithAuth";
 
 const AccountSelect = ({isDisabled}) => {
-    const {selectedAccount, accounts, setSelectedAccount, selectedTextractBill} = useContext(TextractContext)
+    const {selectedAccount, accounts, setSelectedAccount, selectedTextractBill, setSelectedTextractBill} = useContext(TextractContext)
     const handleChange = (e, newValue) => {
         axiosAuth().put(`/admin/textract_bills/${selectedTextractBill.id}`, {utility_account_id: newValue ? newValue.id : null})
             .then(console.log)
             .catch(console.error)
         setSelectedAccount(accounts.find(ua => ua.id == newValue.id))
+        setSelectedTextractBill({...selectedTextractBill, utility_account_id: newValue.id})
     }
 
     const navigateToResource = account => {
@@ -20,7 +21,7 @@ const AccountSelect = ({isDisabled}) => {
     return (
         <Autocomplete
             id="combo-box-demo"
-            options={accounts}
+            options={[{acct_num: "None", id: null}, ...accounts]}
             disabled={isDisabled}
             value={selectedAccount}
             onChange={handleChange}
