@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useContext } from 'react';
 import axiosAuth from '../../utils/axiosWithAuth';
 import { 
-  FormControl, InputLabel, Select, MenuItem, Table, TableBody, TableCell, TableHead, TableRow, Paper, TablePagination, TableSortLabel, TextField, Link, Button, Typography
+  Tooltip, FormControl, InputLabel, Select, MenuItem, Table, TableBody, TableCell, TableHead, TableRow, 
+    Paper, TablePagination, TableSortLabel, TextField, Link, Button, Typography
 } from '@material-ui/core';
 import { BILL_STATUS_OPTIONS
  } from '../helpers/constants';
@@ -24,7 +25,7 @@ const useStyles = makeStyles({
 function PaginatedTable({setSelectedTextractBillId}) {
   
   const classes = useStyles();
-  const {filters, setFilters, fetchNew, setFetchNew} = useContext(TextractContext)
+  const {filters, setFilters, fetchNew, setFetchNew, setSnackbar} = useContext(TextractContext)
   const [bills, setBills] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [utilities, setUtilities] = useState([])
@@ -74,6 +75,13 @@ function PaginatedTable({setSelectedTextractBillId}) {
   const handleFilterChange = e => {
     console.log(e.target.name, e.target.value)
     setFilters({...filters, [e.target.name]: e.target.value})
+  }
+
+  const handleAutoProcess = (params) => {
+    setSnackbar({message: `Auto processing ${JSON.stringify(params)}...`, severity: "info",  loader: null })
+    axiosAuth().post(`admin/textract_bills/auto_process`, params)
+    .then(r => setFetchNew(true))
+    .catch(err => console.log(err))
   }
 
   const onClick = id => {
@@ -238,6 +246,11 @@ function PaginatedTable({setSelectedTextractBillId}) {
                   resourceText={bill.utility_company_name}
                   resourceId={bill.utility_company_id}
                 />
+                {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && 
+                <Tooltip title="Auto-Process this utility company" arrow>
+                  <Button onClick={_ => handleAutoProcess({utility_company_id: bill.utility_company_id})}>🤖</Button>
+                </Tooltip>
+                }
               </TableCell>
               <TableCell className={classes.tableCell}>
                 <IndexLink
@@ -245,6 +258,11 @@ function PaginatedTable({setSelectedTextractBillId}) {
                   resourceText={bill.acct_num}
                   resourceId={bill.utility_account_id}
                 />
+                {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && 
+                <Tooltip title="Auto-Process this account" arrow>
+                  <Button onClick={_ => handleAutoProcess({utility_account_id: bill.utility_account_id})}>🤖</Button>
+                </Tooltip>
+                }
               </TableCell>
               <TableCell className={classes.tableCell}>
                 <IndexLink

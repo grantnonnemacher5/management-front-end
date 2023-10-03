@@ -1,6 +1,7 @@
 import {TableCell, TableRow, TableHead, Button} from "@material-ui/core"
 
 export default ({charges, role, handleNewLineItem, isProcessed}) => {
+
   return (
     <TableHead>
       <TableRow>
