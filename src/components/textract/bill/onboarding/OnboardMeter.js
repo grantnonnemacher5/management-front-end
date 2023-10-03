@@ -170,7 +170,7 @@ export default ({bill, setBill, formData, }) => {
           </div>
           
           <br/>
-          <Button onClick={handleAdd} variant="contained" disabled={!bill.utility_company_id || !bill.utility_account_id} color='primary'> Create Meter & Account Meter +</Button>
+          <Button onClick={handleAdd} variant="contained" disabled={!form.property_id || !bill.utility_company_id || !bill.utility_account_id} color='primary'> Create Meter & Account Meter +</Button>
         </div>
       </>
       

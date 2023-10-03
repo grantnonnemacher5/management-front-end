@@ -35,7 +35,7 @@ const UAMTable = ({ uams }) => {
                   target="_blank"
                   href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_meters/${uam.utility_meter_id}/edit`}
                   >
-                  {uam.meter_num}
+                  {uam.meter_num || "<blank>"}
                 </Link>
               </TableCell>
               <TableCell align="right">{uam.status}</TableCell>
