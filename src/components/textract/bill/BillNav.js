@@ -73,6 +73,8 @@ export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,sel
           setUams(r.data || [])
         })
         .catch(console.error)
+    } if (!selectedAccount) {
+      setUams([])
     }
   }, [selectedAccount, selectedUtilityCompany, utilityCompanies])
 

@@ -61,7 +61,7 @@ export default function GPTBill({bill, setBill}) {
       axiosAuth().get(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts/${selectedAccount.id}/uams`)
         .then(r => setUams(r.data || []))
         .catch(console.error)
-    }
+    } 
   }, [selectedAccount, selectedUtilityCompany])
 
   const handleChargeChange = (index, event) => {
