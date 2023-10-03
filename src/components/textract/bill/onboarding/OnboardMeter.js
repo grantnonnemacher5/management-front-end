@@ -111,7 +111,7 @@ export default ({bill, setBill, formData, }) => {
                                   {true && 
                                     <Tooltip title="View Property in EP" arrow>
                                       <IconButton color='primary'>
-                                        <Link href={`${process.env.REACT_APP_EP_BASE_URL}/admin/properties/${form.property_id}/edit`}>
+                                        <Link target="_blank" href={`${process.env.REACT_APP_EP_BASE_URL}/admin/properties/${form.property_id}/edit`}>
                                           <Launch style={{ color: "#fb8c00", cursor: 'pointer' }} />
                                         </Link>
                                       </IconButton>
