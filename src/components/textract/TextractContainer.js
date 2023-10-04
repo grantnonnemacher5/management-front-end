@@ -14,6 +14,8 @@ import { seo } from "../helpers/seo";
 import PromptNotes from "./prompts/PromptNotes"
 import axiosAuth from "../../utils/axiosWithAuth";
 import "./Textract.scss";
+import useLocalStorage from "../../hooks/useLocalStorage";
+
 export default function TextractContainer() {
   const history = useHistory()
   const CONFIGURATION_BASE = {
@@ -41,11 +43,11 @@ export default function TextractContainer() {
     message: "",
     severity: "success"
   })
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useLocalStorage('invoyageFilters',{
     status: "ALL",
     page: 0,
     rowsPerPage: 25,
-    sort: 'id',
+    sort: 'tb.id',
     order: 'desc',
     query: "",
     utility_company_id: "all"

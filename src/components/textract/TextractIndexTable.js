@@ -6,6 +6,8 @@ import {
 } from '@material-ui/core';
 import { BILL_STATUS_OPTIONS
  } from '../helpers/constants';
+
+import InvoyageTooltip from './bill/InvoyageTooltip';
 import InvoyageStatus from './bill/InvoyageStatus'
 import EditIcon from '@material-ui/icons/Edit';
 import {Link as RouterLink} from "react-router-dom"
@@ -78,11 +80,24 @@ function PaginatedTable({setSelectedTextractBillId}) {
   }
 
   const handleAutoProcess = (params) => {
-    setSnackbar({message: `Auto processing ${JSON.stringify(params)}...`, severity: "info",  loader: null })
+    let interval;
+    setSnackbar({ message: `Auto processing ${JSON.stringify(params)}...`, severity: "info", loader: null });
+
+    interval = setInterval(() => {
+      setFetchNew(true);
+    }, 2000);
+    
     axiosAuth().post(`admin/textract_bills/auto_process`, params)
-    .then(r => setFetchNew(true))
-    .catch(err => console.log(err))
-  }
+        .then(r => {
+          clearInterval(interval); // Stop the interval when the request is successful
+          setFetchNew(true)
+        })
+        .catch(err => {
+            clearInterval(interval); // Stop the interval in case of an error
+            console.log(err);
+        });
+};
+
 
   const onClick = id => {
     setSelectedTextractBillId(id)
@@ -157,9 +172,9 @@ function PaginatedTable({setSelectedTextractBillId}) {
           <TableRow>
             <TableCell className={classes.tableCell}>
               <TableSortLabel
-                active={filters.sort === 'id'}
+                active={filters.sort === 'tb.id'}
                 direction={filters.order}
-                onClick={() => handleSortChange('id')}
+                onClick={() => handleSortChange('tb.id')}
               >
                 ID
               </TableSortLabel>
@@ -243,37 +258,40 @@ function PaginatedTable({setSelectedTextractBillId}) {
               <TableCell className={classes.tableCell}>
                 <IndexLink
                   resourceName="utility_companies"
+                  epName={bill.ep_utility_company_name }
                   resourceText={bill.utility_company_name}
                   resourceId={bill.utility_company_id}
                 />
                 {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && 
-                <Tooltip title="Auto-Process this utility company" arrow>
+                <InvoyageTooltip title="Auto-Process this utility company" arrow>
                   <Button onClick={_ => handleAutoProcess({utility_company_id: bill.utility_company_id})}>🤖</Button>
-                </Tooltip>
+                </InvoyageTooltip>
                 }
               </TableCell>
               <TableCell className={classes.tableCell}>
                 <IndexLink
                   resourceName="utility_accounts"
+                  epName={bill.ep_acct_num}
                   resourceText={bill.acct_num}
                   resourceId={bill.utility_account_id}
                 />
                 {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && 
-                <Tooltip title="Auto-Process this account" arrow>
+                <InvoyageTooltip title="Auto-Process this account" arrow>
                   <Button onClick={_ => handleAutoProcess({utility_account_id: bill.utility_account_id})}>🤖</Button>
-                </Tooltip>
+                </InvoyageTooltip>
                 }
               </TableCell>
               <TableCell className={classes.tableCell}>
                 <IndexLink
                   resourceName="utility_meters"
+                  epName={bill.ep_meter_num }
                   resourceText={bill.meter_num}
                   resourceId={bill.utility_meter_id}
                 />
               </TableCell>
               <TableCell className={classes.tableCell}>{getFormattedDateTZ(bill.invoice_date)}</TableCell>
               <TableCell className={classes.tableCell}>
-                <InvoyageStatus status={bill.status} />
+                <InvoyageStatus status={bill.status} title={bill.last_error_cause} />
               </TableCell>
               <TableCell className={classes.tableCell}>
                 <Link style={{cursor: "pointer"}} onClick={onClick}>

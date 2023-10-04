@@ -3,6 +3,7 @@ import {Autocomplete, TextField, Tooltip, IconButton} from "@material-ui/core"
 import TextractContext from "../../../../contexts/TextractContext";
 import LaunchIcon from "@material-ui/icons/Launch"
 import axiosAuth from "../../../../utils/axiosWithAuth";
+import InvoyageTooltip from "../InvoyageTooltip";
 
 const AccountSelect = ({isDisabled}) => {
     const {selectedAccount, accounts, setSelectedAccount, selectedTextractBill, setSelectedTextractBill} = useContext(TextractContext)
@@ -37,11 +38,11 @@ const AccountSelect = ({isDisabled}) => {
                         endAdornment: (
                             <>
                                 {selectedAccount && 
-                                    <Tooltip title="View Account in EP" arrow>
+                                    <InvoyageTooltip title="View Account in EP" arrow>
                                         <IconButton color='primary'>
                                             <LaunchIcon style={{ color: "#fb8c00" , cursor: 'pointer' }} onClick={() => navigateToResource(selectedAccount)} />
                                         </IconButton>
-                                    </Tooltip>
+                                    </InvoyageTooltip>
                                 }
                                 {params.InputProps.endAdornment}
                             </>

@@ -8,6 +8,7 @@ import TextractContext from "../../../contexts/TextractContext";
 import axiosAuth from "../../../utils/axiosWithAuth";
 import AccountSelect from "./form/AccountSelect";
 import CompanySelect from "./form/CompanySelect";
+import InvoyageTooltip from "./InvoyageTooltip";
 import { PictureAsPdf } from "@material-ui/icons";
 export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,selectedConfiguration}) => {
 
@@ -26,6 +27,7 @@ export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,sel
 
       axiosAuth().get(`/admin/utility_companies/${selectedTextractBill.utility_company_id || r.data.utilityCompanies[0].id}/accounts`)
         .then(accounts => {
+          console.log("Accounts for selector:", accounts.data)
           setAccounts(accounts.data)
         })
         .catch(err => console.error(err.response))
@@ -88,11 +90,11 @@ export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,sel
       <div className='textract-bill-header'>
         <Typography style={{display: 'inline-block'}} variant="h4"> Invoyage #{selectedTextractBill.id} </Typography>
         {selectedTextractBill.ep_bill && 
-         <Tooltip title="View bill in EP">
+         <InvoyageTooltip title="View bill in EP">
           <Link href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_accounts/${selectedTextractBill.ep_bill.utility_account_id}/utility_bills/new?edit_bill_id=${selectedTextractBill.ep_bill.id}`} target="_blank"><Description/></Link>
-         </Tooltip>
+         </InvoyageTooltip>
         }
-        <InvoyageStatus status={selectedTextractBill.status} />
+        <InvoyageStatus title={selectedTextractBill.last_error_cause} status={selectedTextractBill.status} />
         &nbsp;
         <CompanySelect
           isDisabled={selectedTextractBill.status.includes("PROCESSED_")}
@@ -107,9 +109,9 @@ export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,sel
             {!selectedTextractBill.gpt_bill ? "Parse with GPT" : "Redo GPT Parsing"} ⚛ 
           </Button>
         }&nbsp;
-        <Tooltip title="View Original Bill" arrow>
+        <InvoyageTooltip title="View Original Bill" arrow>
           <Link href={selectedTextractBill.download_url} target="_blank"><IconButton color='primary'><PictureAsPdf /></IconButton></Link>
-        </Tooltip>
+        </InvoyageTooltip>
       </div>
       <div>
         <Button variant='outlined' onClick={_ => deselectBill()}>Close X</Button>
