@@ -31,7 +31,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
   const [bills, setBills] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [utilities, setUtilities] = useState([])
-
+  const [error, setError] = false
 
   useEffect(() => {
     if (fetchNew) setFetchNew(false)
@@ -47,6 +47,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
           setBills([])
           localStorage.removeItem("invoyageFilters")
           setTotalCount(0)
+          setError(true)
         }
       })
       .catch(error => {
