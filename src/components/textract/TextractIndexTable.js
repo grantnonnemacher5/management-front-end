@@ -190,27 +190,27 @@ function PaginatedTable({setSelectedTextractBillId}) {
             </TableCell>
             <TableCell className={classes.tableCell}>
               <TableSortLabel
-                active={filters.sort === 'utility_company_name'}
+                active={filters.sort === 'combined_utility_company_name'}
                 direction={filters.order}
-                onClick={() => handleSortChange('utility_company_name')}
+                onClick={() => handleSortChange('combined_utility_company_name')}
               >
                 Utility
               </TableSortLabel>
             </TableCell>
             <TableCell className={classes.tableCell}>
               <TableSortLabel
-                active={filters.sort === 'acct_num'}
+                active={filters.sort === 'combined_acct_num'}
                 direction={filters.order}
-                onClick={() => handleSortChange('acct_num')}
+                onClick={() => handleSortChange('combined_acct_num')}
               >
                 Account Number
               </TableSortLabel>
             </TableCell>
             <TableCell className={classes.tableCell}>
               <TableSortLabel
-                active={filters.sort === 'meter_num'}
+                active={filters.sort === 'combined_meter_num'}
                 direction={filters.order}
-                onClick={() => handleSortChange('meter_num')}
+                onClick={() => handleSortChange('combined_meter_num')}
               >
                 Meter Number
               </TableSortLabel>
@@ -226,9 +226,9 @@ function PaginatedTable({setSelectedTextractBillId}) {
             </TableCell>
             <TableCell className={classes.tableCell} style={{textAlign: 'center'}}>
               <TableSortLabel
-                active={filters.sort === 'status'}
+                active={filters.sort === 'tb.status'}
                 direction={filters.order}
-                onClick={() => handleSortChange('status')}
+                onClick={() => handleSortChange('tb.status')}
               >
                 Status
               </TableSortLabel>
