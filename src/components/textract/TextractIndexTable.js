@@ -2,7 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import axiosAuth from '../../utils/axiosWithAuth';
 import { 
   Tooltip, FormControl, InputLabel, Select, MenuItem, Table, TableBody, TableCell, TableHead, TableRow, 
-    Paper, TablePagination, TableSortLabel, TextField, Link, Button, Typography
+    Paper, TablePagination, TableSortLabel, TextField, Link, Button, Typography, Alert
 } from '@material-ui/core';
 import { BILL_STATUS_OPTIONS
  } from '../helpers/constants';
@@ -39,8 +39,15 @@ function PaginatedTable({setSelectedTextractBillId}) {
       .then(response => {
         console.log(response)
         const {textractBills, totalCount} = response.data
-        setBills(textractBills);
-        setTotalCount(totalCount);
+        if (textractBills) {
+
+          setBills(textractBills);
+          setTotalCount(totalCount);
+        } else {
+          setBills([])
+          localStorage.removeItem("invoyageFilters")
+          setTotalCount(0)
+        }
       })
       .catch(error => {
         console.error('Error fetching users:', error);
@@ -112,12 +119,13 @@ function PaginatedTable({setSelectedTextractBillId}) {
   }
 
   return (
+    <>
+    {error && <Alert severity="error">Something went wrong. Please refresh your browser.</Alert>}
     <Paper>
       <div style={{display: 'flex', justifyContent: "space-between", alignItems: 'center', padding: 10, border: '1px solid #ccc', borderWidth: "1px 1px 0px 1px", borderRadius: "15px 15px 0px 0px"}}>
         <Typography variant='h3' style={{marginLeft: 16, paddingLeft: 50}}>
           Invoyage Bills
         </Typography>
-      
         <div className="index-filters" style={{display: "flex", justifyContent: "flex-end", alignItems: "center"}}>
           <FormControl variant="outlined" style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}>
             <InputLabel id="status-label" htmlFor="status-select">Status</InputLabel>
@@ -263,7 +271,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                   resourceId={bill.utility_company_id}
                 />
                 {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && 
-                <InvoyageTooltip title="Auto-Process this utility company" arrow>
+                <InvoyageTooltip title={`Auto-Process ${bill.ep_utility_company_name}`} arrow>
                   <Button onClick={_ => handleAutoProcess({utility_company_id: bill.utility_company_id})}>🤖</Button>
                 </InvoyageTooltip>
                 }
@@ -276,7 +284,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                   resourceId={bill.utility_account_id}
                 />
                 {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && 
-                <InvoyageTooltip title="Auto-Process this account" arrow>
+                <InvoyageTooltip title={`Auto-Process ${bill.ep_acct_num}`} arrow>
                   <Button onClick={_ => handleAutoProcess({utility_account_id: bill.utility_account_id})}>🤖</Button>
                 </InvoyageTooltip>
                 }
@@ -321,6 +329,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
         onRowsPerPageChange={handleChangeRowsPerPage}
       />
     </Paper>
+    </>
   );
 }
 
