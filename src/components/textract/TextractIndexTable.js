@@ -101,8 +101,9 @@ function PaginatedTable({setSelectedTextractBillId}) {
           setFetchNew(true)
         })
         .catch(err => {
-            clearInterval(interval); // Stop the interval in case of an error
-            console.log(err);
+          clearInterval(interval); // Stop the interval in case of an error
+          setFetchNew(true)
+          console.log(err);
         });
 };
 
