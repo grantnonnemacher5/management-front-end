@@ -31,7 +31,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
   const [bills, setBills] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [utilities, setUtilities] = useState([])
-  const [error, setError] = false
+  const [error, setError] = useState(false)
 
   useEffect(() => {
     if (fetchNew) setFetchNew(false)

@@ -4,6 +4,7 @@ import axiosAuth from "../../../utils/axiosWithAuth";
 import TextractContext from "../../../contexts/TextractContext"
 import Queries from "./Queries"
 import {HelpOutline} from '@material-ui/icons';
+import InvoyageTooltip from "../bill/InvoyageTooltip";
 
 export default function Configuration() {
   const {CONFIGURATION_BASE, snackbar, setSnackbar, selectedConfiguration, setSelectedConfiguration, setConfigurations} = useContext(TextractContext)
@@ -76,11 +77,11 @@ export default function Configuration() {
   return (
     <div>
       <Typography variant="h4">Manage Configuration&nbsp;
-      <Tooltip title="Update a query configuration to extract any data that's not captured in the provided Tables. For example, usage or demand that aren't correctly parsed in tables." arrow>
+      <InvoyageTooltip title="Update a query configuration to extract any data that's not captured in the provided Tables. For example, usage or demand that aren't correctly parsed in tables." arrow>
         <IconButton color='primary'>
           <HelpOutline />
         </IconButton>
-      </Tooltip>
+      </InvoyageTooltip>
       <Button onClick={handleNewConfiguration}>Create New +</Button> 
       
       </Typography> 
