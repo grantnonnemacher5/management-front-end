@@ -41,7 +41,9 @@ function PaginatedTable({setSelectedTextractBillId}) {
         console.log(response)
         const {textractBills, totalCount} = response.data
         if (textractBills) {
-
+          if (!textractBills.length && filters.page != 0) {
+            setFilters({...filters, page: 0})
+          }
           setBills(textractBills);
           setTotalCount(totalCount);
         } else {
@@ -86,9 +88,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
   const handleFilterChange = e => {
     console.log(e.target.name, e.target.value)
     let resetPageParams = {}
-    if (["status", "rowsPerPage", "query", "utility_company_id"].includes(e.target.name)) {
-      resetPageParams = {page: 0}
-    }
+   
     setFilters({...filters, [e.target.name]: e.target.value, ...resetPageParams})
   }
 
