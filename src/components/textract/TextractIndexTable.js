@@ -50,7 +50,6 @@ function PaginatedTable({setSelectedTextractBillId}) {
     if (fetchNew) setFetchNew(false)
     axiosAuth().post(`/admin/textract_bills/search`, filters)
       .then(response => {
-        console.log(response)
         const {textractBills, totalCount} = response.data
         if (textractBills) {
           if (!textractBills.length && filters.page != 0) {
@@ -322,7 +321,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
               </TableCell>
               <TableCell className={classes.tableCell}>{getFormattedDateTZ(bill.invoice_date)}</TableCell>
               <TableCell className={classes.tableCell}>
-                <InvoyageStatus status={bill.status} title={bill.last_error_cause} />
+                <InvoyageStatus key={`${bill.id}-${bill.status}`} status={bill.status} title={bill.last_error_cause} />
               </TableCell>
               <TableCell className={classes.tableCell}>
                 <Link style={{cursor: "pointer"}} onClick={onClick}>

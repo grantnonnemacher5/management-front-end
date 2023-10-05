@@ -132,6 +132,8 @@ export default function EmailTemplates() {
                     <li>{"{{ENERGY_TYPE}}"}</li>
                     <li>{"{{ASSOCIATION_TYPE}}"}</li>
                     <li>{"{{PREMISE_OR_ESI_NUMBER}}"}</li>
+                    <li>{"{{C2_UTILITIES}}"}</li>
+                    <li>{"{{LAST_WORKING_DAY_OF_MONTH}}"}</li>
                     <li><strong>---- ON-ISSUE Variables ----</strong></li>
                     <li>---- Login Issue ----</li>
                     <li>{"{{ONLINE_ACCESS_URL}}"}</li>

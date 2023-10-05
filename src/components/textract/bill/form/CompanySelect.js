@@ -49,7 +49,7 @@ const CompanySelect = ({isDisabled}) => {
                             {selectedUtilityCompany && 
                               <InvoyageTooltip title="View Utility Company in EP" arrow>
                                 <IconButton color='primary'>
-                                    <LaunchIcon style={{ color: "#fb8c00", cursor: 'pointer' }} onClick={() => navigateToResource(selectedUtilityCompany)} />
+                                    <LaunchIcon style={{ cursor: 'pointer' }} onClick={() => navigateToResource(selectedUtilityCompany)} />
                                 </IconButton>
                               </InvoyageTooltip>
                             }

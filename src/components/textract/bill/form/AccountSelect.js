@@ -40,7 +40,7 @@ const AccountSelect = ({isDisabled}) => {
                                 {selectedAccount && 
                                     <InvoyageTooltip title="View Account in EP" arrow>
                                         <IconButton color='primary'>
-                                            <LaunchIcon style={{ color: "#fb8c00" , cursor: 'pointer' }} onClick={() => navigateToResource(selectedAccount)} />
+                                            <LaunchIcon style={{ cursor: 'pointer' }} onClick={() => navigateToResource(selectedAccount)} />
                                         </IconButton>
                                     </InvoyageTooltip>
                                 }
