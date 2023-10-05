@@ -40,7 +40,7 @@ function App() {
   const prefersDarkMode = useMediaQuery('(prefers-color-scheme: dark)');
   const darkMode = false;
   useEffect(_ => console.log(activeTheme), [activeTheme])
-  useEffect(_ => setActiveTheme(user.admin ? buildTheme() : theme), [user])
+  useEffect(_ => setActiveTheme(user && user.loggedIn && user.admin ? buildTheme() : theme), [user])
   return (
     <ThemeProvider theme={activeTheme}>
       <UserContext.Provider value={{activeTheme, setActiveTheme, user, setUser, properties, setProperties, selectedTemplate, setSelectedTemplate }}>
