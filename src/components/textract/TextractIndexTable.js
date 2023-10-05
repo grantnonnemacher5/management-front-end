@@ -19,7 +19,8 @@ import { makeStyles } from '@material-ui/core/styles';
 
 const useStyles = makeStyles({
   tableCell: {
-    fontSize: '1.2rem',
+    padding: "6px 16px",
+    fontSize: '1.4rem',
     border: '1px solid #ccc'
   },
 });
