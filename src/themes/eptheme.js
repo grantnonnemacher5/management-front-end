@@ -12,6 +12,31 @@ export const theme = createMuiTheme({
     },
   },
 });
+
+export const buildTheme = _ => createMuiTheme({
+  palette: {
+    mode: "light",
+    primary: {
+      main: localStorage.getItem("theme-color") || "#2f4050",
+      contrastText: '#fff',
+    },
+    secondary: {
+      main:  localStorage.getItem("theme-color") || "#2f4050",
+    },
+  },
+})
+
+export const adminTheme = createMuiTheme({
+  palette: {
+    primary: {
+      main: "#2f4050",
+      contrastText: '#fff',
+    },
+    secondary: {
+      main: "#2f4050",
+    },
+  },
+});
 export const darkTheme = createMuiTheme({
   palette: {
     type: 'dark',

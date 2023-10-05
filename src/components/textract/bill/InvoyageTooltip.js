@@ -12,7 +12,6 @@ const useStyles = makeStyles(theme => ({
 }));
 
 function InvoyageTooltip(props) {
-  console.log(props.open)
   const classes = useStyles();
 
   return (

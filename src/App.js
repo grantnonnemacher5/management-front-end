@@ -7,7 +7,7 @@ import Navigation from "./components/Navigation";
 import Copyright from "./components/Copyright";
 import PropertiesList from "./components/properties/PropertiesList";
 import { Route, BrowserRouter, useHistory } from "react-router-dom";
-import {theme, darkTheme} from "./themes/eptheme";
+import {theme, darkTheme, buildTheme} from "./themes/eptheme";
 import UserContext from "./contexts/UserContext";
 import NewPropertyForm from "./components/properties/NewPropertyForm";
 import PrivateRoute from "./utils/PrivateRoute";
@@ -35,12 +35,15 @@ import TextractContainer from "./components/textract/TextractContainer";
 function App() {
   const [user, setUser] = useState({loggedIn: !!localStorage.getItem("jwt")})
   const [properties, setProperties] = useState([])
+  const [activeTheme, setActiveTheme] = useState(theme)
   const [selectedTemplate, setSelectedTemplate] = useState({name: "", subject: "", body: ""})
   const prefersDarkMode = useMediaQuery('(prefers-color-scheme: dark)');
   const darkMode = false;
+  useEffect(_ => console.log(activeTheme), [activeTheme])
+  useEffect(_ => setActiveTheme(user.admin ? buildTheme() : theme), [user])
   return (
-    <ThemeProvider theme={darkMode ? darkTheme : theme}>
-      <UserContext.Provider value={{user, setUser, properties, setProperties, selectedTemplate, setSelectedTemplate }}>
+    <ThemeProvider theme={activeTheme}>
+      <UserContext.Provider value={{activeTheme, setActiveTheme, user, setUser, properties, setProperties, selectedTemplate, setSelectedTemplate }}>
         <BrowserRouter>
             <div className="App">
               <CheckToken />

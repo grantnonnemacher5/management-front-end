@@ -3,17 +3,20 @@ import {useHistory, useLocation} from "react-router-dom";
 import UserContext from "../contexts/UserContext";
 import decodeJwt from 'jwt-decode';
 import {redirectToRails} from "./helpers/rails-helpers";
+import { theme, adminTheme, buildTheme } from "../themes/eptheme";
 
 export default function CheckToken() {
-    const {user, setUser} = useContext(UserContext)
+    const {user, setUser, setActiveTheme} = useContext(UserContext)
     const url = window.location.href
     const history = useHistory()
     const location = useLocation()
     const storedJwt = localStorage.getItem("jwt")
+
     useEffect(_ => {
         const urlJwt = new URLSearchParams(location.search).get('jwt');
         const qboId = new URLSearchParams(location.search).get('qbo_id');
         const tbId = new URLSearchParams(location.search).get('tb_id') || "";
+
         if (urlJwt) {
             const decodedJwt = decodeJwt(urlJwt)
             localStorage.setItem('jwt', urlJwt)   

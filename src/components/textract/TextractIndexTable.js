@@ -23,6 +23,18 @@ const useStyles = makeStyles({
     fontSize: '1.4rem',
     border: '1px solid #ccc'
   },
+  row: {
+    '&:nth-child(odd)': {
+      backgroundColor: '#f4f6f8',  // Light gray
+    }
+  },
+  header: {
+    backgroundColor: '#e0e0e0', // Slightly darker gray for the header
+    fontWeight: 'bold',
+    boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)', // Optional: slight shadow for depth
+    textTransform: 'uppercase',
+  }
+  
 });
 
 function PaginatedTable({setSelectedTextractBillId}) {
@@ -184,7 +196,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
       </div>
       <Table>
         <TableHead>
-          <TableRow>
+          <TableRow className={classes.header}>
             <TableCell className={classes.tableCell}>
               <TableSortLabel
                 active={filters.sort === 'tb.id'}
@@ -255,19 +267,23 @@ function PaginatedTable({setSelectedTextractBillId}) {
         </TableHead>
         <TableBody>
           {bills.map(bill => (
-            <TableRow key={bill.id}>
+            <TableRow key={bill.id} className={classes.row}>
               <TableCell className={classes.tableCell}>
-                <Link style={{cursor: "pointer"}} onClick={onClick}>
-                  <RouterLink to={`/invoyage/${bill.id}`} >
-                    {bill.id}
-                  </RouterLink>
+                <Link 
+                component={RouterLink}
+                style={{cursor: "pointer"}} 
+                onClick={onClick}
+                to={`/invoyage/${bill.id}`}>
+                  {bill.id}
                 </Link>
               </TableCell>
               <TableCell className={classes.tableCell}>
-                <Link style={{cursor: "pointer"}} onClick={onClick}>
-                  <RouterLink to={`/invoyage/${bill.id}`} >
+                <Link 
+                  component={RouterLink} 
+                  to={`/invoyage/${bill.id}`} 
+                  style={{cursor: "pointer"}} 
+                  onClick={onClick}>
                     {bill.s3_key}
-                  </RouterLink>
                 </Link>
               </TableCell>
               <TableCell className={classes.tableCell}>
@@ -277,7 +293,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                   resourceText={bill.utility_company_name}
                   resourceId={bill.utility_company_id}
                 />
-                {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && 
+                {false && ["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && 
                 <InvoyageTooltip title={`Auto-Process ${bill.ep_utility_company_name}`} arrow>
                   <Button onClick={_ => handleAutoProcess({utility_company_id: bill.utility_company_id})}>🤖</Button>
                 </InvoyageTooltip>

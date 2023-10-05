@@ -4,6 +4,7 @@ import {Link, useLocation, useHistory} from "react-router-dom";
 import { SettingsInputSvideoRounded } from "@material-ui/icons";
 import UserContext from '../contexts/UserContext';
 import logo from "../images/branding/logo.png";
+import ColorPicker from "./ColorPicker";
 
 export default function Navigation() {
     const location = useLocation()
@@ -52,6 +53,7 @@ export default function Navigation() {
                             <Tab style={{color: 'white'}} onClick={_ => pushTo("/request")} className="nav-tab" label="Utility Requests" />,
                             <Tab style={{color: 'white'}} onClick={_ => pushTo("/quickbooks")} className="nav-tab" label="Quickbooks" />,
                             <Tab style={{color: 'white'}} onClick={_ => pushTo("/invoyage")} className="nav-tab" label="Invoyage" />,
+                            
                     ]
                      
                     : null
@@ -60,6 +62,7 @@ export default function Navigation() {
                      <Tab style={{color: 'white'}} onClick={logout} className="nav-tab" label="Log Out" />
                     : <Tab style={{color: 'white'}} className="nav-tab" label="Energyprint" />}
                     {/* <Tab style={{color: 'white'}} className="nav-tab" label="Properties" to="/properties" component={Link} /> */}
+                    {user.admin && <ColorPicker />}
             </Tabs>
         </AppBar>
     )
