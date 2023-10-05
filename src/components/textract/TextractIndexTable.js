@@ -85,7 +85,11 @@ function PaginatedTable({setSelectedTextractBillId}) {
 
   const handleFilterChange = e => {
     console.log(e.target.name, e.target.value)
-    setFilters({...filters, [e.target.name]: e.target.value})
+    let resetPageParams = {}
+    if (["status", "rowsPerPage", "query", "utility_company_id"].includes(e.target.name)) {
+      resetPageParams = {page: 0}
+    }
+    setFilters({...filters, [e.target.name]: e.target.value, ...resetPageParams})
   }
 
   const handleAutoProcess = (params) => {
