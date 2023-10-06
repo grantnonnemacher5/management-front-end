@@ -1,6 +1,6 @@
 import { createMuiTheme } from '@material-ui/core/styles';
 import orange from '@material-ui/core/colors/orange';
-
+import { darkenHexColor } from '../components/helpers/color-helpers';
 export const theme = createMuiTheme({
   palette: {
     primary: {
@@ -13,18 +13,23 @@ export const theme = createMuiTheme({
   },
 });
 
-export const buildTheme = _ => createMuiTheme({
-  palette: {
-    mode: localStorage.getItem("dark-mode") || "light",
-    primary: {
-      main: localStorage.getItem("theme-color") || "#2f4050",
-      contrastText: '#fff',
-    },
-    secondary: {
-      main:  localStorage.getItem("theme-color") || "#2f4050",
-    },
-  },
-})
+export const buildTheme = _ => {
+  const darkMode = localStorage.getItem("dark-mode") || "light";
+  const themeColor = localStorage.getItem("theme-color") || "#2f4050";
+
+  return createMuiTheme({
+    palette: {
+      mode: darkMode,
+      primary: {
+        main: themeColor,
+        contrastText: '#fff',
+      },
+      secondary: {
+        main:  themeColor,
+      },
+    }
+  })
+}
 
 export const adminTheme = createMuiTheme({
   palette: {

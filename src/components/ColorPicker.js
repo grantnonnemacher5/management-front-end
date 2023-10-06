@@ -72,7 +72,7 @@ function ColorPicker() {
       <Button style={{marginTop: 5, color: 'white'}}  onClick={() => setDisplayColorPicker(!displayColorPicker)}>
         {displayColorPicker ? "Close X" : "Pick Color"}
       </Button>
-      <div>
+      <div style={{display: 'flex'}}>
 
         {displayColorPicker ? (
           <SketchPicker

@@ -5,10 +5,12 @@ import { SettingsInputSvideoRounded } from "@material-ui/icons";
 import UserContext from '../contexts/UserContext';
 import logo from "../images/branding/logo.png";
 import ColorPicker from "./ColorPicker";
+import { darkenHexColor } from "./helpers/color-helpers";
 
 export default function Navigation() {
+
     const location = useLocation()
-    const {user, setUser} = React.useContext(UserContext)
+    const {activeTheme, user, setUser} = React.useContext(UserContext)
     const history = useHistory();
     
     const getActiveTab = pathname => {
@@ -38,7 +40,7 @@ export default function Navigation() {
 
     
     return(
-        <AppBar position="static">
+        <AppBar style={{background: activeTheme.palette.mode == "dark" ? darkenHexColor(activeTheme.palette.primary.main, 30) : activeTheme.palette.primary.main}} position="static">
              <Tabs
               TabIndicatorProps={{style: {background: "white"} }}
               value={activeTab}
