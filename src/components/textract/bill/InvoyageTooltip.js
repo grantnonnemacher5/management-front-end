@@ -7,7 +7,8 @@ const useStyles = makeStyles(theme => ({
   tooltip: {
     fontSize: "1.2rem",  // Increase font size
     padding: "10px 20px", // Increase padding
-    maxWidth: 400, // Set a max width
+    maxWidth: 400,
+    cursor: "pointer" // Set a max width
   }
 }));
 

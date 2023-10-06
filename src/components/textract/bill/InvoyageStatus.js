@@ -3,7 +3,7 @@ import InvoyageTooltip from "./InvoyageTooltip"
 const COLOR_MAP = {
   PROCESSED_AUTO: "#1ab394",
   PROCESSED_MANUAL: "#1ab394",
-  PROCESSED_FORCE: "#f8ac59",
+  PROCESSED_FORCE: "#d88428",
   ERROR: "red"
 }
 
@@ -31,7 +31,7 @@ export default ({table, status, title}) => {
             textAlign: 'center'
           }}
           >
-          <Typography variant="body1" color="white">
+          <Typography variant="body1" color="white" style={{fontWeight: 'bold'}}>
             {TEXT_MAP[status] || "Unprocessed"}
           </Typography>
         </Box>
