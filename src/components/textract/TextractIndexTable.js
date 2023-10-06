@@ -25,7 +25,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
     tableCell: {
       padding: "6px 16px",
       fontSize: '1.4rem',
-      border: '1px solid #ccc'
+      border: activeTheme.palette.mode == "dark" ? '1px solid #555': '1px solid #ccc'
     },
     row: {
       '&:nth-child(odd)': {
@@ -142,7 +142,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
     <>
     {error && <Alert severity="error">Something went wrong. Please refresh your browser.</Alert>}
     <Paper>
-      <div style={{display: 'flex', justifyContent: "space-between", alignItems: 'center', padding: 10, border: '1px solid #ccc', borderWidth: "1px 1px 0px 1px", borderRadius: "15px 15px 0px 0px"}}>
+      <div style={{display: 'flex', justifyContent: "space-between", alignItems: 'center', padding: 10, border: `1px solid ${activeTheme.palette.mode == "dark" ? "#555" : "#ccc"}`, borderWidth: "1px 1px 0px 1px", borderRadius: "15px 15px 0px 0px"}}>
         <Typography variant='h3' style={{marginLeft: 16, paddingLeft: 50}}>
           Invoyage Bills
         </Typography>
