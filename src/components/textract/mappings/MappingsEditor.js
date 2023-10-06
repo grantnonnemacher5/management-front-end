@@ -2,12 +2,14 @@ import {Typography, Button, Link, Table, TableRow, TableBody, TableContainer, Ta
 import ApplicableCheckbox from "./form/ApplicableCheckbox"
 import MappingTypeSelect from "./form/MappingTypeSelect"
 import axiosAuth from "../../../utils/axiosWithAuth"
-import {HIGHLIGHTED_ROW_STYLES} from "../../helpers/constants"
+import { useContext } from "react"
+import {HIGHLIGHTED_ROW_STYLES, DARK_HIGHLIGHTED_ROW_STYLES} from "../../helpers/constants"
+import UserContext from "../../../contexts/UserContext"
 
 
 
 export default ({mappings, setMappings}) => {
-
+  const {activeTheme} = useContext(UserContext)
   const saveUpdate = (mapping, params, role) => {
     axiosAuth().put(`/admin/textract_bills/mappings/${role}/${mapping.id}`, params)
     .then(console.log)
@@ -32,7 +34,7 @@ export default ({mappings, setMappings}) => {
               return <TableRow
                 key={idx}
                 sx={{ 
-                  ...(!cm.ack ? HIGHLIGHTED_ROW_STYLES : {}),
+                  ...(!cm.ack ? activeTheme.palette.mode == "dark" ? DARK_HIGHLIGHTED_ROW_STYLES : HIGHLIGHTED_ROW_STYLES  : {}),
                   '&:last-child td, &:last-child th': { border: 0 } 
                 }}
               >
@@ -77,7 +79,7 @@ export default ({mappings, setMappings}) => {
               return <TableRow
                 key={idx}
                 sx={{ 
-                  ...(!um.ack ? HIGHLIGHTED_ROW_STYLES : {}),   
+                  ...(!um.ack ? activeTheme.palette.mode == "dark" ? DARK_HIGHLIGHTED_ROW_STYLES : HIGHLIGHTED_ROW_STYLES  : {}),   
                   '&:last-child td, &:last-child th': { border: 0 } 
                 }}
               >

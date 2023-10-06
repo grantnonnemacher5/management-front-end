@@ -15,7 +15,7 @@ export const theme = createMuiTheme({
 
 export const buildTheme = _ => createMuiTheme({
   palette: {
-    mode: "light",
+    mode: localStorage.getItem("dark-mode") || "light",
     primary: {
       main: localStorage.getItem("theme-color") || "#2f4050",
       contrastText: '#fff',

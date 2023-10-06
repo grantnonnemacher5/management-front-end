@@ -22,6 +22,11 @@ export const HIGHLIGHTED_ROW_STYLES = {
   border: "3px solid #ce0000",
 }
 
+export const DARK_HIGHLIGHTED_ROW_STYLES = {
+  backgroundColor: '#955200', 
+  border: "3px solid darkred",
+}
+
 export const BILL_STATUS_OPTIONS = {
   ERROR: "Error",
   ALL_PROCESSED: "All Processed",

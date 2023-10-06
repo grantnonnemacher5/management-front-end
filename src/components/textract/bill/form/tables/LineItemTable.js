@@ -6,8 +6,10 @@ import ChargeHeader from "./ChargeHeader"
 import UamSelect from "../UamSelect"
 import GPTBillContext from "../../../../../contexts/GPTBillContext"
 import { useContext } from "react"
+import UserContext from "../../../../../contexts/UserContext"
 export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineItem, isDisabled}) => {
   const {lineItemIsValid} = useContext(GPTBillContext)
+  const {activeTheme} = useContext(UserContext)
   return ( 
     <TableContainer style={{marginTop: 10}} component={Paper} elevation={5}>
       <Table sx={{ minWidth: 800 }} aria-label="Tables Data">
@@ -16,7 +18,7 @@ export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineI
           {lineItems.map((li, idx) => (
             <TableRow
               key={`charge-${idx}`}
-              sx={{ '&:last-child td, &:last-child th': { border: 0 }, opacity: li.applicable ? 1 : 0.5, background: !lineItemIsValid(li) ? '#ffc6c6' : 'none' }}
+              sx={{ '&:last-child td, &:last-child th': { border: 0 }, opacity: li.applicable ? 1 : 0.5, background: !lineItemIsValid(li) ? activeTheme.palette.mode == "dark" ? "#6f1414" : '#ffc6c6' : 'none' }}
             >
               <TableCell align="left">
                 <TextField

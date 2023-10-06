@@ -44,24 +44,26 @@ function App() {
   return (
     <ThemeProvider theme={activeTheme}>
       <UserContext.Provider value={{activeTheme, setActiveTheme, user, setUser, properties, setProperties, selectedTemplate, setSelectedTemplate }}>
-        <BrowserRouter>
-            <div className="App">
-              <CheckToken />
-              <Navigation />
-              <PrivateRoute exact path="/" component={StripeContainer} />
-              <PrivateRoute exact path="/request" component={RequestEmail} />
-              <PrivateRoute exact path="/quickbooks" component={Quickbooks} />
-              <PrivateRoute exact path="/source_bill_files" component={SourceBillFiles} />
-              <PrivateRoute path="/invoyage" component={TextractContainer} />
-              <Route exact path="/confirm" component={ConfirmEmail} />
-              <Route path="/login" component={SignIn} />
-              <Route path="/signup" component={SignUp} />
-              <Route exact path="/checkout" component={StripeContainer} />
-              <PrivateRoute exact path="/properties" component={PropertiesList} />
-              <PrivateRoute exact path="/properties/new" component={NewPropertyForm} />
-              <Copyright />
-            </div>
-        </BrowserRouter>
+        <div key={`${activeTheme.palette.mode}-mode`}class={`${activeTheme.palette.mode}-mode`}>
+          <BrowserRouter>
+              <div className="App">
+                <CheckToken />
+                <Navigation />
+                <PrivateRoute exact path="/" component={StripeContainer} />
+                <PrivateRoute exact path="/request" component={RequestEmail} />
+                <PrivateRoute exact path="/quickbooks" component={Quickbooks} />
+                <PrivateRoute exact path="/source_bill_files" component={SourceBillFiles} />
+                <PrivateRoute path="/invoyage" component={TextractContainer} />
+                <Route exact path="/confirm" component={ConfirmEmail} />
+                <Route path="/login" component={SignIn} />
+                <Route path="/signup" component={SignUp} />
+                <Route exact path="/checkout" component={StripeContainer} />
+                <PrivateRoute exact path="/properties" component={PropertiesList} />
+                <PrivateRoute exact path="/properties/new" component={NewPropertyForm} />
+                <Copyright />
+              </div>
+          </BrowserRouter>
+        </div>
       </UserContext.Provider>
     </ThemeProvider>
   );

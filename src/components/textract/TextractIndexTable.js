@@ -16,31 +16,33 @@ import TextractContext from '../../contexts/TextractContext';
 import IndexLink from './IndexLink';
 import { PictureAsPdf } from '@material-ui/icons';
 import { makeStyles } from '@material-ui/core/styles';
+import UserContext from '../../contexts/UserContext';
 
-const useStyles = makeStyles({
-  tableCell: {
-    padding: "6px 16px",
-    fontSize: '1.4rem',
-    border: '1px solid #ccc'
-  },
-  row: {
-    '&:nth-child(odd)': {
-      backgroundColor: '#f4f6f8',  // Light gray
-    }
-  },
-  header: {
-    backgroundColor: '#e0e0e0', // Slightly darker gray for the header
-    fontWeight: 'bold',
-    boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)', // Optional: slight shadow for depth
-    textTransform: 'uppercase',
-  }
-  
-});
 
 function PaginatedTable({setSelectedTextractBillId}) {
+  const {activeTheme} = useContext(UserContext)
+  const useStyles = makeStyles({
+    tableCell: {
+      padding: "6px 16px",
+      fontSize: '1.4rem',
+      border: '1px solid #ccc'
+    },
+    row: {
+      '&:nth-child(odd)': {
+        backgroundColor: activeTheme.palette.mode == "dark" ? "#323232" : '#f4f6f8',  // Light gray
+      }
+    },
+    header: {
+      backgroundColor: activeTheme.palette.mode == "dark" ? "#444" :'#e0e0e0', // Slightly darker gray for the header
+      fontWeight: 'bold',
+      boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)', // Optional: slight shadow for depth
+      textTransform: 'uppercase',
+    }
+    
+  });
   
   const classes = useStyles();
-  const {filters, setFilters, fetchNew, setFetchNew, setSnackbar} = useContext(TextractContext)
+  const {filters, setFilters, fetchNew, setFetchNew, setSnackbar } = useContext(TextractContext)
   const [bills, setBills] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [utilities, setUtilities] = useState([])

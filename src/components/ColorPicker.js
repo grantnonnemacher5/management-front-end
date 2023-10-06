@@ -4,7 +4,7 @@ import { SketchPicker } from 'react-color';
 import UserContext from '../contexts/UserContext';
 import { createMuiTheme } from '@material-ui/core/styles';
 import { makeStyles } from '@material-ui/core/styles';
-
+import NightModeToggle from './NightModeToggle';
 const useStyles = makeStyles({
   colorPickerWrapper: {
     position: 'relative',
@@ -54,6 +54,19 @@ function ColorPicker() {
     });
   };
 
+  const handleDarkModeToggle = (mode) => {
+
+    localStorage.setItem('dark-mode', mode);
+    console.log("toggling mode to:", mode)
+    setActiveTheme({
+      ...activeTheme,
+      palette: {
+        ...activeTheme.palette,
+        mode: mode,
+      }
+    });
+  };
+
   return ( 
     <div>
       <Button style={{marginTop: 5, color: 'white'}}  onClick={() => setDisplayColorPicker(!displayColorPicker)}>
@@ -68,6 +81,7 @@ function ColorPicker() {
           />
         ) : null}
       </div>
+      <NightModeToggle activeTheme={activeTheme} handleDarkModeToggle={handleDarkModeToggle} />
     </div>
   );
 }
