@@ -68,21 +68,23 @@ function ColorPicker() {
   };
 
   return ( 
+    <>
     <div>
       <Button style={{marginTop: 5, color: 'white'}}  onClick={() => setDisplayColorPicker(!displayColorPicker)}>
         {displayColorPicker ? "Close X" : "Pick Color"}
       </Button>
-      <div style={{display: 'flex'}}>
+      <div>
 
         {displayColorPicker ? (
           <SketchPicker
           color={color}
           onChangeComplete={handleColorChange}
           />
-        ) : null}
+          ) : null}
       </div>
-      <NightModeToggle activeTheme={activeTheme} handleDarkModeToggle={handleDarkModeToggle} />
     </div>
+    <NightModeToggle activeTheme={activeTheme} handleDarkModeToggle={handleDarkModeToggle} />
+    </>
   );
 }
 
