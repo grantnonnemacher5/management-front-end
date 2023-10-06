@@ -57,7 +57,7 @@ function ColorPicker() {
   const handleDarkModeToggle = (mode) => {
 
     localStorage.setItem('dark-mode', mode);
-    console.log("toggling mode to:", mode)
+
     setActiveTheme({
       ...activeTheme,
       palette: {
