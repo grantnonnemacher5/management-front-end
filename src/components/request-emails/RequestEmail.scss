@@ -38,9 +38,16 @@
     justify-content: flex-end;
 }
 
+.dark-mode {
+    .alarm-request-card {
+        background: #7b5002;
+    }    
+}
+
 .alarm-request-card {
     background: #ffe2ad;
 }
+
 
 .select-container {
     display:flex;

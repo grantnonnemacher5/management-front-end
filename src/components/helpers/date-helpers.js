@@ -60,3 +60,12 @@ export function getFormattedDate(date) {
     
     return month + '/' + day + '/' + year;
   }
+
+  export function getFormattedDateTZ(date) {
+    var d = new Date(date)
+    if (!date || d == "Invalid Date") return ""
+    
+    d.setDate(d.getDate() + 1)
+
+    return getFormattedDate(d)
+  }

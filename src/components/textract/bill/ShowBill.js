@@ -1,0 +1,114 @@
+import {Tabs, Tab} from "@material-ui/core"
+import {useState, useContext, useEffect} from "react";
+import Queries from "./Queries";
+import TextractContext from "../../../contexts/TextractContext";
+import axiosAuth from "../../../utils/axiosWithAuth";
+import { a11yProps } from "../../helpers/a11y";
+import TabPanel from "../../request-emails/TabPanel";
+import Forms from "./Forms";
+import Tables from "./Tables";
+import Expenses from "./Expenses"
+import GPTBill from "./GPTBill"
+import {useParams, Link as RouterLink} from "react-router-dom"
+import SnackbarLoader from "../snackbar/SnackbarLoader";
+import BillNav from "./BillNav";
+import Onboard from "./onboarding/Onboard";
+
+export default function ShowBill(props) {
+  // Get bills from api and list them
+  const {deselectBill, textractBills, setTextractBills, selectedConfiguration, selectedTextractBillId, selectedTextractBill, setSelectedTextractBill, snackbar, setSnackbar} = useContext(TextractContext)
+  const [subTabIndex, setSubTabIndex] = useState(0)
+  let { id } = useParams();
+  const parseWithGPT = (selectedTextractBill) => {
+    if (selectedTextractBill.gpt_bill && !window.confirm("This bill has already been parsed by GPT. If you continue, the previous data will be archived before parsing again. Are you sure you wish to continue?")) {
+      return
+    }
+    const body = {textract_bill_id: selectedTextractBill.id}
+    setSnackbar({message: "Parsing with GPT...", severity: "info", loader: <SnackbarLoader />, timeout: 40000})
+    axiosAuth().post(`/admin/openai/parse_tables`, body)
+      .then(r => {
+        setSnackbar({message: "Parsing complete!", severity: "success" })
+        console.log("Parse_tables response", r)
+        setSelectedTextractBill(r.data.bill)
+        
+
+      })
+      .catch(err => setSnackbar({message: "GPT parsing failed", severity: "error" }))
+    }
+
+  useEffect(_ => {
+    axiosAuth().get(`/admin/textract_bills/${id}`)
+    .then(r => {
+      console.log(r.data)
+      setSelectedTextractBill(r.data)
+      if (r.data.gpt_bill) {
+        setSubTabIndex(2)
+      }
+    }).catch(console.error)
+  },[id])
+
+  const extractBill = (selectedTextractBill, config) => {
+    setSnackbar({message: "Beginning extract...", severity: "info", loader: <SnackbarLoader />})
+    axiosAuth().post(`/admin/textract_bills/${selectedTextractBill.id}/extract`, {s3Key: selectedTextractBill.s3_key, config})
+    .then(r => {
+      if (selectedTextractBill.id == r.data.id) {
+        setSelectedTextractBill(r.data)
+      }
+      setSnackbar({message: `Extract of bill #${selectedTextractBill.id} completed successfully.`, severity: "success"})
+    })
+    .catch(e => setSnackbar({message: `Extract of bill #${selectedTextractBill.id} failed.`, severity: "error"}))
+  }
+
+  return (
+    selectedTextractBill && 
+    <div style={{textAlign: "center"}}>
+      <BillNav 
+        id={id}
+        extractBill={extractBill}
+        selectedConfiguration={selectedConfiguration}
+        textractBills={textractBills}
+        selectedTextractBill={selectedTextractBill}
+        parseWithGPT={parseWithGPT}
+        deselectBill={deselectBill}
+      />
+      <div style={{display: 'flex'}}>
+
+        <Tabs   
+            centered 
+            indicatorColor="primary" 
+            value={subTabIndex} 
+            orientation="vertical"
+            onChange={(e, val) => setSubTabIndex(val)}>
+            <Tab label="Queries" {...a11yProps(0)} />
+            {/* <Tab label="Forms" {...a11yProps(1)} /> */}
+            <Tab label="Tables" {...a11yProps(1)} />
+            {/* <Tab label="Expenses" {...a11yProps(3)} /> */}
+            <Tab label="Process" {...a11yProps(2)} />
+            <Tab label="Onboard" {...a11yProps(3)} />
+        </Tabs>
+        
+
+        <TabPanel style={{width: "100%"}} value={subTabIndex} index={0}>
+          <Queries bill={selectedTextractBill} />
+        </TabPanel>
+        {/* <TabPanel style={{width: "100%"}} value={subTabIndex} index={1}>
+          <Forms bill={selectedTextractBill} />
+        </TabPanel> */}
+        <TabPanel style={{width: "100%"}} value={subTabIndex} index={1}>
+          <Tables bill={selectedTextractBill} />
+        </TabPanel>
+        {/* <TabPanel style={{width: "100%"}} value={subTabIndex} index={3}>
+          <Expenses bill={selectedTextractBill} />
+        </TabPanel> */}
+        <TabPanel style={{width: "100%"}} value={subTabIndex} index={2}>
+          <GPTBill bill={selectedTextractBill} setBill={setSelectedTextractBill} />
+        </TabPanel>
+        <TabPanel style={{width: "100%"}} value={subTabIndex} index={3}>
+          <Onboard bill={selectedTextractBill} setBill={setSelectedTextractBill} />
+        </TabPanel>
+      </div>
+
+      
+    </div>
+  )
+}

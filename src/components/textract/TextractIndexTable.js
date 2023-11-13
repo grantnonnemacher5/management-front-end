@@ -1,0 +1,360 @@
+import React, { useState, useEffect, useContext } from 'react';
+import axiosAuth from '../../utils/axiosWithAuth';
+import { 
+  Tooltip, FormControl, InputLabel, Select, MenuItem, Table, TableBody, TableCell, TableHead, TableRow, 
+    Paper, TablePagination, TableSortLabel, TextField, Link, Button, Typography, Alert
+} from '@material-ui/core';
+import { BILL_STATUS_OPTIONS
+ } from '../helpers/constants';
+
+import InvoyageTooltip from './bill/InvoyageTooltip';
+import InvoyageStatus from './bill/InvoyageStatus'
+import EditIcon from '@material-ui/icons/Edit';
+import {Link as RouterLink} from "react-router-dom"
+import {getFormattedDateTZ} from "../helpers/date-helpers"
+import TextractContext from '../../contexts/TextractContext';
+import IndexLink from './IndexLink';
+import { PictureAsPdf } from '@material-ui/icons';
+import { makeStyles } from '@material-ui/core/styles';
+import UserContext from '../../contexts/UserContext';
+
+
+function PaginatedTable({setSelectedTextractBillId}) {
+  const {activeTheme} = useContext(UserContext)
+  const useStyles = makeStyles({
+    tableCell: {
+      padding: "6px 16px",
+      fontSize: '1.4rem',
+      border: activeTheme.palette.mode == "dark" ? '1px solid #555': '1px solid #ccc'
+    },
+    row: {
+      '&:nth-child(odd)': {
+        backgroundColor: activeTheme.palette.mode == "dark" ? "#323232" : '#f4f6f8',  // Light gray
+      }
+    },
+    header: {
+      backgroundColor: activeTheme.palette.mode == "dark" ? "#444" :'#e0e0e0', // Slightly darker gray for the header
+      fontWeight: 'bold',
+      boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)', // Optional: slight shadow for depth
+      textTransform: 'uppercase',
+    }
+    
+  });
+  
+  const classes = useStyles();
+  const {filters, setFilters, fetchNew, setFetchNew, setSnackbar } = useContext(TextractContext)
+  const [bills, setBills] = useState([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [utilities, setUtilities] = useState([])
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    if (fetchNew) setFetchNew(false)
+    axiosAuth().post(`/admin/textract_bills/search`, filters)
+      .then(response => {
+        const {textractBills, totalCount} = response.data
+        if (textractBills) {
+          if (!textractBills.length && filters.page != 0) {
+            setFilters({...filters, page: 0})
+          }
+          setBills(textractBills);
+          setTotalCount(totalCount);
+        } else {
+          setBills([])
+          localStorage.removeItem("invoyageFilters")
+          setTotalCount(0)
+          setError(true)
+        }
+      })
+      .catch(error => {
+        console.error('Error fetching users:', error);
+      });
+  }, [filters, fetchNew]);
+
+  useEffect(_ => {
+    axiosAuth().get("/admin/textract_bills/mappings/utilities")
+      .then(r => setUtilities(r.data.utilities))
+      .catch(err => console.log(err.response))
+  },[])
+
+  const handleSortChange = (field) => {
+    console.log("Hi from handleSortPage")
+    console.log(filters.order)
+    const isAsc = filters.sort === field && filters.order === 'asc';
+    console.log("isAsc", isAsc)
+    const sortParams = { sort: field, order: isAsc ? 'desc' : 'asc' }
+    console.log(sortParams)
+    setFilters({...filters, ...sortParams});
+  };
+
+  const handleChangePage = (event, newPage) => {
+    console.log("Hi from handleChangePage")
+
+    setFilters({...filters, page: newPage})
+  };
+  
+  const handleChangeRowsPerPage = (event) => {
+    console.log("Hi from handleChangeRowsPerPage")
+    setFilters({...filters, page: 0, rowsPerPage: +event.target.value})
+  };
+
+  const handleFilterChange = e => {
+    console.log(e.target.name, e.target.value)
+    let resetPageParams = {}
+   
+    setFilters({...filters, [e.target.name]: e.target.value, ...resetPageParams})
+  }
+
+  const handleAutoProcess = (params) => {
+    let interval;
+    setSnackbar({ message: `Auto processing ${JSON.stringify(params)}...`, severity: "info", loader: null });
+
+    interval = setInterval(() => {
+      setFetchNew(true);
+    }, 2000);
+    
+    axiosAuth().post(`admin/textract_bills/auto_process`, params)
+        .then(r => {
+          clearInterval(interval); // Stop the interval when the request is successful
+          setFetchNew(true)
+        })
+        .catch(err => {
+          clearInterval(interval); // Stop the interval in case of an error
+          setFetchNew(true)
+          console.log(err);
+        });
+};
+
+
+  const onClick = id => {
+    setSelectedTextractBillId(id)
+  }
+  const handlePdfClick = tb => {
+    axiosAuth().post(`/admin/textract_bills/file`, {bill: tb})
+    .then(r=> {
+      console.log(r)
+      window.open(r.data.link)
+    })
+    .catch(console.log)
+  }
+
+  return (
+    <>
+    {error && <Alert severity="error">Something went wrong. Please refresh your browser.</Alert>}
+    <Paper>
+      <div style={{display: 'flex', justifyContent: "space-between", alignItems: 'center', padding: 10, border: `1px solid ${activeTheme.palette.mode == "dark" ? "#555" : "#ccc"}`, borderWidth: "1px 1px 0px 1px", borderRadius: "15px 15px 0px 0px"}}>
+        <Typography variant='h3' style={{marginLeft: 16, paddingLeft: 50}}>
+          Invoyage Bills
+        </Typography>
+        <div className="index-filters" style={{display: "flex", justifyContent: "flex-end", alignItems: "center"}}>
+          <FormControl variant="outlined" style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}>
+            <InputLabel id="status-label" htmlFor="status-select">Status</InputLabel>
+            <Select
+              label="Status"
+              labelId="status-label"
+              id="status-select"
+              variant="outlined"
+              value={filters.status}
+              onChange={handleFilterChange}
+              
+              name="status"
+              >
+              {Object.entries(BILL_STATUS_OPTIONS).map(pair => 
+                <MenuItem key={pair[0]} value={pair[0]}>{pair[1]}</MenuItem>
+              )}
+
+            </Select>
+          </FormControl>
+          <FormControl variant="outlined" style={{marginLeft: 10, textAlign: 'left'}}>
+            <InputLabel id="utility-label" htmlFor="utility-select">Utility</InputLabel>
+            <Select
+              label="Utility"
+              labelId="utility-label"
+              id="utility-select"
+              variant="outlined"
+              value={filters.utility_company_id}
+              onChange={handleFilterChange}
+              style={{ width: 250, height: 56}}
+              name="utility_company_id"
+            >
+              <MenuItem key={"all"} value={"all"}>All Utilities</MenuItem>
+              <MenuItem key={"unmapped"} value={"unmapped"}>Unmapped</MenuItem>
+              {utilities.map(uc => 
+                <MenuItem key={uc.id} value={uc.id}>{uc.name}</MenuItem>
+              )}
+
+            </Select>
+          </FormControl>
+          <TextField
+            label="Search"
+            variant="outlined"
+            name="query"
+            value={filters.query}
+            onChange={handleFilterChange}
+            style={{ margin: '16px' }}
+          />
+        </div>
+      </div>
+      <Table>
+        <TableHead>
+          <TableRow className={classes.header}>
+            <TableCell className={classes.tableCell}>
+              <TableSortLabel
+                active={filters.sort === 'tb.id'}
+                direction={filters.order}
+                onClick={() => handleSortChange('tb.id')}
+              >
+                ID
+              </TableSortLabel>
+            </TableCell>
+            <TableCell className={classes.tableCell}>
+              <TableSortLabel
+                active={filters.sort === 's3_key'}
+                direction={filters.order}
+                onClick={() => handleSortChange('s3_key')}
+              >
+                File
+              </TableSortLabel>
+            </TableCell>
+            <TableCell className={classes.tableCell}>
+              <TableSortLabel
+                active={filters.sort === 'combined_utility_company_name'}
+                direction={filters.order}
+                onClick={() => handleSortChange('combined_utility_company_name')}
+              >
+                Utility
+              </TableSortLabel>
+            </TableCell>
+            <TableCell className={classes.tableCell}>
+              <TableSortLabel
+                active={filters.sort === 'combined_acct_num'}
+                direction={filters.order}
+                onClick={() => handleSortChange('combined_acct_num')}
+              >
+                Account Number
+              </TableSortLabel>
+            </TableCell>
+            <TableCell className={classes.tableCell}>
+              <TableSortLabel
+                active={filters.sort === 'combined_meter_num'}
+                direction={filters.order}
+                onClick={() => handleSortChange('combined_meter_num')}
+              >
+                Meter Number
+              </TableSortLabel>
+            </TableCell>
+            <TableCell className={classes.tableCell}>
+              <TableSortLabel
+                active={filters.sort === 'invoice_date'}
+                direction={filters.order}
+                onClick={() => handleSortChange('invoice_date')}
+              >
+                Invoice Date
+              </TableSortLabel>
+            </TableCell>
+            <TableCell className={classes.tableCell} style={{textAlign: 'center'}}>
+              <TableSortLabel
+                active={filters.sort === 'tb.status'}
+                direction={filters.order}
+                onClick={() => handleSortChange('tb.status')}
+              >
+                Status
+              </TableSortLabel>
+            </TableCell>
+            <TableCell className={classes.tableCell}>  
+              Actions
+            </TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {bills.map(bill => (
+            <TableRow key={bill.id} className={classes.row}>
+              <TableCell className={classes.tableCell}>
+                <Link 
+                component={RouterLink}
+                style={{cursor: "pointer"}} 
+                onClick={onClick}
+                to={`/invoyage/${bill.id}`}>
+                  {bill.id}
+                </Link>
+              </TableCell>
+              <TableCell className={classes.tableCell}>
+                <Link 
+                  component={RouterLink} 
+                  to={`/invoyage/${bill.id}`} 
+                  style={{cursor: "pointer"}} 
+                  onClick={onClick}>
+                    {bill.s3_key}
+                </Link>
+              </TableCell>
+              <TableCell className={classes.tableCell}>
+                <IndexLink
+                  resourceName="utility_companies"
+                  epName={bill.ep_utility_company_name }
+                  resourceText={bill.utility_company_name}
+                  resourceId={bill.utility_company_id}
+                />
+                {false && ["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && 
+                <InvoyageTooltip title={`Auto-Process ${bill.ep_utility_company_name}`} arrow>
+                  <Button onClick={_ => handleAutoProcess({utility_company_id: bill.utility_company_id})}>🤖</Button>
+                </InvoyageTooltip>
+                }
+              </TableCell>
+              <TableCell className={classes.tableCell}>
+                <IndexLink
+                  resourceName="utility_accounts"
+                  epName={bill.ep_acct_num}
+                  resourceText={bill.acct_num}
+                  resourceId={bill.utility_account_id}
+                />
+                {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && 
+                <InvoyageTooltip title={`Auto-Process ${bill.ep_acct_num}`} arrow>
+                  <Button onClick={_ => handleAutoProcess({utility_account_id: bill.utility_account_id})}>🤖</Button>
+                </InvoyageTooltip>
+                }
+              </TableCell>
+              <TableCell className={classes.tableCell}>
+                <IndexLink
+                  resourceName="utility_meters"
+                  epName={bill.ep_meter_num }
+                  resourceText={bill.meter_num}
+                  resourceId={bill.utility_meter_id}
+                />
+              </TableCell>
+              <TableCell className={classes.tableCell}>{getFormattedDateTZ(bill.invoice_date)}</TableCell>
+              <TableCell className={classes.tableCell}>
+                <InvoyageStatus key={`${bill.id}-${bill.status}`} status={bill.status} title={bill.last_error_cause} />
+              </TableCell>
+              <TableCell className={classes.tableCell}>
+                <Link style={{cursor: "pointer"}} onClick={onClick}>
+                  
+                  <RouterLink to={`/invoyage/${bill.id}`} >
+                    <Button variant='outlined'>
+                      Edit <EditIcon />
+                    </Button>
+                  </RouterLink>
+                </Link>
+                <Link style={{cursor: "pointer"}} target="_blank" onClick={_ => handlePdfClick(bill)}>
+                  <Button>
+                    <PictureAsPdf />
+                  </Button>
+                </Link>
+                </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <TablePagination
+        component="div"
+        count={totalCount}
+        rowsPerPage={filters.rowsPerPage}
+        page={filters.page}
+        onPageChange={handleChangePage}
+        onRowsPerPageChange={handleChangeRowsPerPage}
+      />
+    </Paper>
+    </>
+  );
+}
+
+export default PaginatedTable;

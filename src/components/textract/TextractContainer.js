@@ -1,0 +1,123 @@
+import {useState, useEffect} from "react";
+
+import TabPanel from "../request-emails/TabPanel"
+import Index from "./Index"
+import ShowBill from "./bill/ShowBill"
+import TextractContext from "../../contexts/TextractContext"
+import TextractAppBar from "./TextractAppBar";
+import TextractSnackbar from "./snackbar/TextractSnackbar";
+import Configuration from "./configuration/Configuration"
+import {Route} from "react-router-dom"
+import {useHistory, useParams} from 'react-router-dom'
+import Mappings from "./mappings/Mappings"
+import { seo } from "../helpers/seo";
+import PromptNotes from "./prompts/PromptNotes"
+import axiosAuth from "../../utils/axiosWithAuth";
+import "./Textract.scss";
+import useLocalStorage from "../../hooks/useLocalStorage";
+
+export default function TextractContainer() {
+  const history = useHistory()
+  const CONFIGURATION_BASE = {
+    name: "Loading...",
+    queries: [],
+    use_forms: false,
+    use_tables: false,
+    use_queries: true,
+    use_expense: false
+  }
+  const [fetchNew, setFetchNew] = useState(false)
+  const [utilityCompanies, setUtilityCompanies] = useState([])
+  const [accounts, setAccounts] = useState([])
+  const [uams, setUams] = useState([])
+  const [selectedAccount, setSelectedAccount] = useState(null)
+  const [selectedUtilityCompany, setSelectedUtilityCompany] = useState(null)
+
+  const [tabIndex, setTabIndex] = useState(1)
+  const [textractBills, setTextractBills] = useState([])
+  const [configurations, setConfigurations] = useState([])
+  const [selectedTextractBill, setSelectedTextractBill] = useState(null)
+  const [selectedConfiguration, setSelectedConfiguration] = useState(CONFIGURATION_BASE)
+  const [selectedTextractBillId, setSelectedTextractBillId] = useState(null)
+  const [snackbar, setSnackbar] = useState({
+    message: "",
+    severity: "success"
+  })
+  const [filters, setFilters] = useLocalStorage('invoyageFilters',{
+    status: "ALL",
+    page: 0,
+    rowsPerPage: 25,
+    sort: 'tb.id',
+    order: 'desc',
+    query: "",
+    utility_company_id: "all"
+  })
+
+  const deselectBill = _ => {
+    setSelectedTextractBillId(null)
+    setSelectedTextractBill(null)
+    history.push("/invoyage")
+  }
+
+  useEffect(_ => {
+    seo({
+      title: "Invoyage"
+    })
+
+
+    axiosAuth().get("/admin/textract_configurations")
+    .then(r => {
+      setConfigurations(r.data.configurations)
+      axiosAuth().get("/admin/textract_configurations/" + r.data.configurations[0].id).then(r => {
+        setSelectedConfiguration(r.data.configuration)
+      })
+    }).catch(console.error)
+
+    axiosAuth().get("/admin/textract_bills")
+    .then(r => {
+      console.log(r)
+      setTextractBills(r.data.textractBills)
+    })
+    .catch(console.error)
+  }, [])
+
+  useEffect(_ => {
+    if (!selectedTextractBillId) {
+      setSelectedTextractBill(null)
+      return
+    }
+
+  }, [selectedTextractBillId])
+
+  
+  return (
+    <TextractContext.Provider value={{fetchNew, setFetchNew, uams, setUams,utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany, filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
+      <>
+        <TextractAppBar />
+        <TabPanel value={tabIndex} index={0}>
+          <Configuration />
+        </TabPanel>
+        <TabPanel value={tabIndex} index={1}>
+          <Route exact path="/invoyage" component={Index} />
+          <Route path="/invoyage/:id" component={ShowBill} />
+          {/* {
+            !!selectedTextractBill 
+            ? <ShowBill />
+            : <Index />
+          } */}
+        </TabPanel>
+        <TabPanel value={tabIndex} index={2}>
+          <Mappings />
+        </TabPanel>
+        <TabPanel value={tabIndex} index={3}>
+          <PromptNotes />
+        </TabPanel>
+        <TextractSnackbar 
+          snackbar={snackbar}
+          setSnackbar={setSnackbar}
+        />
+      </>
+    </TextractContext.Provider>
+    
+  )
+}

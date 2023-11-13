@@ -1,5 +1,6 @@
 .App {
   text-align: center;
+  min-height: 100vh;
 }
 
 .App-logo {
@@ -12,6 +13,17 @@
     animation: App-logo-spin infinite 20s linear;
   }
 }
+.dark-mode {
+  background: #212121;
+  .css-19kwsvv-MuiButtonBase-root-MuiTab-root.Mui-selected.nav-tab {
+    color: #eee;
+    opacity: 1;
+    border-bottom: 2px solid white;
+  }
+
+}
+
+
 .css-19kwsvv-MuiButtonBase-root-MuiTab-root.Mui-selected.nav-tab {
   color: black;
   opacity: 1;

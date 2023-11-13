@@ -4,16 +4,31 @@ import {Link, useLocation, useHistory} from "react-router-dom";
 import { SettingsInputSvideoRounded } from "@material-ui/icons";
 import UserContext from '../contexts/UserContext';
 import logo from "../images/branding/logo.png";
+import ColorPicker from "./ColorPicker";
+import { darkenHexColor } from "./helpers/color-helpers";
 
 export default function Navigation() {
+
     const location = useLocation()
-    const {user, setUser} = React.useContext(UserContext)
+    const {activeTheme, user, setUser} = React.useContext(UserContext)
     const history = useHistory();
-    const [activeTab, setActiveTab] = React.useState(0)
+    
+    const getActiveTab = pathname => {
+        if (pathname.includes("confirm") || pathname.includes("quickbooks")) {
+            return 1
+        } else if (pathname.includes("invoyage")) {
+            return 2
+        } else {
+            return 0
+        }
+    }
+
+    const [activeTab, setActiveTab] = React.useState(getActiveTab(location.pathname))
+
     React.useEffect(_ => {
-        location.pathname.includes("confirm") ? setActiveTab(1) : setActiveTab(0)
-        location.pathname.includes("request") ? setActiveTab(0) : setActiveTab(0)
-        location.pathname.includes("quickbooks") ? setActiveTab(1) : setActiveTab(0)
+        const {pathname} = location;
+        setActiveTab(getActiveTab(pathname))
+
     }, [location.pathname])
 
     const logout = _ => {
@@ -25,7 +40,7 @@ export default function Navigation() {
 
     
     return(
-        <AppBar position="static">
+        <AppBar style={{background: activeTheme.palette.mode == "dark" ? darkenHexColor(activeTheme.palette.primary.main, 30) : activeTheme.palette.primary.main}} position="static">
              <Tabs
               TabIndicatorProps={{style: {background: "white"} }}
               value={activeTab}
@@ -38,7 +53,9 @@ export default function Navigation() {
                     {user.admin 
                     ? [
                             <Tab style={{color: 'white'}} onClick={_ => pushTo("/request")} className="nav-tab" label="Utility Requests" />,
-                            <Tab style={{color: 'white'}} onClick={_ => pushTo("/quickbooks")} className="nav-tab" label="Quickbooks" />
+                            <Tab style={{color: 'white'}} onClick={_ => pushTo("/quickbooks")} className="nav-tab" label="Quickbooks" />,
+                            <Tab style={{color: 'white'}} onClick={_ => pushTo("/invoyage")} className="nav-tab" label="Invoyage" />,
+                            
                     ]
                      
                     : null
@@ -47,6 +64,7 @@ export default function Navigation() {
                      <Tab style={{color: 'white'}} onClick={logout} className="nav-tab" label="Log Out" />
                     : <Tab style={{color: 'white'}} className="nav-tab" label="Energyprint" />}
                     {/* <Tab style={{color: 'white'}} className="nav-tab" label="Properties" to="/properties" component={Link} /> */}
+                    {user && user.loggedIn && user.admin && <ColorPicker />}
             </Tabs>
         </AppBar>
     )
