@@ -10,14 +10,13 @@ import AccountSelect from "./form/AccountSelect";
 import CompanySelect from "./form/CompanySelect";
 import InvoyageTooltip from "./InvoyageTooltip";
 import { PictureAsPdf } from "@material-ui/icons";
-export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,selectedConfiguration}) => {
+export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill,extractBill,selectedConfiguration}) => {
 
   const {snackbar, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany } = useContext(TextractContext)
   
   useEffect(_ => {
 
     if (selectedTextractBill.utility_company_id && !selectedUtilityCompany) {
-      console.log("hi finding uc", selectedTextractBill.utility_company_id)
       setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedTextractBill.utility_company_id))
     }
 
@@ -105,9 +104,16 @@ export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,sel
         &nbsp;&nbsp;
         <Button variant="contained" onClick={_ => extractBill(selectedTextractBill, selectedConfiguration)}>Extract Bill</Button>&nbsp;
         {!!selectedTextractBill.tables && selectedTextractBill.tables.length && selectedTextractBill.utility_company_id && !selectedTextractBill.status.includes("PROCESSED_") && 
-          <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>
-            {!selectedTextractBill.gpt_bill ? "Parse with GPT" : "Redo GPT Parsing"} ⚛ 
-          </Button>
+          <>
+            <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>
+              {!selectedTextractBill.gpt_bill ? "Parse bill with GPT" : "Redo Bill Parsing"} ⚛ 
+            </Button>
+            &nbsp;
+            {selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => reparseAccount(selectedTextractBill.utility_account_id)}>
+               Redo Account Parsing ⚛ 
+            </Button>}
+          </>
+
         }&nbsp;
         <InvoyageTooltip title="View Original Bill" arrow>
           <Link href={selectedTextractBill.download_url} target="_blank"><IconButton color='primary'><PictureAsPdf /></IconButton></Link>

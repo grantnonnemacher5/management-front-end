@@ -34,7 +34,19 @@ export default function ShowBill(props) {
 
       })
       .catch(err => setSnackbar({message: "GPT parsing failed", severity: "error" }))
+  }
+  const reparseAccount = (utility_account_id) => {
+    if (!window.confirm("You are about to attempt to reparse this ENTIRE ACCOUNT and all its unprocessed bills. Are you sure you wish to continue?")) {
+      return
     }
+    const body = { utility_account_id }
+    setSnackbar({message: "Parsing with GPT...", severity: "info", loader: <SnackbarLoader />, timeout: 40000})
+    axiosAuth().post(`/admin/openai/reparse_account`, body)
+      .then(r => {
+        setSnackbar({message: r.data.message, severity: "info", loader: <SnackbarLoader />, timeout: 10000})
+      })
+      .catch(err => setSnackbar({message: "GPT parsing failed", severity: "error" }))
+  }
 
   useEffect(_ => {
     axiosAuth().get(`/admin/textract_bills/${id}`)
@@ -69,6 +81,7 @@ export default function ShowBill(props) {
         textractBills={textractBills}
         selectedTextractBill={selectedTextractBill}
         parseWithGPT={parseWithGPT}
+        reparseAccount={reparseAccount}
         deselectBill={deselectBill}
       />
       <div style={{display: 'flex'}}>
