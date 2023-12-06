@@ -22,10 +22,27 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled}) {
         });
     }
 
+    const meterNumberMatches = (li, uam) => {
+        return [uam.meter_num, uam.um_meter_num].includes(li.meter_num)
+    }
+
+    const chooseUam = (li, uams) => {
+        let chosenUam;
+        if (/sewer/i.test(li.description)) {
+            chosenUam = uams.find(uam => uam.display_name.includes("Sewer") && meterNumberMatches(li, uam))
+            chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Sewer"))
+            if (chosenUam) return chosenUam
+        }
+        chosenUam = chosenUam || uams.find(uam => meterNumberMatches(li, uam))
+        if (chosenUam) return chosenUam
+
+        return uams[0]
+    }
+
 
     useEffect(_ => {
         if (uams.length) {
-            const newSelection = uams.find(uam => [uam.meter_num, uam.um_meter_num].includes(li.meter_num)) || uams[0]
+            const newSelection = chooseUam(li, uams)
             setSelectedUam(newSelection && newSelection.id)
             handleUamChange({target: {value: newSelection.id}})
         }
