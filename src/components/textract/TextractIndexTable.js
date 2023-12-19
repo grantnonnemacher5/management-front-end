@@ -261,6 +261,15 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 Status
               </TableSortLabel>
             </TableCell>
+            <TableCell className={classes.tableCell} style={{textAlign: 'left'}}>
+              <TableSortLabel
+                active={filters.sort === 'tb.processed_at'}
+                direction={filters.order}
+                onClick={() => handleSortChange('tb.processed_at')}
+              >
+                Processed Date
+              </TableSortLabel>
+            </TableCell>
             <TableCell className={classes.tableCell}>  
               Actions
             </TableCell>
@@ -324,6 +333,9 @@ function PaginatedTable({setSelectedTextractBillId}) {
               <TableCell className={classes.tableCell}>{getFormattedDateTZ(bill.invoice_date)}</TableCell>
               <TableCell className={classes.tableCell}>
                 <InvoyageStatus key={`${bill.id}-${bill.status}`} status={bill.status} title={bill.last_error_cause} />
+              </TableCell>
+              <TableCell className={classes.tableCell}>
+                {bill.processed ? getFormattedDateTZ(bill.processed_at) : null}
               </TableCell>
               <TableCell className={classes.tableCell}>
                 <Link style={{cursor: "pointer"}} onClick={onClick}>
