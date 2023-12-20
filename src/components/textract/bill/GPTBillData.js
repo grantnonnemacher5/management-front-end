@@ -10,24 +10,25 @@ import LineItemDateInput from "./form/LineItemDateInput"
 
 const GriddedCard = ({gptBill, textractBill, isDisabled}) => {
 
-  const [total, setTotal] = useState(0)
+  const [total, setTotal] = useState({
+    textract: 0,
+    gpt: null
+  })
   useEffect(_ => {
-    let newTotal = 0;
+    let textract, gpt;
     let queryTotal = textractBill.queries.find(q => q.name == "total_charges" && q.response)
     if (queryTotal) {
-      newTotal = queryTotal.response
-    } else if (gptBill["total_cost"]) {
-      newTotal = gptBill["total_cost"]
-    }
-    setTotal(newTotal)
+      textract = queryTotal.response
+    } if (gptBill["total_cost"]) {
+      gpt = gptBill["total_cost"]
+    } 
+
+    setTotal({gpt, textract})
   }, [textractBill])
   const fields = [
     { name: 'Start Date', formatter: _ => <LineItemDateInput disabled={isDisabled} role="start_date" gptBill={gptBill} /> },
     { name: 'End Date', formatter: _ => <LineItemDateInput disabled={isDisabled} role="end_date" gptBill={gptBill} />},
     { name: 'Invoice Date', formatter: _ => <DateInput disabled={isDisabled} name="invoice_date" gptBill={gptBill} /> },
-    // { name: '', formatter:  _ => "More Stats" },
-    // { name: '', formatter:  _ => "More stats" },
-    // { name: 'Total Cost', formatter:  v => (v ? `$${v.toFixed(2)}` : v) }
   ];
 
   return (
@@ -40,9 +41,11 @@ const GriddedCard = ({gptBill, textractBill, isDisabled}) => {
               </TableCell>
             ))}
             <TableCell style={{width: '100px'}}>
-                Total Cost
+                Total Cost (Textract)
             </TableCell>
-            <TableCell />
+            <TableCell>
+                Total Cost (GPT)
+            </TableCell>
             <TableCell />
             <TableCell />
             <TableCell />
@@ -55,7 +58,10 @@ const GriddedCard = ({gptBill, textractBill, isDisabled}) => {
             </TableCell>
           ))}  
           <TableCell>
-              {total}
+              {total.textract || ""}
+          </TableCell>
+          <TableCell>
+              {total.gpt || ""}
           </TableCell>
         </TableBody>
       </Table>
