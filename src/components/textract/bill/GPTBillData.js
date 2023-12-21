@@ -50,7 +50,7 @@ const GriddedCard = ({gptBill, textractBill, isDisabled}) => {
         <TableBody>
           {fields.map((field, index) => (
             <TableCell>
-                {field.formatter(gptBill[toSnakeCase(field.name)] || textractBill[toSnakeCase(field.name)])}
+                {field.formatter(textractBill[toSnakeCase(field.name) || gptBill[toSnakeCase(field.name)]])}
             </TableCell>
           ))}  
           <TableCell>
