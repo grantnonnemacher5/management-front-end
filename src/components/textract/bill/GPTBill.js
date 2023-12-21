@@ -81,7 +81,7 @@ export default function GPTBill({bill, setBill}) {
     });
   };
 
-  const handleReprocess = b => {
+  const handleReprocess = tb => {
     setLoading(true)
     axiosAuth().post("/admin/openai/revert", {textract_bill_id: tb.id})
     .then(r => {
