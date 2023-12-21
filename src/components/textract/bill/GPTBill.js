@@ -83,13 +83,13 @@ export default function GPTBill({bill, setBill}) {
 
   const handleReprocess = b => {
     setLoading(true)
-    axiosAuth().post("/admin/openai/revert", {textract_bill_id: b.textract_bill_id})
+    axiosAuth().post("/admin/openai/revert", {textract_bill_id: tb.id})
     .then(r => {
       setLoading(false)
       console.log(r);
       if (r.data.success) {
         setBill(prevState => ({...prevState, status: "GPT_PARSED"}))
-        axiosAuth().get(`/admin/textract_bills/${ b.textract_bill_id}`)
+        axiosAuth().get(`/admin/textract_bills/${ tb.id}`)
         .then(r => {
           setSnackbar({message: `Saved Invoyage #${bill.id}`, severity: "success",  loader: null })
           setSelectedTextractBill(r.data)
@@ -103,9 +103,9 @@ export default function GPTBill({bill, setBill}) {
     })
   }
   
-  const handleSkip = (b, tb) => {
+  const handleSkip = (tb) => {
     setLoading(true)
-    axiosAuth().post("/admin/openai/skip", {textract_bill_id: b.textract_bill_id})
+    axiosAuth().post("/admin/openai/skip", {textract_bill_id: tb.id})
     .then(r => {
       setLoading(false)
       console.log(r);
@@ -117,7 +117,6 @@ export default function GPTBill({bill, setBill}) {
       setSnackbar({message: `Could not skip Invoyage #${bill.id}`, severity: "error",  loader: null })
       setLoading(false)
     })
-    
   }
 
   const handleSave = (b, tb) => {
@@ -211,10 +210,22 @@ export default function GPTBill({bill, setBill}) {
           />
         </GPTBillContext.Provider>
       </div>
-      : <Typography variant="h4">{bill.tables && bill.tables.length 
-        ? `Click "Parse with GPT" to analyze line items`
-        : `You must extract tables to parse with GPT`
-      }</Typography>
+      : <>
+        <Typography variant="h4">
+          {bill.tables && bill.tables.length 
+            ? `Click "Parse with GPT" to analyze line items`
+            : `You must extract tables to parse with GPT`
+          }
+        </Typography>
+        <BillControls
+            loading={loading}
+            handleReprocess={handleReprocess}
+            textractBill={bill}
+            handleSave={handleSave}
+            handleSkip={handleSkip}
+            onlySkip={true}
+          />
+      </>
   )
 
 }

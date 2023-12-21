@@ -1,11 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {Card, CardContent, Grid, Container, Typography, TableHead, Paper, Table, TableBody, TableCell, TableContainer} from "@material-ui/core";
 import {toSnakeCase} from "../../helpers/regex-helpers"
-import { getFormattedDateTZ } from '../../helpers/date-helpers';
-import CompanySelect from "./form/CompanySelect"
-import AccountSelect from "./form/AccountSelect"
 import DateInput from './form/DateInput';
-import GPTBill from './GPTBill';
 import LineItemDateInput from "./form/LineItemDateInput"
 
 const GriddedCard = ({gptBill, textractBill, isDisabled}) => {
