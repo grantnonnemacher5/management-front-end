@@ -335,7 +335,13 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 <InvoyageStatus key={`${bill.id}-${bill.status}`} status={bill.status} title={bill.last_error_cause} />
               </TableCell>
               <TableCell className={classes.tableCell}>
-                {bill.processed ? getFormattedDateTZ(bill.processed_at) : null}
+                {bill.processed && bill.processed_at ? 
+                  <>
+                    {new Date(bill.processed_at).toLocaleDateString()}
+                  <br />
+                    {new Date(bill.processed_at).toLocaleTimeString()}
+                  </>
+                : null}
               </TableCell>
               <TableCell className={classes.tableCell}>
                 <Link style={{cursor: "pointer"}} onClick={onClick}>

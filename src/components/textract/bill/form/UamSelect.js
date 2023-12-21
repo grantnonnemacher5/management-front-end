@@ -1,9 +1,10 @@
 import {Select, MenuItem, Menu} from "@material-ui/core"
 import {useContext, useState, useEffect} from "react"
 import GPTBillContext from "../../../../contexts/GPTBillContext"
+import TextractContext from "../../../../contexts/TextractContext"
 
 export default function UamSelect({li, liIndex, liType, setGptBill, disabled}) {
-    
+    const {selectedTextractBill} = useContext(TextractContext)
     const {uams} = useContext(GPTBillContext)
     const [selectedUam, setSelectedUam] = useState(null)
     const handleUamChange = e => {
@@ -26,14 +27,18 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled}) {
         return [uam.meter_num, uam.um_meter_num].includes(li.meter_num)
     }
 
-    const chooseUam = (li, uams) => {
+    const chooseUam = (li, uams, textractBill) => {
         let chosenUam;
         if (/sewer/i.test(li.description)) {
             chosenUam = uams.find(uam => uam.display_name.includes("Sewer") && meterNumberMatches(li, uam))
             chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Sewer"))
             if (chosenUam) return chosenUam
         }
-        chosenUam = chosenUam || uams.find(uam => meterNumberMatches(li, uam))
+        chosenUam = chosenUam || 
+                    uams.find(uam => meterNumberMatches(li, uam) ||
+                    uam.utility_meter_id == textractBill.utility_meter_id ||
+                    meterNumberMatches(textractBill, uam))
+
         if (chosenUam) return chosenUam
 
         return uams[0]
@@ -42,18 +47,20 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled}) {
 
     useEffect(_ => {
         if (uams.length) {
-            const newSelection = chooseUam(li, uams)
+            const newSelection = chooseUam(li, uams, selectedTextractBill)
             setSelectedUam(newSelection && newSelection.id)
             handleUamChange({target: {value: newSelection.id}})
         }
     },[uams])
     return (
         !!uams.length && <Select
-        value={li.utility_account_meter_id || selectedUam}
+        value={li.utility_account_meter_i||
+            selectedUam}
         onChange={handleUamChange}
         disabled={disabled}
         >
-            {uams.map(uam => <MenuItem key={uam.id} value={uam.id}>{uam.meter_num || uam.um_meter_num} - {uam.display_name}</MenuItem>)}
+            {uams.map(uam => <MenuItem key={uam.id} value={uam.id}>{uam.meter_num ||
+            uam.um_meter_num} - {uam.display_name}</MenuItem>)}
         </Select>
     )
 }
