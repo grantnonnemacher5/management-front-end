@@ -15,7 +15,7 @@ function DateInput(props) {
         name={props.name}
         type='date'
         onChange={handleChange}
-        value={props.gptBill.invoice_date && props.gptBill.invoice_date.split("T")[0]}
+        value={props.textractBill.invoice_date ? props.textractBill.invoice_date.split("T")[0] : (props.gptBill.invoice_date && props.gptBill.invoice_date.split("T")[0])}
         InputLabelProps={{
           shrink: true,
         }}
