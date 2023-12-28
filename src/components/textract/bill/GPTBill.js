@@ -204,6 +204,7 @@ export default function GPTBill({bill, setBill}) {
             loading={loading}
             handleReprocess={handleReprocess}
             gptBill={gptBill}
+            billIsValid={billIsValid}
             textractBill={bill}
             handleSave={handleSave}
             handleSkip={handleSkip}

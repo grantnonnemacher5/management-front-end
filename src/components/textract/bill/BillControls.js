@@ -2,10 +2,10 @@ import { useContext } from 'react';
 import { Button } from "@material-ui/core"
 import Loader from "react-loader-spinner"
 import GPTBillContext from "../../../contexts/GPTBillContext"
-export default ({handleSave, gptBill, textractBill, handleReprocess, handleSkip, loading, onlySkip}) => {
+export default ({handleSave, gptBill, textractBill, handleReprocess, handleSkip, loading, onlySkip, billIsValid}) => {
   if (!onlySkip) {
-
     const {billIsValid} = useContext(GPTBillContext)
+
   }
   return (
     
