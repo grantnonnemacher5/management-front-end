@@ -17,7 +17,7 @@ export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineI
         <TableBody>
           {lineItems.map((li, idx) => (
             <TableRow
-              key={`charge-${idx}`}
+              key={`${role}-${li.id}`}
               sx={{ '&:last-child td, &:last-child th': { border: 0 }, opacity: li.applicable ? 1 : 0.5, background: !lineItemIsValid(li) ? activeTheme.palette.mode == "dark" ? "#6f1414" : '#ffc6c6' : 'none' }}
             >
               <TableCell align="left">
