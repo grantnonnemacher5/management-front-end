@@ -24,7 +24,7 @@ export default ({handleSave, gptBill, textractBill, handleReprocess, handleSkip,
               className='control-button' 
               variant="outlined">Skip</Button>
           {gptBill && <Button 
-              disabled={loading}
+              disabled={loading || !billIsValid}
               onClick={_ => handleSave(gptBill, textractBill)} 
               className='control-button' 
               variant="contained">Save Bill</Button>}
