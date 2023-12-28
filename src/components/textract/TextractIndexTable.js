@@ -245,9 +245,18 @@ function PaginatedTable({setSelectedTextractBillId}) {
             </TableCell>
             <TableCell className={classes.tableCell}>
               <TableSortLabel
-                active={filters.sort === 'invoice_date'}
+                active={filters.sort === 'gptb.end_date'}
                 direction={filters.order}
-                onClick={() => handleSortChange('invoice_date')}
+                onClick={() => handleSortChange('gptb.end_date')}
+              >
+                End Date
+              </TableSortLabel>
+            </TableCell>
+            <TableCell className={classes.tableCell}>
+              <TableSortLabel
+                active={filters.sort === 'tb.invoice_date'}
+                direction={filters.order}
+                onClick={() => handleSortChange('tb.invoice_date')}
               >
                 Invoice Date
               </TableSortLabel>
@@ -330,6 +339,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                   resourceId={bill.utility_meter_id}
                 />
               </TableCell>
+              <TableCell className={classes.tableCell}>{getFormattedDateTZ(bill.gpt_end_date)}</TableCell>
               <TableCell className={classes.tableCell}>{getFormattedDateTZ(bill.invoice_date)}</TableCell>
               <TableCell className={classes.tableCell}>
                 <InvoyageStatus key={`${bill.id}-${bill.status}`} status={bill.status} title={bill.last_error_cause} />
