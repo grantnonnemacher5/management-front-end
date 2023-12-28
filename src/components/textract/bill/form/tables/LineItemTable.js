@@ -25,7 +25,7 @@ export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineI
                   disabled={isDisabled}
                   type="date"
                   name="start_date"
-                  error={!li.start_date || new Date(li.start_date) >= new Date(li.end_date)}
+                  error={!li.start_date || new Date(li.start_date) > new Date(li.end_date)}
                   value={li.start_date && li.start_date.split("T")[0]}
                   onChange={e => handleChange(idx, e)}
                   />
@@ -36,7 +36,7 @@ export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineI
                   disabled={isDisabled}
                   type="date"
                   name="end_date"
-                  error={!li.end_date || new Date(li.start_date) >= new Date(li.end_date)}
+                  error={!li.end_date || new Date(li.start_date) > new Date(li.end_date)}
                   value={li.end_date && li.end_date.split("T")[0]}
                   onChange={e => handleChange(idx, e)}
                 />

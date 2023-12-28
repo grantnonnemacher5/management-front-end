@@ -162,7 +162,7 @@ export default function GPTBill({bill, setBill}) {
   && li.utility_charge_type_id != "blank"
   && li.utility_usage_type_id != "blank"
   && li.start_date && li.end_date
-  && new Date(li.start_date) < new Date(li.end_date)
+  && new Date(li.start_date) <= new Date(li.end_date)
 
   const billIsValid = gptBill => {
     const isValid = !!(gptBill.charges.every(c => lineItemIsValid(c)) &&
