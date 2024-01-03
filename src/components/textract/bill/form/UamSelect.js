@@ -29,9 +29,17 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled}) {
 
     const chooseUam = (li, uams, textractBill) => {
         let chosenUam;
-        if (/sewer/i.test(li.description)) {
+        if (/sewer|wastewater/i.test(li.description.replace(/\s/g, ""))) {
             chosenUam = uams.find(uam => uam.display_name.includes("Sewer") && meterNumberMatches(li, uam))
             chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Sewer"))
+            if (chosenUam) return chosenUam
+        } else if (/electric/i.test(li.description)) {
+            chosenUam = uams.find(uam => uam.display_name.includes("Electric") && meterNumberMatches(li, uam))
+            chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Electric"))
+            if (chosenUam) return chosenUam
+        } else if (/water|potable/i.test(li.description)) {
+            chosenUam = uams.find(uam => uam.display_name.includes("Potable") && meterNumberMatches(li, uam))
+            chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Potable"))
             if (chosenUam) return chosenUam
         }
         chosenUam = chosenUam || 
