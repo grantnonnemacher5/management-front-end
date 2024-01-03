@@ -71,7 +71,7 @@ export default ({}) => {
         variant="outlined"
         onChange={handleNoteChange}
       >
-        {promptNotes.map(pn => <MenuItem key={pn.id} value={pn.id}>{pn.name}</MenuItem>)}
+        {promptNotes.sort((a,b) => a.name - b.name).map(pn => <MenuItem key={pn.id} value={pn.id}>{pn.name}</MenuItem>)}
       </Select>
       <Button onClick={handleNewNote}>Create New +</Button>
       {selectedNote && 
@@ -88,7 +88,7 @@ export default ({}) => {
             onChange={handleChange}
             name="prompt_notes"
             multiline
-            rows={5}
+            rows={15}
           />
           <Autocomplete
             options={utilityCompanies}
