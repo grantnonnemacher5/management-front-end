@@ -12,7 +12,7 @@ const AccountSelect = ({isDisabled}) => {
             .then(console.log)
             .catch(console.error)
         setSelectedAccount(newValue ? accounts.find(ua => ua.id == newValue.id) : null)
-        setSelectedTextractBill({...selectedTextractBill, utility_account_id: newValue.id})
+        setSelectedTextractBill({...selectedTextractBill, utility_account_id: newValue ? newValue.id : null })
     }
 
     const navigateToResource = account => {
