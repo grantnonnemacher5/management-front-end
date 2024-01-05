@@ -8,10 +8,14 @@ import axiosAuth from "../../../../utils/axiosWithAuth";
 
 
 const CompanySelect = ({isDisabled}) => {
-    const {selectedUtilityCompany, utilityCompanies, setSelectedUtilityCompany, selectedTextractBill, setSelectedTextractBill} = useContext(TextractContext)
+    const {selectedUtilityCompany, utilityCompanies, setSelectedAccount, setSelectedUtilityCompany, selectedTextractBill, setSelectedTextractBill} = useContext(TextractContext)
     const handleChange = (e, newValue) => {
         const paramsToUpdate = {utility_company_id: newValue.id}
-        if (!newValue.id) paramsToUpdate.utility_account_id = null
+        if (!newValue || !newValue.id) paramsToUpdate.utility_account_id = null
+        if (newValue && newValue.id != selectedTextractBill.id) {
+            setSelectedAccount(null)
+        }
+    
         axiosAuth().put(`/admin/textract_bills/${selectedTextractBill.id}`, paramsToUpdate)
             .then(console.log)
             .catch(console.error)

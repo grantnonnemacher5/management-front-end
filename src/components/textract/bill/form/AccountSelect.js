@@ -11,7 +11,7 @@ const AccountSelect = ({isDisabled}) => {
         axiosAuth().put(`/admin/textract_bills/${selectedTextractBill.id}`, {utility_account_id: newValue ? newValue.id : null})
             .then(console.log)
             .catch(console.error)
-        setSelectedAccount(accounts.find(ua => ua.id == newValue.id))
+        setSelectedAccount(newValue ? accounts.find(ua => ua.id == newValue.id) : null)
         setSelectedTextractBill({...selectedTextractBill, utility_account_id: newValue.id})
     }
 
