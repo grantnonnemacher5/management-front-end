@@ -13,7 +13,7 @@ const CompanySelect = ({isDisabled}) => {
         const paramsToUpdate = {utility_company_id: newValue ? newValue.id : null}
         if (!newValue || !newValue.id) paramsToUpdate.utility_account_id = null
         if (newValue && newValue.id != selectedTextractBill.id) {
-            aramsToUpdate.utility_account_id = null
+            paramsToUpdate.utility_account_id = null
             setSelectedAccount(null)
         }
     
