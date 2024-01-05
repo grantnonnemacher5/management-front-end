@@ -37,6 +37,10 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled}) {
             chosenUam = uams.find(uam => uam.display_name.includes("Electric") && meterNumberMatches(li, uam))
             chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Electric"))
             if (chosenUam) return chosenUam
+        } else if (/lighting/i.test(li.description)) {
+            chosenUam = uams.find(uam => uam.display_name.includes("Lighting") && meterNumberMatches(li, uam))
+            chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Lighting"))
+            if (chosenUam) return chosenUam
         } else if (/water|potable/i.test(li.description)) {
             chosenUam = uams.find(uam => uam.display_name.includes("Potable") && meterNumberMatches(li, uam))
             chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Potable"))
@@ -45,7 +49,7 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled}) {
             chosenUam = uams.find(uam => uam.display_name.includes("Recycling") && meterNumberMatches(li, uam))
             chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Recycling"))
             if (chosenUam) return chosenUam
-        } else if (/waste|garbage|dumpster/i.test(li.description)) {
+        } else if (/waste|garbage|dumpster|landfill/i.test(li.description)) {
             chosenUam = uams.find(uam => uam.display_name.includes("Waste") && meterNumberMatches(li, uam))
             chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Waste"))
             if (chosenUam) return chosenUam
