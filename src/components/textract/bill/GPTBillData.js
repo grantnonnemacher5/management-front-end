@@ -20,7 +20,7 @@ const GriddedCard = ({gptBill, textractBill, isDisabled}) => {
   })
   useEffect(_ => {
     let textract, gpt;
-    let queryTotal = textractBill.queries.select(q => q.name == "total_charges" && q.response).sort(sortCharges)
+    let queryTotal = textractBill.queries.filter(q => q.name == "total_charges" && q.response).sort(sortCharges)[0]
     if (queryTotal) {
       textract = queryTotal.response
     } if (gptBill["total_cost"]) {
