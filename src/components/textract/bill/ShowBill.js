@@ -24,7 +24,7 @@ export default function ShowBill(props) {
       return
     }
     const body = {textract_bill_id: selectedTextractBill.id}
-    setSnackbar({message: "Parsing with GPT...", severity: "info", loader: <SnackbarLoader />, timeout: 40000})
+    setSnackbar({message: "Parsing with GPT...", severity: "info", loader: <SnackbarLoader />, timeout: 120000})
     axiosAuth().post(`/admin/openai/parse_tables`, body)
       .then(r => {
         setSnackbar({message: "Parsing complete!", severity: "success" })
@@ -40,7 +40,7 @@ export default function ShowBill(props) {
       return
     }
     const body = { utility_account_id }
-    setSnackbar({message: "Parsing with GPT...", severity: "info", loader: <SnackbarLoader />, timeout: 40000})
+    setSnackbar({message: "Parsing with GPT...", severity: "info", loader: <SnackbarLoader />, timeout: 120000})
     axiosAuth().post(`/admin/openai/reparse_account`, body)
       .then(r => {
         setSnackbar({message: r.data.message, severity: "info", loader: <SnackbarLoader />, timeout: 10000})
