@@ -6,7 +6,7 @@ import LineItemDateInput from "./form/LineItemDateInput"
 
 const GriddedCard = ({gptBill, textractBill, isDisabled}) => {
 
-  const sortConfidence = (a, b) => (a.confidence || 0) - (b.confidence || 0)
+  const sortConfidence = (a, b) => (b.confidence || 0) - (a.confidence || 0)
   const sortCharges = (a, b) => {
     if (a.response.includes('.') && !b.response.includes('.')) {
         return -1; // Place 'a' before 'b'
