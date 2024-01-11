@@ -6,13 +6,14 @@ import LineItemDateInput from "./form/LineItemDateInput"
 
 const GriddedCard = ({gptBill, textractBill, isDisabled}) => {
 
+  const sortConfidence = (a, b) => (a.confidence || 0) - (b.confidence || 0)
   const sortCharges = (a, b) => {
     if (a.response.includes('.') && !b.response.includes('.')) {
         return -1; // Place 'a' before 'b'
     } else if (!a.response.includes('.') && b.response.includes('.')) {
         return 1; // Place 'b' before 'a'
     }
-    return 0; // Keep original order if both have a dot or neither
+        return 0; // Keep original order if both have a dot or neither
   }
   const [total, setTotal] = useState({
     textract: 0,
@@ -20,7 +21,7 @@ const GriddedCard = ({gptBill, textractBill, isDisabled}) => {
   })
   useEffect(_ => {
     let textract, gpt;
-    let queryTotal = textractBill.queries.filter(q => q.name == "total_charges" && q.response).sort(sortCharges)[0]
+    let queryTotal = textractBill.queries.filter(q => q.name == "total_charges" && q.response).sort(sortConfidence).sort(sortCharges)[0]
     if (queryTotal) {
       textract = queryTotal.response
     } if (gptBill["total_cost"]) {
