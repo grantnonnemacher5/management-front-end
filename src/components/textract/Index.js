@@ -30,22 +30,17 @@ export default function Index() {
       for (let i = 0; i < files.length; i++) {
         formData.append('fileData[]', files[i]);
       }
-
-    console.log(...formData)
        
       setSnackbar({message: "Extracting Data...", severity: "info",  loader: <SnackbarLoader /> })
       axiosAuth().post("admin/textract_bills/upload", formData, {headers: {"Content-Type": "multipart/form-data"}})
       .then(r => {
-        setSnackbar({message: "Extraction Complete!", severity: "success"})
-        setLoading(false)
-        console.log(r)
-        setFetchNew(true)
-        e.target.value = ""; // clears file input
+        setSnackbar({message: r.data.message || "Upload complete", severity: "success"})
+        e.target.value = "";
       }).catch(err => {
         setLoading(false)
         setSnackbar({message: "Extraction Failed.", severity: "error"})
         console.log(err)
-        e.target.value = ""; // clears file input
+        e.target.value = "";
         
       })
     }
