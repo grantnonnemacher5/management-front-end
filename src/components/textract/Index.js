@@ -34,8 +34,10 @@ export default function Index() {
       setSnackbar({message: "Extracting Data...", severity: "info",  loader: <SnackbarLoader /> })
       axiosAuth().post("admin/textract_bills/upload", formData, {headers: {"Content-Type": "multipart/form-data"}})
       .then(r => {
+        console.log(r)
         setSnackbar({message: r.data.message || "Upload complete", severity: "success"})
         e.target.value = "";
+        setLoading(false)
       }).catch(err => {
         setLoading(false)
         setSnackbar({message: "Extraction Failed.", severity: "error"})
