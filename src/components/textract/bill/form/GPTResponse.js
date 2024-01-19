@@ -6,7 +6,7 @@ export default ({confidence, response}) => {
     (response || confidence)
     && <div className="gpt-response">
         <Alert severity={severity}>
-          🤖: {response} Confidence: {confidence}/100 
+          🤖: {response}
         </Alert> 
     </div>
   )
