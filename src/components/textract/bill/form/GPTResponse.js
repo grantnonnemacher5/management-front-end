@@ -1,13 +1,12 @@
 import { Alert } from "@material-ui/core";
 
 export default ({confidence, response}) => {
-  const severity = confidence && confidence > 80 ? "success" : confidence > 50 ? "info" : confidence > 30 ? "warning" : "error"
   return (
-    (response || confidence)
+    response
     && <div className="gpt-response">
-        <Alert severity={severity}>
-          🤖: {response}
-        </Alert> 
+      <Alert severity="info">
+        🤖: {response}
+      </Alert> 
     </div>
   )
 }
