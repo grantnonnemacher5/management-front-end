@@ -9,6 +9,7 @@ import LineItemTable from "./form/tables/LineItemTable"
 import TextractContext from "../../../contexts/TextractContext"
 import ErrorMessages from "./form/ErrorMessages"
 import SnackbarLoader from "../snackbar/SnackbarLoader"
+import GPTResponse from "./form/GPTResponse"
 
 export default function GPTBill({bill, setBill}) {
   const {uams, setUams, setSnackbar, selectedTextractBill, setSelectedTextractBill} = useContext(TextractContext)
@@ -200,6 +201,7 @@ export default function GPTBill({bill, setBill}) {
             handleNewLineItem={handleNewLineItem}
           />
           <ErrorMessages errors={errors} />
+          <GPTResponse response={gptBill.response} confidence={gptBill.confidence} />
           <BillControls
             loading={loading}
             handleReprocess={handleReprocess}
