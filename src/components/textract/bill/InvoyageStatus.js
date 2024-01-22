@@ -11,6 +11,7 @@ const TEXT_MAP = {
   PROCESSED_AUTO: "Auto Imported",
   PROCESSED_MANUAL: "Manually Imported",
   PROCESSED_FORCE: "Skipped",
+  PROCESSED_FORCE_AUTO: "Skipped 🤖",
   ERROR: "Error"
 }
 
