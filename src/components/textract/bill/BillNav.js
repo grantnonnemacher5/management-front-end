@@ -15,24 +15,16 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
   const {snackbar, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany } = useContext(TextractContext)
   
   useEffect(_ => {
-
     if (selectedTextractBill.utility_company_id && !selectedUtilityCompany) {
       setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedTextractBill.utility_company_id))
     }
 
-    axiosAuth().get(`/admin/utility_companies`)
-    .then(r => {
-      setUtilityCompanies(r.data)
-
-      axiosAuth().get(`/admin/utility_companies/${selectedTextractBill.utility_company_id || r.data.utilityCompanies[0].id}/accounts`)
-        .then(accounts => {
-          console.log("Accounts for selector:", accounts.data)
-          setAccounts(accounts.data)
-        })
-        .catch(err => console.error(err.response))
-    
-    })
-    .catch(err => console.error(err.response))
+    axiosAuth().get(`/admin/utility_companies/${selectedTextractBill.utility_company_id || utilityCompanies[0].id}/accounts`)
+      .then(accounts => {
+        console.log("Accounts for selector:", accounts.data)
+        setAccounts(accounts.data)
+      })
+      .catch(err => console.error(err.response))
   },[selectedTextractBill])
   
   useEffect(_ => {
@@ -40,12 +32,16 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
       setAccounts([])
       return
     }
-    axiosAuth().get(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts`)
-        .then(accounts => {
-          setAccounts(accounts.data)
+    if (accounts.length && accounts[0].utility_company_id != selectedUtilityCompany.id) {
 
-        })
-        .catch(err => console.error(err.response))
+      axiosAuth().get(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts`)
+      .then(accounts => {
+        setAccounts(accounts.data)
+        
+      })
+      .catch(err => console.error(err.response))
+      
+    }
   },[selectedUtilityCompany])
 
   useEffect(_ => {
@@ -61,9 +57,10 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
 
   useEffect(_ => {
     console.log("selectedUtilityCompany",selectedUtilityCompany)
-    console.log("selectedAccount",selectedAccount)
     if (selectedAccount) {
-      setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedAccount.utility_company_id))
+      if (!(selectedUtilityCompany && selectedUtilityCompany.id != selectedAccount.utility_company_id)) {
+        setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedAccount.utility_company_id))
+      }
     } else {
       setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedTextractBill.utility_company_id))
     }

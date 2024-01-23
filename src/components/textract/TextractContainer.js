@@ -73,6 +73,12 @@ export default function TextractContainer() {
       })
     }).catch(console.error)
 
+    axiosAuth().get(`/admin/utility_companies`)
+    .then(r => {
+      setUtilityCompanies(r.data)
+    })
+    .catch(err => console.error(err.response))
+
     axiosAuth().get("/admin/textract_bills")
     .then(r => {
       console.log(r)

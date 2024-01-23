@@ -71,7 +71,7 @@ export default ({}) => {
         variant="outlined"
         onChange={handleNoteChange}
       >
-        {promptNotes.sort((a,b) => a.name - b.name).map(pn => <MenuItem key={pn.id} value={pn.id}>{pn.name}</MenuItem>)}
+        {promptNotes.sort((a,b) => a.name.localeCompare(b.name)).map(pn => <MenuItem key={pn.id} value={pn.id}>{pn.name}</MenuItem>)}
       </Select>
       <Button onClick={handleNewNote}>Create New +</Button>
       {selectedNote && 
@@ -97,9 +97,8 @@ export default ({}) => {
             getOptionLabel={(option) => {console.log(option); return option.name}}
             style={{ width: 300 }}
             renderInput={(params) => <TextField {...params} label="Utility" variant="outlined" />}
-
           /> 
-          <Button variant="contained" onClick={handleSave}>Save</Button>
+          <Button disabled={!selectedCompany} variant="contained" onClick={handleSave}>Save</Button>
         </div>
       }
     </div>

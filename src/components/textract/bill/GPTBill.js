@@ -21,49 +21,10 @@ export default function GPTBill({bill, setBill}) {
   const [accounts, setAccounts] = useState([])
   const [selectedAccount, setSelectedAccount] = useState(null)
   const [selectedUtilityCompany, setSelectedUtilityCompany] = useState(null)
-  useEffect(_ => {
-    setGptBill(bill.gpt_bill)
-    axiosAuth().get(`/admin/utility_companies`)
-    .then(r => {
-      setErrors([])
-      setUtilityCompanies(r.data)
-
-      axiosAuth().get(`/admin/utility_companies/${bill.utility_company_id || r.data.utilityCompanies[0].id}/accounts`)
-        .then(accounts => {
-          setAccounts(accounts.data)
-        })
-        .catch(err => console.error(err.response))
-    
-    })
-    .catch(err => console.error(err.response))
-  },[bill])
   
   useEffect(_ => {
-    if (!selectedUtilityCompany) {
-      setAccounts([])
-      return
-    }
-    axiosAuth().get(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts`)
-        .then(accounts => {
-          setAccounts(accounts.data)
-        })
-        .catch(err => console.error(err.response))
-  },[selectedUtilityCompany])
-
-  useEffect(_ => {
-    if (bill.utility_company_id) {
-      setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == bill.utility_company_id) || utilityCompanies[0])
-    }
-    setSelectedAccount(accounts.find(a => a.id == bill.utility_account_id) || accounts[0])
-  }, [accounts])
-
-  useEffect(_ => {
-    if (selectedAccount && selectedUtilityCompany) {
-      axiosAuth().get(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts/${selectedAccount.id}/uams`)
-        .then(r => setUams(r.data || []))
-        .catch(console.error)
-    } 
-  }, [selectedAccount, selectedUtilityCompany])
+    setGptBill(bill.gpt_bill)
+  },[bill])
 
   const handleChargeChange = (index, event) => {
     const { name, value } = event.target;
