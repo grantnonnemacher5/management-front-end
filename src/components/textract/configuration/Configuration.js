@@ -1,4 +1,4 @@
-import {Tooltip, Button, FormControlLabel, FormGroup, Switch, Typography, TextField, IconButton} from "@material-ui/core"
+import {Tooltip, Button, FormControlLabel, FormGroup, Switch, Typography, TextField, IconButton, Select, MenuItem} from "@material-ui/core"
 import {useState, useContext} from "react";
 import axiosAuth from "../../../utils/axiosWithAuth";
 import TextractContext from "../../../contexts/TextractContext"
@@ -7,7 +7,7 @@ import {HelpOutline} from '@material-ui/icons';
 import InvoyageTooltip from "../bill/InvoyageTooltip";
 
 export default function Configuration() {
-  const {CONFIGURATION_BASE, snackbar, setSnackbar, selectedConfiguration, setSelectedConfiguration, setConfigurations} = useContext(TextractContext)
+  const {CONFIGURATION_BASE, snackbar, setSnackbar, selectedConfiguration, setSelectedConfiguration, configurations, setConfigurations, groupedConfigurations, utilityCompanies} = useContext(TextractContext)
 
 
   const handleQueryChange = e => {
@@ -65,6 +65,11 @@ export default function Configuration() {
       [e.target.name]: e.target.value
     }))
   }
+  const handleConfigSelect = (e) => {
+    axiosAuth().get("/admin/textract_configurations/" + e.target.value).then(r => {
+      setSelectedConfiguration(r.data.configuration)
+    })
+  }
   const handleNewConfiguration = _ => {
 
     axiosAuth().post(`/admin/textract_configurations/new`, CONFIGURATION_BASE)
@@ -82,13 +87,20 @@ export default function Configuration() {
           <HelpOutline />
         </IconButton>
       </InvoyageTooltip>
+      <Select
+        value={selectedConfiguration && selectedConfiguration.id}
+        variant="outlined"
+        onChange={handleConfigSelect}
+      >
+        {groupedConfigurations}
+      </Select>
       <Button onClick={handleNewConfiguration}>Create New +</Button> 
       
       </Typography> 
-      <div style={{display: 'flex', justifyContent: 'space-around'}} >
+      <div style={{display: 'flex', justifyContent: 'center'}} >
         <TextField
             InputLabelProps={{ shrink: true }}
-            style={{width: 500}}
+            style={{width: 500, marginRight: 20}}
             margin="normal"
             id="name"
             label="Name"
@@ -96,6 +108,18 @@ export default function Configuration() {
             value={selectedConfiguration.name || ""}
             onChange={handleConfigChange}
         />
+        {selectedConfiguration.name != "Invoice Metadata" && 
+          <Select
+            value={selectedConfiguration && selectedConfiguration.utility_company_id}
+            variant="outlined"
+            margin="normal"
+            style={{width: 500, marginRight: 20, height: 56, marginTop: 16}}
+            onChange={handleConfigChange}
+            name="utility_company_id"
+          >
+            {utilityCompanies.sort((a,b) => a.name.localeCompare(b.name)).map(uc => <MenuItem key={uc.id} value={uc.id}>{uc.name}</MenuItem>)}
+          </Select>
+        }
         <FormGroup>
           <FormControlLabel control={<Switch
             name="use_forms"

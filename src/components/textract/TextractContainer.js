@@ -1,5 +1,5 @@
 import {useState, useEffect} from "react";
-
+import {ListSubheader, MenuItem} from "@material-ui/core"
 import TabPanel from "../request-emails/TabPanel"
 import Index from "./Index"
 import ShowBill from "./bill/ShowBill"
@@ -39,6 +39,7 @@ export default function TextractContainer() {
   const [selectedTextractBill, setSelectedTextractBill] = useState(null)
   const [selectedConfiguration, setSelectedConfiguration] = useState(CONFIGURATION_BASE)
   const [selectedTextractBillId, setSelectedTextractBillId] = useState(null)
+  const [groupedConfigurations, setGroupedConfigurations] = useState([<ListSubheader>Loading...</ListSubheader>])
   const [snackbar, setSnackbar] = useState({
     message: "",
     severity: "success"
@@ -88,6 +89,25 @@ export default function TextractContainer() {
   }, [])
 
   useEffect(_ => {
+    console.log(configurations)
+      const h = {Metadata: [], Utilities: [], Unmapped: []}
+      configurations.forEach((t) => t.name == "Invoice Metadata" 
+                                    ? h.Metadata.push(t) 
+                                    : t.utility_company_id 
+                                      ? h.Utilities.push(t)
+                                      : h.Unmapped.push(t))
+      const configSelect = []
+      Object.keys(h).forEach(key => {
+          configSelect.push(<ListSubheader style={{fontSize: "1.25rem"}}>{key}</ListSubheader>)
+          h[key].forEach(config => {
+              configSelect.push(<MenuItem key={"config-" + config.id} value={config.id}>{config.name}</MenuItem>)
+          })
+      })
+      console.log(h)
+      setGroupedConfigurations(configSelect)
+  }, [configurations])
+
+  useEffect(_ => {
     if (!selectedTextractBillId) {
       setSelectedTextractBill(null)
       return
@@ -97,7 +117,7 @@ export default function TextractContainer() {
 
   
   return (
-    <TextractContext.Provider value={{fetchNew, setFetchNew, uams, setUams,utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany, filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
+    <TextractContext.Provider value={{groupedConfigurations, fetchNew, setFetchNew, uams, setUams,utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany, filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
       <>
         <TextractAppBar />
         <TabPanel value={tabIndex} index={0}>
