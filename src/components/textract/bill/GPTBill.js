@@ -21,7 +21,7 @@ export default function GPTBill({bill, setBill}) {
   const [accounts, setAccounts] = useState([])
   const [selectedAccount, setSelectedAccount] = useState(null)
   const [selectedUtilityCompany, setSelectedUtilityCompany] = useState(null)
-  
+
   useEffect(_ => {
     setGptBill(bill.gpt_bill)
   },[bill])
@@ -50,14 +50,13 @@ export default function GPTBill({bill, setBill}) {
       setLoading(false)
       console.log(r);
       if (r.data.success) {
+        setSnackbar({message: `Reverted Invoyage #${bill.id}`, severity: "info",  loader: null })
         setBill(prevState => ({...prevState, status: "GPT_PARSED"}))
         axiosAuth().get(`/admin/textract_bills/${ tb.id}`)
         .then(r => {
-          setSnackbar({message: `Saved Invoyage #${bill.id}`, severity: "success",  loader: null })
           setSelectedTextractBill(r.data)
         })
       }
-      setSnackbar({message: `Reverted Invoyage #${bill.id}`, severity: "info",  loader: null })
     })
     .catch(e => {
       setSnackbar({message: `Failed to revert Invoyage #${bill.id}`, severity: "error",  loader: null })
