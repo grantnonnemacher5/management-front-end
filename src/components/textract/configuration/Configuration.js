@@ -105,6 +105,7 @@ export default function Configuration() {
             id="name"
             label="Name"
             name="name"
+            disabled={selectedConfiguration.name == "Invoice Metadata"}
             value={selectedConfiguration.name || ""}
             onChange={handleConfigChange}
         />

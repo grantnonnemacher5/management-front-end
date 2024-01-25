@@ -18,7 +18,7 @@ export default function Queries({bill}) {
               </TableRow>
             </TableHead>
             <TableBody>
-              {bill.queries.sort((a, b) => a.response && !b.response ? -1 : 1).sort((a,b) => new Date(b.created_at) - new Date(a.created_at)).map((q) => (
+              {bill.queries.sort((a,b) => new Date(b.confidence || 0) - new Date(a.confidence || 0)).sort((a, b) => a.response && !b.response ? -1 : 1).map((q) => (
                 <TableRow key={q.id}>
                   <TableCell>{q.name}</TableCell>
                   <TableCell><strong>{q.query}</strong></TableCell>
