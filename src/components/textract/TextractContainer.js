@@ -97,9 +97,9 @@ export default function TextractContainer() {
                                       ? h.Utilities.push(t)
                                       : h.Unmapped.push(t))
       const configSelect = []
-      Object.keys(h).sort((a,b) => a.localeCompare(b)).forEach(key => {
+      Object.keys(h).forEach(key => {
           configSelect.push(<ListSubheader style={{fontSize: "1.25rem"}}>{key}</ListSubheader>)
-          h[key].forEach(config => {
+          h[key].sort((a,b) => a.name.localeCompare(b.name)).forEach(config => {
               configSelect.push(<MenuItem key={"config-" + config.id} value={config.id}>{config.name}</MenuItem>)
           })
       })
