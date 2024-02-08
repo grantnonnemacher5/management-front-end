@@ -50,6 +50,10 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled}) {
             chosenUam = uams.find(uam => uam.display_name.includes("Lighting") && meterNumberMatches(li, uam))
             chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Lighting"))
             if (chosenUam) return chosenUam
+        } else if (/sprinkler/i.test(li.description)) {
+            chosenUam = uams.find(uam => uam.display_name.includes("Irrigation") && meterNumberMatches(li, uam))
+            chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Irrigation"))
+            if (chosenUam) return chosenUam
         } else if (/water|potable/i.test(li.description)) {
             chosenUam = uams.find(uam => uam.display_name.includes("Potable") && meterNumberMatches(li, uam))
             chosenUam = uams.find(uam => uam.display_name.includes("Irrigation") && meterNumberMatches(li, uam))
