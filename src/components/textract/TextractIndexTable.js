@@ -207,7 +207,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 ID
               </TableSortLabel>
             </TableCell>
-            <TableCell className={classes.tableCell}>
+            {/* <TableCell className={classes.tableCell}>
               <TableSortLabel
                 active={filters.sort === 's3_key'}
                 direction={filters.order}
@@ -215,7 +215,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
               >
                 File
               </TableSortLabel>
-            </TableCell>
+            </TableCell> */}
             <TableCell className={classes.tableCell}>
               <TableSortLabel
                 active={filters.sort === 'combined_utility_company_name'}
@@ -261,6 +261,15 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 Invoice Date
               </TableSortLabel>
             </TableCell>
+            <TableCell className={classes.tableCell} style={{textAlign: 'left'}}>
+              <TableSortLabel
+                active={filters.sort === 'tb.created_at'}
+                direction={filters.order}
+                onClick={() => handleSortChange('tb.created_at')}
+              >
+                Import Date
+              </TableSortLabel>
+            </TableCell>
             <TableCell className={classes.tableCell} style={{textAlign: 'center'}}>
               <TableSortLabel
                 active={filters.sort === 'tb.status'}
@@ -296,7 +305,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                   {bill.id}
                 </Link>
               </TableCell>
-              <TableCell className={classes.tableCell}>
+              {/* <TableCell className={classes.tableCell}>
                 <Link 
                   component={RouterLink} 
                   to={`/invoyage/${bill.id}`} 
@@ -304,7 +313,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                   onClick={onClick}>
                     {bill.s3_key}
                 </Link>
-              </TableCell>
+              </TableCell> */}
               <TableCell className={classes.tableCell}>
                 <IndexLink
                   resourceName="utility_companies"
@@ -341,6 +350,14 @@ function PaginatedTable({setSelectedTextractBillId}) {
               </TableCell>
               <TableCell className={classes.tableCell}>{getFormattedDateTZ(bill.gpt_end_date)}</TableCell>
               <TableCell className={classes.tableCell}>{getFormattedDateTZ(bill.invoice_date)}</TableCell>
+              <TableCell className={classes.tableCell}>
+                {bill.created_at ?
+                <>
+                  <span>{new Date(bill.created_at).toLocaleDateString()} </span>
+                  <span style={{ whiteSpace: 'nowrap' }}>{new Date(bill.created_at).toLocaleTimeString()}</span>
+                </>
+               : null}
+              </TableCell>
               <TableCell className={classes.tableCell}>
                 <InvoyageStatus key={`${bill.id}-${bill.status}`} status={bill.status} title={bill.last_error_cause} />
               </TableCell>

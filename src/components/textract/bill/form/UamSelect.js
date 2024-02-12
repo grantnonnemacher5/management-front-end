@@ -8,6 +8,7 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled}) {
     const {uams} = useContext(GPTBillContext)
     const [selectedUam, setSelectedUam] = useState(null)
     const handleUamChange = e => {
+        console.log("changing uam to id:", e.target.value)
         const uamId = e.target.value;
         setGptBill(prevState => {
             if (liType == "charge") {
@@ -89,7 +90,7 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled}) {
     },[uams])
     return (
         !!uams.length && <Select
-        value={li.utility_account_meter_i||
+        value={li.utility_account_meter_id ||
             selectedUam}
         onChange={handleUamChange}
         disabled={disabled}

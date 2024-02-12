@@ -32,7 +32,7 @@ export default function TextractContainer() {
   const [uams, setUams] = useState([])
   const [selectedAccount, setSelectedAccount] = useState(null)
   const [selectedUtilityCompany, setSelectedUtilityCompany] = useState(null)
-
+  const [loadingQueue, setLoadingQueue] = useState(false)
   const [tabIndex, setTabIndex] = useState(1)
   const [textractBills, setTextractBills] = useState([])
   const [configurations, setConfigurations] = useState([])
@@ -117,7 +117,7 @@ export default function TextractContainer() {
 
   
   return (
-    <TextractContext.Provider value={{groupedConfigurations, fetchNew, setFetchNew, uams, setUams,utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany, filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
+    <TextractContext.Provider value={{loadingQueue, setLoadingQueue, groupedConfigurations, fetchNew, setFetchNew, uams, setUams,utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany, filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
       <>
         <TextractAppBar />
         <TabPanel value={tabIndex} index={0}>

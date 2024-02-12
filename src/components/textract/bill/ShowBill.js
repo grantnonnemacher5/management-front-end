@@ -16,7 +16,7 @@ import Onboard from "./onboarding/Onboard";
 
 export default function ShowBill(props) {
   // Get bills from api and list them
-  const {deselectBill, textractBills, setTextractBills, selectedConfiguration, selectedTextractBillId, selectedTextractBill, setSelectedTextractBill, snackbar, setSnackbar} = useContext(TextractContext)
+  const {loadingQueue, setLoadingQueue, deselectBill, textractBills, setTextractBills, selectedConfiguration, selectedTextractBillId, selectedTextractBill, setSelectedTextractBill, snackbar, setSnackbar} = useContext(TextractContext)
   const [subTabIndex, setSubTabIndex] = useState(0)
   let { id } = useParams();
   const parseWithGPT = (selectedTextractBill) => {
@@ -28,10 +28,7 @@ export default function ShowBill(props) {
     axiosAuth().post(`/admin/openai/parse_tables`, body)
       .then(r => {
         setSnackbar({message: "Parsing complete!", severity: "success" })
-        console.log("Parse_tables response", r)
         setSelectedTextractBill(r.data.bill)
-        
-
       })
       .catch(err => setSnackbar({message: "GPT parsing failed", severity: "error" }))
   }
@@ -49,8 +46,10 @@ export default function ShowBill(props) {
   }
 
   useEffect(_ => {
+    setLoadingQueue(true)
     axiosAuth().get(`/admin/textract_bills/${id}`)
     .then(r => {
+      setLoadingQueue(false)
       console.log(r.data)
       setSelectedTextractBill(r.data)
       if (r.data.gpt_bill) {
@@ -63,9 +62,8 @@ export default function ShowBill(props) {
     setSnackbar({message: "Beginning extract...", severity: "info", loader: <SnackbarLoader />})
     axiosAuth().post(`/admin/textract_bills/${selectedTextractBill.id}/extract`, {s3Key: selectedTextractBill.s3_key, config})
     .then(r => {
-      if (selectedTextractBill.id == r.data.id) {
-        setSelectedTextractBill(r.data)
-      }
+      setSelectedTextractBill(r.data)
+      
       setSnackbar({message: `Extract of bill #${selectedTextractBill.id} completed successfully.`, severity: "success"})
     })
     .catch(e => setSnackbar({message: `Extract of bill #${selectedTextractBill.id} failed.`, severity: "error"}))

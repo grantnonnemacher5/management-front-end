@@ -1,5 +1,5 @@
 import {Tooltip, Button, Link, Typography, IconButton} from "@material-ui/core"
-import { useEffect, useContext } from "react";
+import { useEffect, useContext, useState } from "react";
 import Launch from "@material-ui/icons/Launch";
 import InvoyageStatus from "./InvoyageStatus";
 import {Link as RouterLink} from "react-router-dom"
@@ -10,10 +10,19 @@ import AccountSelect from "./form/AccountSelect";
 import CompanySelect from "./form/CompanySelect";
 import InvoyageTooltip from "./InvoyageTooltip";
 import { PictureAsPdf } from "@material-ui/icons";
+import Loader from "react-loader-spinner";
+
+const billNavLoader = <Loader
+style={{ marginTop: 8}}
+type="Oval"
+height={32}
+color = 'orange'
+width={32} /> 
+
 export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill,extractBill,selectedConfiguration}) => {
 
-  const {snackbar, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany } = useContext(TextractContext)
-  
+  const {loadingQueue, snackbar, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany } = useContext(TextractContext)
+
   useEffect(_ => {
     if (selectedTextractBill.utility_company_id && !selectedUtilityCompany) {
       setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedTextractBill.utility_company_id))
@@ -82,6 +91,7 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
       <div className='nav-controls'>
         {<RouterLink className='nav-link' to={!!selectedTextractBill.queue.prev ? `/invoyage/${selectedTextractBill.queue.prev}` : "#"}><Button disabled={!selectedTextractBill.queue.prev}><ArrowBackOutlined />&nbsp;Prev</Button></RouterLink>}
         {<RouterLink className='nav-link'to={!!selectedTextractBill.queue.next ? `/invoyage/${selectedTextractBill.queue.next}` : "#"}><Button disabled={!selectedTextractBill.queue.next}>Next <ArrowForwardOutlined /></Button></RouterLink>}
+        {loadingQueue && billNavLoader }
       </div>
       <div className='textract-bill-header'>
         <Typography style={{display: 'inline-block'}} variant="h4"> Invoyage #{selectedTextractBill.id} </Typography>
