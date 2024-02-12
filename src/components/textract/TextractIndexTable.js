@@ -46,13 +46,15 @@ function PaginatedTable({setSelectedTextractBillId}) {
   const [bills, setBills] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [utilities, setUtilities] = useState([])
+  const [deliveryIds, setDeliveryIds] = useState([])
   const [error, setError] = useState(false)
 
   useEffect(() => {
     if (fetchNew) setFetchNew(false)
     axiosAuth().post(`/admin/textract_bills/search`, filters)
       .then(response => {
-        const {textractBills, totalCount} = response.data
+        const {textractBills, totalCount, delivery_ids} = response.data
+        setDeliveryIds(delivery_ids)
         if (textractBills) {
           if (!textractBills.length && filters.page != 0) {
             setFilters({...filters, page: 0})
@@ -148,23 +150,26 @@ function PaginatedTable({setSelectedTextractBillId}) {
         </Typography>
         <div className="index-filters" style={{display: "flex", justifyContent: "flex-end", alignItems: "center"}}>
           <FormControl variant="outlined" style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}>
-            <InputLabel id="status-label" htmlFor="status-select">Status</InputLabel>
+            <InputLabel id="delivery-id-label" htmlFor="delivery-id-select">Delivery</InputLabel>
             <Select
-              label="Status"
-              labelId="status-label"
-              id="status-select"
+              label="Delivery"
+              labelId="delivery-label"
+              id="delivery-id-select"
               variant="outlined"
-              value={filters.status}
+              value={filters.delivery_id}
               onChange={handleFilterChange}
               
-              name="status"
+              name="delivery_id"
               >
-              {Object.entries(BILL_STATUS_OPTIONS).map(pair => 
-                <MenuItem key={pair[0]} value={pair[0]}>{pair[1]}</MenuItem>
-              )}
+                <MenuItem key="All" value="All">All</MenuItem>
+                {deliveryIds.map(deliveryId => 
+                  <MenuItem key={deliveryId} value={deliveryId}>{deliveryId}</MenuItem>
+                )}
 
             </Select>
           </FormControl>
+          
+          
           <FormControl variant="outlined" style={{marginLeft: 10, textAlign: 'left'}}>
             <InputLabel id="utility-label" htmlFor="utility-select">Utility</InputLabel>
             <Select
@@ -181,6 +186,23 @@ function PaginatedTable({setSelectedTextractBillId}) {
               <MenuItem key={"unmapped"} value={"unmapped"}>Unmapped</MenuItem>
               {utilities.map(uc => 
                 <MenuItem key={uc.id} value={uc.id}>{uc.name}</MenuItem>
+              )}
+            </Select>
+          </FormControl>
+          <FormControl variant="outlined" style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}>
+            <InputLabel id="status-label" htmlFor="status-select">Status</InputLabel>
+            <Select
+              label="Status"
+              labelId="status-label"
+              id="status-select"
+              variant="outlined"
+              value={filters.status}
+              onChange={handleFilterChange}
+              
+              name="status"
+              >
+              {Object.entries(BILL_STATUS_OPTIONS).map(pair => 
+                <MenuItem key={pair[0]} value={pair[0]}>{pair[1]}</MenuItem>
               )}
 
             </Select>

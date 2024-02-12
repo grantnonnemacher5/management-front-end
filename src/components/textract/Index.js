@@ -4,8 +4,6 @@ import TextractContext from "../../contexts/TextractContext";
 import axiosAuth from "../../utils/axiosWithAuth";
 import Loader from "react-loader-spinner";
 import SnackbarLoader from "./snackbar/SnackbarLoader"
-import {Link as RouterLink} from "react-router-dom"
-import InvoyageStatus from "./bill/InvoyageStatus";
 import TextractIndexTable from "./TextractIndexTable"
 export default function Index() {
   const [loading, setLoading] = useState(false)

@@ -15,6 +15,7 @@ import PromptNotes from "./prompts/PromptNotes"
 import axiosAuth from "../../utils/axiosWithAuth";
 import "./Textract.scss";
 import useLocalStorage from "../../hooks/useLocalStorage";
+import { parseQueryString } from "../helpers/string-helpers";
 
 export default function TextractContainer() {
   const history = useHistory()
@@ -51,8 +52,9 @@ export default function TextractContainer() {
     sort: 'tb.id',
     order: 'desc',
     query: "",
-    utility_company_id: "all"
-  })
+    utility_company_id: "all",
+    delivery_id: "All"
+  }, parseQueryString())
 
   const deselectBill = _ => {
     setSelectedTextractBillId(null)
