@@ -69,3 +69,10 @@ export function getFormattedDate(date) {
 
     return getFormattedDate(d)
   }
+
+  export function parseYYYYMMDDToLocaleString(yyyyMMdd) {
+    const year = yyyyMMdd.substring(0, 4)
+    const month = yyyyMMdd.substring(4, 6)
+    const day = yyyyMMdd.substring(6, 8)
+    return `${month}/${day}/${year}`;
+  }

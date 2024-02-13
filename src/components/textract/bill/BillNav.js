@@ -10,15 +10,21 @@ import AccountSelect from "./form/AccountSelect";
 import CompanySelect from "./form/CompanySelect";
 import InvoyageTooltip from "./InvoyageTooltip";
 import { PictureAsPdf } from "@material-ui/icons";
+import UserContext from "../../../contexts/UserContext";
 import Loader from "react-loader-spinner";
 
-const billNavLoader = <Loader
-style={{ marginTop: 8}}
-type="Oval"
-height={32}
-color = 'orange'
-width={32} /> 
 
+const BillNavLoader = _ => {
+  const {activeTheme, setActiveTheme} = useContext(UserContext)
+
+  return <Loader
+    style={{marginTop: 8}}
+    color={activeTheme.palette.primary.main}
+    type="Oval"
+    height={32}
+    width={32} 
+  /> 
+}
 export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill,extractBill,selectedConfiguration}) => {
 
   const {loadingQueue, snackbar, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany } = useContext(TextractContext)
@@ -91,7 +97,7 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
       <div className='nav-controls'>
         {<RouterLink className='nav-link' to={!!selectedTextractBill.queue.prev ? `/invoyage/${selectedTextractBill.queue.prev}` : "#"}><Button disabled={!selectedTextractBill.queue.prev}><ArrowBackOutlined />&nbsp;Prev</Button></RouterLink>}
         {<RouterLink className='nav-link'to={!!selectedTextractBill.queue.next ? `/invoyage/${selectedTextractBill.queue.next}` : "#"}><Button disabled={!selectedTextractBill.queue.next}>Next <ArrowForwardOutlined /></Button></RouterLink>}
-        {loadingQueue && billNavLoader }
+        {loadingQueue && <BillNavLoader /> }
       </div>
       <div className='textract-bill-header'>
         <Typography style={{display: 'inline-block'}} variant="h4"> Invoyage #{selectedTextractBill.id} </Typography>

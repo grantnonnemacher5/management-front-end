@@ -17,6 +17,7 @@ import IndexLink from './IndexLink';
 import { PictureAsPdf } from '@material-ui/icons';
 import { makeStyles } from '@material-ui/core/styles';
 import UserContext from '../../contexts/UserContext';
+import {parseYYYYMMDDToLocaleString} from "../helpers/date-helpers"
 
 
 function PaginatedTable({setSelectedTextractBillId}) {
@@ -163,7 +164,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
               >
                 <MenuItem key="All" value="All">All</MenuItem>
                 {deliveryIds.map(deliveryId => 
-                  <MenuItem key={deliveryId} value={deliveryId}>{deliveryId}</MenuItem>
+                  <MenuItem key={deliveryId} value={deliveryId}>{parseYYYYMMDDToLocaleString(deliveryId)}</MenuItem>
                 )}
 
             </Select>
@@ -267,6 +268,15 @@ function PaginatedTable({setSelectedTextractBillId}) {
             </TableCell>
             <TableCell className={classes.tableCell}>
               <TableSortLabel
+                active={filters.sort === 'gptb.start_date'}
+                direction={filters.order}
+                onClick={() => handleSortChange('gptb.start_date')}
+              >
+                Start Date
+              </TableSortLabel>
+            </TableCell>
+            <TableCell className={classes.tableCell}>
+              <TableSortLabel
                 active={filters.sort === 'gptb.end_date'}
                 direction={filters.order}
                 onClick={() => handleSortChange('gptb.end_date')}
@@ -285,11 +295,11 @@ function PaginatedTable({setSelectedTextractBillId}) {
             </TableCell>
             <TableCell className={classes.tableCell} style={{textAlign: 'left'}}>
               <TableSortLabel
-                active={filters.sort === 'tb.created_at'}
+                active={filters.sort === 'tb.delivery_id'}
                 direction={filters.order}
-                onClick={() => handleSortChange('tb.created_at')}
+                onClick={() => handleSortChange('tb.delivery_id')}
               >
-                Import Date
+                Delivery ID
               </TableSortLabel>
             </TableCell>
             <TableCell className={classes.tableCell} style={{textAlign: 'center'}}>
@@ -370,15 +380,11 @@ function PaginatedTable({setSelectedTextractBillId}) {
                   resourceId={bill.utility_meter_id}
                 />
               </TableCell>
+              <TableCell className={classes.tableCell}>{getFormattedDateTZ(bill.gpt_start_date)}</TableCell>
               <TableCell className={classes.tableCell}>{getFormattedDateTZ(bill.gpt_end_date)}</TableCell>
               <TableCell className={classes.tableCell}>{getFormattedDateTZ(bill.invoice_date)}</TableCell>
               <TableCell className={classes.tableCell}>
-                {bill.created_at ?
-                <>
-                  <span>{new Date(bill.created_at).toLocaleDateString()} </span>
-                  <span style={{ whiteSpace: 'nowrap' }}>{new Date(bill.created_at).toLocaleTimeString()}</span>
-                </>
-               : null}
+                {bill.delivery_id && parseYYYYMMDDToLocaleString(bill.delivery_id) }
               </TableCell>
               <TableCell className={classes.tableCell}>
                 <InvoyageStatus key={`${bill.id}-${bill.status}`} status={bill.status} title={bill.last_error_cause} />
