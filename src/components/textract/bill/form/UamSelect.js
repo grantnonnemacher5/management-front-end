@@ -77,7 +77,10 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled}) {
                     uam.utility_meter_id == textractBill.utility_meter_id ||
                     meterNumberMatches(textractBill, uam))
 
-        if (chosenUam) return chosenUam
+        if (chosenUam) {
+            console.log("returning chosen UAM", chosenUam)
+            return chosenUam
+        }
 
         return uams[0]
     }
