@@ -1,11 +1,9 @@
 import {Select, MenuItem, Menu} from "@material-ui/core"
 import {useContext, useState, useEffect} from "react"
-import GPTBillContext from "../../../../contexts/GPTBillContext"
 import TextractContext from "../../../../contexts/TextractContext"
 
-export default function UamSelect({li, liIndex, liType, setGptBill, disabled}) {
+export default function UamSelect({li, liIndex, liType, setGptBill, disabled, uams}) {
     const {selectedTextractBill} = useContext(TextractContext)
-    const {uams} = useContext(GPTBillContext)
     const [selectedUam, setSelectedUam] = useState(null)
     const handleUamChange = e => {
         console.log("changing uam to id:", e.target.value)
