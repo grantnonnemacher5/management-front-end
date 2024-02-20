@@ -25,6 +25,7 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled}) {
     }
 
     const meterNumberMatches = (li, uam) => {
+        console.log("comparing meter numbers. LI:", li.meter_num, "DB:", [uam.meter_num, uam.um_meter_num])
         return [uam.meter_num, uam.um_meter_num].includes(li.meter_num)
     }
 
@@ -72,7 +73,7 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled}) {
             chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Waste"))
             if (chosenUam) return chosenUam
         }
-        console.log("Choosing UAM...", li, uam)
+        console.log("Choosing UAM...")
         chosenUam = chosenUam || 
                     uams.find(uam => meterNumberMatches(li, uam) ||
                     uam.utility_meter_id == textractBill.utility_meter_id ||
