@@ -23,7 +23,7 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled, ua
     }
 
     const meterNumberMatches = (li, uam) => {
-        console.log("comparing meter numbers. LI:", li.meter_num, "DB:", [uam.meter_num, uam.um_meter_num])
+        console.log("comparing meter numbers. LI ID:", li.id, "LI METER NUM:", li.meter_num, "DB:", [uam.meter_num, uam.um_meter_num])
         return [uam.meter_num, uam.um_meter_num].includes(li.meter_num)
     }
 
