@@ -1,7 +1,7 @@
 import {Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper} from "@material-ui/core"
 
 export default function Queries({bill}) {
-  console.log(bill.queries.length)
+
   return (
     !!bill.queries.length
       && 

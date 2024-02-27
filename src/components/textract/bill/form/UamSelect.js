@@ -6,7 +6,6 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled, ua
     const {selectedTextractBill} = useContext(TextractContext)
     const [selectedUam, setSelectedUam] = useState(null)
     const handleUamChange = e => {
-        console.log("changing uam to id:", e.target.value)
         const uamId = e.target.value;
         setGptBill(prevState => {
             if (liType == "charge") {
@@ -23,7 +22,6 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled, ua
     }
 
     const meterNumberMatches = (li, uam) => {
-        console.log("comparing meter numbers. LI ID:", li.id, "LI METER NUM:", li.meter_num, "DB:", [uam.meter_num, uam.um_meter_num])
         return [uam.meter_num, uam.um_meter_num].includes(li.meter_num)
     }
 
@@ -71,14 +69,13 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled, ua
             chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Waste"))
             if (chosenUam) return chosenUam
         }
-        console.log("Choosing UAM...")
+
         chosenUam = chosenUam || 
-                    uams.find(uam => meterNumberMatches(li, uam) ||
-                    uam.utility_meter_id == textractBill.utility_meter_id ||
-                    meterNumberMatches(textractBill, uam))
+                    uams.find(uam => meterNumberMatches(li, uam)) ||
+                    uams.find(uam => uam.utility_meter_id == textractBill.utility_meter_id) ||
+                    uams.find(uam => meterNumberMatches(textractBill, uam))
 
         if (chosenUam) {
-            console.log("returning chosen UAM", chosenUam)
             return chosenUam
         }
 

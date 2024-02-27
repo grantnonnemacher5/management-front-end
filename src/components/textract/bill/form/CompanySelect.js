@@ -20,11 +20,10 @@ const CompanySelect = ({isDisabled}) => {
         axiosAuth().put(`/admin/textract_bills/${selectedTextractBill.id}`, paramsToUpdate)
             .then(console.log)
             .catch(console.error)
-        console.log("newValue", newValue)
         setSelectedUtilityCompany(!newValue ? null : utilityCompanies.find(uc => uc.id == newValue.id))
         setSelectedTextractBill({...selectedTextractBill, ...paramsToUpdate})
     }
-    useEffect(_ => {console.log("selectedUtilityCompany", selectedUtilityCompany)}, [selectedUtilityCompany])
+    
     const navigateToResource = (company) => {
         window.open(`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_companies/${company.id}/edit`)
     }

@@ -13,6 +13,7 @@ import {useParams, Link as RouterLink} from "react-router-dom"
 import SnackbarLoader from "../snackbar/SnackbarLoader";
 import BillNav from "./BillNav";
 import Onboard from "./onboarding/Onboard";
+import TemplateList from "./TemplateList";
 
 export default function ShowBill(props) {
   // Get bills from api and list them
@@ -83,20 +84,23 @@ export default function ShowBill(props) {
         deselectBill={deselectBill}
       />
       <div style={{display: 'flex'}}>
+        <div style={{display: 'flex', flexDirection: "column"}}>
 
-        <Tabs   
-            centered 
-            indicatorColor="primary" 
-            value={subTabIndex} 
-            orientation="vertical"
-            onChange={(e, val) => setSubTabIndex(val)}>
-            <Tab label="Queries" {...a11yProps(0)} />
-            {/* <Tab label="Forms" {...a11yProps(1)} /> */}
-            <Tab label="Tables" {...a11yProps(1)} />
-            {/* <Tab label="Expenses" {...a11yProps(3)} /> */}
-            <Tab label="Process" {...a11yProps(2)} />
-            <Tab label="Onboard" {...a11yProps(3)} />
-        </Tabs>
+          <Tabs   
+              centered 
+              indicatorColor="primary" 
+              value={subTabIndex} 
+              orientation="vertical"
+              onChange={(e, val) => setSubTabIndex(val)}>
+              <Tab label="Queries" {...a11yProps(0)} />
+              {/* <Tab label="Forms" {...a11yProps(1)} /> */}
+              <Tab label="Tables" {...a11yProps(1)} />
+              {/* <Tab label="Expenses" {...a11yProps(3)} /> */}
+              <Tab label="Process" {...a11yProps(2)} />
+              <Tab label="Onboard" {...a11yProps(3)} />
+          </Tabs>
+          <TemplateList />
+        </div>
         
 
         <TabPanel style={{width: "100%"}} value={subTabIndex} index={0}>

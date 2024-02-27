@@ -36,7 +36,6 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
 
     axiosAuth().get(`/admin/utility_companies/${selectedTextractBill.utility_company_id || utilityCompanies[0].id}/accounts`)
       .then(accounts => {
-        console.log("Accounts for selector:", accounts.data)
         setAccounts(accounts.data)
       })
       .catch(err => console.error(err.response))
@@ -71,7 +70,6 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
   }, [accounts])
 
   useEffect(_ => {
-    console.log("selectedUtilityCompany",selectedUtilityCompany)
     if (selectedAccount) {
       if (!(selectedUtilityCompany && selectedUtilityCompany.id != selectedAccount.utility_company_id)) {
         setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedAccount.utility_company_id))
