@@ -1,13 +1,16 @@
 import { useState, useEffect, useContext } from "react"
 import TextractContext from "../../../contexts/TextractContext"
-import { Link, Typography, Divider } from "@material-ui/core"
+import { Link, Typography, Divider, List, ListItem, ListItemIcon, ListItemText, ListSubheader } from "@material-ui/core"
+import { PictureAsPdf, Layers } from "@material-ui/icons"
+
+
 export default (props) => {
   const {selectedTextractBill} = useContext(TextractContext)
   const [groupedTemplates, setGroupedTemplates] = useState({})
 
   const sortTemplateTypes = (a, b) => {
     const order = ["Invoices", "Histories", "Other"];
-    return order.indexOf(a) - order.indexOf(b);
+    return order.indexOf(a[0]) - order.indexOf(b[0]);
   };
 
   useEffect(_ => {
@@ -23,21 +26,32 @@ export default (props) => {
         JSON.stringify(groupedTemplates) != '{}' && 
         <>
           <Divider style={{margin: 20, marginTop: 30}}/>
-          <Typography variant='h5'>Templates</Typography>
+          <Typography variant='h5'>Templates <Layers/></Typography>
+          <List component="div">
+
           {Object.entries(groupedTemplates).sort(sortTemplateTypes).map(([type, templates]) => 
             <>
 
-            <Typography variant='h6'>{type.replace(/s$/, "").replace(/ie$/, "y")}</Typography>
-              {templates.map(template => 
+            <ListSubheader sx={{fontSize: 24}}>{type.replace(/s$/, "").replace(/ie$/, "y")}</ListSubheader>
+              {templates.sort((a,b) => a.name.length - b.name.length).map(template => 
                 <>
+                <ListItem button onClick={e => window.open(template.link)}>
+                  <ListItemIcon>
+                    <Link target="_blank" href={template.link}>
+                      <PictureAsPdf />
+                    </Link>
+                  </ListItemIcon>
+                  <ListItemText>
                   <Link target="_blank" href={template.link}>
-                    {template.name}
-                  </Link>
-                  <br/>
+                      {template.name}
+                    </Link>
+                  </ListItemText>
+                </ListItem>
                 </>
               )}
             </>
           )}
+          </List>
         </>
       }
 
