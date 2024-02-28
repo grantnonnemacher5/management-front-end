@@ -25,7 +25,11 @@ export default function TextractContainer() {
     use_forms: false,
     use_tables: false,
     use_queries: true,
-    use_expense: false
+    use_expense: false,
+    no_lighting_usage: false,
+    storm_water_always_one_esu: false,
+    provides_sewer_usage: false,
+    gets_usage_from_queries: false
   }
   const [fetchNew, setFetchNew] = useState(false)
   const [utilityCompanies, setUtilityCompanies] = useState([])

@@ -144,6 +144,34 @@ export default function Configuration() {
             />} label="Queries" />
         </FormGroup>
       </div>
+      {/* /* gets_usage_from_queries: false,
+       provides_sewer_usage: false, 
+       storm_water_always_one_esu: false, 
+       no_lighting_usage: false */}
+      {selectedConfiguration && !(selectedConfiguration.name == "Invoice Metadata") &&
+       <FormGroup row style={{justifyContent: "center"}}>
+          <FormControlLabel control={<Switch
+            name="no_lighting_usage"
+            checked={selectedConfiguration.no_lighting_usage}
+            onChange={handleSwitchToggle}
+            />} label="No Lighting Usage" />
+          <FormControlLabel control={<Switch 
+            name="storm_water_always_one_esu"
+            checked={selectedConfiguration.storm_water_always_one_esu}
+            onChange={handleSwitchToggle}
+            />} label="Default Storm Water to one ESU" />
+          <FormControlLabel control={<Switch 
+            name="provides_sewer_usage"
+            checked={selectedConfiguration.provides_sewer_usage}
+            onChange={handleSwitchToggle}
+          />} label="Provides Sewer Usage" />
+          <FormControlLabel control={<Switch
+            name="gets_usage_from_queries"
+            checked={selectedConfiguration.gets_usage_from_queries}
+            onChange={handleSwitchToggle}
+            />} label="Gets Usage From Queries" />
+        </FormGroup>
+      }
       <Queries handleNewQuery={handleNewQuery} handleQueryChange={handleQueryChange} queries={selectedConfiguration.queries} />
       {/* basic config form */}
 
