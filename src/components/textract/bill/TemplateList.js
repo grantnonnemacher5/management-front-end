@@ -14,7 +14,7 @@ export default (props) => {
   };
 
   useEffect(_ => {
-    setGroupedTemplates(selectedTextractBill.templates.reduce((obj, template) => {
+    setGroupedTemplates((selectedTextractBill.templates || []).reduce((obj, template) => {
       if (!obj[template.type]) obj[template.type] = []
       obj[template.type].push(template)
       return obj
