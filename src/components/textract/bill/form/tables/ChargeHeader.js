@@ -19,11 +19,11 @@ export default ({charges, role, handleNewLineItem, isProcessed}) => {
         <TableCell sx={{ width: '100px' }}>End Date</TableCell>
         <TableCell sx={{ width: '200px' }}>Description</TableCell>
         <TableCell sx={{ width: '100px' }}>Charge Type</TableCell>
-        <TableCell align="center"  sx={{ width: '130px' }}>Amount</TableCell>
+        <TableCell align="center"  sx={{ width: '100px' }}>Amount</TableCell>
         <TableCell align="center"  sx={{ width: '100px' }}>Meter Number</TableCell>
         { role == "usages" && <TableCell align="center" sx={{ width: '40px' }}>Est?</TableCell> }
         <TableCell align="center"  sx={{ width: '200px' }}>UAM</TableCell>
-        <TableCell align="center"  sx={{ width: '200px' }}>Applicable?</TableCell>
+        <TableCell align="center"  sx={{ width: '100px' }}>Applicable?</TableCell>
       </TableRow>
     </TableHead>
   )

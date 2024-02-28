@@ -1,9 +1,12 @@
 import {Select, MenuItem, Menu} from "@material-ui/core"
 import {useContext, useState, useEffect} from "react"
 import TextractContext from "../../../../contexts/TextractContext"
+import GPTBillContext from "../../../../contexts/GPTBillContext"
+import NotesIcon from '@material-ui/icons/Comment';
 
 export default function UamSelect({li, liIndex, liType, setGptBill, disabled, uams}) {
     const {selectedTextractBill} = useContext(TextractContext)
+    const {setSelectedLi} = useContext(GPTBillContext)
     const [selectedUam, setSelectedUam] = useState(null)
     const handleUamChange = e => {
         const uamId = e.target.value;
@@ -91,14 +94,21 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled, ua
         }
     },[uams])
     return (
-        !!uams.length && <Select
-        value={li.utility_account_meter_id ||
-            selectedUam}
-        onChange={handleUamChange}
-        disabled={disabled}
-        >
-            {uams.map(uam => <MenuItem key={uam.id} value={uam.id}>{uam.meter_num ||
-            uam.um_meter_num} - {uam.display_name}</MenuItem>)}
-        </Select>
+        !!uams.length && 
+        <>
+            <Select
+                value={li.utility_account_meter_id ||
+                selectedUam}
+                onChange={handleUamChange}
+                disabled={disabled}
+                style={{width: 180}}
+                >
+                {uams.map(uam => <MenuItem key={uam.id} value={uam.id}>{uam.meter_num ||
+                uam.um_meter_num} - {uam.display_name}</MenuItem>)}
+            </Select>
+            {li.utility_account_meter_id && <span
+                onClick={_ => setSelectedLi(li)}
+            ><NotesIcon style={{transform: 'scaleX(-1)', cursor: "pointer"}} /></span>}
+        </>
     )
 }

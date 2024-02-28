@@ -51,7 +51,7 @@ export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineI
               <TableCell align="center">
                 <TextField
                   disabled={isDisabled}
-                  style={{width: 200}}
+                  style={{width: 150}}
                   type="number"
                   name="amount"
                   value={li.amount}

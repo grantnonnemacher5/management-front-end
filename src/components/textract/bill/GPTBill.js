@@ -10,10 +10,12 @@ import TextractContext from "../../../contexts/TextractContext"
 import ErrorMessages from "./form/ErrorMessages"
 import SnackbarLoader from "../snackbar/SnackbarLoader"
 import GPTResponse from "./form/GPTResponse"
+import UamNotesModal from "../../request-emails/UamNotesModal"
 
 export default function GPTBill({bill, setBill}) {
   const {uams, setUams, setSnackbar, selectedTextractBill, setSelectedTextractBill} = useContext(TextractContext)
   const history = useHistory()
+  const [selectedLi, setSelectedLi] = useState(null)
   const [errors, setErrors] = useState([])
   const [loading, setLoading] = useState(false)
   const [gptBill, setGptBill] = useState(bill.gpt_bill)
@@ -25,6 +27,9 @@ export default function GPTBill({bill, setBill}) {
   useEffect(_ => {
     setGptBill(bill.gpt_bill)
   },[bill])
+  useEffect(_ => {
+    console.log("selectedLi", selectedLi)
+  },[selectedLi])
 
   const handleChargeChange = (index, event) => {
     const { name, value } = event.target;
@@ -137,7 +142,7 @@ export default function GPTBill({bill, setBill}) {
     !!gptBill
       ? 
       <div>
-        <GPTBillContext.Provider value={{lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
+        <GPTBillContext.Provider value={{setSelectedLi, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
           { bill.status == "ERROR" && <Alert severity="error">
               Last Automation Error: {selectedTextractBill.last_error_cause}
           </Alert>}
@@ -171,6 +176,11 @@ export default function GPTBill({bill, setBill}) {
             handleSave={handleSave}
             handleSkip={handleSkip}
           />
+          <UamNotesModal 
+              request={selectedLi}
+              openModal={!!selectedLi}
+              handleClose={ _ => setSelectedLi(null) }
+          />
         </GPTBillContext.Provider>
       </div>
       : <>
@@ -187,7 +197,8 @@ export default function GPTBill({bill, setBill}) {
             handleSave={handleSave}
             handleSkip={handleSkip}
             onlySkip={true}
-          />
+        />
+
       </>
   )
 

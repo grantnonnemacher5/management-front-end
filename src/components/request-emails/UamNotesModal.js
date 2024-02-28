@@ -1,14 +1,19 @@
-import {TextField, Modal, Typography, Dialog, Button, Divider} from "@material-ui/core"
+import {TextField, Modal, Typography, Dialog, Button, Divider, IconButton} from "@material-ui/core"
 import {useContext, useState, useEffect} from 'react'
 import RequestListContext from "../../contexts/RequestListContext";
 import axiosAuth from "../../utils/axiosWithAuth";
 import { getFormattedDate } from "../helpers/date-helpers";
 import Loader from "react-loader-spinner";
+import CloseIcon from '@material-ui/icons/Close';
 
 export default function UamNotesModal({setOpenSnackbar, openModal, request, handleClose}) {
     const [newNote, setNewNote] = useState("")
     const [notes, setNotes] = useState([])
     const [editingNote, setEditingNote] = useState(null)
+
+    useEffect(_ => {
+        console.log("openModal", openModal)
+    }, [openModal])
 
 
     const handleCreateNote = e => {
@@ -66,7 +71,12 @@ export default function UamNotesModal({setOpenSnackbar, openModal, request, hand
     return (
         <Dialog maxWidth={960} open={openModal} onClose={handleClose}>
             <div style={{width: 960, height: '60vh', padding: 10}}>
-                <Typography style={{marginBottom: 10}} variant="h4">Connection Notes (#{request ? request.utility_account_meter_id : ""})</Typography>
+                <div style={{display: 'flex', justifyContent: 'space-between', padding: 10}}>
+                    <Typography style={{marginBottom: 10}} variant="h4">Connection Notes (#{request ? request.utility_account_meter_id : ""})</Typography>
+                    <IconButton aria-label="close" onClick={handleClose}>
+                        <CloseIcon />
+                    </IconButton>
+                </div>
                 <form className="add-note-widget" onSubmit={handleCreateNote}>
                     <div style={{display: 'flex', width: '100%'}}>
                     <TextField
