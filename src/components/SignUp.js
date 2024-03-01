@@ -77,9 +77,9 @@ export default function SignUp({history}) {
       .then(r => {
         localStorage.setItem("jwt", r.data.token)
         setUser({...user, loggedIn: true})
-        // window.gtag('event', 'conversion', {
-        //   'send_to': 'AW-652173935/UMvYCNLbrZcZEO_E_bYC'
-        // });
+        window.gtag('event', 'conversion', {
+          'send_to': 'AW-652173935/UMvYCNLbrZcZEO_E_bYC'
+        });
         history.push("/confirm")
       })
       .catch(err => {
