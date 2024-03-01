@@ -35,7 +35,7 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled, ua
             chosenUam = uams.find(uam => uam.display_name.includes("Sewer") && meterNumberMatches(li, uam))
             chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Sewer"))
             if (chosenUam) return chosenUam
-        } else if (/StormWater|surfacewater/i.test(li.description.replace(/\s/g, ""))) {
+        } else if (/StormWater|surfacewater|drainage/i.test(li.description.replace(/\s/g, ""))) {
             chosenUam = uams.find(uam => uam.display_name.includes("Storm") && meterNumberMatches(li, uam))
             chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Storm"))
             if (chosenUam) return chosenUam
