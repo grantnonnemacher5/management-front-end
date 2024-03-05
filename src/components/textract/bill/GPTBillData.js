@@ -3,8 +3,9 @@ import {Card, CardContent, Grid, Container, Typography, TableHead, Paper, Table,
 import {toSnakeCase} from "../../helpers/regex-helpers"
 import DateInput from './form/DateInput';
 import LineItemDateInput from "./form/LineItemDateInput"
+import ClearButton from './ClearButton';
 
-const GriddedCard = ({gptBill, textractBill, isDisabled}) => {
+const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
 
   const sortConfidence = (a, b) => (b.confidence || 0) - (a.confidence || 0)
   const sortCharges = (a, b) => {
@@ -36,24 +37,34 @@ const GriddedCard = ({gptBill, textractBill, isDisabled}) => {
     { name: 'Invoice Date', formatter: _ => <DateInput disabled={isDisabled} name="invoice_date" gptBill={gptBill} textractBill={textractBill} /> },
   ];
 
+  const handleClear = e => setGptBill(prevState => ({
+    ...prevState,
+    charges: [],
+    usages: []
+  }))
+
   return (
     <TableContainer style={{marginTop: 10}} component={Paper} elevation={5}>
       <Table sx={{ minWidth: 800 }} aria-label="Tables Data">
         <TableHead>
           {fields.map((field, index) => (
-              <TableCell style={{width: '100px'}}>
-                  {field.name}
-              </TableCell>
-            ))}
             <TableCell style={{width: '100px'}}>
-                Total Cost (Textract)
+                {field.name}
             </TableCell>
-            <TableCell>
-                Total Cost (GPT)
-            </TableCell>
-            <TableCell />
-            <TableCell />
-            <TableCell />
+          ))}
+          <TableCell style={{width: '100px'}}>
+              Total Cost (Textract)
+          </TableCell>
+          <TableCell style={{width: '100px'}}>
+              Total Cost (GPT)
+          </TableCell>
+          <TableCell>
+            <ClearButton 
+              handleClear={handleClear}
+            />
+          </TableCell>
+          <TableCell />
+          <TableCell />
 
         </TableHead>
         <TableBody>

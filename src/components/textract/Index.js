@@ -5,11 +5,14 @@ import axiosAuth from "../../utils/axiosWithAuth";
 import Loader from "react-loader-spinner";
 import SnackbarLoader from "./snackbar/SnackbarLoader"
 import TextractIndexTable from "./TextractIndexTable"
+import CompanySelector from "./CompanySelector";
+
+const NULL_COMPANY_SELECTOR = {id: null, name: "No Company Selected"}
 export default function Index() {
   const [loading, setLoading] = useState(false)
   const {setFetchNew, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, setSelectedTextractBillId, setSnackbar, utilityCompanies} = useContext(TextractContext)
 
-  const [selectedUploaderUtility, setSelectedUploaderUtility] = useState("null")
+  const [selectedUploaderUtility, setSelectedUploaderUtility] = useState(NULL_COMPANY_SELECTOR)
   const handleImportS3Directory = e => {
     const dirName = prompt("Please provide the s3 directory name")
 
@@ -57,17 +60,12 @@ export default function Index() {
     <div>            
       <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', margin: 10}}>
         <Typography variant="p">Upload Files:&nbsp;</Typography>
-        <Select
-          value={selectedUploaderUtility}
-          variant="outlined"
-          margin="normal"
+        <CompanySelector 
+          utilityCompanies={utilityCompanies}
+          selectedUtilityCompany={selectedUploaderUtility}
+          handleChange={(e, newValue)=> setSelectedUploaderUtility(newValue || NULL_COMPANY_SELECTOR)}
           style={{ width: 400, marginRight: 20}}
-          onChange={e => setSelectedUploaderUtility(e.target.value)}
-          name="utility_company_id"
-        > 
-          <MenuItem key="uc-null" value={"null"}>No Company Selected</MenuItem>
-          {utilityCompanies.sort((a,b) => a.name.localeCompare(b.name)).map(uc => <MenuItem key={uc.id} value={uc.id}>{uc.name}</MenuItem>)}
-        </Select>
+        />
         <TextField
           fillWidth
           inputProps={{
@@ -76,7 +74,7 @@ export default function Index() {
           style={{display: 'block'}}
           name='fileData[]'
           type='file' 
-          onChange={e => onFileLoad(e, selectedUploaderUtility)} />
+          onChange={e => onFileLoad(e, selectedUploaderUtility.id)} />
         <Loader
           style={{opacity: loading ? 1 : 0, marginLeft: "8px"}}
           type="Grid"

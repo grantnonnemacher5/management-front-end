@@ -11,11 +11,36 @@ import ErrorMessages from "./form/ErrorMessages"
 import SnackbarLoader from "../snackbar/SnackbarLoader"
 import GPTResponse from "./form/GPTResponse"
 import UamNotesModal from "../../request-emails/UamNotesModal"
+import { buildLineItemGroups } from "./form/formatters/bill-formatters"
+import LineItemGroup from "./form/tables/LineItemGroup"
+
+const getBaseGptBill = tb => ({
+  start_date: null,
+  end_date: null,
+  charges: [],
+  usages: [],
+  meters: [],
+  id: 0,
+  start_date: null,
+  end_date: null,
+  textract_bill_id: tb.id,
+  response: "",
+  archived: false,
+  total_cost: null,
+  invoice_date: tb.invoice_date,
+  acct_num: tb.acct_num,
+  created_at: new Date().toISOString(),
+  updated_at: new Date().toISOString()
+
+  
+
+})
 
 export default function GPTBill({bill, setBill}) {
   const {uams, setUams, setSnackbar, selectedTextractBill, setSelectedTextractBill} = useContext(TextractContext)
   const history = useHistory()
   const [selectedLi, setSelectedLi] = useState(null)
+  const [lineItemGroups, setLineItemGroups] = useState([])
   const [errors, setErrors] = useState([])
   const [loading, setLoading] = useState(false)
   const [gptBill, setGptBill] = useState(bill.gpt_bill)
@@ -25,11 +50,23 @@ export default function GPTBill({bill, setBill}) {
   const [selectedUtilityCompany, setSelectedUtilityCompany] = useState(null)
 
   useEffect(_ => {
-    setGptBill(bill.gpt_bill)
+    if (bill.gpt_bill) {
+      setGptBill(bill.gpt_bill)
+      console.log(bill.gpt_bill)
+    } else {
+      setGptBill(getBaseGptBill(bill))
+
+    }
   },[bill])
+
   useEffect(_ => {
-    console.log("selectedLi", selectedLi)
-  },[selectedLi])
+    if (!gptBill) return
+    console.log(gptBill)
+    console.log("new line item groups:", buildLineItemGroups(gptBill, uams || []))
+    setLineItemGroups(
+      buildLineItemGroups(gptBill, uams || []), 
+    )
+  }, [gptBill, uams])
 
   const handleChargeChange = (index, event) => {
     const { name, value } = event.target;
@@ -143,10 +180,32 @@ export default function GPTBill({bill, setBill}) {
       ? 
       <div>
         <GPTBillContext.Provider value={{setSelectedLi, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
+          {!bill.gpt_bill && <Typography variant="h4">
+            {bill.tables && bill.tables.length 
+              ? `Click "Parse with GPT" to analyze line items`
+              : `You must extract tables to parse with GPT`
+            }
+          </Typography>}
           { bill.status == "ERROR" && <Alert severity="error">
               Last Automation Error: {selectedTextractBill.last_error_cause}
           </Alert>}
-          <GPTBillData isDisabled={bill.status.includes("PROCESSED_")} textractBill={bill} gptBill={gptBill} />
+          <GPTBillData isDisabled={bill.status.includes("PROCESSED_")} textractBill={bill} gptBill={gptBill} setGptBill={setGptBill} />
+          {/* {
+            lineItemGroups.map(
+              (lig, idx) => 
+              <LineItemGroup 
+                key={`${bill.id}-line-item-group-${idx}-${lig.name}`}
+                group={lig}
+                handleChargeChange={handleChargeChange}
+                handleUsageChange={handleUsageChange}
+                setGptBill={setGptBill}
+                uams={uams}
+                bill={bill}
+                handleNewLineItem={handleNewLineItem}
+              />
+            )
+          } */}
+
           <LineItemTable
             isDisabled={bill.status.includes("PROCESSED_")}
             role="charges"
@@ -184,12 +243,7 @@ export default function GPTBill({bill, setBill}) {
         </GPTBillContext.Provider>
       </div>
       : <>
-        <Typography variant="h4">
-          {bill.tables && bill.tables.length 
-            ? `Click "Parse with GPT" to analyze line items`
-            : `You must extract tables to parse with GPT`
-          }
-        </Typography>
+        
         <BillControls
             loading={loading}
             handleReprocess={handleReprocess}
