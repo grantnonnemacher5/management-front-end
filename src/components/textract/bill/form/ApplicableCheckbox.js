@@ -7,11 +7,13 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled}) {
         setGptBill(prevState => {
             if (liType == "charge") {
                 const newCharges = [...prevState.charges];
+                const liIndex= newCharges.findIndex(c => c.id == li.id)
                 newCharges[liIndex].applicable = checked;
                 return { ...prevState, charges: newCharges };
-
+                
             } else {
                 const newUsages = [...prevState.usages];
+                const liIndex= newUsages.findIndex(u => u.id == li.id)
                 newUsages[liIndex].applicable = checked;
                 return { ...prevState, usages: newUsages };
             }

@@ -10,14 +10,17 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled, ua
     const [selectedUam, setSelectedUam] = useState(null)
     const handleUamChange = e => {
         const uamId = e.target.value;
+        console.log("I'm changing to a UAM", uamId)
         setGptBill(prevState => {
             if (liType == "charge") {
                 const newCharges = [...prevState.charges];
+                const liIndex = prevState.charges.findIndex(c => c.amount == li.amount && c.description == li.description)
                 newCharges[liIndex].utility_account_meter_id = uamId;
                 return { ...prevState, charges: newCharges };
-
+                
             } else {
                 const newUsages = [...prevState.usages];
+                const liIndex = prevState.usages.findIndex(u => u.amount == li.amount && u.description == li.description)
                 newUsages[liIndex].utility_account_meter_id = uamId;
                 return { ...prevState, usages: newUsages };
             }
@@ -87,7 +90,8 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled, ua
 
 
     useEffect(_ => {
-        if (uams.length) {
+        if (uams.length && !li.utility_account_meter_id) {
+            console.log("I'm choosing a UAM")
             const newSelection = chooseUam(li, uams, selectedTextractBill)
             setSelectedUam(newSelection && newSelection.id)
             handleUamChange({target: {value: newSelection.id}})
@@ -104,7 +108,7 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled, ua
                 style={{width: 180}}
                 >
                 {uams.map(uam => <MenuItem key={uam.id} value={uam.id}>{uam.meter_num ||
-                uam.um_meter_num} - {uam.display_name}</MenuItem>)}
+                uam.um_meter_num} - {uam.display_name} {!!uam.association_type == "STANDARD" && `(${uam.association_type})`}</MenuItem>)}
             </Select>
             {li.utility_account_meter_id && <span
                 onClick={_ => setSelectedLi(li)}

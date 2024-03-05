@@ -11,7 +11,7 @@ export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineI
   const {lineItemIsValid} = useContext(GPTBillContext)
   const {activeTheme} = useContext(UserContext)
   return ( 
-    <TableContainer style={{marginTop: 10}} component={Paper} elevation={5}>
+    <TableContainer style={{marginTop: 0}} component={Paper} elevation={5}>
       <Table sx={{ minWidth: 800 }} aria-label="Tables Data">
         <ChargeHeader isProcessed={isDisabled} handleNewLineItem={handleNewLineItem} charges={lineItems} role={role} />
         <TableBody>
