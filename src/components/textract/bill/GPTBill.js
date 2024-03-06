@@ -12,7 +12,7 @@ import SnackbarLoader from "../snackbar/SnackbarLoader"
 import GPTResponse from "./form/GPTResponse"
 import UamNotesModal from "../../request-emails/UamNotesModal"
 import { buildLineItemGroups } from "./form/formatters/bill-formatters"
-import LineItemGroup from "./form/tables/LineItemGroup"
+// import LineItemGroup from "./form/tables/LineItemGroup"
 
 const getBaseGptBill = tb => ({
   start_date: null,
@@ -31,9 +31,6 @@ const getBaseGptBill = tb => ({
   acct_num: tb.acct_num,
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString()
-
-  
-
 })
 
 export default function GPTBill({bill, setBill}) {

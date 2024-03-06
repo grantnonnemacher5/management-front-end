@@ -16,6 +16,8 @@ import axiosAuth from "../../utils/axiosWithAuth";
 import "./Textract.scss";
 import useLocalStorage from "../../hooks/useLocalStorage";
 import { parseQueryString } from "../helpers/string-helpers";
+import ModeTabs from "./ModeTabs";
+import Intake from "./intake/Intake";
 
 export default function TextractContainer() {
   const history = useHistory()
@@ -45,6 +47,7 @@ export default function TextractContainer() {
   const [selectedConfiguration, setSelectedConfiguration] = useState(CONFIGURATION_BASE)
   const [selectedTextractBillId, setSelectedTextractBillId] = useState(null)
   const [groupedConfigurations, setGroupedConfigurations] = useState([<ListSubheader>Loading...</ListSubheader>])
+  const [modeTabIndex, setModeTabIndex] = useState(1)
   const [snackbar, setSnackbar] = useState({
     message: "",
     severity: "success"
@@ -125,29 +128,35 @@ export default function TextractContainer() {
   return (
     <TextractContext.Provider value={{loadingQueue, setLoadingQueue, groupedConfigurations, fetchNew, setFetchNew, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany, filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
       <>
-        <TextractAppBar />
-        <TabPanel value={tabIndex} index={0}>
-          <Configuration />
+        <ModeTabs index={modeTabIndex} setIndex={setModeTabIndex} />
+        <TabPanel value={modeTabIndex} index={0} >
+          <Intake />
         </TabPanel>
-        <TabPanel value={tabIndex} index={1}>
-          <Route exact path="/invoyage" component={Index} />
-          <Route path="/invoyage/:id" component={ShowBill} />
-          {/* {
-            !!selectedTextractBill 
-            ? <ShowBill />
-            : <Index />
-          } */}
+        <TabPanel value={modeTabIndex} index={1}>
+          <TextractAppBar />
+          <TabPanel value={tabIndex} index={0}>
+            <Configuration />
+          </TabPanel>
+          <TabPanel value={tabIndex} index={1}>
+            <Route exact path="/invoyage" component={Index} />
+            <Route path="/invoyage/:id" component={ShowBill} />
+            {/* {
+              !!selectedTextractBill 
+              ? <ShowBill />
+              : <Index />
+            } */}
+          </TabPanel>
+          <TabPanel value={tabIndex} index={2}>
+            <Mappings />
+          </TabPanel>
+          <TabPanel value={tabIndex} index={3}>
+            <PromptNotes />
+          </TabPanel>
+          <TextractSnackbar 
+            snackbar={snackbar}
+            setSnackbar={setSnackbar}
+          />
         </TabPanel>
-        <TabPanel value={tabIndex} index={2}>
-          <Mappings />
-        </TabPanel>
-        <TabPanel value={tabIndex} index={3}>
-          <PromptNotes />
-        </TabPanel>
-        <TextractSnackbar 
-          snackbar={snackbar}
-          setSnackbar={setSnackbar}
-        />
       </>
     </TextractContext.Provider>
     

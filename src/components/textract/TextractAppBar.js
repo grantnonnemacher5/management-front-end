@@ -36,7 +36,7 @@ export default function TextractAppBar() {
   const styles=useStyles()
   return (
     <AppBar position="static" color="default">
-    <Typography variant="h2">Invoyage <DirectionsBoat style={{fontSize: 40}} /></Typography>
+    <Typography variant="h2">Invoyage <DirectionsBoat style={{fontSize: 40}} /> Processing</Typography>
     <div className="select-container">
 
         <InputLabel style={{marginLeft: 20}}  htmlFor="request-list-select">Selected Configuration:</InputLabel>

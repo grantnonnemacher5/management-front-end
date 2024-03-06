@@ -1,0 +1,24 @@
+import {useState} from 'react';
+import {a11yProps} from "../../helpers/a11y"
+import { Typography, AppBar, Tabs, Tab } from "@material-ui/core"
+import DirectionsBoat from "@material-ui/icons/DirectionsBoat"
+
+export default function IntakeAppBar({queueTabIndex, setQueueTabIndex}) {
+
+  return (
+    <AppBar position="static" color="default">
+    <Typography variant="h2">Invoyage <DirectionsBoat style={{fontSize: 40}} /> Intake</Typography>
+        <Tabs   
+            centered 
+            indicatorColor="primary" 
+            value={queueTabIndex} 
+            onChange={(e, val) => setQueueTabIndex(val)}>
+            <Tab label="All" {...a11yProps(0)} />
+            <Tab label="Manual" {...a11yProps(1)} />
+            <Tab label="Scraped" {...a11yProps(2)} />
+            <Tab label="ARDEM" {...a11yProps(3)} />
+        </Tabs>
+    </AppBar>
+  
+  )
+}
