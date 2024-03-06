@@ -129,10 +129,10 @@ export default function TextractContainer() {
     <TextractContext.Provider value={{loadingQueue, setLoadingQueue, groupedConfigurations, fetchNew, setFetchNew, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany, filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
       <>
         <ModeTabs index={modeTabIndex} setIndex={setModeTabIndex} />
-        <TabPanel value={modeTabIndex} index={0} >
+        <TabPanel boxPadding={0} value={modeTabIndex} index={0} >
           <Intake />
         </TabPanel>
-        <TabPanel value={modeTabIndex} index={1}>
+        <TabPanel boxPadding={0} value={modeTabIndex} index={1}>
           <TextractAppBar />
           <TabPanel value={tabIndex} index={0}>
             <Configuration />

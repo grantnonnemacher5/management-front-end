@@ -8,6 +8,7 @@ export default function ModeTabs({index, setIndex}) {
         centered 
         indicatorColor="primary" 
         value={index} 
+        style={{borderBottom: '1px solid #d6d6d6'}}
         onChange={(e, val) => setIndex(val)}>
         <Tab label="Intake" {...a11yProps(0)} />
         <Tab label="Processing" {...a11yProps(1)} />
