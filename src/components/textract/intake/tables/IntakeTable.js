@@ -10,24 +10,15 @@ export default function IntakeTable({sources}) {
   const [loadingIntake, setLoadingIntake] = useState(true)
   const [sortModel, setSortModel] = useState([]);
   const [filterModel, setFilterModel] = useState({ items: [] });
-  const updateRows = (newSortModel, newFilterModel) => {
-  console.log(newSortModel, newFilterModel)
-    // You could fetch new rows based on sort and filter models here
-    // For this example, it's just a placeholder function
-    // setRows(updatedRows);
-  };
+
   const handleSortModelChange = (newModel) => {
     if (JSON.stringify(filterModel) != JSON.stringify(newModel.sortModel)) {
       setSortModel(newModel.sortModel);
-      updateRows(newModel, filterModel);
     }
   };
   const handleFilterModelChange = (newModel) => {
     if (JSON.stringify(filterModel) != JSON.stringify(newModel.filterModel)) {
-
-      console.log(newModel)
       setFilterModel(newModel.filterModel);
-      updateRows(sortModel, newModel);
     }
   };
 
@@ -57,6 +48,7 @@ export default function IntakeTable({sources}) {
     fields.forEach((f) => {
         thisRow[f] = params.getValue(f);
     });
+    console.log('thisRow', thisRow)
 
     return thisRow
 }
@@ -136,13 +128,22 @@ const INITIAL_COLUMNS = [
     headerName: 'Username', 
     width: 200,
   },
+  { 
+    field: 'utility_company_id', 
+    headerName: 'Utility Company ID', 
+    width: 200,
+    hide: true
+  },
+  { 
+    field: 'utility_account_id', 
+    headerName: 'Account ID', 
+    width: 200,
+    hide: true
+  },
 ]
 
   const getRowClassName = params => `super-app-theme--${params.getValue(params.id, 'property_name')}`
     
-
-
-
   const [selectionModel, setSelectionModel] = useState([]);
   const handleSelectionChange = newSelection => {
     const dataGridId = newSelection.selectionModel[0]

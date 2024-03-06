@@ -34,6 +34,20 @@ const styles= {
 export default function RequestListGrid({requests, issue}) {
     const {handleMailToClick, templates, openNotesModal, setOpenNotesModal, selectedRequest, setSelectedRequest, markAsSent, markAsReceived, setFollowUpDate, setEmailTemplateId, handleDateRemoval} = useContext(RequestListContext)
     const {selectedTemplate} = useContext(UserContext)
+    const [sortModel, setSortModel] = useState([]);
+    const [filterModel, setFilterModel] = useState({ items: [] });
+    const handleSortModelChange = (newModel) => {
+        if (JSON.stringify(filterModel) != JSON.stringify(newModel.sortModel)) {
+          setSortModel(newModel.sortModel);
+        }
+      };
+      const handleFilterModelChange = (newModel) => {
+        if (JSON.stringify(filterModel) != JSON.stringify(newModel.filterModel)) {
+    
+          console.log(newModel)
+          setFilterModel(newModel.filterModel);
+        }
+      };
     const handleSelectionChange = newSelection => {
         const dataGridId = newSelection.selectionModel[0]
         const foundRequest = requests.find(r => r.id == dataGridId)
@@ -629,6 +643,10 @@ export default function RequestListGrid({requests, issue}) {
                     disableColumnMenu
                     autoHeight
                     onSelectionModelChange={handleSelectionChange}
+                    sortModel={sortModel}
+                    onSortModelChange={handleSortModelChange}
+                    filterModel={filterModel}
+                    onFilterModelChange={handleFilterModelChange}
                     components={{
                         Toolbar: GridToolbar,
                     }}

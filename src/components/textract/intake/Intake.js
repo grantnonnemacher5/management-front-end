@@ -3,6 +3,7 @@ import TabPanel from "../../request-emails/TabPanel"
 import IntakeAppBar from "./IntakeAppBar"
 import IntakeTable from "./tables/IntakeTable"
 import IntakeContext from "../../../contexts/IntakeContext"
+import ScraperMonitor from "./scrapers/ScraperMonitor"
 import "./Intake.scss"
 
 export default function Intake(props) {
@@ -30,7 +31,10 @@ export default function Intake(props) {
           <IntakeTable sources={["EP Scraped"]}/>
         </TabPanel>
         <TabPanel value={queueTabIndex} index={3} >
-        <IntakeTable sources={["ARDEM"]}/>
+          <IntakeTable sources={["ARDEM"]}/>
+        </TabPanel>
+        <TabPanel value={queueTabIndex} index={4} >
+          <ScraperMonitor />
         </TabPanel>
       </div>
     </IntakeContext.Provider>
