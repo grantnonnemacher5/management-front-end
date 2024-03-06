@@ -4,6 +4,7 @@ import {useEffect, useState, useContext} from 'react';
 import IntakeCard from '../IntakeCard';
 import axiosAuth from '../../../../utils/axiosWithAuth';
 import IntakeContext from '../../../../contexts/IntakeContext';
+import PrimaryColorLoader from '../../../PrimaryColorLoader';
 
 export default function IntakeTable({sources}) {
   const {accounts, setAccounts, removeAccount, selectedIntakeAccount, setSelectedIntakeAccount} = useContext(IntakeContext)
@@ -203,8 +204,8 @@ const INITIAL_COLUMNS = [
           />
         </>
       : loadingIntake 
-        ? <Typography variant="h1">Loading...</Typography>
-        : <Typography style={{marginTop: 30}} variant="h1">All caught up! 🎉</Typography>
+        ? <Typography variant="h2">Loading... <PrimaryColorLoader width={40} height={40} /></Typography>
+        : <Typography style={{marginTop: 30}} variant="h2">All caught up! 🎉</Typography>
         
       }
 
