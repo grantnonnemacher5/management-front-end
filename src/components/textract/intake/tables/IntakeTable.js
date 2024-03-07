@@ -5,12 +5,16 @@ import IntakeCard from '../IntakeCard';
 import axiosAuth from '../../../../utils/axiosWithAuth';
 import IntakeContext from '../../../../contexts/IntakeContext';
 import PrimaryColorLoader from '../../../PrimaryColorLoader';
+import { getFormattedDateUTC } from '../../../helpers/date-helpers';
+import { useIntakeAccounts } from '../../../../contexts/AccountContext';
 
-export default function IntakeTable({sources}) {
-  const {accounts, setAccounts, removeAccount, selectedIntakeAccount, setSelectedIntakeAccount} = useContext(IntakeContext)
+export default function IntakeTable({sources, filter, order}) {
+  const {fetchAccounts} = useIntakeAccounts()
+  const {accounts, setAccounts, markAsChecked, selectedIntakeAccount, setSelectedIntakeAccount} = useContext(IntakeContext)
   const [loadingIntake, setLoadingIntake] = useState(true)
   const [sortModel, setSortModel] = useState([]);
   const [filterModel, setFilterModel] = useState({ items: [] });
+  const [doUpdate, setDoUpdate] = useState(null)
 
   const handleSortModelChange = (newModel) => {
     if (JSON.stringify(filterModel) != JSON.stringify(newModel.sortModel)) {
@@ -27,13 +31,8 @@ export default function IntakeTable({sources}) {
   useEffect(_ => {
     setAccounts([])
     setLoadingIntake(true)
-    axiosAuth().post('/admin/scraped_bill_queue/', {sources})
-    .then(r => {
-    
-      setAccounts(r.data.results)
-      setLoadingIntake(false)
-    })
-    .catch(e => console.log(e))
+    fetchAccounts({sources, filter, order}, _ => setLoadingIntake(false))
+
   },[])
 
   useEffect(_ => console.log(accounts), [accounts])
@@ -49,7 +48,6 @@ export default function IntakeTable({sources}) {
     fields.forEach((f) => {
         thisRow[f] = params.getValue(f);
     });
-    console.log('thisRow', thisRow)
 
     return thisRow
 }
@@ -130,6 +128,26 @@ const INITIAL_COLUMNS = [
     width: 200,
   },
   { 
+    field: 'last_online_check_at', 
+    headerName: 'Last Checked', 
+    width: 200,
+    valueFormatter: function(v) { 
+      return v.row.last_online_check_at  
+      ? getFormattedDateUTC(v.row.last_online_check_at)
+    : ""
+    }
+  },
+  { 
+    field: 'online_follow_up_date', 
+    headerName: 'Follow Up', 
+    width: 200,
+    valueFormatter: function(v) { 
+      return v.row.online_follow_up_date  
+      ? getFormattedDateUTC(v.row.online_follow_up_date)
+    : ""
+    }
+  },
+  { 
     field: 'utility_company_id', 
     headerName: 'Utility Company ID', 
     width: 200,
@@ -164,7 +182,7 @@ const INITIAL_COLUMNS = [
     console.log("sorted accounts", sortedAccounts)
     return sortedAccounts
   };
-  const selectNextRow = () => {
+  const getNextRowId = () => {
     if (accounts.length === 0) return; // Guard against no accounts
     const sortedRows = getSortedRows();
     console.log(selectionModel[0])
@@ -173,14 +191,18 @@ const INITIAL_COLUMNS = [
     console.log("Current index", currentSelectedIndex)
     const nextRowIndex = currentSelectedIndex + 1 < sortedRows.length ? currentSelectedIndex + 1 : 0;
     const nextRowId = sortedRows[nextRowIndex].id;
-
+    return nextRowId
+    
+  }
+  const selectRow = (nextRowId) => {
     setSelectionModel([nextRowId]);
   };
+  
   return (
     <div className="intake-table">
       {!!accounts.length 
       ? <> 
-          <IntakeCard selectNextRow={selectNextRow} removeAccount={removeAccount} account={selectedIntakeAccount} setAccount={setSelectedIntakeAccount} />
+          <IntakeCard fetchParams={{sources, filter, order}} selectRow={selectRow} getNextRowId={getNextRowId} markAsChecked={markAsChecked} account={selectedIntakeAccount} setAccount={setSelectedIntakeAccount} open={filter == "open"} />
           <DataGrid
             rows={accounts}
             columns={INITIAL_COLUMNS}

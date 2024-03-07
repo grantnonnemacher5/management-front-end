@@ -18,6 +18,7 @@ import useLocalStorage from "../../hooks/useLocalStorage";
 import { parseQueryString } from "../helpers/string-helpers";
 import ModeTabs from "./ModeTabs";
 import Intake from "./intake/Intake";
+import { IntakeAccountProvider } from "../../contexts/AccountContext";
 
 export default function TextractContainer() {
   const history = useHistory()
@@ -130,7 +131,9 @@ export default function TextractContainer() {
       <>
         <ModeTabs index={modeTabIndex} setIndex={setModeTabIndex} />
         <TabPanel boxPadding={0} value={modeTabIndex} index={0} >
-          <Intake />
+          <IntakeAccountProvider>
+            <Intake />
+          </IntakeAccountProvider>
         </TabPanel>
         <TabPanel boxPadding={0} value={modeTabIndex} index={1}>
           <TextractAppBar />
@@ -152,11 +155,11 @@ export default function TextractContainer() {
           <TabPanel value={tabIndex} index={3}>
             <PromptNotes />
           </TabPanel>
-          <TextractSnackbar 
-            snackbar={snackbar}
-            setSnackbar={setSnackbar}
-          />
         </TabPanel>
+        <TextractSnackbar 
+          snackbar={snackbar}
+          setSnackbar={setSnackbar}
+        />
       </>
     </TextractContext.Provider>
     

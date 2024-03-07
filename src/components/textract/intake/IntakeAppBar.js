@@ -15,11 +15,12 @@ export default function IntakeAppBar({queueTabIndex, setQueueTabIndex}) {
             indicatorColor="primary" 
             value={queueTabIndex} 
             onChange={(e, val) => setQueueTabIndex(val)}>
-            <Tab label="All" {...a11yProps(0)} />
-            <Tab label="Manual" {...a11yProps(1)} />
-            <Tab label="Scraped" {...a11yProps(2)} />
-            <Tab label="ARDEM" {...a11yProps(3)} />
-            <Tab label="Scraper Monitoring" {...a11yProps(4)} />
+            <Tab label="All Manual" {...a11yProps(0)} />
+            <Tab label="Open" {...a11yProps(1)} />
+            <Tab label="Checked/Follow Up" {...a11yProps(2)} />
+            <Tab label="Scraped" {...a11yProps(3)} />
+            <Tab label="ARDEM" {...a11yProps(4)} />
+            <Tab label="Scraper Monitoring" {...a11yProps(5)} />
         </Tabs>
     </AppBar>
   

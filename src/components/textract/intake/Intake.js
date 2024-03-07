@@ -5,36 +5,43 @@ import IntakeTable from "./tables/IntakeTable"
 import IntakeContext from "../../../contexts/IntakeContext"
 import ScraperMonitor from "./scrapers/ScraperMonitor"
 import "./Intake.scss"
+import { IntakeAccountProvider, useIntakeAccounts } from "../../../contexts/AccountContext"
 
 export default function Intake(props) {
-
+  const {accounts, setAccounts} = useIntakeAccounts();
   const [queueTabIndex, setQueueTabIndex] = useState(1)
-  const [accounts, setAccounts] = useState([])
   const [selectedIntakeAccount, setSelectedIntakeAccount] = useState(null)
   useEffect(_ => setSelectedIntakeAccount(null), [queueTabIndex])
-  const removeAccount = account => {
-    setAccounts(accounts.filter(acc => acc.id != account.id))
-  }
+  useEffect(_ => {
+    if (selectedIntakeAccount) {
+      const foundSelectedAccount = accounts.find(a => a.id == selectedIntakeAccount.id)
+      setSelectedIntakeAccount(foundSelectedAccount || null)
+    }
+  }, [accounts])
+
   return (
-    <IntakeContext.Provider value={{accounts, setAccounts, removeAccount, selectedIntakeAccount, setSelectedIntakeAccount}}>
+    <IntakeContext.Provider value={{accounts, setAccounts, selectedIntakeAccount, setSelectedIntakeAccount}}>
       <div className="invoyage-intake">
         <IntakeAppBar 
           queueTabIndex={queueTabIndex}
           setQueueTabIndex={setQueueTabIndex}
         />
         <TabPanel value={queueTabIndex} index={0} >
-          <IntakeTable sources={["EP Manual", "EP Scraped", "ARDEM"]}/>
+          <IntakeTable sources={["EP Manual"]} filter="all" />
         </TabPanel>
         <TabPanel value={queueTabIndex} index={1} >
-          <IntakeTable sources={["EP Manual"]}/>
+          <IntakeTable sources={["EP Manual"]} filter="open" order="online_access_url, Utility" />
         </TabPanel>
         <TabPanel value={queueTabIndex} index={2} >
-          <IntakeTable sources={["EP Scraped"]}/>
+          <IntakeTable sources={["EP Manual"]} filter="closed" />
         </TabPanel>
         <TabPanel value={queueTabIndex} index={3} >
-          <IntakeTable sources={["ARDEM"]}/>
+          <IntakeTable sources={["EP Scraped"]}/>
         </TabPanel>
         <TabPanel value={queueTabIndex} index={4} >
+          <IntakeTable sources={["ARDEM"]}/>
+        </TabPanel>
+        <TabPanel value={queueTabIndex} index={5} >
           <ScraperMonitor />
         </TabPanel>
       </div>
