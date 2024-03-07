@@ -1,8 +1,9 @@
+import { Typography } from "@material-ui/core"
 import axiosAuth from "../../../../utils/axiosWithAuth"
 
 export default function ScraperMonitor(props) {
   return(
-    <h1>Hi from scrapermonitor.js</h1>
+    <Typography variant="h2">Under Construction 🚧</Typography>
   )
 }
 

@@ -227,7 +227,7 @@ const INITIAL_COLUMNS = [
         </>
       : loadingIntake 
         ? <Typography variant="h2">Loading... <PrimaryColorLoader width={40} height={40} /></Typography>
-        : <Typography style={{marginTop: 30}} variant="h2">All caught up! 🎉</Typography>
+        : <Typography style={{marginTop: 30}} variant="h2">{filter == "open" ? "All caught up! 🎉" : "No accounts here!"}</Typography>
         
       }
 
