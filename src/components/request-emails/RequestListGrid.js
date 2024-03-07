@@ -619,8 +619,19 @@ export default function RequestListGrid({requests, issue}) {
             headerAlign: 'center',
             hide: true
         },
-        ];
+    ];
 
+    const [columns, setColumns] = useState(INITIAL_COLUMNS)
+    const handleColumnVisibilityChange = (params) => {
+        setColumns(currentColumns =>
+          currentColumns.map((column) => {
+            if (column.field === params.field) {
+              return { ...column, hide: !params.isVisible };
+            }
+            return column;
+          }),
+        );
+    };
         
     return (
         <>
@@ -636,7 +647,6 @@ export default function RequestListGrid({requests, issue}) {
                 : <PlaceholderCard /> }
                 <DataGrid
                     rows={requests}
-                    columns={INITIAL_COLUMNS}
                     pageSize={20}
                     rowsPerPageOptions={[20,50,100]}
                     getRowClassName={getRowClassName}
@@ -647,6 +657,8 @@ export default function RequestListGrid({requests, issue}) {
                     onSortModelChange={handleSortModelChange}
                     filterModel={filterModel}
                     onFilterModelChange={handleFilterModelChange}
+                    columns={columns}
+                    onColumnVisibilityChange={handleColumnVisibilityChange}
                     components={{
                         Toolbar: GridToolbar,
                     }}

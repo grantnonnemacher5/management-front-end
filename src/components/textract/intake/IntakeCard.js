@@ -1,25 +1,42 @@
 import { Paper, Typography, Button, TextField, Link, Fade } from "@material-ui/core";
-import { useContext, useState, useEffect } from "react";
+import { useContext, useState, useEffect, useRef } from "react";
 import IntakeContext from "../../../contexts/IntakeContext";
 import TextractUploader from "../TextractUploader";
 import TextractContext from "../../../contexts/TextractContext";
 import { useIntakeAccounts } from '../../../contexts/AccountContext';
+import usePrevious from "../../../hooks/usePrevious"
 
 export default function IntakeCard({account, setAccount, getNextRowId, selectRow, open, fetchParams}) {
   const [visible, setVisible] = useState(true);
   const [cardData, setCardData] = useState(account);
+  const prevAccountId = usePrevious(account?.id);
   const { accounts, markAsChecked, handleFollowUp } = useIntakeAccounts();
+
   useEffect(() => {
+    if (account?.id && account.id !== prevAccountId) {
+      setVisible(false);
 
-    setVisible(false);
+      const timeoutId = setTimeout(() => {
+        setCardData(account);
+        setVisible(true);
+      }, 200);
 
-    const timeoutId = setTimeout(() => {
-      setCardData(account); // Update data after fade out
-      setVisible(true); // Start fade in with new data
-    }, 200); // Match this timeout to your fade duration
-
-    return () => clearTimeout(timeoutId);
+      return () => clearTimeout(timeoutId);
+    } else {
+      setCardData(account)
+    }
   }, [account]);
+  // useEffect(() => {
+
+  //   setVisible(false);
+
+  //   const timeoutId = setTimeout(() => {
+  //     setCardData(account);
+  //     setVisible(true);
+  //   }, 200);
+
+  //   return () => clearTimeout(timeoutId);
+  // }, [account]);
   return (
     <Paper style={{width: '98.5%', minHeight: 400, margin: '10px auto', padding: 15 }} elevation={5}>
       <Fade in={visible} timeout={200}>
@@ -53,7 +70,7 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
               </div>
             </div>
             <div className="intake-card-controls" style={{marginTop: 15}}>
-              <Button variant='outlined' onClick={_ => {  markAsChecked(account, fetchParams, getNextRowId() ? _ => selectRow(getNextRowId()) : _ => setAccount(null)) }}>Mark as Checked</Button>
+              <Button variant='outlined' onClick={_ => {  markAsChecked(account, fetchParams, !open ? null : getNextRowId() ? _ => selectRow(getNextRowId()) : _ => setAccount(null)) }}>Mark as Checked</Button>
       
               <TextField
                 id="date"
@@ -61,13 +78,13 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
                 type="date"
                 value={cardData.online_follow_up_date ? `${cardData.online_follow_up_date}`.split("T")[0] : ""}
                 defaultValue={cardData.online_follow_up_date ? cardData.online_follow_up_date.split("T")[0] : ""}
-                onChange={e => handleFollowUp(account, e.target.value, open, fetchParams, getNextRowId() ? _ => selectRow(getNextRowId()) : _ => setAccount(null))}
+                onChange={e => handleFollowUp(account, e.target.value, open, fetchParams, !open ? null : getNextRowId() ? _ => selectRow(getNextRowId()) : _ => setAccount(null))}
                 InputLabelProps={{
                   shrink: true,
                 }}
               />
               {!!cardData.online_follow_up_date && <span style={{marginTop: 15, cursor: 'pointer'}} title="Remove Follow-up date" onClick={_ => handleFollowUp(account, null, open, fetchParams)}>❌</span>}
-              <TextractUploader utility_company_id={account && account.utility_company_id} account={account} selectNextRow={getNextRowId() ? _ => selectRow(getNextRowId()) : _ => setAccount(null)} fetchParams={fetchParams} />
+              <TextractUploader utility_company_id={account && account.utility_company_id} account={account} selectNextRow={!open ? null : getNextRowId() ? _ => selectRow(getNextRowId()) : _ => setAccount(null)} fetchParams={fetchParams} />
             </div>
             <div className="intake-card-bottom-row">
               <div>

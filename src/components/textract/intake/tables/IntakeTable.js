@@ -162,7 +162,17 @@ const INITIAL_COLUMNS = [
 ]
 
   const getRowClassName = params => `super-app-theme--${params.getValue(params.id, 'property_name')}`
-    
+  const [columns, setColumns] = useState(INITIAL_COLUMNS)
+  const handleColumnVisibilityChange = (params) => {
+    setColumns(currentColumns =>
+      currentColumns.map((column) => {
+        if (column.field === params.field) {
+          return { ...column, hide: !params.isVisible };
+        }
+        return column;
+      }),
+    );
+  };
   const [selectionModel, setSelectionModel] = useState([]);
   const handleSelectionChange = newSelection => {
     const dataGridId = newSelection.selectionModel[0]
@@ -205,7 +215,7 @@ const INITIAL_COLUMNS = [
           <IntakeCard fetchParams={{sources, filter, order}} selectRow={selectRow} getNextRowId={getNextRowId} markAsChecked={markAsChecked} account={selectedIntakeAccount} setAccount={setSelectedIntakeAccount} open={filter == "open"} />
           <DataGrid
             rows={accounts}
-            columns={INITIAL_COLUMNS}
+            
             pageSize={20}
             rowsPerPageOptions={[20,50,100]}
             getRowClassName={getRowClassName}
@@ -220,6 +230,8 @@ const INITIAL_COLUMNS = [
             onSortModelChange={handleSortModelChange}
             filterModel={filterModel}
             onFilterModelChange={handleFilterModelChange}
+            columns={columns}
+            onColumnVisibilityChange={handleColumnVisibilityChange}
             components={{
               Toolbar: GridToolbar,
             }}
