@@ -42,31 +42,34 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
       <Fade in={visible} timeout={200}>
         {!!cardData
         ? <div className={`intake-card-container`} key={cardData.id}>
-
             <div className="intake-card-title-bar">
               <div style={{textAlign: "left"}}>
-                  <Typography variant='h3' style={{marginTop: 0}}>
-                    {cardData.Utility} - #{cardData.acct_num}
-                  </Typography>
-                  <Typography variant='h4' style={{marginTop: 20}}><Link href={cardData.online_access_url}>{cardData.online_access_url || ""}</Link></Typography>
-                  <Typography variant='h4' style={{marginTop: 20}}>Username: {cardData.online_access_username}</Typography>
-                  {cardData.online_access_password && <Typography variant='h4' style={{marginTop: 20}}>Password: {cardData.online_access_password}</Typography>}
-                  {cardData["Locating Instructions"] && <Typography variant='h6' style={{marginTop: 20}}>Locating Instructions: {cardData["Locating Instructions"]}</Typography>}
-                  {cardData["2-Factor Notes"] && <Typography variant='h6' style={{marginTop: 20}}>2-Factor Notes: {cardData["2-Factor Notes"]}</Typography>}
+                <Typography variant='h3' style={{marginTop: 0}}>
+                  {cardData.Utility} - #{cardData.acct_num}
+                </Typography>
+                <Typography variant='h4' style={{marginTop: 20}}>
+                  <Link href={cardData.online_access_url} target="_blank">
+                    {cardData.online_access_url || ""}
+                  </Link>
+                </Typography>
+                <Typography variant='h4' style={{marginTop: 20}}>Username: {cardData.online_access_username}</Typography>
+                {cardData.online_access_password && <Typography variant='h4' style={{marginTop: 20}}>Password: {cardData.online_access_password}</Typography>}
+                {cardData["Locating Instructions"] && <Typography variant='h6' style={{marginTop: 20}}>Locating Instructions: {cardData["Locating Instructions"]}</Typography>}
+                {cardData["2-Factor Notes"] && <Typography variant='h6' style={{marginTop: 20}}>2-Factor Notes: {cardData["2-Factor Notes"]}</Typography>}
               </div>
             
               <div style={{marginTop: -7}}>
-                  <div style={{display:'flex', justifyContent: 'flex-end', alignItems: 'flex-start'}}>
-                      <div style={{display: 'flex', flexDirection: 'row'}}>    
-                        <Button>Corner Button One</Button>   
-                      </div>
-                      <div style={{display: 'flex', flexDirection: 'row'}}>
-                        <Button>Corner Button Two</Button>   
-                      </div>
-
-
-                      <Button onClick={_ => setAccount(null)}>Close X</Button>
+                <div style={{display:'flex', justifyContent: 'flex-end', alignItems: 'flex-start'}}>
+                  <div style={{display: 'flex', flexDirection: 'row'}}>    
+                    <Button>Corner Button One</Button>   
                   </div>
+                  <div style={{display: 'flex', flexDirection: 'row'}}>
+                    <Button>Corner Button Two</Button>   
+                  </div>
+
+
+                  <Button onClick={_ => setAccount(null)}>Close X</Button>
+                </div>
               </div>
             </div>
             <div className="intake-card-controls" style={{marginTop: 15}}>
