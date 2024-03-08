@@ -657,8 +657,7 @@ export default function RequestListGrid({requests, issue}) {
                     onSortModelChange={handleSortModelChange}
                     filterModel={filterModel}
                     onFilterModelChange={handleFilterModelChange}
-                    columns={columns}
-                    onColumnVisibilityChange={handleColumnVisibilityChange}
+                    columns={INITIAL_COLUMNS}
                     components={{
                         Toolbar: GridToolbar,
                     }}
