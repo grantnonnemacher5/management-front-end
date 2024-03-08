@@ -134,7 +134,7 @@ const INITIAL_COLUMNS = [
     valueFormatter: function(v) { 
       return v.row.last_online_check_at  
       ? getFormattedDateUTC(v.row.last_online_check_at)
-    : ""
+      : ""
     }
   },
   { 
@@ -144,8 +144,13 @@ const INITIAL_COLUMNS = [
     valueFormatter: function(v) { 
       return v.row.online_follow_up_date  
       ? getFormattedDateUTC(v.row.online_follow_up_date)
-    : ""
+      : ""
     }
+  },
+  { 
+    field: 'delivery_method', 
+    headerName: 'Delivery Method', 
+    width: 200
   },
   { 
     field: 'utility_company_id', 

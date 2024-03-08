@@ -88,6 +88,7 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
                   }}
                 />
                 <Button 
+                  style={{marginTop: 4}}
                   variant='outlined'  
                   onClick={_ => handleFollowUp(account, cardData.online_follow_up_date, open, fetchParams, !open ? null : getNextRowId() ? _ => selectRow(getNextRowId()) : _ => setAccount(null))}
                 >

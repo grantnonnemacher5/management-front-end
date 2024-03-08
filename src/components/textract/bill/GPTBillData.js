@@ -59,9 +59,9 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
               Total Cost (GPT)
           </TableCell>
           <TableCell>
-            <ClearButton 
+            {!textractBill.processed && <ClearButton 
               handleClear={handleClear}
-            />
+            />}
           </TableCell>
           <TableCell />
           <TableCell />
