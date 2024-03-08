@@ -13,7 +13,7 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
   const { accounts, markAsChecked, handleFollowUp } = useIntakeAccounts();
 
   useEffect(() => {
-    if (account?.id && account.id !== prevAccountId) {
+    if ((account || prevAccountId) && (account && account.id) !== prevAccountId) {
       setVisible(false);
 
       const timeoutId = setTimeout(() => {
@@ -73,20 +73,28 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
               </div>
             </div>
             <div className="intake-card-controls" style={{marginTop: 15}}>
-              <Button variant='outlined' onClick={_ => {  markAsChecked(account, fetchParams, !open ? null : getNextRowId() ? _ => selectRow(getNextRowId()) : _ => setAccount(null)) }}>Mark as Checked</Button>
-      
-              <TextField
-                id="date"
-                label="Follow Up On"
-                type="date"
-                value={cardData.online_follow_up_date ? `${cardData.online_follow_up_date}`.split("T")[0] : ""}
-                defaultValue={cardData.online_follow_up_date ? cardData.online_follow_up_date.split("T")[0] : ""}
-                onChange={e => handleFollowUp(account, e.target.value, open, fetchParams, !open ? null : getNextRowId() ? _ => selectRow(getNextRowId()) : _ => setAccount(null))}
-                InputLabelProps={{
-                  shrink: true,
-                }}
-              />
-              {!!cardData.online_follow_up_date && <span style={{marginTop: 15, cursor: 'pointer'}} title="Remove Follow-up date" onClick={_ => handleFollowUp(account, null, open, fetchParams)}>❌</span>}
+              <Button style={{height: 55}} variant='outlined' onClick={_ => {  markAsChecked(account, fetchParams, !open ? null : getNextRowId() ? _ => selectRow(getNextRowId()) : _ => setAccount(null)) }}>Mark as Checked</Button>
+              <div className="follow-up-controls" style={{display: 'flex', flexDirection: 'column'}}>
+
+                <TextField
+                  id="date"
+                  label="Follow Up On"
+                  type="date"
+                  value={cardData.online_follow_up_date ? `${cardData.online_follow_up_date}`.split("T")[0] : ""}
+                  defaultValue={cardData.online_follow_up_date ? cardData.online_follow_up_date.split("T")[0] : ""}
+                  onChange={e => setCardData({...cardData, online_follow_up_date: e.target.value})}
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                />
+                <Button 
+                  variant='outlined'  
+                  onClick={_ => handleFollowUp(account, cardData.online_follow_up_date, open, fetchParams, !open ? null : getNextRowId() ? _ => selectRow(getNextRowId()) : _ => setAccount(null))}
+                >
+                    Apply Follow Up Date
+                </Button>
+              </div>
+              {account && !!account.online_follow_up_date && <span style={{marginTop: 15, cursor: 'pointer'}} title="Remove Follow-up date" onClick={_ => handleFollowUp(account, null, open, fetchParams)}>❌</span>}
               <TextractUploader utility_company_id={account && account.utility_company_id} account={account} selectNextRow={!open ? null : getNextRowId() ? _ => selectRow(getNextRowId()) : _ => setAccount(null)} fetchParams={fetchParams} />
             </div>
             <div className="intake-card-bottom-row">
