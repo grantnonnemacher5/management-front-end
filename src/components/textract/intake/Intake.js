@@ -30,7 +30,7 @@ export default function Intake(props) {
           <IntakeTable sources={["EP Manual"]} filter="all" />
         </TabPanel>
         <TabPanel value={queueTabIndex} index={1} >
-          <IntakeTable sources={["EP Manual"]} filter="open" order="online_access_url, Utility" />
+          <IntakeTable sources={["EP Manual"]} filter="open" order="online_access_url, online_access_username, Utility" />
         </TabPanel>
         <TabPanel value={queueTabIndex} index={2} >
           <IntakeTable sources={["EP Manual"]} filter="closed" />
