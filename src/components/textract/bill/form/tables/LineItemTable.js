@@ -10,6 +10,7 @@ import UserContext from "../../../../../contexts/UserContext"
 export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handleNewLineItem, isDisabled, uam }) => {
   const {lineItemIsValid } = useContext(GPTBillContext)
   const {activeTheme} = useContext(UserContext)
+  console.log("lineItems", lineItems)
   return ( 
     <>
       <TableContainer style={{marginTop: 5}} component={Paper} elevation={5}>
@@ -28,7 +29,7 @@ export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handle
                     name="start_date"
                     error={!li.start_date || new Date(li.start_date) > new Date(li.end_date)}
                     value={li.start_date && li.start_date.split("T")[0]}
-                    onChange={e => handleChange(idx, e)}
+                    onChange={e => handleChange(li, e)}
                     />
                   {/* {getFormattedDateTZ(li.start_date)} */}
                 </TableCell>
@@ -39,7 +40,7 @@ export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handle
                     name="end_date"
                     error={!li.end_date || new Date(li.start_date) > new Date(li.end_date)}
                     value={li.end_date && li.end_date.split("T")[0]}
-                    onChange={e => handleChange(idx, e)}
+                    onChange={e => handleChange(li, e)}
                   />
                 </TableCell>
                 <TableCell align="left">{li.description}</TableCell>
@@ -56,7 +57,7 @@ export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handle
                     type="number"
                     name="amount"
                     value={li.amount}
-                    onChange={e => handleChange(idx, e)}
+                    onChange={e => handleChange(li, e)}
                   />
                 </TableCell>
                 <TableCell align="center">{li.meter_num}</TableCell>

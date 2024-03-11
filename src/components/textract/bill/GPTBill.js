@@ -69,18 +69,20 @@ export default function GPTBill({bill, setBill}) {
     )
   }, [gptBill, uams])
 
-  const handleChargeChange = (index, event) => {
+  const handleChargeChange = (li, event) => {
     const { name, value } = event.target;
     setGptBill(prevState => {
       const newCharges = [...prevState.charges];
+      const index = newCharges.findIndex(u => u.id == li.id)
       newCharges[index][name] = value;
       return { ...prevState, charges: newCharges };
     });
   };
-  const handleUsageChange = (index, event) => {
+  const handleUsageChange = (li, event) => {
     const { name, value } = event.target;
     setGptBill(prevState => {
       const newUsages = [...prevState.usages];
+      const index = newUsages.findIndex(u => u.id == li.id)
       newUsages[index][name] = value;
       return { ...prevState, usages: newUsages };
     });
@@ -159,7 +161,7 @@ export default function GPTBill({bill, setBill}) {
     const typeKey = `utility_${lineItemType.replace(/s$/,"")}_type_id` 
     setGptBill(prevState => ({
       ...prevState,
-      [lineItemType]: [...prevState[lineItemType], {start_date: gptBill.start_date, end_date: gptBill.end_date, amount: 0, [typeKey]: null, applicable: true, utility_account_meter_id: uamId}]
+      [lineItemType]: [...prevState[lineItemType], {start_date: gptBill.start_date, end_date: gptBill.end_date, amount: 0, [typeKey]: null, applicable: true, utility_account_meter_id: uamId, id: Date.now()}]
     }))
   }
   const lineItemIsValid = li => (!li.applicable || (li.applicable && (li.utility_charge_type_id || li.utility_usage_type_id)))
