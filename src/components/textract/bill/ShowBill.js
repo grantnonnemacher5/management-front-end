@@ -50,11 +50,13 @@ export default function ShowBill(props) {
     setLoadingQueue(true)
     axiosAuth().get(`/admin/textract_bills/${id}`)
     .then(r => {
-      setLoadingQueue(false)
       console.log(r.data)
       setSelectedTextractBill(r.data)
       if (r.data.gpt_bill) {
         setSubTabIndex(2)
+        setTimeout(_ => setLoadingQueue(false), 250)
+      } else {
+        setLoadingQueue(false)
       }
     }).catch(console.error)
   },[id])
@@ -116,7 +118,7 @@ export default function ShowBill(props) {
           <Expenses bill={selectedTextractBill} />
         </TabPanel> */}
         <TabPanel style={{width: "100%"}} value={subTabIndex} index={2}>
-          <GPTBill bill={selectedTextractBill} setBill={setSelectedTextractBill} />
+          {!loadingQueue && <GPTBill bill={selectedTextractBill} setBill={setSelectedTextractBill} />}
         </TabPanel>
         <TabPanel style={{width: "100%"}} value={subTabIndex} index={3}>
           <Onboard bill={selectedTextractBill} setBill={setSelectedTextractBill} />
