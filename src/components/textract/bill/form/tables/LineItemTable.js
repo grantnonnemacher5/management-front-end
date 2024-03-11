@@ -5,12 +5,16 @@ import UsageTypeSelect from "../UsageTypeSelect"
 import ChargeHeader from "./ChargeHeader"
 import UamSelect from "../UamSelect"
 import GPTBillContext from "../../../../../contexts/GPTBillContext"
-import { useContext } from "react"
+import { useContext, useCallback, useState } from "react"
 import UserContext from "../../../../../contexts/UserContext"
+import AmountInput from "./AmountInput";
+
 export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handleNewLineItem, isDisabled, uam }) => {
   const {lineItemIsValid } = useContext(GPTBillContext)
   const {activeTheme} = useContext(UserContext)
-  console.log("lineItems", lineItems)
+
+
+  
   return ( 
     <>
       <TableContainer style={{marginTop: 5}} component={Paper} elevation={5}>
@@ -51,13 +55,10 @@ export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handle
                   }
                 </TableCell>
                 <TableCell align="center">
-                  <TextField
-                    disabled={isDisabled}
-                    style={{width: 150}}
-                    type="number"
-                    name="amount"
-                    value={li.amount}
-                    onChange={e => handleChange(li, e)}
+                  <AmountInput 
+                    isDisabled={isDisabled}
+                    handleChange={handleChange}
+                    li={li}
                   />
                 </TableCell>
                 <TableCell align="center">{li.meter_num}</TableCell>

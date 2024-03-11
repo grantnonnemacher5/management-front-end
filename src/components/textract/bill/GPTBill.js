@@ -14,6 +14,7 @@ import UamNotesModal from "../../request-emails/UamNotesModal"
 import { buildLineItemGroups } from "./form/formatters/bill-formatters"
 import LineItemGroup from "./form/tables/LineItemGroup"
 
+
 const getBaseGptBill = tb => ({
   start_date: null,
   end_date: null,
@@ -61,9 +62,6 @@ export default function GPTBill({bill, setBill}) {
 
   useEffect(_ => {
     if (!gptBill) return
-    console.log(uams.map(uam => uam.id))
-    console.log(gptBill.textract_bill_id)
-    console.log("gptBill Charges", gptBill.charges)
     setLineItemGroups(
       buildLineItemGroups(gptBill, uams || []), 
     )
