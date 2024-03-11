@@ -190,7 +190,7 @@ export default function GPTBill({bill, setBill}) {
               Last Automation Error: {selectedTextractBill.last_error_cause}
           </Alert>}
           <GPTBillData isDisabled={bill.status.includes("PROCESSED_")} textractBill={bill} gptBill={gptBill} setGptBill={setGptBill} />
-          {/* {
+          {
             lineItemGroups.map(
               (lig, idx) => 
               <LineItemGroup 
@@ -204,9 +204,9 @@ export default function GPTBill({bill, setBill}) {
                 handleNewLineItem={handleNewLineItem}
               />
             )
-          } */}
+          }
 
-          <LineItemTable
+          {/* <LineItemTable
             isDisabled={bill.status.includes("PROCESSED_")}
             role="charges"
             lineItems={gptBill.charges}
@@ -223,7 +223,7 @@ export default function GPTBill({bill, setBill}) {
             handleChange={handleUsageChange}
             uams={uams}
             handleNewLineItem={handleNewLineItem}
-          />
+          /> */}
           <ErrorMessages errors={errors} />
           <GPTResponse response={gptBill.response} confidence={gptBill.confidence} />
           <BillControls
