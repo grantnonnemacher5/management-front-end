@@ -1,6 +1,8 @@
-import { Typography, Paper, makeStyles} from "@material-ui/core"
+import { Typography, Paper, makeStyles, Divider} from "@material-ui/core"
 import LineItemTable from "./LineItemTable"
+import { useState } from "react"
 import MeterInfo from "../MeterInfo"
+import { IANAZone } from "luxon"
 
 const useStyles= makeStyles(theme => ({
 
@@ -17,37 +19,46 @@ const useStyles= makeStyles(theme => ({
   }
 }))
 
-export default function LineItemGroup({group, bill, handleChargeChange, handleUsageChange, handleNewLineItem, uams, setGptBill}) {
+const LigTitle = ({uam, group}) => uam ? <Typography style={{fontWeight: 'bold'}} align='left' variant='h5'>
+  {uam.utility_company_name} - {uam.acct_num} - {uam.meter_num || uam.um_meter_num || "No Meter #"} - {uam.display_name} - {uam.association_type}
+</Typography> : null
+
+export default function LineItemGroup({uam, idx, group, bill, handleChargeChange, handleUsageChange, handleNewLineItem, uams, setGptBill}) {
   const styles=useStyles()
   return (
-    <div className="line-item-group" style={{display:'flex'}}>
+    <>
+      {idx != 0 && <Divider style={{margin: 12}} />}
+      <div className="line-item-group" style={{display: uam ? 'flex' : 'none'}}>
 
-      <div className={styles.billEntryPaper}>
+        <div className={styles.billEntryPaper}>
 
-        <Typography align='left' variant='h3'>{group.name}</Typography>
-        <br/>
-        <LineItemTable
-          isDisabled={!!bill.processed}
-          role="charges"
-          lineItems={group.charges}
-          setGptBill={setGptBill}
-          handleChange={handleChargeChange}
-          uams={uams}
-          handleNewLineItem={handleNewLineItem}
+          <LigTitle uam={uam} group={group} />
+          <br/>
+          <LineItemTable
+            isDisabled={!!bill.processed}
+            role="charges"
+            lineItems={group.charges}
+            setGptBill={setGptBill}
+            handleChange={handleChargeChange}
+            uams={uams}
+            uam={uam}
+            handleNewLineItem={handleNewLineItem}
+            />
+          <LineItemTable
+            isDisabled={!!bill.processed}
+            role="usages"
+            lineItems={group.usages}
+            setGptBill={setGptBill}
+            handleChange={handleUsageChange}
+            uams={uams}
+            uam={uam}
+            handleNewLineItem={handleNewLineItem}
           />
-        <LineItemTable
-          isDisabled={!!bill.processed}
-          role="usages"
-          lineItems={group.usages}
-          setGptBill={setGptBill}
-          handleChange={handleUsageChange}
-          uams={uams}
-          handleNewLineItem={handleNewLineItem}
-        />
+        </div>
+        <MeterInfo uam={uam} group={group} />
+        {/* Group by dates. */}
+        {/* Meter info goes in the right column. */}
       </div>
-      <MeterInfo />
-      {/* Group by dates. */}
-      {/* Meter info goes in the right column. */}
-    </div>
+    </>
   )
 }

@@ -39,7 +39,7 @@ const getBaseGptBill = tb => ({
 export default function GPTBill({bill, setBill}) {
   const {uams, setUams, setSnackbar, selectedTextractBill, setSelectedTextractBill} = useContext(TextractContext)
   const history = useHistory()
-  const [selectedLi, setSelectedLi] = useState(null)
+  const [selectedUam, setSelectedUam] = useState(null)
   const [lineItemGroups, setLineItemGroups] = useState([])
   const [errors, setErrors] = useState([])
   const [loading, setLoading] = useState(false)
@@ -179,7 +179,7 @@ export default function GPTBill({bill, setBill}) {
     !!gptBill
       ? 
       <div>
-        <GPTBillContext.Provider value={{setSelectedLi, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
+        <GPTBillContext.Provider value={{setSelectedUam, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
           {!bill.gpt_bill && <Typography variant="h4">
             {bill.tables && bill.tables.length 
               ? `Click "Parse with GPT" to analyze line items`
@@ -194,11 +194,13 @@ export default function GPTBill({bill, setBill}) {
             lineItemGroups.map(
               (lig, idx) => 
               <LineItemGroup 
+                idx={idx}
                 key={`${bill.id}-line-item-group-${idx}-${lig.name}`}
                 group={lig}
                 handleChargeChange={handleChargeChange}
                 handleUsageChange={handleUsageChange}
                 setGptBill={setGptBill}
+                uam={lig.utility_account_meter}
                 uams={uams}
                 bill={bill}
                 handleNewLineItem={handleNewLineItem}
@@ -236,9 +238,9 @@ export default function GPTBill({bill, setBill}) {
             handleSkip={handleSkip}
           />
           <UamNotesModal 
-              request={selectedLi}
-              openModal={!!selectedLi}
-              handleClose={ _ => setSelectedLi(null) }
+              request={selectedUam}
+              openModal={!!selectedUam}
+              handleClose={ _ => setSelectedUam(null) }
           />
         </GPTBillContext.Provider>
       </div>

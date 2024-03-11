@@ -110,9 +110,7 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled, ua
                 {uams.map(uam => <MenuItem key={uam.id} value={uam.id}>{uam.meter_num ||
                 uam.um_meter_num} - {uam.display_name} {!!uam.association_type == "STANDARD" && `(${uam.association_type})`}</MenuItem>)}
             </Select>
-            {li.utility_account_meter_id && <span
-                onClick={_ => setSelectedLi(li)}
-            ><NotesIcon style={{transform: 'scaleX(-1)', cursor: "pointer"}} /></span>}
+
         </>
     )
 }

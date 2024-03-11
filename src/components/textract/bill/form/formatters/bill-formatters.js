@@ -9,10 +9,10 @@ export function buildLineItemGroups(gptBill, uams) {
     if (!uam) console.log(`${uamId} not found`)
     const name = !uam ? "Loading uams..." : `${uam.meter_num} ${uam.display_name} ${uam.association_type != "STANDARD" ? uam.association_type : ''}`
     return {
-    name,
-    utility_account_meter: uams.find(uam => uam.id === +uamId),
-    charges: groupedCharges[uamId] || [],
-    usages: groupedUsages[uamId] || [],
+      name,
+      utility_account_meter: uams.find(uam => uam.id === +uamId),
+      charges: groupedCharges[uamId] || [],
+      usages: groupedUsages[uamId] || [],
 
   }})
 }

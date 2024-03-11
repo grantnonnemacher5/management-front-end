@@ -1,6 +1,6 @@
 import {TableCell, TableRow, TableHead, Button} from "@material-ui/core"
 
-export default ({charges, role, handleNewLineItem, isProcessed}) => {
+export default ({charges, role, handleNewLineItem, isProcessed, uam}) => {
 
   return (
     <TableHead>
@@ -11,7 +11,7 @@ export default ({charges, role, handleNewLineItem, isProcessed}) => {
               : `Usages`}
         </TableCell>
         <TableCell colSpan={2} align='right'>
-          <Button disabled={isProcessed} onClick={_ => handleNewLineItem(role, charges[0] ? charges[0].utility_account_meter_id : null)}>Add {role.replace(/s$/, "")} +</Button>
+          <Button disabled={isProcessed} onClick={_ => handleNewLineItem(role, uam.id)}>Add {role.replace(/s$/, "")} +</Button>
         </TableCell>
       </TableRow>
       {!!charges.length && 
