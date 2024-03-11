@@ -7,8 +7,8 @@ import UamSelect from "../UamSelect"
 import GPTBillContext from "../../../../../contexts/GPTBillContext"
 import { useContext } from "react"
 import UserContext from "../../../../../contexts/UserContext"
-export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineItem, isDisabled, uam}) => {
-  const {lineItemIsValid} = useContext(GPTBillContext)
+export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handleNewLineItem, isDisabled, uam }) => {
+  const {lineItemIsValid } = useContext(GPTBillContext)
   const {activeTheme} = useContext(UserContext)
   return ( 
     <>
@@ -18,7 +18,7 @@ export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineI
           <TableBody>
             {lineItems.map((li, idx) => (
               <TableRow
-                key={`${role}-${li.id}`}
+                key={`${uam && uam.id}-${role}-${li.id || idx}`}
                 sx={{ '&:last-child td, &:last-child th': { border: 0 }, opacity: li.applicable ? 1 : 0.5, background: !lineItemIsValid(li) ? activeTheme.palette.mode == "dark" ? "#6f1414" : '#ffc6c6' : 'none' }}
               >
                 <TableCell align="left">
@@ -69,6 +69,8 @@ export default ({role, lineItems, handleChange, setGptBill, uams, handleNewLineI
                     liType={role.replace(/s$/, "")} 
                     liIndex={idx} 
                     setGptBill={setGptBill}
+                    gptBill={gptBill}
+                    
                   />
                 </TableCell>
                 <TableCell align="center">

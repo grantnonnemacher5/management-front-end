@@ -7,10 +7,13 @@ import Comment from "@material-ui/icons/Comment";
 const linkTo = (url, text) => <Link target="_blank" href={`${process.env.REACT_APP_EP_BASE_URL}/admin/${url}`}>{text}</Link>
 
 const DeliveryDetails = ({uam}) => uam.delivery_email 
-? <>
+? 
+<>
   <Typography variant="h6">Delivery Name: {uam.delivery_name}</Typography>
   <Typography variant="h6">Delivery Email: {uam.delivery_email}</Typography>
-</> :  <>
+</> 
+: 
+<>
   <Typography variant="h6">
     Website: <Link target="_blank" href={uam.online_access_url}>{uam.online_access_url}</Link>
   </Typography>
@@ -20,9 +23,9 @@ const DeliveryDetails = ({uam}) => uam.delivery_email
 
 export default function MeterInfo({uam, group}) {
   const {setSelectedUam} = useContext(GPTBillContext)
-  console.log(uam)
+  
   return (
-    !!uam && <Paper style={{alignSelf: 'flex-start', margin: "76px 8px 21px", width: "600px"}} elevation={3} className="lig-meter-info">
+    !!uam && <Paper style={{alignSelf: 'flex-start', margin: "76px 8px 21px", width: "600px"}} elevation={8} className="lig-meter-info">
       <Box p={3} style={{textAlign: 'left'}}>
         <div style={{display: 'flex', justifyContent: 'space-between'}}>
           <Typography variant="h5">{uam.display_name}</Typography><Button onClick={e => setSelectedUam({utility_account_meter_id: uam.id})}>Notes</Button>  

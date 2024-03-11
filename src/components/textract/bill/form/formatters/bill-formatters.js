@@ -1,8 +1,8 @@
 import { groupBy } from "../../../../../helpers/arrayHelpers"
 
 export function buildLineItemGroups(gptBill, uams) {
-  const groupedCharges = groupBy( gptBill.charges , c => c.utility_account_meter_id )
-  const groupedUsages = groupBy( gptBill.usages , u => u.utility_account_meter_id )
+  const groupedCharges = groupBy( gptBill.charges, c => c.utility_account_meter_id )
+  const groupedUsages = groupBy( gptBill.usages, u => u.utility_account_meter_id )
   const chargeUsageUamIds = [...new Set([...Object.keys(groupedCharges), ...Object.keys(groupedUsages)])].sort((a,b) => +a - +b)
   return chargeUsageUamIds.map(uamId => {
     const uam = uams.find(uam => uam.id === +uamId);

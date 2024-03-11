@@ -23,7 +23,7 @@ const LigTitle = ({uam, group}) => uam ? <Typography style={{fontWeight: 'bold'}
   {uam.utility_company_name} - {uam.acct_num} - {uam.meter_num || uam.um_meter_num || "No Meter #"} - {uam.display_name} - {uam.association_type}
 </Typography> : null
 
-export default function LineItemGroup({uam, idx, group, bill, handleChargeChange, handleUsageChange, handleNewLineItem, uams, setGptBill}) {
+export default function LineItemGroup({uam, idx, group, bill, handleChargeChange, handleUsageChange, handleNewLineItem, uams, gptBill, setGptBill}) {
   const styles=useStyles()
   return (
     <>
@@ -36,28 +36,29 @@ export default function LineItemGroup({uam, idx, group, bill, handleChargeChange
           <br/>
           <LineItemTable
             isDisabled={!!bill.processed}
-            role="charges"
-            lineItems={group.charges}
-            setGptBill={setGptBill}
-            handleChange={handleChargeChange}
-            uams={uams}
-            uam={uam}
-            handleNewLineItem={handleNewLineItem}
-            />
-          <LineItemTable
-            isDisabled={!!bill.processed}
             role="usages"
             lineItems={group.usages}
             setGptBill={setGptBill}
+            gptBill={gptBill}
             handleChange={handleUsageChange}
             uams={uams}
             uam={uam}
             handleNewLineItem={handleNewLineItem}
           />
+          <LineItemTable
+            isDisabled={!!bill.processed}
+            role="charges"
+            lineItems={group.charges}
+            setGptBill={setGptBill}
+            gptBill={gptBill}
+            handleChange={handleChargeChange}
+            uams={uams}
+            uam={uam}
+            handleNewLineItem={handleNewLineItem}
+            />
         </div>
         <MeterInfo uam={uam} group={group} />
         {/* Group by dates. */}
-        {/* Meter info goes in the right column. */}
       </div>
     </>
   )

@@ -4,8 +4,8 @@ import TextractContext from "../../../../contexts/TextractContext"
 import GPTBillContext from "../../../../contexts/GPTBillContext"
 import NotesIcon from '@material-ui/icons/Comment';
 
-export default function UamSelect({li, liIndex, liType, setGptBill, disabled, uams}) {
-    const {selectedTextractBill} = useContext(TextractContext)
+export default function UamSelect({li, liIndex, liType, gptBill, setGptBill, disabled, uams, rowId}) {
+    const {selectedTextractBill, selectedTextractBillId} = useContext(TextractContext)
     const {setSelectedLi} = useContext(GPTBillContext)
     const [selectedUam, setSelectedUam] = useState(null)
     const handleUamChange = e => {
@@ -90,6 +90,9 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled, ua
 
 
     useEffect(_ => {
+        if (li.utility_account_meter_id && !uams.find(uam => uam.id == li.utility_account_meter_id)) {
+            handleUamChange({target: {value: null}})
+        }
         if (uams.length && !li.utility_account_meter_id) {
             console.log("I'm choosing a UAM")
             const newSelection = chooseUam(li, uams, selectedTextractBill)
@@ -97,16 +100,32 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled, ua
             handleUamChange({target: {value: newSelection.id}})
         }
     },[uams])
+
+    // useEffect(_ => {
+    //     console.log(rowId)
+    //     if (uams.length) {
+    //         refreshUams()
+    //     }
+    // },[rowId])
+
+    function refreshUams() {
+        if ( uams.length ) {
+            console.log("I'm choosing a UAM")
+            const newSelection = chooseUam(li, uams, selectedTextractBill)
+            setSelectedUam(newSelection && newSelection.id)
+            handleUamChange({target: {value: newSelection.id}})
+        }
+    }
+
     return (
         !!uams.length && 
         <>
             <Select
-                value={li.utility_account_meter_id ||
-                selectedUam}
+                value={li.utility_account_meter_id || selectedUam}
                 onChange={handleUamChange}
                 disabled={disabled}
                 style={{width: 180}}
-                >
+            >
                 {uams.map(uam => <MenuItem key={uam.id} value={uam.id}>{uam.meter_num ||
                 uam.um_meter_num} - {uam.display_name} {!!uam.association_type == "STANDARD" && `(${uam.association_type})`}</MenuItem>)}
             </Select>

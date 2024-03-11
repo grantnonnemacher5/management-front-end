@@ -40,7 +40,7 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
   const handleClear = e => setGptBill(prevState => ({
     ...prevState,
     charges: [],
-    usages: []
+    usages: [{utility_usage_type_id: 1, amount: null, start_date: gptBill.start_date, end_date: gptBill.end_date, applicable: true}]
   }))
 
   return (

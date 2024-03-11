@@ -61,8 +61,9 @@ export default function GPTBill({bill, setBill}) {
 
   useEffect(_ => {
     if (!gptBill) return
-    console.log(gptBill)
-    console.log("new line item groups:", buildLineItemGroups(gptBill, uams || []))
+    console.log(uams.map(uam => uam.id))
+    console.log(gptBill.textract_bill_id)
+    console.log("gptBill Charges", gptBill.charges)
     setLineItemGroups(
       buildLineItemGroups(gptBill, uams || []), 
     )
@@ -199,6 +200,7 @@ export default function GPTBill({bill, setBill}) {
                 group={lig}
                 handleChargeChange={handleChargeChange}
                 handleUsageChange={handleUsageChange}
+                gptBill={gptBill}
                 setGptBill={setGptBill}
                 uam={lig.utility_account_meter}
                 uams={uams}
