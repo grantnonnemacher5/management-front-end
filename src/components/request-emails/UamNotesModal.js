@@ -11,11 +11,6 @@ export default function UamNotesModal({setOpenSnackbar, openModal, request, hand
     const [notes, setNotes] = useState([])
     const [editingNote, setEditingNote] = useState(null)
 
-    useEffect(_ => {
-        console.log("openModal", openModal)
-    }, [openModal])
-
-
     const handleCreateNote = e => {
         e.preventDefault()
         if (!newNote) return

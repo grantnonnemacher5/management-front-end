@@ -45,6 +45,7 @@ export default function TextractContainer() {
   const [selectedConfiguration, setSelectedConfiguration] = useState(CONFIGURATION_BASE)
   const [selectedTextractBillId, setSelectedTextractBillId] = useState(null)
   const [groupedConfigurations, setGroupedConfigurations] = useState([<ListSubheader>Loading...</ListSubheader>])
+  const [currentScaffold, setCurrentScaffold] = useState(null)
   const [snackbar, setSnackbar] = useState({
     message: "",
     severity: "success"
@@ -88,14 +89,12 @@ export default function TextractContainer() {
 
     axiosAuth().get("/admin/textract_bills")
     .then(r => {
-      console.log(r)
       setTextractBills(r.data.textractBills)
     })
     .catch(console.error)
   }, [])
 
   useEffect(_ => {
-    console.log(configurations)
       const h = {Metadata: [], Utilities: [], Unmapped: []}
       configurations.forEach((t) => t.name == "Invoice Metadata" 
                                     ? h.Metadata.push(t) 
@@ -109,7 +108,6 @@ export default function TextractContainer() {
               configSelect.push(<MenuItem key={"config-" + config.id} value={config.id}>{config.name}</MenuItem>)
           })
       })
-      console.log(h)
       setGroupedConfigurations(configSelect)
   }, [configurations])
 
@@ -123,7 +121,7 @@ export default function TextractContainer() {
 
   
   return (
-    <TextractContext.Provider value={{loadingQueue, setLoadingQueue, groupedConfigurations, fetchNew, setFetchNew, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany, filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
+    <TextractContext.Provider value={{currentScaffold, setCurrentScaffold, loadingQueue, setLoadingQueue, groupedConfigurations, fetchNew, setFetchNew, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany, filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
       <>
         <TextractAppBar />
         <TabPanel value={tabIndex} index={0}>

@@ -25,7 +25,7 @@ export default function MeterInfo({uam, group}) {
   const {setSelectedUam} = useContext(GPTBillContext)
   
   return (
-    !!uam && <Paper style={{alignSelf: 'flex-start', margin: "76px 8px 21px", width: "600px"}} elevation={8} className="lig-meter-info">
+    !!uam && <Paper style={{alignSelf: 'flex-start', margin: "82px 8px 21px", width: "25%"}} elevation={8} className="lig-meter-info">
       <Box p={3} style={{textAlign: 'left'}}>
         <div style={{display: 'flex', justifyContent: 'space-between'}}>
           <Typography variant="h5">{uam.display_name}</Typography><Button onClick={e => setSelectedUam({utility_account_meter_id: uam.id})}>Notes</Button>  

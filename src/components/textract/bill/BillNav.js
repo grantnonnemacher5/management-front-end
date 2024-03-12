@@ -27,7 +27,7 @@ const BillNavLoader = _ => {
 }
 export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill,extractBill,selectedConfiguration}) => {
 
-  const {loadingQueue, snackbar, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany } = useContext(TextractContext)
+  const {currentScaffold, setCurrentScaffold, loadingQueue, snackbar, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany } = useContext(TextractContext)
 
   useEffect(_ => {
     if (selectedTextractBill.utility_company_id && !selectedUtilityCompany) {
@@ -80,8 +80,8 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
     if (selectedAccount && selectedUtilityCompany) {
       axiosAuth().get(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts/${selectedAccount.id}/uams`)
         .then(r => {
-          console.log(r.data)
-          setUams(r.data || [])
+          setUams(r.data.uams || [])
+          setCurrentScaffold(r.data.scaffold)
         })
         .catch(console.error)
     } if (!selectedAccount) {

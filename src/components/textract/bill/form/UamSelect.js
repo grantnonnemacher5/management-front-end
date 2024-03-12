@@ -10,7 +10,6 @@ export default function UamSelect({li, liIndex, liType, gptBill, setGptBill, dis
     const [selectedUam, setSelectedUam] = useState(null)
     const handleUamChange = e => {
         const uamId = e.target.value;
-        console.log("I'm changing to a UAM", uamId)
         setGptBill(prevState => {
             if (liType == "charge") {
                 const newCharges = [...prevState.charges];
@@ -94,7 +93,6 @@ export default function UamSelect({li, liIndex, liType, gptBill, setGptBill, dis
             handleUamChange({target: {value: null}})
         }
         if (uams.length && !li.utility_account_meter_id) {
-            console.log("I'm choosing a UAM")
             const newSelection = chooseUam(li, uams, selectedTextractBill)
             setSelectedUam(newSelection && newSelection.id)
             handleUamChange({target: {value: newSelection.id}})
@@ -110,7 +108,6 @@ export default function UamSelect({li, liIndex, liType, gptBill, setGptBill, dis
 
     function refreshUams() {
         if ( uams.length ) {
-            console.log("I'm choosing a UAM")
             const newSelection = chooseUam(li, uams, selectedTextractBill)
             setSelectedUam(newSelection && newSelection.id)
             handleUamChange({target: {value: newSelection.id}})
