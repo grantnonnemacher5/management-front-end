@@ -81,7 +81,7 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
       axiosAuth().get(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts/${selectedAccount.id}/uams`)
         .then(r => {
           console.log(r.data)
-          setUams(r.data || [])
+          setUams(r.data.uams || [])
         })
         .catch(console.error)
     } if (!selectedAccount) {
