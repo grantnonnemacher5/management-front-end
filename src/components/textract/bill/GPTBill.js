@@ -59,10 +59,10 @@ export default function GPTBill({bill, setBill}) {
   useEffect(_ => {
     if (!gptBill) return
     console.log(gptBill)
-    console.log("new line item groups:", buildLineItemGroups(gptBill, uams || []))
-    setLineItemGroups(
-      buildLineItemGroups(gptBill, uams || []), 
-    )
+    // console.log("new line item groups:", buildLineItemGroups(gptBill, uams || []))
+    // setLineItemGroups(
+    //   buildLineItemGroups(gptBill, uams || []), 
+    // )
   }, [gptBill, uams])
 
   const handleChargeChange = (index, event) => {
