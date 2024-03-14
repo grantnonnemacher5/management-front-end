@@ -195,7 +195,7 @@ export default function GPTBill({bill, setBill}) {
               Last Automation Error: {selectedTextractBill.last_error_cause}
           </Alert>}
           <GPTBillData isDisabled={bill.status.includes("PROCESSED_")} textractBill={bill} gptBill={gptBill} setGptBill={setGptBill} />
-          {(uams.length && timeoutDone) ? 
+          {!timeoutDone ? null : uams.length ? 
           <>
             {lineItemGroups.map(
                 (lig, idx) => 
