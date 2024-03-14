@@ -50,15 +50,18 @@ export default function GPTBill({bill, setBill}) {
   const [accounts, setAccounts] = useState([])
   const [selectedAccount, setSelectedAccount] = useState(null)
   const [selectedUtilityCompany, setSelectedUtilityCompany] = useState(null)
+  const [timeoutDone, setTimeoutDone] = useState(false)
 
   useEffect(_ => {
+    setTimeoutDone(false)
     if (bill.gpt_bill) {
       setGptBill(bill.gpt_bill)
       console.log(bill.gpt_bill)
     } else {
       setGptBill(getBaseGptBill(bill))
-
+      
     }
+    setTimeout(_ => setTimeoutDone(true), 500)
   },[bill])
 
   useEffect(_ => {
@@ -192,7 +195,7 @@ export default function GPTBill({bill, setBill}) {
               Last Automation Error: {selectedTextractBill.last_error_cause}
           </Alert>}
           <GPTBillData isDisabled={bill.status.includes("PROCESSED_")} textractBill={bill} gptBill={gptBill} setGptBill={setGptBill} />
-          {uams.length ? 
+          {(uams.length && timeoutDone) ? 
           <>
             {lineItemGroups.map(
                 (lig, idx) => 
