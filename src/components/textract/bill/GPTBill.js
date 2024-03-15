@@ -56,15 +56,15 @@ export default function GPTBill({bill, setBill}) {
 
 
   useEffect(_ => {
-
+    setTimeoutDone(true)
     
     if (bill.gpt_bill) {
 
-      if (previousGptBillId.current !== bill.gpt_bill.id) {
-        setTimeoutDone(false);
-        previousGptBillId.current = bill.gpt_bill.id;
-        setTimeout(_ => setTimeoutDone(true), 300)
-      }
+      // if (previousGptBillId.current !== bill.gpt_bill.id) {
+      //   setTimeoutDone(false);
+      //   previousGptBillId.current = bill.gpt_bill.id;
+      //   setTimeout(_ => setTimeoutDone(true), 300)
+      // }
       setGptBill(bill.gpt_bill)
       console.log(bill.gpt_bill)
     } else {

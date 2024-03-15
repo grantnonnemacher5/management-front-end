@@ -90,9 +90,9 @@ export default function UamSelect({li, liIndex, liType, gptBill, setGptBill, dis
 
 
     useEffect(_ => {
-        // if (li.utility_account_meter_id && !uams.find(uam => uam.id == li.utility_account_meter_id)) {
-        //     handleUamChange({target: {value: null}})
-        // }
+        if (li.utility_account_meter_id && !uams.find(uam => uam.id == li.utility_account_meter_id)) {
+            handleUamChange({target: {value: null}})
+        }
         if (uams.length && !li.utility_account_meter_id) {
             console.log("Pairing LI with uam:", li)
             const newSelection = chooseUam(li, uams, selectedTextractBill)
