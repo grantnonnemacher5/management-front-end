@@ -32,6 +32,7 @@ export default function UamSelect({li, liIndex, liType, gptBill, setGptBill, dis
 
     const chooseUam = (li, uams, textractBill) => {
         let chosenUam;
+
         if (!li.description) return uams[0]
         if (/sewer|wastewater|w\/w/i.test(li.description.replace(/\s/g, ""))) {
             chosenUam = uams.find(uam => uam.display_name.includes("Sewer") && meterNumberMatches(li, uam))
@@ -93,7 +94,9 @@ export default function UamSelect({li, liIndex, liType, gptBill, setGptBill, dis
             handleUamChange({target: {value: null}})
         }
         if (uams.length && !li.utility_account_meter_id) {
+            console.log("Pairing LI with uam:", li)
             const newSelection = chooseUam(li, uams, selectedTextractBill)
+            console.log("Pairing to", newSelection)
             setSelectedUam(newSelection && newSelection.id)
             handleUamChange({target: {value: newSelection.id}})
         }
