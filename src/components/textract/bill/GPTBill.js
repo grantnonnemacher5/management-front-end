@@ -249,10 +249,10 @@ export default function GPTBill({bill, setBill}) {
                 handleNewLineItem={handleNewLineItem}
               />
             </>}
+            <GPTResponse response={gptBill.response} confidence={gptBill.confidence} />
           </div>
 
           <ErrorMessages errors={errors} />
-          <GPTResponse response={gptBill.response} confidence={gptBill.confidence} />
           <BillControls
             loading={loading}
             handleReprocess={handleReprocess}
