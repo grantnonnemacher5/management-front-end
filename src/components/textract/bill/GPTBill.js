@@ -206,10 +206,10 @@ export default function GPTBill({bill, setBill}) {
               Last Automation Error: {selectedTextractBill.last_error_cause}
           </Alert>}
           <GPTBillData isDisabled={bill.status.includes("PROCESSED_")} textractBill={bill} gptBill={gptBill} setGptBill={setGptBill} />
-          <div style={{opacity: timeoutDone ? 1 : 0, transition: '.3s'}}>
+          <div style={{opacity: timeoutDone ? 1 : 0, transition: '.3s', transform: `translateX(${timeoutDone ? 0 : '-20px'})`}}>
 
           
-            {lineItemGroups.length ? 
+            {uams.length && lineItemGroups.length ? 
             <>
               {lineItemGroups.map(
                   (lig, idx) => 
