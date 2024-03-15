@@ -1,12 +1,13 @@
 import { groupBy } from "../../../../../helpers/arrayHelpers"
 
-export function buildLineItemGroups(gptBill, uams) {
+export const buildLineItemGroups = (function() {
+  const cache = {}
+  return function(gptBill, uams) {
   console.log("Building line item groups for", gptBill)
   const groupedCharges = groupBy( gptBill.charges, c => c.utility_account_meter_id )
   const groupedUsages = groupBy( gptBill.usages, u => u.utility_account_meter_id )
   console.log("groupedUsages", groupedUsages)
   const chargeUsageUamIds = [...new Set([...Object.keys(groupedCharges), ...Object.keys(groupedUsages)])].sort((a,b) => +a - +b)
-  const cache = {}
   return chargeUsageUamIds.map(uamId => {
 
     let uam = cache[+uamId] || uams.find(uam => uam.id === +uamId);
@@ -22,4 +23,5 @@ export function buildLineItemGroups(gptBill, uams) {
       usages: groupedUsages[uamId] || [],
 
   }}).sort((a,b) => a.energy_type_id - b.energy_type_id)
-}
+  }
+})()
