@@ -84,7 +84,7 @@ export default function GPTBill({bill, setBill}) {
       )
       console.log("GOt line item groups", buildLineItemGroups(gptBill, uams || []))
     }
-  }, [gptBill, uams])
+  }, [gptBill, uams, loadDelayOn])
 
   const handleChargeChange = (li, event) => {
     const { name, value } = event.target;
