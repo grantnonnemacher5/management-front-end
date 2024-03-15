@@ -79,6 +79,7 @@ export default function GPTBill({bill, setBill}) {
       setLineItemGroups(
         buildLineItemGroups(gptBill, uams || []), 
       )
+      console.log("GOt line item groups", buildLineItemGroups(gptBill, uams || []))
     }
   }, [gptBill, uams])
 
