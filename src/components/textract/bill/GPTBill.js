@@ -51,6 +51,7 @@ export default function GPTBill({bill, setBill}) {
   const [selectedAccount, setSelectedAccount] = useState(null)
   const [selectedUtilityCompany, setSelectedUtilityCompany] = useState(null)
   const [timeoutDone, setTimeoutDone] = useState(false)
+  const [loadDelayOn, setLoadDelayOn] = useState(true)
 
   const previousGptBillId = useRef();
 
@@ -61,6 +62,7 @@ export default function GPTBill({bill, setBill}) {
 
       if (previousGptBillId.current !== bill.gpt_bill.id) {
         setTimeoutDone(false);
+        setLoadDelayOn(true);
         previousGptBillId.current = bill.gpt_bill.id;
         
       }
@@ -71,11 +73,12 @@ export default function GPTBill({bill, setBill}) {
       
     }
     setTimeout(_ => setTimeoutDone(true), 400)
+    setTimeout(_ => setLoadDelayOn(true), 200)
   },[bill])
 
   useEffect(_ => {
     if (!gptBill) return
-    if (gptBill.usages.every(u => u.utility_account_meter_id)) {
+    if (!loadDelayOn) {
       setLineItemGroups(
         buildLineItemGroups(gptBill, uams || []), 
       )
