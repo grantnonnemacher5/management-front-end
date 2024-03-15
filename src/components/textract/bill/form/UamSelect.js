@@ -34,7 +34,7 @@ export default function UamSelect({li, liIndex, liType, gptBill, setGptBill, dis
         let chosenUam;
 
         if (!li.description) return uams[0]
-        if (/sewer|wastewater|w\/w|drainage/i.test(li.description.replace(/\s/g, ""))) {
+        if (/sewer|wastewater|w\/w/i.test(li.description.replace(/\s/g, ""))) {
             chosenUam = uams.find(uam => uam.display_name.includes("Sewer") && meterNumberMatches(li, uam))
             chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Sewer"))
             if (chosenUam) return chosenUam
