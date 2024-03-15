@@ -127,7 +127,7 @@ export default function UamSelect({li, liIndex, liType, gptBill, setGptBill, dis
                 style={{width: 180}}
             >
                 {uams.map(uam => <MenuItem key={uam.id} value={uam.id}>{uam.meter_num ||
-                uam.um_meter_num} - {uam.display_name} {!!(uam.association_type == "STANDARD") && `(${uam.association_type})`} - {!!(uam.status == "Active") && `(${uam.status.toUpperCase()})`}</MenuItem>)}
+                uam.um_meter_num} - {uam.display_name} {!!(uam.association_type == "STANDARD") && `(${uam.association_type})`} {!(uam.status == "Active") && `(${uam.status.toUpperCase()})`}</MenuItem>)}
             </Select>
 
         </>

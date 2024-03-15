@@ -11,7 +11,7 @@ export default ({charges, role, handleNewLineItem, isProcessed, uam}) => {
               : `Usages`}
         </TableCell>
         <TableCell colSpan={2} align='right'>
-          <Button disabled={isProcessed} onClick={_ => handleNewLineItem(role, uam.id)}>Add {role.replace(/s$/, "")} +</Button>
+          <Button disabled={isProcessed} onClick={_ => handleNewLineItem(role, uam ? uam.id : undefined)}>Add {role.replace(/s$/, "")} +</Button>
         </TableCell>
       </TableRow>
       {!!charges.length && 
