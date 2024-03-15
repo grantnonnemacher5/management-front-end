@@ -1,6 +1,6 @@
 import {Typography, Alert} from "@material-ui/core"
 import axiosAuth from "../../../utils/axiosWithAuth"
-import {useEffect, useState, useContext} from "react"
+import {useEffect, useState, useContext, useRef} from "react"
 import {useHistory} from 'react-router-dom'
 import GPTBillData from "./GPTBillData"
 import GPTBillContext from "../../../contexts/GPTBillContext"
@@ -52,16 +52,25 @@ export default function GPTBill({bill, setBill}) {
   const [selectedUtilityCompany, setSelectedUtilityCompany] = useState(null)
   const [timeoutDone, setTimeoutDone] = useState(false)
 
+  const previousGptBillId = useRef();
+
+
   useEffect(_ => {
-    setTimeoutDone(false)
+
+    
     if (bill.gpt_bill) {
+
+      if (previousGptBillId.current !== bill.gpt_bill.id) {
+        setTimeoutDone(false);
+        previousGptBillId.current = bill.gpt_bill.id;
+        setTimeout(_ => setTimeoutDone(true), 300)
+      }
       setGptBill(bill.gpt_bill)
       console.log(bill.gpt_bill)
     } else {
       setGptBill(getBaseGptBill(bill))
       
     }
-    setTimeout(_ => setTimeoutDone(true), 500)
   },[bill])
 
   useEffect(_ => {
