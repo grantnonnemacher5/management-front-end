@@ -70,7 +70,7 @@ export default function GPTBill({bill, setBill}) {
       setGptBill(getBaseGptBill(bill))
       
     }
-    setTimeout(_ => setTimeoutDone(true), 300)
+    setTimeout(_ => setTimeoutDone(true), 400)
   },[bill])
 
   useEffect(_ => {
