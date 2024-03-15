@@ -9,7 +9,8 @@ export function buildLineItemGroups(gptBill, uams) {
   const cache = {}
   return chargeUsageUamIds.map(uamId => {
 
-    const uam = cache[+uamId] || uams.find(uam => uam.id === +uamId);
+    let uam = cache[+uamId] || uams.find(uam => uam.id === +uamId);
+    // uam = uam || uams[0]
     cache[+uamId] = uam
     console.log("Pairing:", uamId, uam)
     const name = !uam ? "Loading uams..." : `${uam.meter_num} ${uam.display_name} ${uam.association_type != "STANDARD" ? uam.association_type : ''}`

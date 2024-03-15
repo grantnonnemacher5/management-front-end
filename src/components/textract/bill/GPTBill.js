@@ -56,15 +56,14 @@ export default function GPTBill({bill, setBill}) {
 
 
   useEffect(_ => {
-    setTimeoutDone(true)
     
     if (bill.gpt_bill) {
 
-      // if (previousGptBillId.current !== bill.gpt_bill.id) {
-      //   setTimeoutDone(false);
-      //   previousGptBillId.current = bill.gpt_bill.id;
-      //   setTimeout(_ => setTimeoutDone(true), 300)
-      // }
+      if (previousGptBillId.current !== bill.gpt_bill.id) {
+        setTimeoutDone(false);
+        previousGptBillId.current = bill.gpt_bill.id;
+        setTimeout(_ => setTimeoutDone(true), 300)
+      }
       setGptBill(bill.gpt_bill)
       console.log(bill.gpt_bill)
     } else {
@@ -75,9 +74,11 @@ export default function GPTBill({bill, setBill}) {
 
   useEffect(_ => {
     if (!gptBill) return
-    setLineItemGroups(
-      buildLineItemGroups(gptBill, uams || []), 
-    )
+    if (gptBill.usages.every(u => u.utility_account_meter_id)) {
+      setLineItemGroups(
+        buildLineItemGroups(gptBill, uams || []), 
+      )
+    }
   }, [gptBill, uams])
 
   const handleChargeChange = (li, event) => {
