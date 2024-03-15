@@ -205,45 +205,49 @@ export default function GPTBill({bill, setBill}) {
               Last Automation Error: {selectedTextractBill.last_error_cause}
           </Alert>}
           <GPTBillData isDisabled={bill.status.includes("PROCESSED_")} textractBill={bill} gptBill={gptBill} setGptBill={setGptBill} />
-          {!timeoutDone ? null : uams.length ? 
-          <>
-            {lineItemGroups.map(
-                (lig, idx) => 
-                <LineItemGroup 
-                  idx={idx}
-                  key={`${bill.id}-line-item-group-${idx}-${lig.name}`}
-                  group={lig}
-                  handleChargeChange={handleChargeChange}
-                  handleUsageChange={handleUsageChange}
-                  gptBill={gptBill}
-                  setGptBill={setGptBill}
-                  uam={lig.utility_account_meter}
-                  uams={uams}
-                  bill={bill}
-                  handleNewLineItem={handleNewLineItem}
-                />
-            )} 
-          </>
-          : <>
-            <LineItemTable
-              isDisabled={bill.status.includes("PROCESSED_")}
-              role="charges"
-              lineItems={gptBill.charges}
-              setGptBill={setGptBill}
-              handleChange={handleChargeChange}
-              uams={uams}
-              handleNewLineItem={handleNewLineItem}
-            />
-            <LineItemTable
-              isDisabled={bill.status.includes("PROCESSED_")}
-              role="usages"
-              lineItems={gptBill.usages}
-              setGptBill={setGptBill}
-              handleChange={handleUsageChange}
-              uams={uams}
-              handleNewLineItem={handleNewLineItem}
-            />
-          </>}
+          <div style={{opacity: timeoutDone ? 1 : 0, transition: '.3s'}}>
+
+          
+            {lineItemGroups.length ? 
+            <>
+              {lineItemGroups.map(
+                  (lig, idx) => 
+                  <LineItemGroup 
+                    idx={idx}
+                    key={`${bill.id}-line-item-group-${idx}-${lig.name}`}
+                    group={lig}
+                    handleChargeChange={handleChargeChange}
+                    handleUsageChange={handleUsageChange}
+                    gptBill={gptBill}
+                    setGptBill={setGptBill}
+                    uam={lig.utility_account_meter}
+                    uams={uams}
+                    bill={bill}
+                    handleNewLineItem={handleNewLineItem}
+                  />
+              )} 
+            </>
+            : <>
+              <LineItemTable
+                isDisabled={bill.status.includes("PROCESSED_")}
+                role="charges"
+                lineItems={gptBill.charges}
+                setGptBill={setGptBill}
+                handleChange={handleChargeChange}
+                uams={uams}
+                handleNewLineItem={handleNewLineItem}
+              />
+              <LineItemTable
+                isDisabled={bill.status.includes("PROCESSED_")}
+                role="usages"
+                lineItems={gptBill.usages}
+                setGptBill={setGptBill}
+                handleChange={handleUsageChange}
+                uams={uams}
+                handleNewLineItem={handleNewLineItem}
+              />
+            </>}
+          </div>
 
           <ErrorMessages errors={errors} />
           <GPTResponse response={gptBill.response} confidence={gptBill.confidence} />
