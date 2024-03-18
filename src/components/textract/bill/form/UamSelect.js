@@ -27,6 +27,7 @@ export default function UamSelect({li, liIndex, liType, gptBill, setGptBill, dis
     }
 
     const meterNumberMatches = (li, uam) => {
+        if(!li.meter_num) return false
         return [uam.meter_num, uam.um_meter_num].includes(li.meter_num)
     }
 
