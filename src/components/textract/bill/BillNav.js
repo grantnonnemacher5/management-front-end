@@ -126,7 +126,7 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
           </>
 
         }&nbsp;
-        <InvoyageTooltip title="View Original Bill" arrow>
+        <InvoyageTooltip title={selectedTextractBill.s3_key && selectedTextractBill.s3_key.split("/").pop()} arrow>
           <Link href={selectedTextractBill.download_url} target="_blank"><IconButton color='primary'><PictureAsPdf /></IconButton></Link>
         </InvoyageTooltip>
       </div>
