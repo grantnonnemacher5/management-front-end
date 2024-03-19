@@ -3,12 +3,13 @@ import {useContext, useState, useEffect} from "react"
 import GPTBillContext from "../../../../contexts/GPTBillContext"
 import {titleize} from "../../../helpers/string-helpers"
 import { UTILITY_CHARGE_TYPES } from "../../../helpers/constants"
-export default function ChargeTypeSelect({charge, liIndex, setGptBill, disabled}) {
+export default function ChargeTypeSelect({charge, liIndex, setGptBill, disabled, li}) {
 
     const handleChargeTypeChange = e => {
         const chargeTypeId = e.target.value;
         setGptBill(prevState => {
             const newCharges = [...prevState.charges];
+            const liIndex = newCharges.findIndex(c => c.id == charge.id)
             newCharges[liIndex].utility_charge_type_id = chargeTypeId;
             return { ...prevState, charges: newCharges };
         });

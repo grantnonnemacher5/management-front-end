@@ -1,20 +1,21 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState, useContext} from 'react';
 import {Card, CardContent, Grid, Container, Typography, TableHead, Paper, Table, TableBody, TableCell, TableContainer} from "@material-ui/core";
 import {toSnakeCase} from "../../helpers/regex-helpers"
 import DateInput from './form/DateInput';
 import LineItemDateInput from "./form/LineItemDateInput"
 import ClearButton from './ClearButton';
+import TextractContext from '../../../contexts/TextractContext';
 
 const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
-
+  const {currentScaffold} = useContext(TextractContext)
   const sortConfidence = (a, b) => (b.confidence || 0) - (a.confidence || 0)
   const sortCharges = (a, b) => {
     if (a.response.includes('.') && !b.response.includes('.')) {
-        return -1; // Place 'a' before 'b'
+        return -1; 
     } else if (!a.response.includes('.') && b.response.includes('.')) {
-        return 1; // Place 'b' before 'a'
+        return 1; 
     }
-        return 0; // Keep original order if both have a dot or neither
+        return 0;
   }
   const [total, setTotal] = useState({
     textract: 0,
@@ -37,11 +38,18 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
     { name: 'Invoice Date', formatter: _ => <DateInput disabled={isDisabled} name="invoice_date" gptBill={gptBill} textractBill={textractBill} /> },
   ];
 
-  const handleClear = e => setGptBill(prevState => ({
-    ...prevState,
-    charges: [],
-    usages: []
-  }))
+  const handleClear = e => {
+    const scaffoldBill = {...gptBill, ...currentScaffold}
+    const emptyLines = (!gptBill.charges.length && !gptBill.usages.length)
+    
+    return ((currentScaffold && JSON.stringify(gptBill) != JSON.stringify(scaffoldBill)) || emptyLines)
+    ? setGptBill(prevState => ({...prevState, ...currentScaffold}) )
+    : setGptBill(prevState => ({
+      ...prevState,
+      charges: [],
+      usages: [{utility_usage_type_id: 1, amount: null, start_date: gptBill.start_date, end_date: gptBill.end_date, applicable: true}]
+    }))
+}
 
   return (
     <TableContainer style={{marginTop: 10}} component={Paper} elevation={5}>
@@ -58,12 +66,14 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
           <TableCell style={{width: '100px'}}>
               Total Cost (GPT)
           </TableCell>
+          <TableCell style={{width: '180px'}}>
+              Total Cost Currently Applied
+          </TableCell>
           <TableCell>
             {!textractBill.processed && <ClearButton 
               handleClear={handleClear}
             />}
           </TableCell>
-          <TableCell />
           <TableCell />
 
         </TableHead>
@@ -78,6 +88,9 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
           </TableCell>
           <TableCell>
               {total.gpt || ""}
+          </TableCell>
+          <TableCell>
+              ${gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2)}
           </TableCell>
         </TableBody>
       </Table>

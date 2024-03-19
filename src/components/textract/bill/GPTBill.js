@@ -1,6 +1,6 @@
 import {Typography, Alert} from "@material-ui/core"
 import axiosAuth from "../../../utils/axiosWithAuth"
-import {useEffect, useState, useContext} from "react"
+import {useEffect, useState, useContext, useRef} from "react"
 import {useHistory} from 'react-router-dom'
 import GPTBillData from "./GPTBillData"
 import GPTBillContext from "../../../contexts/GPTBillContext"
@@ -12,7 +12,10 @@ import SnackbarLoader from "../snackbar/SnackbarLoader"
 import GPTResponse from "./form/GPTResponse"
 import UamNotesModal from "../../request-emails/UamNotesModal"
 import { buildLineItemGroups } from "./form/formatters/bill-formatters"
-// import LineItemGroup from "./form/tables/LineItemGroup"
+import LineItemGroup from "./form/tables/LineItemGroup"
+import { AlbumSharp } from "@material-ui/icons"
+
+
 
 const getBaseGptBill = tb => ({
   start_date: null,
@@ -36,7 +39,7 @@ const getBaseGptBill = tb => ({
 export default function GPTBill({bill, setBill}) {
   const {uams, setUams, setSnackbar, selectedTextractBill, setSelectedTextractBill} = useContext(TextractContext)
   const history = useHistory()
-  const [selectedLi, setSelectedLi] = useState(null)
+  const [selectedUam, setSelectedUam] = useState(null)
   const [lineItemGroups, setLineItemGroups] = useState([])
   const [errors, setErrors] = useState([])
   const [loading, setLoading] = useState(false)
@@ -45,38 +48,53 @@ export default function GPTBill({bill, setBill}) {
   const [accounts, setAccounts] = useState([])
   const [selectedAccount, setSelectedAccount] = useState(null)
   const [selectedUtilityCompany, setSelectedUtilityCompany] = useState(null)
+  const [timeoutDone, setTimeoutDone] = useState(false)
+  const [loadDelayOn, setLoadDelayOn] = useState(true)
+
+  const previousGptBillId = useRef();
 
   useEffect(_ => {
     if (bill.gpt_bill) {
+      if (previousGptBillId.current !== bill.gpt_bill.id) {
+        setTimeoutDone(false);
+        setLoadDelayOn(true);
+        previousGptBillId.current = bill.gpt_bill.id;
+        
+      }
       setGptBill(bill.gpt_bill)
       console.log(bill.gpt_bill)
     } else {
       setGptBill(getBaseGptBill(bill))
-
+      
     }
+    setTimeout(_ => setTimeoutDone(true),500)
+    setTimeout(_ => setLoadDelayOn(false), 200)
   },[bill])
 
   useEffect(_ => {
     if (!gptBill) return
-    console.log(gptBill)
-    // console.log("new line item groups:", buildLineItemGroups(gptBill, uams || []))
-    // setLineItemGroups(
-    //   buildLineItemGroups(gptBill, uams || []), 
-    // )
-  }, [gptBill, uams])
+    if (!loadDelayOn) {
+      setLineItemGroups(
+        buildLineItemGroups(gptBill, uams || []), 
+      )
+      console.log("GOt line item groups", buildLineItemGroups(gptBill, uams || []))
+    }
+  }, [gptBill, uams, loadDelayOn])
 
-  const handleChargeChange = (index, event) => {
+  const handleChargeChange = (li, event) => {
     const { name, value } = event.target;
     setGptBill(prevState => {
       const newCharges = [...prevState.charges];
+      const index = newCharges.findIndex(u => u.id == li.id)
       newCharges[index][name] = value;
       return { ...prevState, charges: newCharges };
     });
   };
-  const handleUsageChange = (index, event) => {
+  const handleUsageChange = (li, event) => {
     const { name, value } = event.target;
     setGptBill(prevState => {
       const newUsages = [...prevState.usages];
+      const index = newUsages.findIndex(u => u.id == li.id)
       newUsages[index][name] = value;
       return { ...prevState, usages: newUsages };
     });
@@ -151,11 +169,11 @@ export default function GPTBill({bill, setBill}) {
     })
   }
 
-  const handleNewLineItem = lineItemType => {
+  const handleNewLineItem = (lineItemType, uamId=null) => {
     const typeKey = `utility_${lineItemType.replace(/s$/,"")}_type_id` 
     setGptBill(prevState => ({
       ...prevState,
-      [lineItemType]: [...prevState[lineItemType], {start_date: gptBill.start_date, end_date: gptBill.end_date, amount: 0, [typeKey]: null, applicable: true}]
+      [lineItemType]: [...prevState[lineItemType], {start_date: gptBill.start_date, end_date: gptBill.end_date, amount: 0, [typeKey]: null, applicable: true, utility_account_meter_id: uamId, id: Date.now()}]
     }))
   }
   const lineItemIsValid = li => (!li.applicable || (li.applicable && (li.utility_charge_type_id || li.utility_usage_type_id)))
@@ -176,7 +194,7 @@ export default function GPTBill({bill, setBill}) {
     !!gptBill
       ? 
       <div>
-        <GPTBillContext.Provider value={{setSelectedLi, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
+        <GPTBillContext.Provider value={{setSelectedUam, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
           {!bill.gpt_bill && <Typography variant="h4">
             {bill.tables && bill.tables.length 
               ? `Click "Parse with GPT" to analyze line items`
@@ -187,42 +205,52 @@ export default function GPTBill({bill, setBill}) {
               Last Automation Error: {selectedTextractBill.last_error_cause}
           </Alert>}
           <GPTBillData isDisabled={bill.status.includes("PROCESSED_")} textractBill={bill} gptBill={gptBill} setGptBill={setGptBill} />
-          {/* {
-            lineItemGroups.map(
-              (lig, idx) => 
-              <LineItemGroup 
-                key={`${bill.id}-line-item-group-${idx}-${lig.name}`}
-                group={lig}
-                handleChargeChange={handleChargeChange}
-                handleUsageChange={handleUsageChange}
+          <div style={{opacity: timeoutDone ? 1 : 0, transition: '.3s', transform: `translateX(${timeoutDone ? 0 : '-20px'})`}}>
+
+          
+            {uams.length && lineItemGroups.length ? 
+            <>
+              {lineItemGroups.map(
+                  (lig, idx) => 
+                  <LineItemGroup 
+                    idx={idx}
+                    key={`${bill.id}-line-item-group-${idx}-${lig.name}`}
+                    group={lig}
+                    handleChargeChange={handleChargeChange}
+                    handleUsageChange={handleUsageChange}
+                    gptBill={gptBill}
+                    setGptBill={setGptBill}
+                    uam={lig.utility_account_meter}
+                    uams={uams}
+                    bill={bill}
+                    handleNewLineItem={handleNewLineItem}
+                  />
+              )} 
+            </>
+            : <>
+              <LineItemTable
+                isDisabled={bill.status.includes("PROCESSED_")}
+                role="charges"
+                lineItems={gptBill.charges}
                 setGptBill={setGptBill}
+                handleChange={handleChargeChange}
                 uams={uams}
-                bill={bill}
                 handleNewLineItem={handleNewLineItem}
               />
-            )
-          } */}
+              <LineItemTable
+                isDisabled={bill.status.includes("PROCESSED_")}
+                role="usages"
+                lineItems={gptBill.usages}
+                setGptBill={setGptBill}
+                handleChange={handleUsageChange}
+                uams={uams}
+                handleNewLineItem={handleNewLineItem}
+              />
+            </>}
+            <GPTResponse response={gptBill.response} confidence={gptBill.confidence} />
+          </div>
 
-          <LineItemTable
-            isDisabled={bill.status.includes("PROCESSED_")}
-            role="charges"
-            lineItems={gptBill.charges}
-            setGptBill={setGptBill}
-            handleChange={handleChargeChange}
-            uams={uams}
-            handleNewLineItem={handleNewLineItem}
-          />
-          <LineItemTable
-            isDisabled={bill.status.includes("PROCESSED_")}
-            role="usages"
-            lineItems={gptBill.usages}
-            setGptBill={setGptBill}
-            handleChange={handleUsageChange}
-            uams={uams}
-            handleNewLineItem={handleNewLineItem}
-          />
           <ErrorMessages errors={errors} />
-          <GPTResponse response={gptBill.response} confidence={gptBill.confidence} />
           <BillControls
             loading={loading}
             handleReprocess={handleReprocess}
@@ -233,9 +261,9 @@ export default function GPTBill({bill, setBill}) {
             handleSkip={handleSkip}
           />
           <UamNotesModal 
-              request={selectedLi}
-              openModal={!!selectedLi}
-              handleClose={ _ => setSelectedLi(null) }
+              request={selectedUam}
+              openModal={!!selectedUam}
+              handleClose={ _ => setSelectedUam(null) }
           />
         </GPTBillContext.Provider>
       </div>
