@@ -15,6 +15,7 @@ import {olderThanDays, getLaterDate, requestHasAlarm, getFormattedDate} from "..
 import RequestCard from "./RequestCard"
 import UamNotesModal from "./UamNotesModal"
 import PlaceholderCard  from "./PlaceholderCard";
+import { getEntry } from "../helpers/datagrid-helpers";
 
 const styles= {
     follow_up_input: {
@@ -54,24 +55,8 @@ export default function RequestListGrid({requests, issue}) {
         setSelectedRequest(foundRequest)
     }
 
-    const getEntry = params => {
-        const {api} = params;
-        const fields = api
-        .getAllColumns()
-        .map((c) => c.field)
-        .filter((c) => c !== "__check__" && !!c);
-        const thisRow = {};
-        
-        fields.forEach((f) => {
-            thisRow[f] = params.getValue(f);
-        });
-
-        return thisRow
-    }
-
     const getRowClassName = params => `super-app-theme--${params.getValue(params.id, 'property_name')}`
   
-
     const INITIAL_COLUMNS = [
         { field: 'id', headerName: 'DataGrid uuid', width: 100, hide: true },
         {

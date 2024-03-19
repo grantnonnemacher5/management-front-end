@@ -36,7 +36,7 @@ export default function Intake(props) {
           <IntakeTable sources={["EP Manual"]} filter="closed" />
         </TabPanel>
         <TabPanel value={queueTabIndex} index={3} >
-          <IntakeTable sources={["EP Scraped"]}/>
+          <IntakeTable sources={["EP Scraped"]} filter="open"/>
         </TabPanel>
         <TabPanel value={queueTabIndex} index={4} >
           <IntakeTable sources={["ARDEM"]}/>

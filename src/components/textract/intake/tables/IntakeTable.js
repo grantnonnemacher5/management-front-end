@@ -2,11 +2,11 @@ import { DataGrid, GridToolbar  } from '@material-ui/data-grid';
 import { Link, Typography } from '@material-ui/core';
 import {useEffect, useState, useContext} from 'react';
 import IntakeCard from '../IntakeCard';
-import axiosAuth from '../../../../utils/axiosWithAuth';
 import IntakeContext from '../../../../contexts/IntakeContext';
 import PrimaryColorLoader from '../../../PrimaryColorLoader';
 import { getFormattedDateUTC } from '../../../helpers/date-helpers';
 import { useIntakeAccounts } from '../../../../contexts/AccountContext';
+import { getEntry } from '../../../helpers/datagrid-helpers';
 
 export default function IntakeTable({sources, filter, order}) {
   const {fetchAccounts} = useIntakeAccounts()
@@ -36,21 +36,6 @@ export default function IntakeTable({sources, filter, order}) {
   },[])
 
   useEffect(_ => console.log(accounts), [accounts])
-
-  const getEntry = params => {
-    const {api} = params;
-    const fields = api
-    .getAllColumns()
-    .map((c) => c.field)
-    .filter((c) => c !== "__check__" && !!c);
-    const thisRow = {};
-    
-    fields.forEach((f) => {
-        thisRow[f] = params.getValue(f);
-    });
-
-    return thisRow
-}
 
 const INITIAL_COLUMNS = [
   { field: 'id', headerName: 'DataGrid uuid', width: 100, hide: true },
