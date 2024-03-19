@@ -14,7 +14,7 @@ export default function TabPanel(props) {
         {...other}
       >
         {value === index && (
-          <Box p={3}>
+          <Box p={props.boxPadding === undefined ? 3 : props.boxPadding}>
             <Typography>{children}</Typography>
           </Box>
         )}

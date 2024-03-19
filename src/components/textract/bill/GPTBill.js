@@ -16,6 +16,7 @@ import LineItemGroup from "./form/tables/LineItemGroup"
 import { AlbumSharp } from "@material-ui/icons"
 
 
+
 const getBaseGptBill = tb => ({
   start_date: null,
   end_date: null,
@@ -33,9 +34,6 @@ const getBaseGptBill = tb => ({
   acct_num: tb.acct_num,
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString()
-
-  
-
 })
 
 export default function GPTBill({bill, setBill}) {
@@ -55,11 +53,8 @@ export default function GPTBill({bill, setBill}) {
 
   const previousGptBillId = useRef();
 
-
   useEffect(_ => {
-    
     if (bill.gpt_bill) {
-
       if (previousGptBillId.current !== bill.gpt_bill.id) {
         setTimeoutDone(false);
         setLoadDelayOn(true);

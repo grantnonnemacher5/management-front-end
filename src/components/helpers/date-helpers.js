@@ -61,6 +61,19 @@ export function getFormattedDate(date) {
     return month + '/' + day + '/' + year;
   }
 
+  export function getFormattedDateUTC(date) {
+    date = new Date(date);
+    var year = date.getUTCFullYear();
+  
+    var month = (1 + date.getUTCMonth()).toString();
+    month = month.length > 1 ? month : '0' + month;
+  
+    var day = date.getUTCDate().toString();
+    day = day.length > 1 ? day : '0' + day;
+  
+    return month + '/' + day + '/' + year;
+  }
+
   export function getFormattedDateTZ(date) {
     var d = new Date(date)
     if (!date || d == "Invalid Date") return ""

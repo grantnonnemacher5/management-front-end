@@ -8,7 +8,7 @@ import DirectionsBoat from "@material-ui/icons/DirectionsBoat"
 export default function TextractAppBar() {
 
   const {configurations, setConfigurations, selectedConfiguration, setSelectedConfiguration, tabIndex, setTabIndex} = useContext(TextractContext)
-
+  const boxShadow = "0px 3px 4px -1px rgba(0,0,0,0.2)"
   const handleConfigChange = e => {
     axiosAuth().get("/admin/textract_configurations/" + e.target.value).then(r => {
       setSelectedConfiguration(r.data.configuration)
@@ -35,8 +35,8 @@ export default function TextractAppBar() {
   }))
   const styles=useStyles()
   return (
-    <AppBar position="static" color="default">
-    <Typography variant="h2">Invoyage <DirectionsBoat style={{fontSize: 40}} /></Typography>
+    <AppBar position="static" color="default" style={{boxShadow}}>
+    <Typography variant="h2">Invoyage <DirectionsBoat style={{fontSize: 40}} /> Processing</Typography>
     <div className="select-container">
 
         <InputLabel style={{marginLeft: 20}}  htmlFor="request-list-select">Selected Configuration:</InputLabel>

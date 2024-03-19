@@ -34,6 +34,20 @@ const styles= {
 export default function RequestListGrid({requests, issue}) {
     const {handleMailToClick, templates, openNotesModal, setOpenNotesModal, selectedRequest, setSelectedRequest, markAsSent, markAsReceived, setFollowUpDate, setEmailTemplateId, handleDateRemoval} = useContext(RequestListContext)
     const {selectedTemplate} = useContext(UserContext)
+    const [sortModel, setSortModel] = useState([]);
+    const [filterModel, setFilterModel] = useState({ items: [] });
+    const handleSortModelChange = (newModel) => {
+        if (JSON.stringify(filterModel) != JSON.stringify(newModel.sortModel)) {
+          setSortModel(newModel.sortModel);
+        }
+      };
+      const handleFilterModelChange = (newModel) => {
+        if (JSON.stringify(filterModel) != JSON.stringify(newModel.filterModel)) {
+    
+          console.log(newModel)
+          setFilterModel(newModel.filterModel);
+        }
+      };
     const handleSelectionChange = newSelection => {
         const dataGridId = newSelection.selectionModel[0]
         const foundRequest = requests.find(r => r.id == dataGridId)
@@ -605,8 +619,19 @@ export default function RequestListGrid({requests, issue}) {
             headerAlign: 'center',
             hide: true
         },
-        ];
+    ];
 
+    const [columns, setColumns] = useState(INITIAL_COLUMNS)
+    const handleColumnVisibilityChange = (params) => {
+        setColumns(currentColumns =>
+          currentColumns.map((column) => {
+            if (column.field === params.field) {
+              return { ...column, hide: !params.isVisible };
+            }
+            return column;
+          }),
+        );
+    };
         
     return (
         <>
@@ -622,13 +647,18 @@ export default function RequestListGrid({requests, issue}) {
                 : <PlaceholderCard /> }
                 <DataGrid
                     rows={requests}
-                    columns={INITIAL_COLUMNS}
                     pageSize={20}
                     rowsPerPageOptions={[20,50,100]}
                     getRowClassName={getRowClassName}
                     disableColumnMenu
                     autoHeight
                     onSelectionModelChange={handleSelectionChange}
+                    sortModel={sortModel}
+                    onSortModelChange={handleSortModelChange}
+                    filterModel={filterModel}
+                    onFilterModelChange={handleFilterModelChange}
+                    columns={columns}
+                    onColumnVisibilityChange={handleColumnVisibilityChange}
                     components={{
                         Toolbar: GridToolbar,
                     }}
