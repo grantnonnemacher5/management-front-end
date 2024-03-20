@@ -103,6 +103,7 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
                 <Typography variant='p'>
                   Latest Invoice Date: {account.latest_invoice_date}
                 </Typography>
+                <br/>
                 <Typography variant='p'>
                 Billing Status: {account.billing_status}
                 </Typography>
