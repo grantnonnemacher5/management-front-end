@@ -13,7 +13,7 @@ export default function IntakeCard({error, setSelectedError}) {
                 <Typography variant='h3' style={{marginTop: 0}}>
                   {error.utility_company_name}
                 </Typography>
-                <Typography variant='p' style={{marginTop: 20}}>
+                <Typography variant='h6' style={{marginTop: 20}}>
                   {error.error}
                 </Typography>
               </div>
@@ -39,7 +39,9 @@ export default function IntakeCard({error, setSelectedError}) {
               <>
                 {idx == 0 && <Typography variant="h3">Screenshots</Typography>}
                 <Link href={ss.url}>{ss.s3_key.split("/").pop()}</Link>
+                <br/>
                 <img src={ss.url} />
+                <br/>
               </>
             )}
             <div className="intake-card-bottom-row">
