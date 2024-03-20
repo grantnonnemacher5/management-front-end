@@ -101,9 +101,9 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
             <div className="intake-card-bottom-row">
               <div>
                 <Typography variant='p' align='left'>
-                  Latest Invoice Date: {account.latest_invoice_date ? getFormattedDateUTC(account.latest_invoice_date) : "None"}
+                  Latest Invoice Date: {cardData.latest_invoice_date ? getFormattedDateUTC(cardData.latest_invoice_date) : "None"}
                 <br/>
-                  Billing Status: {account.billing_status}
+                  Billing Status: {cardData.billing_status}
                 </Typography>
               </div>
               <div>
