@@ -5,7 +5,7 @@ import TextractUploader from "../TextractUploader";
 import TextractContext from "../../../contexts/TextractContext";
 import { useIntakeAccounts } from '../../../contexts/AccountContext';
 import usePrevious from "../../../hooks/usePrevious"
-
+import { getFormattedDateUTC } from "../../helpers/date-helpers";
 export default function IntakeCard({account, setAccount, getNextRowId, selectRow, open, fetchParams}) {
   const [visible, setVisible] = useState(true);
   const [cardData, setCardData] = useState(account);
@@ -100,8 +100,8 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
             </div>
             <div className="intake-card-bottom-row">
               <div>
-                <Typography variant='p'>
-                  Latest Invoice Date: {account.latest_invoice_date}
+                <Typography variant='p' align='left'>
+                  Latest Invoice Date: {account.latest_invoice_date ? getFormattedDateUTC(account.latest_invoice_date) : "None"}
                 <br/>
                   Billing Status: {account.billing_status}
                 </Typography>
