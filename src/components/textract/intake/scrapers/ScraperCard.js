@@ -35,6 +35,13 @@ export default function IntakeCard({error, setSelectedError}) {
             <div className="intake-card-controls" style={{marginTop: 15}}>
               
             </div>
+            {error.screenshots.map((ss, idx) => 
+              <>
+                {idx == 0 && <Typography variant="h3">Screenshots</Typography>}
+                <Link href={ss.url}>{ss.s3_key.split("/").pop()}</Link>
+                <img src={ss.url} />
+              </>
+            )}
             <div className="intake-card-bottom-row">
               <div>
                 Bottom Left Corner

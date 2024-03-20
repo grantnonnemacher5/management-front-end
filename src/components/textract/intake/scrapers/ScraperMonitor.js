@@ -58,7 +58,11 @@ export default function ScraperMonitor(props) {
   const handleSelectionChange = newSelection => {
     const dataGridId = newSelection.selectionModel[0]
     const foundError = scraperErrors.find(r => r.id == dataGridId)
-    setSelectedError(foundError)
+    if (foundError) {
+      axiosAuth().get(`/admin/scraper_error_logs/${foundError.id}`)
+      .then(r => setSelectedError(r.data.scraperError))
+      .catch(console.error)
+    }
   }
 
   useEffect(_ => {
