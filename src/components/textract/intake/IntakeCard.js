@@ -100,7 +100,8 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
             </div>
             <div className="intake-card-bottom-row">
               <div>
-                Bottom Left Corner
+                Latest Invoice Date: {account.latest_invoice_date}
+                {account.billing_status != "Enter Me!" && `Issue status: ${account.billing_status}`}
               </div>
               <div>
               Bottom Right Corner

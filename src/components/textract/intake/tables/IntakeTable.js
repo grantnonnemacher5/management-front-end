@@ -133,6 +133,16 @@ const INITIAL_COLUMNS = [
     }
   },
   { 
+    field: 'latest_invoice_date', 
+    headerName: 'Latest Invoice Date', 
+    width: 200,
+    valueFormatter: function(v) { 
+      return v.row.latest_invoice_date  
+      ? getFormattedDateUTC(v.row.latest_invoice_date)
+      : ""
+    }
+  },
+  { 
     field: 'delivery_method', 
     headerName: 'Delivery Method', 
     width: 200
