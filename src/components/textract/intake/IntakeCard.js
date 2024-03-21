@@ -99,7 +99,7 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
               <TextractUploader utility_company_id={account && account.utility_company_id} account={account} selectNextRow={!open ? null : getNextRowId() ? _ => selectRow(getNextRowId()) : _ => setAccount(null)} fetchParams={fetchParams} />
             </div>
             <div className="intake-card-bottom-row">
-              <div class={{textAlign: 'left'}}>
+              <div style={{textAlign: 'left'}}>
                 <Typography variant='p' align='left'>
                   Latest Invoice Date: {cardData.latest_invoice_date ? getFormattedDateUTC(cardData.latest_invoice_date) : "None"}
                   <br/>
