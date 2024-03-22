@@ -67,7 +67,7 @@ export default function GPTBill({bill, setBill}) {
       setGptBill(getBaseGptBill(bill))
       
     }
-    setTimeout(_ => setTimeoutDone(true),500)
+    setTimeout(_ => setTimeoutDone(true),400)
     setTimeout(_ => setLoadDelayOn(false), 200)
   },[bill])
 
@@ -196,7 +196,7 @@ export default function GPTBill({bill, setBill}) {
       <div>
         <GPTBillContext.Provider value={{setSelectedUam, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
           {!bill.gpt_bill && <Typography variant="h4">
-            {bill.tables && bill.tables.length 
+            {bill.tables
               ? `Click "Parse with GPT" to analyze line items`
               : `You must extract tables to parse with GPT`
             }

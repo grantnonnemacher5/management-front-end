@@ -114,7 +114,7 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
         />
         &nbsp;&nbsp;
         <Button variant="contained" onClick={_ => extractBill(selectedTextractBill, selectedConfiguration)}>Extract Bill</Button>&nbsp;
-        {!!selectedTextractBill.tables && selectedTextractBill.tables.length && selectedTextractBill.utility_company_id && !selectedTextractBill.status.includes("PROCESSED_") && 
+        {!!selectedTextractBill.tables && selectedTextractBill.utility_company_id && !selectedTextractBill.status.includes("PROCESSED_") && 
           <>
             <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>
               {!selectedTextractBill.gpt_bill ? "Parse bill with GPT" : "Redo Bill Parsing"} ⚛ 
