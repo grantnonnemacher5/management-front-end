@@ -103,13 +103,6 @@ export default function UamSelect({li, liIndex, liType, gptBill, setGptBill, dis
         }
     },[uams])
 
-    // useEffect(_ => {
-    //     console.log(rowId)
-    //     if (uams.length) {
-    //         refreshUams()
-    //     }
-    // },[rowId])
-
     function refreshUams() {
         if ( uams.length ) {
             const newSelection = chooseUam(li, uams, selectedTextractBill)
