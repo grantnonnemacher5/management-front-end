@@ -13,13 +13,13 @@ export default function UamSelect({li, liIndex, liType, gptBill, setGptBill, dis
         setGptBill(prevState => {
             if (liType == "charge") {
                 const newCharges = [...prevState.charges];
-                const liIndex = prevState.charges.findIndex(c => c.amount == li.amount && c.description == li.description)
+                const liIndex = prevState.charges.findIndex(c => c.id == li.id)
                 newCharges[liIndex].utility_account_meter_id = uamId;
                 return { ...prevState, charges: newCharges };
                 
             } else {
                 const newUsages = [...prevState.usages];
-                const liIndex = prevState.usages.findIndex(u => u.amount == li.amount && u.description == li.description)
+                const liIndex = prevState.usages.findIndex(u => u.id == li.id)
                 newUsages[liIndex].utility_account_meter_id = uamId;
                 return { ...prevState, usages: newUsages };
             }
