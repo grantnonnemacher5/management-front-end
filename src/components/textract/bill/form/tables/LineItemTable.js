@@ -61,7 +61,7 @@ export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handle
                       handleChange={handleChange}
                       li={li}
                     />
-                    <span style={{width: 50, textAlign: 'left'}}>&nbsp;&nbsp;&nbsp;&nbsp;
+                    <span style={{width: 50, textAlign: 'left'}}>&nbsp;&nbsp;
                       { role == "usages" && li.measurement_unit}
                     </span>
 
