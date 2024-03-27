@@ -76,9 +76,9 @@ export default function GPTBill({bill, setBill}) {
   useEffect(_ => {
     if (!gptBill) return
     if (!loadDelayOn) {
-      setLineItemGroups(
-        buildLineItemGroups(gptBill, uams || []), 
-      )
+      // setLineItemGroups(
+      //   buildLineItemGroups(gptBill, uams || []), 
+      // )
       console.log("GOt line item groups", buildLineItemGroups(gptBill, uams || []))
     }
   }, [gptBill, uams, loadDelayOn])
