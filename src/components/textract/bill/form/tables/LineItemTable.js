@@ -55,12 +55,18 @@ export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handle
                   }
                 </TableCell>
                 <TableCell align="center">
-                  <AmountInput 
-                    isDisabled={isDisabled}
-                    handleChange={handleChange}
-                    li={li}
-                  />
-                  {role == "usages" && li.measurement_unit}
+                  <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                    <AmountInput 
+                      isDisabled={isDisabled}
+                      handleChange={handleChange}
+                      li={li}
+                    />
+                    <span style={{width: 50, textAlign: 'left'}}>&nbsp;&nbsp;&nbsp;&nbsp;
+                      { role == "usages" && li.measurement_unit}
+                    </span>
+
+                    
+                  </div>
                 </TableCell>
                 <TableCell align="center">{li.meter_num}</TableCell>
                 {role == "usages" && <TableCell align="center">{li.estimated ? "✅" : ""}</TableCell>}
