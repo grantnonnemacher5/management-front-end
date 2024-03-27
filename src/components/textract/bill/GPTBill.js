@@ -71,7 +71,7 @@ export default function GPTBill({bill, setBill}) {
     setTimeout(_ => setLoadDelayOn(false), 200)
   },[bill])
 
-  useEffect(_ => console.log(gptBill), [gptBill])
+  useEffect(_ => console.log("gptBill", gptBill), [gptBill])
 
   useEffect(_ => {
     if (!gptBill) return
