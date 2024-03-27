@@ -2,7 +2,7 @@ import {Paper, TableContainer, TableRow, TextField, TableCell, TableBody, Table,
 import ApplicableCheckbox from "../ApplicableCheckbox"
 import ChargeTypeSelect from "../ChargeTypeSelect"
 import UsageTypeSelect from "../UsageTypeSelect"
-import ChargeHeader from "./ChargeHeader"
+import TableHeader from "./TableHeader"
 import UamSelect from "../UamSelect"
 import GPTBillContext from "../../../../../contexts/GPTBillContext"
 import { useContext, useCallback, useState } from "react"
@@ -19,7 +19,7 @@ export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handle
     <>
       <TableContainer style={{marginTop: 5}} component={Paper} elevation={5}>
         <Table sx={{ minWidth: 800 }} aria-label="Tables Data">
-          <ChargeHeader isProcessed={isDisabled} handleNewLineItem={handleNewLineItem} charges={lineItems} uam={uam} role={role} />
+          <TableHeader isProcessed={isDisabled} handleNewLineItem={handleNewLineItem} charges={lineItems} uam={uam} role={role} />
           <TableBody>
             {lineItems.map((li, idx) => (
               <TableRow
@@ -60,6 +60,7 @@ export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handle
                     handleChange={handleChange}
                     li={li}
                   />
+                  {role == "usages" && li.measurement_unit}
                 </TableCell>
                 <TableCell align="center">{li.meter_num}</TableCell>
                 {role == "usages" && <TableCell align="center">{li.estimated ? "✅" : ""}</TableCell>}
