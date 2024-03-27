@@ -55,7 +55,7 @@ export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handle
                   }
                 </TableCell>
                 <TableCell align="center">
-                  <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                  <div style={{display: 'flex', alignItems: 'center', justifyContent: role == 'usages' ? 'flex-end' : 'center'}}>
                     <AmountInput 
                       isDisabled={isDisabled}
                       handleChange={handleChange}
