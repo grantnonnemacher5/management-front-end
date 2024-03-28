@@ -32,7 +32,10 @@ function PaginatedTable({setSelectedTextractBillId}) {
     row: {
       '&:nth-child(odd)': {
         backgroundColor: activeTheme.palette.mode == "dark" ? "#323232" : '#f4f6f8',  // Light gray
-      }
+      },
+      '&:hover': {
+        backgroundColor: activeTheme.palette.mode == "dark" ? "#444" : '#ddd', // Use theme-based value
+      },
     },
     header: {
       backgroundColor: activeTheme.palette.mode == "dark" ? "#444" :'#e0e0e0', // Slightly darker gray for the header
