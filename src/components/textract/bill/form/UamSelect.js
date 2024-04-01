@@ -77,10 +77,7 @@ export default function UamSelect({li, liIndex, liType, gptBill, setGptBill, dis
             if (chosenUam) return chosenUam
         }
 
-        chosenUam = chosenUam || 
-                    uams.find(uam => meterNumberMatches(li, uam)) ||
-                    uams.find(uam => uam.utility_meter_id == textractBill.utility_meter_id) ||
-                    uams.find(uam => meterNumberMatches(textractBill, uam))
+        chosenUam = chosenUam || uams.find(uam => meterNumberMatches(li, uam))
 
         if (chosenUam) {
             return chosenUam
