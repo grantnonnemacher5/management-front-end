@@ -3,6 +3,7 @@ import {useContext, useState, useEffect} from "react"
 import TextractContext from "../../../../contexts/TextractContext"
 import GPTBillContext from "../../../../contexts/GPTBillContext"
 import NotesIcon from '@material-ui/icons/Comment';
+import {findMatchingUtility} from "../../TextractConstants";
 
 export default function UamSelect({li, liIndex, liType, gptBill, setGptBill, disabled, uams, rowId}) {
     const {selectedTextractBill, selectedTextractBillId} = useContext(TextractContext)
@@ -26,87 +27,18 @@ export default function UamSelect({li, liIndex, liType, gptBill, setGptBill, dis
         });
     }
 
-    const meterNumberMatches = (li, uam) => {
-        if(!li.meter_num) return false
-        return [uam.meter_num, uam.um_meter_num].includes(li.meter_num)
-    }
-
-    const chooseUam = (li, uams, textractBill) => {
-        let chosenUam;
-
-        if (!li.description) return uams[0]
-        if (/sewer|wastewater|w\/w/i.test(li.description.replace(/\s/g, ""))) {
-            chosenUam = uams.find(uam => uam.display_name.includes("Sewer") && meterNumberMatches(li, uam))
-            chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Sewer"))
-            if (chosenUam) return chosenUam
-        } else if (/StormWater|surfacewater|drainage|storm/i.test(li.description.replace(/\s/g, ""))) {
-            chosenUam = uams.find(uam => uam.display_name.includes("Storm") && meterNumberMatches(li, uam))
-            chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Storm"))
-            if (chosenUam) return chosenUam
-        } else if (/electric/i.test(li.description)) {
-            chosenUam = uams.find(uam => uam.display_name.includes("Electric") && meterNumberMatches(li, uam))
-            chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Electric"))
-            if (chosenUam) return chosenUam
-        } else if (/Gas/.test(li.description)) {
-            chosenUam = uams.find(uam => uam.display_name.includes("Gas") && meterNumberMatches(li, uam))
-            chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Gas"))
-            if (chosenUam) return chosenUam
-        } else if (/lighting/i.test(li.description)) {
-            chosenUam = uams.find(uam => uam.display_name.includes("Lighting") && meterNumberMatches(li, uam))
-            chosenUam = uams.find(uam => uam.display_name.includes("Electric") && meterNumberMatches(li, uam))
-            chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Lighting"))
-            chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Electric"))
-            if (chosenUam) return chosenUam
-        } else if (/sprinkler/i.test(li.description) || /^[3-5]$/.test(li.meter_num)) {
-            chosenUam = uams.find(uam => uam.display_name.includes("Irrigation") && meterNumberMatches(li, uam))
-            chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Irrigation"))
-            if (chosenUam) return chosenUam
-        } else if (/water|potable/i.test(li.description) || /^[1-2]$/.test(li.meter_num)) {
-            chosenUam = uams.find(uam => uam.display_name.includes("Potable") && meterNumberMatches(li, uam))
-            chosenUam = uams.find(uam => uam.display_name.includes("Irrigation") && meterNumberMatches(li, uam))
-            chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Potable"))
-            chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Irrigation"))
-            if (chosenUam) return chosenUam
-        } else if (/recycling/i.test(li.description)) {
-            chosenUam = uams.find(uam => uam.display_name.includes("Recycling") && meterNumberMatches(li, uam))
-            chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Recycling"))
-            if (chosenUam) return chosenUam
-        } else if (/waste|garbage|dumpster|landfill|shared\s+container/i.test(li.description)) {
-            chosenUam = uams.find(uam => uam.display_name.includes("Waste") && meterNumberMatches(li, uam))
-            chosenUam = chosenUam || uams.find(uam => uam.display_name.includes("Waste"))
-            if (chosenUam) return chosenUam
-        }
-
-        chosenUam = chosenUam || uams.find(uam => meterNumberMatches(li, uam))
-
-        if (chosenUam) {
-            return chosenUam
-        }
-
-        return uams[0]
-    }
-
-
     useEffect(_ => {
         if (li.utility_account_meter_id && !uams.find(uam => uam.id == li.utility_account_meter_id)) {
             handleUamChange({target: {value: null}})
         }
         if (uams.length && !li.utility_account_meter_id) {
             console.log("Pairing LI with uam:", li)
-            const newSelection = chooseUam(li, uams, selectedTextractBill)
+            const newSelection = findMatchingUtility(li, uams, selectedTextractBill)
             console.log("Pairing to", newSelection)
             setSelectedUam(newSelection && newSelection.id)
             handleUamChange({target: {value: newSelection.id}})
         }
     },[uams])
-
-    function refreshUams() {
-        if ( uams.length ) {
-            const newSelection = chooseUam(li, uams, selectedTextractBill)
-            setSelectedUam(newSelection && newSelection.id)
-            handleUamChange({target: {value: newSelection.id}})
-        }
-    }
 
     return (
         !!uams.length && 
