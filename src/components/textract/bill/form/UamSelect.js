@@ -1,13 +1,10 @@
-import {Select, MenuItem, Menu} from "@material-ui/core"
-import {useContext, useState, useEffect} from "react"
+import { Select, MenuItem } from "@material-ui/core"
+import { useContext, useState, useEffect } from "react"
+import { findMatchingUtility } from "./UamHelpers";
 import TextractContext from "../../../../contexts/TextractContext"
-import GPTBillContext from "../../../../contexts/GPTBillContext"
-import NotesIcon from '@material-ui/icons/Comment';
-import {findMatchingUtility} from "../../TextractConstants";
 
-export default function UamSelect({li, liIndex, liType, gptBill, setGptBill, disabled, uams, rowId}) {
+export default function UamSelect({li, liType, setGptBill, disabled, uams}) {
     const {selectedTextractBill, selectedTextractBillId} = useContext(TextractContext)
-    const {setSelectedLi} = useContext(GPTBillContext)
     const [selectedUam, setSelectedUam] = useState(null)
     const handleUamChange = e => {
         const uamId = e.target.value;
@@ -16,8 +13,7 @@ export default function UamSelect({li, liIndex, liType, gptBill, setGptBill, dis
                 const newCharges = [...prevState.charges];
                 const liIndex = prevState.charges.findIndex(c => c.id == li.id)
                 newCharges[liIndex].utility_account_meter_id = uamId;
-                return { ...prevState, charges: newCharges };
-                
+                return { ...prevState, charges: newCharges };       
             } else {
                 const newUsages = [...prevState.usages];
                 const liIndex = prevState.usages.findIndex(u => u.id == li.id)
