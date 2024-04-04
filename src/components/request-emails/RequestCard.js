@@ -233,6 +233,8 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                     </div>
                     {!!r.loa_required && <p style={{textAlign: 'left'}}><strong>Auth Path:</strong> {[r.c1_name, r.c2_name].filter(v => v).join(" -> ")} {"->"} authorization folder</p>}
                     {viewingIssues && <p style={{textAlign: 'left'}}><strong>Issue Note:</strong> {r.issue_note || "Not Found ❓"}</p>}
+                    <p>Delivery Method: {r.delivery_method}</p>
+                    <p>Billing Status: {r.billing_status}</p>
                     {!!r.hive_action_id &&
                         <div>
                             <HiveLink hive_action_id={r.hive_action_id} hive_action_simple_id={r.hive_action_simple_id} />
