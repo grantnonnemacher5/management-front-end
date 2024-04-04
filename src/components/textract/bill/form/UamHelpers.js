@@ -1,6 +1,6 @@
 export const utilityMappings = [
   { keywords: [/sewer|wastewater|w\/w/i], utilityType: "Sewer" },
-  { keywords: [/StormWater|surfacewater|drainage|storm/i], utilityType: "Storm" },
+  { keywords: [/StormWater|surfacewater|drainage|storm|cleanriversiac/i], utilityType: "Storm" },
   { keywords: [/electric/i], utilityType: "Electric" },
   { keywords: [/Gas/], utilityType: "Gas" },
   { keywords: [/lighting/i], utilityType: ["Lighting", "Electric"] },
@@ -8,7 +8,7 @@ export const utilityMappings = [
   { keywords: [/fireservice|fireline/i], utilityType: "Fireline" },
   { keywords: [/water|potable/i, /^[1-2]$/], utilityType: ["Potable", "Irrigation"] },
   { keywords: [/recycling/i], utilityType: "Recycling" },
-  { keywords: [/waste|garbage|dumpster|landfill|shared\s+container/i], utilityType: "Waste" },
+  { keywords: [/waste|garbage|dumpster|landfill|sharedcontainer/i], utilityType: "Waste" },
 ];
 
 const meterNumberMatches = (li, uam) => {
