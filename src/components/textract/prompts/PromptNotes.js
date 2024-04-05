@@ -1,4 +1,4 @@
-import {useState, useContext, useEffect} from "react";
+import {useState, useContext, useEffect, useMemo} from "react";
 import { Tooltip, IconButton, TextField, Select, MenuItem, Typography, Button, Autocomplete } from "@material-ui/core";
 import axiosAuth from "../../../utils/axiosWithAuth";
 import TextractContext from "../../../contexts/TextractContext";
@@ -43,6 +43,11 @@ export default ({}) => {
     }).catch(err => console.log(err.response))
   }
 
+  const sortedPromptNotes = useMemo(() => 
+    promptNotes.sort((a, b) => a.name.localeCompare(b.name)),
+    [promptNotes]
+  );
+
   const handleCompanyChange = (e, newValue) => {
     console.log("newValue", newValue)
     console.log({
@@ -56,6 +61,15 @@ export default ({}) => {
       attachable_id: newValue.id
     })
   }
+
+  const handlePromptAutocompleteChange = (event, newValue) => {
+    // Construct a simulated event to conform with how the original handleNoteChange expects the input
+    handleNoteChange({
+      target: {
+        value: newValue ? newValue.id : '',
+      },
+    });
+  };
   return (
     <div className="prompt-notes-editor">
       <Typography variant='h3'>AI Instructions
@@ -66,14 +80,19 @@ export default ({}) => {
       </InvoyageTooltip>
       </Typography> 
       <br/>
-      <Select
-        value={selectedNote && selectedNote.id}
-        variant="outlined"
-        onChange={handleNoteChange}
-      >
-        {promptNotes.sort((a,b) => a.name.localeCompare(b.name)).map(pn => <MenuItem key={pn.id} value={pn.id}>{pn.name}</MenuItem>)}
-      </Select>
       <Button onClick={handleNewNote}>Create New +</Button>
+      <Autocomplete
+        id="note-autocomplete"
+        options={sortedPromptNotes}
+        getOptionLabel={(option) => option.name}
+        style={{ width: 550, margin: '5px auto' }}
+        value={sortedPromptNotes.find(note => note.id === (selectedNote && selectedNote.id)) || null}
+        onChange={handlePromptAutocompleteChange}
+        renderInput={(params) => (
+          <TextField {...params} label="Note" variant="outlined" />
+        )}
+        getOptionSelected={(option, value) => option.id === value.id}
+      />
       {selectedNote && 
         <div className="note-form">
           <TextField
