@@ -19,6 +19,7 @@ import { makeStyles } from '@material-ui/core/styles';
 import UserContext from '../../contexts/UserContext';
 import {parseYYYYMMDDToLocaleString} from "../helpers/date-helpers"
 import PrimaryColorLoader from '../PrimaryColorLoader';
+import FilterCompanySelect from './FilterCompanySelect';
 
 
 function PaginatedTable({setSelectedTextractBillId}) {
@@ -178,8 +179,13 @@ function PaginatedTable({setSelectedTextractBillId}) {
             
             
             <FormControl variant="outlined" style={{marginLeft: 10, textAlign: 'left'}}>
-              <InputLabel id="utility-label" htmlFor="utility-select">Utility</InputLabel>
-              <Select
+              {/* <InputLabel id="utility-label" htmlFor="utility-select">Utility</InputLabel> */}
+              <FilterCompanySelect
+                filters={filters} 
+                handleFilterChange={handleFilterChange} 
+                utilities={utilities}
+              />
+              {/* <Select
                 label="Utility"
                 labelId="utility-label"
                 id="utility-select"
@@ -194,7 +200,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 {utilities.map(uc => 
                   <MenuItem key={uc.id} value={uc.id}>{uc.name}</MenuItem>
                 )}
-              </Select>
+              </Select> */}
             </FormControl>
             <FormControl variant="outlined" style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}>
               <InputLabel id="status-label" htmlFor="status-select">Status</InputLabel>
