@@ -14,10 +14,10 @@ export default function Navigation() {
     const history = useHistory();
     
     const getActiveTab = pathname => {
-        if (pathname.includes("confirm") || pathname.includes("quickbooks")) {
+        if (pathname.includes("confirm")) {
             return 1
         } else if (pathname.includes("invoyage")) {
-            return 2
+            return 1
         } else {
             return 0
         }
