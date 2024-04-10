@@ -51,6 +51,13 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
     }))
 }
 
+  const possibleStringsEqual = (s1, s2) => {
+    s1 = +`${s1}`.replace(/[^\d\.]/g, "")
+    s2 = +`${s2}`.replace(/[^\d\.]/g, "")
+    if (!s1 || !s2) return false
+    return s1.toFixed(2) == s2.toFixed(2)
+  }
+
   return (
     <TableContainer style={{marginTop: 10}} component={Paper} elevation={5}>
       <Table sx={{ minWidth: 800 }} aria-label="Tables Data">
@@ -62,9 +69,6 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
           ))}
           <TableCell style={{width: '100px'}}>
               Total Cost (Textract)
-          </TableCell>
-          <TableCell style={{width: '100px'}}>
-              Total Cost (GPT)
           </TableCell>
           <TableCell style={{width: '180px'}}>
               Total Cost Currently Applied
@@ -87,10 +91,8 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
               {total.textract || ""}
           </TableCell>
           <TableCell>
-              {total.gpt || ""}
-          </TableCell>
-          <TableCell>
               ${gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2)}
+              {possibleStringsEqual(gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2), total.textract) ? "✅" : "⚠️"}
           </TableCell>
         </TableBody>
       </Table>
