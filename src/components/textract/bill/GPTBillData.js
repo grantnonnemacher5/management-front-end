@@ -91,8 +91,8 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
               {total.textract || ""}
           </TableCell>
           <TableCell>
-              ${gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2)}
-              {possibleStringsEqual(gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2), total.textract) ? "✅" : "⚠️"}
+              ${gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2)}&nbsp;
+              {(total.textract && possibleStringsEqual(gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2), total.textract)) ? "✅" : "⚠️"}
           </TableCell>
         </TableBody>
       </Table>
