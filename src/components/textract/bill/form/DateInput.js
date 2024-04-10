@@ -1,13 +1,21 @@
 import { TextField } from "@material-ui/core";
 import { useContext } from "react";
 import GPTBillContext from "../../../../contexts/GPTBillContext";
+import TextractContext from "../../../../contexts/TextractContext";
 function DateInput(props) {
-    const {setGptBill} = useContext(GPTBillContext)
+    const {setSelectedTextractBill} = useContext(TextractContext)
+    const {setGptBill, gptBill} = useContext(GPTBillContext)
     const handleChange = e => {
+      console.log(props.gptBill)
+      const changes = {[e.target.name]: e.target.value}
+      console.log("New value", e.target.value)
       setGptBill(prevState => ({
         ...prevState,
-        [e.target.name]: e.target.value
+        ...changes
       }))
+
+      setSelectedTextractBill(prevState => ({...prevState, ...changes}))
+      
     }
     return (
       <TextField
