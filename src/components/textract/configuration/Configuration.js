@@ -118,6 +118,7 @@ export default function Configuration() {
             onChange={handleConfigChange}
             name="utility_company_id"
           >
+            <MenuItem key='null-uc' value="999999">None</MenuItem>
             {utilityCompanies.sort((a,b) => a.name.localeCompare(b.name)).map(uc => <MenuItem key={uc.id} value={uc.id}>{uc.name}</MenuItem>)}
           </Select>
         }

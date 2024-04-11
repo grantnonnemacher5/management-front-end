@@ -58,6 +58,16 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
     return s1.toFixed(2) == s2.toFixed(2)
   }
 
+  const possibleStringsDifferenceSpan = (s1, s2) => {
+    if (!s2) return <Typography variant='span'>⚠️</Typography>
+    s1 = +`${s1}`.replace(/[^\d\.]/g, "")
+    s2 = +`${s2}`.replace(/[^\d\.]/g, "")
+    if (Number.isNaN(!s1) || Number.isNaN(!s2)) return "?"
+    const difference = +s2.toFixed(2) - +s1.toFixed(2)
+    if (difference == 0) return <Typography variant='span'>✅</Typography>
+    return <Typography style={{color: difference < 0 ? 'red' : 'green'}} variant='span' >{`(${difference > 0 ? "+" : "-" }$${Math.abs(difference)}) ⚠️`}</Typography>
+  }
+
   return (
     <TableContainer style={{marginTop: 10}} component={Paper} elevation={5}>
       <Table sx={{ minWidth: 800 }} aria-label="Tables Data">
@@ -92,7 +102,7 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
           </TableCell>
           <TableCell>
               ${gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2)}&nbsp;
-              {(total.textract && possibleStringsEqual(gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2), total.textract)) ? "✅" : "⚠️"}
+              {possibleStringsDifferenceSpan(gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2), total.textract)}
           </TableCell>
         </TableBody>
       </Table>
