@@ -63,7 +63,7 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
     s1 = +`${s1}`.replace(/[^\d\.]/g, "")
     s2 = +`${s2}`.replace(/[^\d\.]/g, "")
     if (Number.isNaN(!s1) || Number.isNaN(!s2)) return "?"
-    const difference = +s2.toFixed(2) - +s1.toFixed(2)
+    const difference = +s1.toFixed(2) - +s2.toFixed(2)
     if (difference == 0) return <Typography variant='span'>✅</Typography>
     return <Typography style={{color: difference < 0 ? 'red' : 'green'}} variant='span' >{`(${difference > 0 ? "+" : "-" }$${Math.abs(difference)}) ⚠️`}</Typography>
   }
