@@ -51,12 +51,6 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
     }))
 }
 
-  const possibleStringsEqual = (s1, s2) => {
-    s1 = +`${s1}`.replace(/[^\d\.]/g, "")
-    s2 = +`${s2}`.replace(/[^\d\.]/g, "")
-    if (!s1 || !s2) return false
-    return s1.toFixed(2) == s2.toFixed(2)
-  }
 
   const possibleStringsDifferenceSpan = (s1, s2) => {
     if (!s2) return <Typography variant='span'>⚠️</Typography>
@@ -64,7 +58,7 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
     s2 = +`${s2}`.replace(/[^\d\.]/g, "")
     if (Number.isNaN(!s1) || Number.isNaN(!s2)) return "?"
     const difference = +s1.toFixed(2) - +s2.toFixed(2)
-    if (difference == 0) return <Typography variant='span'>✅</Typography>
+    if (difference == 0) return <Typography variant='span'>0 ✅</Typography>
     return <Typography variant='span' >{`(${difference > 0 ? "+" : "-" }$${Math.abs(difference).toFixed(2)}) ⚠️`}</Typography>
   }
 
@@ -83,12 +77,14 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
           <TableCell style={{width: '180px'}}>
               Total Cost Currently Applied
           </TableCell>
+          <TableCell style={{width: '180px'}}>
+              Difference
+          </TableCell>
           <TableCell>
             {!textractBill.processed && <ClearButton 
               handleClear={handleClear}
             />}
           </TableCell>
-          <TableCell />
 
         </TableHead>
         <TableBody>
@@ -102,7 +98,10 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
           </TableCell>
           <TableCell>
               ${gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2)}&nbsp;
-              {possibleStringsDifferenceSpan(gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2), total.textract)}
+              
+          </TableCell>
+          <TableCell>
+            {possibleStringsDifferenceSpan(gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2), total.textract)}
           </TableCell>
         </TableBody>
       </Table>
