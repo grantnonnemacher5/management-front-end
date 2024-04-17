@@ -13,8 +13,7 @@ import GPTResponse from "./form/GPTResponse"
 import UamNotesModal from "../../request-emails/UamNotesModal"
 import { buildLineItemGroups } from "./form/formatters/bill-formatters"
 import LineItemGroup from "./form/tables/LineItemGroup"
-import { AlbumSharp } from "@material-ui/icons"
-
+import ServerErrors from "./ServerErrors"
 
 
 const getBaseGptBill = tb => ({
@@ -50,6 +49,7 @@ export default function GPTBill({bill, setBill}) {
   const [selectedUtilityCompany, setSelectedUtilityCompany] = useState(null)
   const [timeoutDone, setTimeoutDone] = useState(false)
   const [loadDelayOn, setLoadDelayOn] = useState(true)
+  const [serverErrors, setServerErrors] = useState(null)
 
   const previousGptBillId = useRef();
 
@@ -79,8 +79,15 @@ export default function GPTBill({bill, setBill}) {
     const lineItems = [...gptBill.charges, ...gptBill.usages]
     if (gptBill && lineItems.length && lineItems.every(li => li.utility_account_meter_id)) {
       axiosAuth().post("/admin/openai/get_validation_errors", {bill: gptBill})
-        .then(r => console.log("validation errors resposne", r))
-        .catch(r => console.log("validation errors error", r))
+        .then(r => setServerErrors(r.data))
+        .catch(r => {
+          setServerErrors({
+            validation_errors: ["No usage applied"],
+            database_errors: ["Charges start date overlaps"]
+          })
+          // setServerErrors(null)
+          console.log("validation errors error", r)
+        })
     }
   }
 
@@ -206,7 +213,7 @@ export default function GPTBill({bill, setBill}) {
     !!gptBill
       ? 
       <div>
-        <GPTBillContext.Provider value={{setSelectedUam, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
+        <GPTBillContext.Provider value={{serverErrors, setServerErrors, setSelectedUam, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
           {!bill.gpt_bill && <Typography variant="h4">
             {bill.tables
               ? `Click "Parse with GPT" to analyze line items`
@@ -261,17 +268,19 @@ export default function GPTBill({bill, setBill}) {
             </>}
             <GPTResponse response={gptBill.response} confidence={gptBill.confidence} />
           </div>
-
+          <div style={{display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-start'}}>
+            {serverErrors && <ServerErrors />}
+            <BillControls
+              loading={loading}
+              handleReprocess={handleReprocess}
+              gptBill={gptBill}
+              billIsValid={billIsValid}
+              textractBill={bill}
+              handleSave={handleSave}
+              handleSkip={handleSkip}
+            />
+          </div>
           <ErrorMessages errors={errors} />
-          <BillControls
-            loading={loading}
-            handleReprocess={handleReprocess}
-            gptBill={gptBill}
-            billIsValid={billIsValid}
-            textractBill={bill}
-            handleSave={handleSave}
-            handleSkip={handleSkip}
-          />
           <UamNotesModal 
               request={selectedUam}
               openModal={!!selectedUam}
