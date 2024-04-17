@@ -26,7 +26,7 @@ export default function ServerErrors(props) {
         </InvoyageTooltip>
       )}
     </List>
-    {serverErrors.database_errors.length && 
+    {!!serverErrors.database_errors.length && 
     <>
       <Divider />
       <List component="div" aria-label="Database validations">
