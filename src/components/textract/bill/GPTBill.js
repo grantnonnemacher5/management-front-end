@@ -88,10 +88,10 @@ export default function GPTBill({bill, setBill}) {
   }, 300), []);
 
   useEffect(_ => {
-    if (gptBill) {
+    if (gptBill && !bill.processed) {
       debouncedFetchValidations(gptBill)
     }
-  }, [gptBill, debouncedFetchValidations])
+  }, [gptBill, debouncedFetchValidations, bill])
 
   useEffect(_ => {
     if (!gptBill) return
