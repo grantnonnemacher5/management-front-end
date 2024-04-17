@@ -72,6 +72,18 @@ export default function GPTBill({bill, setBill}) {
   },[bill])
 
   useEffect(_ => {
+    fetchValidations(gptBill)
+  }, [gptBill])
+
+  const fetchValidations = gptBill  => {
+    if (gptBill) {
+      axiosAuth().post("/admin/openai/get_validation_errors", {bill: gptBill})
+        .then(r => console.log("validation errors resposne", r))
+        .catch(r => console.log("validation errors error", r))
+    }
+  }
+
+  useEffect(_ => {
     if (!gptBill) return
     if (!loadDelayOn) {
       setLineItemGroups(
