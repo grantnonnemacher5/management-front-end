@@ -1,6 +1,6 @@
 import {Typography, Alert} from "@material-ui/core"
 import axiosAuth from "../../../utils/axiosWithAuth"
-import {useEffect, useState, useContext, useRef} from "react"
+import {useEffect, useState, useContext, useRef, useCallback } from "react"
 import {useHistory} from 'react-router-dom'
 import GPTBillData from "./GPTBillData"
 import GPTBillContext from "../../../contexts/GPTBillContext"
@@ -14,7 +14,7 @@ import UamNotesModal from "../../request-emails/UamNotesModal"
 import { buildLineItemGroups } from "./form/formatters/bill-formatters"
 import LineItemGroup from "./form/tables/LineItemGroup"
 import ServerErrors from "./ServerErrors"
-
+import { debounce } from 'lodash';
 
 const getBaseGptBill = tb => ({
   start_date: null,
@@ -71,25 +71,27 @@ export default function GPTBill({bill, setBill}) {
     setTimeout(_ => setLoadDelayOn(false), 200)
   },[bill])
 
-  useEffect(_ => {
-    fetchValidations(gptBill)
-  }, [gptBill])
-
   const fetchValidations = gptBill  => {
     const lineItems = [...gptBill.charges, ...gptBill.usages]
     if (gptBill && lineItems.length && lineItems.every(li => li.utility_account_meter_id)) {
       axiosAuth().post("/admin/openai/get_validation_errors", {bill: gptBill})
         .then(r => setServerErrors(r.data))
         .catch(r => {
-          setServerErrors({
-            validation_errors: ["No usage applied"],
-            database_errors: ["Charges start date overlaps"]
-          })
-          // setServerErrors(null)
+          setServerErrors(null)
           console.log("validation errors error", r)
         })
     }
   }
+
+  const debouncedFetchValidations = useCallback(debounce((gptBill) => {
+    fetchValidations(gptBill)
+  }, 300), []);
+
+  useEffect(_ => {
+    if (gptBill) {
+      debouncedFetchValidations(gptBill)
+    }
+  }, [gptBill, debouncedFetchValidations])
 
   useEffect(_ => {
     if (!gptBill) return
