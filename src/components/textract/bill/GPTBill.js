@@ -76,7 +76,8 @@ export default function GPTBill({bill, setBill}) {
   }, [gptBill])
 
   const fetchValidations = gptBill  => {
-    if (gptBill) {
+    const lineItems = [...gptBill.charges, ...gptBill.usages]
+    if (gptBill && lineItems.length && lineItems.every(li => li.utility_account_meter_id)) {
       axiosAuth().post("/admin/openai/get_validation_errors", {bill: gptBill})
         .then(r => console.log("validation errors resposne", r))
         .catch(r => console.log("validation errors error", r))
