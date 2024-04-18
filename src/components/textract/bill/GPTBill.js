@@ -95,7 +95,10 @@ export default function GPTBill({bill, setBill}) {
   }, [gptBill, debouncedFetchValidations, bill])
 
   useEffect(_ => {
-    if (!gptBill) return
+    if (!gptBill) {
+      setLineItemGroups([])
+      return
+    }
     if (!loadDelayOn) {
       setLineItemGroups(
         buildLineItemGroups(gptBill, uams || []), 
