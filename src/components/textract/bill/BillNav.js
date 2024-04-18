@@ -100,7 +100,7 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
     } if (!selectedAccount) {
       setUams([])
     }
-  }, [selectedAccount, selectedUtilityCompany, utilityCompanies])
+  }, [selectedAccount, selectedUtilityCompany, utilityCompanies, selectedTextractBill])
 
   return (
     
