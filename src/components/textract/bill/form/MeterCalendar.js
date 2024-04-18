@@ -39,7 +39,6 @@ export default function MeterCalendar({uam}) {
 
   useEffect(_ => {
     if (gptBill) {
-      console.log("gptcalendardata", buildGptCalendarData(gptBill, uam))
       setGptCalendarData(
         buildGptCalendarData(gptBill, uam, selectedTextractBill)
       )

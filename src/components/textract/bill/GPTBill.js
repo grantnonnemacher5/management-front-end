@@ -68,8 +68,8 @@ export default function GPTBill({bill, setBill}) {
       
     }
     setLineItemGroups([])
-    setTimeout(_ => setTimeoutDone(true),1200)
-    setTimeout(_ => setLoadDelayOn(false), 1000)
+    setTimeout(_ => setTimeoutDone(true), 700)
+    setTimeout(_ => setLoadDelayOn(false), 500)
   },[bill])
 
   const fetchValidations = gptBill  => {
@@ -100,6 +100,10 @@ export default function GPTBill({bill, setBill}) {
       return
     }
     if (!loadDelayOn) {
+      console.log("Buildling line item groups")
+      console.log("Previous GPT Bill id",previousGptBillId.current)
+      console.log("Current GPT Bill id",gptBill.id)
+      console.log("Current UAMs", uams)
       setLineItemGroups(
         buildLineItemGroups(gptBill, uams || []), 
       )
@@ -236,7 +240,7 @@ export default function GPTBill({bill, setBill}) {
             {uams.length && lineItemGroups.length ? 
             <>
               {lineItemGroups.map(
-                  (lig, idx) => 
+                (lig, idx) => 
                   <LineItemGroup 
                     idx={idx}
                     key={`${bill.id}-line-item-group-${idx}-${lig.name}`}
