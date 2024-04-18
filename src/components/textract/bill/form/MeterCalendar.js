@@ -79,7 +79,7 @@ export default function MeterCalendar({uam}) {
   }
 
   return(
-    loaded ? <div style={{ width: "96%", padding: "0px 20px 10px 10px", fill:'white', overflow: 'visible' }}>
+    true ? <div style={{ width: "96%", padding: "0px 20px 10px 10px", fill:'white', overflow: 'visible' }}>
       <CalendarHeatmap
         style={{overflow: 'visible' }}
         startDate={dateRange.start_date || dates.startDate}
