@@ -59,6 +59,7 @@ export default function MeterCalendar({uam}) {
     // needs to add overlaps
     console.log('gpt data', gptBillData)
     const eventsByDate = {};
+    const noDataEvents = uamData.filter(datum => datum.class == "no-data")
     const events = [...uamData.filter(datum => datum.class != "no-data"), ...gptBillData]
     events.forEach(event => {
         const dateKey = event.date.slice(0,10)
@@ -82,7 +83,7 @@ export default function MeterCalendar({uam}) {
     });
     console.log("eventsByDate", eventsByDate)
     const updatedEvents = Object.values(eventsByDate).flat();
-    return updatedEvents
+    return [...noDataEvents, ...updatedEvents]
   }
 
   return(
