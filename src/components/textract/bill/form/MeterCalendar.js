@@ -62,10 +62,11 @@ export default function MeterCalendar({uam}) {
     const eventsByDate = {};
     const events = [...uamData.filter(datum => datum.class != "no-data"), ...gptBillData]
     events.forEach(event => {
-        if (!eventsByDate[event.date]) {
-            eventsByDate[event.date] = [];
+        const dateKey = event.date.slice(0,10)
+        if (!eventsByDate[dateKey]) {
+            eventsByDate[dateKey] = [];
         }
-        eventsByDate[event.date].push(event);
+        eventsByDate[dateKey].push(event);
     });
     Object.keys(eventsByDate).forEach(date => {
       if (eventsByDate[date].length > 1) {
