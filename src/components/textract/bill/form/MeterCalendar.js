@@ -20,7 +20,7 @@ export default function MeterCalendar({uam}) {
     endDate: new Date(`${year}-12-31`)
   })
 
-  const buildGptCalendarData = (gptBill, uam) => {
+  const buildGptCalendarData = (gptBill, uam, tb) => {
     const lineItems = [...gptBill.charges, ...gptBill.usages].filter(li => li.utility_account_meter_id == uam.id)
     if (!lineItems.length) return []
     
@@ -42,7 +42,7 @@ export default function MeterCalendar({uam}) {
     if (gptBill) {
       console.log("gptcalendardata", buildGptCalendarData(gptBill, uam))
       setGptCalendarData(
-        buildGptCalendarData(gptBill, uam)
+        buildGptCalendarData(gptBill, uam, selectedTextractBill)
       )
     }
   }, [gptBill, uams])
