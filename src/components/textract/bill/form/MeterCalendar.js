@@ -14,7 +14,6 @@ export default function MeterCalendar({uam}) {
   const {gptBill, setGptBill, uams} = useContext(GPTBillContext)
   const {dateRange, selectedTextractBill} = useContext(TextractContext)
   const [gptCalendarData, setGptCalendarData] = useState([])
-  const [loaded, setLoaded] = useState(false)
   const [dates, setDates] = useState({
     startDate: new Date(`${year}-01-01`),
     endDate: new Date(`${year}-12-31`)
@@ -46,11 +45,6 @@ export default function MeterCalendar({uam}) {
       )
     }
   }, [gptBill, uams])
-
-  useEffect(_ => {
-    setLoaded(false)
-    setTimeout(_ => setLoaded(true), 2000)
-  }, [uam])
 
   function buildCalendarData(uamData, gptBillData,selectedTextractBill) {
     // needs to add overlaps

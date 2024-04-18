@@ -68,8 +68,8 @@ export default function GPTBill({bill, setBill}) {
       
     }
     setLineItemGroups([])
-    setTimeout(_ => setTimeoutDone(true),700)
-    setTimeout(_ => setLoadDelayOn(false), 500)
+    setTimeout(_ => setTimeoutDone(true),1200)
+    setTimeout(_ => setLoadDelayOn(false), 1000)
   },[bill])
 
   const fetchValidations = gptBill  => {
