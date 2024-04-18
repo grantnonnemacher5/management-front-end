@@ -1,7 +1,7 @@
 import CalendarHeatmap from 'react-calendar-heatmap';
 import ReactTooltip  from 'react-tooltip'
 import {useState, useEffect, useContext} from 'react'
-import { Select, MenuItem } from '@material-ui/core';
+import { Select, MenuItem, useTheme } from '@material-ui/core';
 import GPTBillContext from '../../../../contexts/GPTBillContext';
 import ArrowBackIosIcon from '@material-ui/icons/ArrowBackIos';
 import ArrowForwardIosIcon from '@material-ui/icons/ArrowForwardIos';
@@ -14,6 +14,7 @@ export default function MeterCalendar({uam}) {
   const {gptBill, setGptBill, uams} = useContext(GPTBillContext)
   const {dateRange, selectedTextractBill} = useContext(TextractContext)
   const [gptCalendarData, setGptCalendarData] = useState([])
+  const theme = useTheme()
   const [dates, setDates] = useState({
     startDate: new Date(`${year}-01-01`),
     endDate: new Date(`${year}-12-31`)
@@ -78,7 +79,7 @@ export default function MeterCalendar({uam}) {
   }
 
   return(
-    true ? <div style={{ width: "96%", padding: "0px 20px 10px 10px", fill:'white', overflow: 'visible' }}>
+    true ? <div style={{ width: "96%", padding: "0px 20px 10px 10px", fill: theme.palette.mode == 'light' ? 'black' : 'white', overflow: 'visible' }}>
       <CalendarHeatmap
         style={{overflow: 'visible' }}
         startDate={dateRange.start_date || dates.startDate}
