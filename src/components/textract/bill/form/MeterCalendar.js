@@ -57,10 +57,9 @@ export default function MeterCalendar({uam}) {
 
   function buildCalendarData(uamData, gptBillData) {
     // needs to add overlaps
-    console.log('gpt data', gptBillData)
     const eventsByDate = {};
     const noDataEvents = uamData.filter(datum => datum.class == "no-data")
-    const events = [...uamData.filter(datum => datum.class != "no-data"), ...gptBillData]
+    const events = [...gptBillData, ...uamData.filter(datum => datum.class != "no-data") ]
     events.forEach(event => {
         const dateKey = event.date.slice(0,10)
         if (!eventsByDate[dateKey]) {
@@ -76,7 +75,8 @@ export default function MeterCalendar({uam}) {
           if (hasCurrentBill && hasSavedData) {
               eventsByDate[date] = eventsByDate[date].map(event => ({
                   ...event,
-                  class: 'overlap-calendar-data'
+                  class: 'overlap-calendar-data',
+                  overlap: true
               }));
           }
       }
@@ -96,11 +96,13 @@ export default function MeterCalendar({uam}) {
         values={buildCalendarData(uam.calendar_data, gptCalendarData)}
         tooltipDataAttrs={value => {
           return {
-            'data-tip': value.id == "No Data"
-            ? `${value.id} - ${value.date.slice(0,10)}`
-            : value.id
-              ? `${value.id}: ${value.start_date ? value.start_date.slice(0,10): ''} - ${value.end_date ? value.end_date.slice(0,10) : ''}` 
-              : `${value.date}`,
+            'data-tip': value.overlap 
+              ? `Overlapping data! ${value.date.slice(0,10)}`
+              : value.id == "No Data"
+              ? `${value.id} - ${value.date.slice(0,10)}`
+              : value.id
+                ? `${value.id}: ${value.start_date ? value.start_date.slice(0,10): ''} - ${value.end_date ? value.end_date.slice(0,10) : ''}` 
+                : `${value.date}`,
           };
         }}
         onClick={value => value.link && window.open(value.link)}
