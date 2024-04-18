@@ -12,7 +12,7 @@ const { getDaysArray } = require("../../../helpers/date-helpers")
 export default function MeterCalendar({uam}) {
   const [year, setYear] = useState(2024)
   const {gptBill, setGptBill, uams} = useContext(GPTBillContext)
-  const {dateRange} = useContext(TextractContext)
+  const {dateRange, selectedTextractBill} = useContext(TextractContext)
   const [gptCalendarData, setGptCalendarData] = useState([])
   const [loaded, setLoaded] = useState(false)
   const [dates, setDates] = useState({
@@ -52,7 +52,7 @@ export default function MeterCalendar({uam}) {
     setTimeout(_ => setLoaded(true), 2000)
   }, [uam])
 
-  function buildCalendarData(uamData, gptBillData) {
+  function buildCalendarData(uamData, gptBillData,selectedTextractBill) {
     // needs to add overlaps
     const eventsByDate = {};
     const noDataEvents = uamData.filter(datum => datum.class == "no-data")
@@ -64,19 +64,22 @@ export default function MeterCalendar({uam}) {
         }
         eventsByDate[dateKey].push(event);
     });
-    Object.keys(eventsByDate).forEach(date => {
-      if (eventsByDate[date].length > 1) {
+    if (!selectedTextractBill.processed) {
+
+      Object.keys(eventsByDate).forEach(date => {
+        if (eventsByDate[date].length > 1) {
           const hasCurrentBill = eventsByDate[date].some(e => e.class === 'current-bill-calendar-data');
           const hasSavedData = eventsByDate[date].some(e => e.class.startsWith('saved-data'));
-  
+          
           if (hasCurrentBill && hasSavedData) {
               eventsByDate[date] = eventsByDate[date].map(event => ({
-                  ...event,
-                  class: 'overlap-calendar-data'
+                ...event,
+                class: 'overlap-calendar-data'
               }));
           }
-      }
-    });
+        }
+      });
+    }
     const updatedEvents = Object.values(eventsByDate).flat();
     return [...noDataEvents, ...updatedEvents]
   }
@@ -88,7 +91,7 @@ export default function MeterCalendar({uam}) {
         startDate={dateRange.start_date || dates.startDate}
         endDate={dateRange.end_date || dates.endDate}
         gutterSize={0}
-        values={buildCalendarData(uam.calendar_data, gptCalendarData)}
+        values={buildCalendarData(uam.calendar_data, gptCalendarData, selectedTextractBill)}
         tooltipDataAttrs={value => {
           return {
             'data-tip': value.id == "No Data"
