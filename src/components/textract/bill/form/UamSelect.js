@@ -28,9 +28,9 @@ export default function UamSelect({li, liType, setGptBill, disabled, uams}) {
             handleUamChange({target: {value: null}})
         }
         if (uams.length && !li.utility_account_meter_id) {
-            console.log("Pairing LI with uam:", li)
+            // console.log("Pairing LI with uam:", li)
             const newSelection = findMatchingUtility(li, uams, selectedTextractBill)
-            console.log("Pairing to", newSelection)
+            // console.log("Pairing to", newSelection)
             setSelectedUam(newSelection && newSelection.id)
             handleUamChange({target: {value: newSelection.id}})
         }

@@ -67,3 +67,12 @@
 .control-button {
   margin: 10px;
 }
+
+.react-calendar-heatmap .saved-data-0 { fill: #d6e685; cursor: pointer; }
+.react-calendar-heatmap .saved-data-1 { fill: #8cc665; cursor: pointer; }
+.react-calendar-heatmap .current-bill-calendar-data { fill: rgb(235, 146, 78); }
+.react-calendar-heatmap .overlap-calendar-data { fill: red; }
+
+svg.react-calendar-heatmap {
+  overflow: visible;
+}

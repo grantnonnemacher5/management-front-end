@@ -27,12 +27,18 @@ const BillNavLoader = _ => {
 }
 export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill,extractBill,selectedConfiguration}) => {
 
-  const {currentScaffold, setCurrentScaffold, loadingQueue, snackbar, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany } = useContext(TextractContext)
+  const {dateRange, setDateRange, currentScaffold, setCurrentScaffold, loadingQueue, snackbar, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany } = useContext(TextractContext)
 
   useEffect(_ => {
     if (selectedTextractBill.utility_company_id && !selectedUtilityCompany) {
       setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedTextractBill.utility_company_id))
     }
+
+    const billStartDate = new Date(selectedTextractBill.start_date || selectedTextractBill.invoice_date || new Date())
+    const rangeStartDate = (new Date(billStartDate)).setMonth(billStartDate.getMonth() - 8);
+    const rangeEndDate = (new Date(billStartDate)).setMonth(billStartDate.getMonth() + 4);
+
+    setDateRange({start_date: rangeStartDate, end_date: rangeEndDate})
 
     axiosAuth().get(`/admin/utility_companies/${selectedTextractBill.utility_company_id || utilityCompanies[0].id}/accounts`)
       .then(accounts => {
@@ -69,6 +75,11 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
     
   }, [accounts])
 
+
+  function getDateRange(tb) {
+
+  }
+
   useEffect(_ => {
     if (selectedAccount) {
       if (!(selectedUtilityCompany && selectedUtilityCompany.id != selectedAccount.utility_company_id)) {
@@ -78,7 +89,9 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
       setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedTextractBill.utility_company_id))
     }
     if (selectedAccount && selectedUtilityCompany) {
-      axiosAuth().get(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts/${selectedAccount.id}/uams`)
+
+
+      axiosAuth().post(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts/${selectedAccount.id}/uams`, dateRange)
         .then(r => {
           setUams(r.data.uams || [])
           setCurrentScaffold(r.data.scaffold)

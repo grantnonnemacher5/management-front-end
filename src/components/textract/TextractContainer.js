@@ -49,6 +49,7 @@ export default function TextractContainer() {
   const [selectedTextractBillId, setSelectedTextractBillId] = useState(null)
   const [groupedConfigurations, setGroupedConfigurations] = useState([<ListSubheader>Loading...</ListSubheader>])
   const [currentScaffold, setCurrentScaffold] = useState(null)
+  const [dateRange, setDateRange] = useState({})
   const [modeTabIndex, setModeTabIndex] = useState(1)
   const [snackbar, setSnackbar] = useState({
     message: "",
@@ -125,7 +126,7 @@ export default function TextractContainer() {
 
   
   return (
-    <TextractContext.Provider value={{currentScaffold, setCurrentScaffold, loadingQueue, setLoadingQueue, groupedConfigurations, fetchNew, setFetchNew, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany, filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
+    <TextractContext.Provider value={{dateRange, setDateRange, currentScaffold, setCurrentScaffold, loadingQueue, setLoadingQueue, groupedConfigurations, fetchNew, setFetchNew, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany, filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
       <>
         <ModeTabs index={modeTabIndex} setIndex={setModeTabIndex} />
         <TabPanel boxPadding={0} value={modeTabIndex} index={0} >

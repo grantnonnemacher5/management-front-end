@@ -3,6 +3,7 @@ import MeterStatus from "./MeterStatus";
 import { useContext } from "react";
 import GPTBillContext from "../../../../contexts/GPTBillContext";
 import Comment from "@material-ui/icons/Comment";
+import MeterCalendar from "./MeterCalendar";
 
 const linkTo = (url, text) => <Link target="_blank" href={`${process.env.REACT_APP_EP_BASE_URL}/admin/${url}`}>{text}</Link>
 
@@ -41,6 +42,7 @@ export default function MeterInfo({uam, group}) {
         <Typography variant="h6">Delivery Method: {uam.delivery_method}</Typography>
         <DeliveryDetails uam={uam} />
       </Box>
+      <MeterCalendar uam={uam} />
     </Paper>
   )
 }

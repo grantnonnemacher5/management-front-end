@@ -14,35 +14,35 @@ export default function ServerErrors(props) {
 
   return ( 
     <div>
-    <List component="div" aria-label="Server validations">
-      {serverErrors.validation_errors.map(validationErrorText => 
-        <InvoyageTooltip title={warningText} arrow placement='left'>
-          <ListItem button>
-            <ListItemIcon>
-              <WarningIcon style={{color: 'goldenrod'}}/>
-            </ListItemIcon>
-            <ListItemText primary={validationErrorText} />
-          </ListItem>
-        </InvoyageTooltip>
-      )}
-    </List>
-    {!!serverErrors.database_errors.length && 
-    <>
-      <Divider />
-      <List component="div" aria-label="Database validations">
-      {serverErrors.database_errors.map(dbValidation => 
-        <InvoyageTooltip title={errorText} arrow placement='left'>
-          <ListItem button>
-            <ListItemIcon>
-              <ErrorIcon style={{color: 'red'}} />
-            </ListItemIcon>
-            <ListItemText primary={dbValidation} />
-          </ListItem>
-        </InvoyageTooltip>  
-      )}
+      <List component="div" aria-label="Server validations">
+        {serverErrors.validation_errors.map(validationErrorText => 
+          <InvoyageTooltip title={warningText} arrow placement='left'>
+            <ListItem button>
+              <ListItemIcon>
+                <WarningIcon style={{color: 'goldenrod'}}/>
+              </ListItemIcon>
+              <ListItemText primary={validationErrorText} />
+            </ListItem>
+          </InvoyageTooltip>
+        )}
       </List>
-    </>
-    }
+      {!!serverErrors.database_errors.length && 
+      <>
+        <Divider />
+        <List component="div" aria-label="Database validations">
+        {serverErrors.database_errors.map(dbValidation => 
+          <InvoyageTooltip title={errorText} arrow placement='left'>
+            <ListItem button>
+              <ListItemIcon>
+                <ErrorIcon style={{color: 'red'}} />
+              </ListItemIcon>
+              <ListItemText primary={dbValidation} />
+            </ListItem>
+          </InvoyageTooltip>  
+        )}
+        </List>
+      </>
+      }
     </div>
   )
 }
