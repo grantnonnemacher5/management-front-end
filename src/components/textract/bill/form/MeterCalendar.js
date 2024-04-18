@@ -57,8 +57,7 @@ export default function MeterCalendar({uam}) {
 
   function buildCalendarData(uamData, gptBillData) {
     // needs to add overlaps
-    console.log('first gpt data', gptBillData[0])
-    console.log(' first uam data', uamData[0])
+    console.log('gpt data', gptBillData)
     const eventsByDate = {};
     const events = [...uamData.filter(datum => datum.class != "no-data"), ...gptBillData]
     events.forEach(event => {
@@ -70,12 +69,10 @@ export default function MeterCalendar({uam}) {
     });
     Object.keys(eventsByDate).forEach(date => {
       if (eventsByDate[date].length > 1) {
-        console.log("Found multiple objects")
           const hasCurrentBill = eventsByDate[date].some(e => e.class === 'current-bill-calendar-data');
           const hasSavedData = eventsByDate[date].some(e => e.class.startsWith('saved-data'));
   
           if (hasCurrentBill && hasSavedData) {
-            console.log("Found overlapping data")
               eventsByDate[date] = eventsByDate[date].map(event => ({
                   ...event,
                   class: 'overlap-calendar-data'
