@@ -34,7 +34,7 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
       setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedTextractBill.utility_company_id))
     }
 
-    const billStartDate = new Date(selectedTextractBill.start_date || selectedTextractBill.invoice_date || new Date())
+    const billStartDate = new Date(selectedTextractBill.invoice_date || selectedTextractBill.start_date || new Date())
     const rangeStartDate = (new Date(billStartDate)).setMonth(billStartDate.getMonth() - 8);
     const rangeEndDate = (new Date(billStartDate)).setMonth(billStartDate.getMonth() + 4);
 
