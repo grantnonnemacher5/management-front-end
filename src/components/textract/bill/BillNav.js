@@ -75,37 +75,34 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
     
   }, [accounts])
 
-  useEffect(_ => {
+  useEffect(() => {
+    if (selectedAccount) {
+      setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id === selectedAccount.utility_company_id));
+    } else {
+      setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id === selectedTextractBill.utility_company_id));
+    }
+  }, [selectedAccount, utilityCompanies, selectedTextractBill]);
+  
+  useEffect(() => {
     const fetchUams = debounce(() => {
       if (selectedAccount && selectedUtilityCompany) {
         axiosAuth().post(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts/${selectedAccount.id}/uams`, dateRange)
           .then(r => {
-            setUams(r.data.uams || [])
-            setCurrentScaffold(r.data.scaffold)
+            setUams(r.data.uams || []);
+            setCurrentScaffold(r.data.scaffold);
           })
           .catch(console.error);
       } else if (!selectedAccount) {
         setUams([]);
       }
-    }, 300); // Delay of 300 ms
-
-    if (selectedAccount) {
-      if (!(selectedUtilityCompany && selectedUtilityCompany.id != selectedAccount.utility_company_id)) {
-        setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedAccount.utility_company_id))
-      }
-    } else {
-      setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedTextractBill.utility_company_id))
-    }
-
-    if (selectedAccount && selectedUtilityCompany) {
-      fetchUams();
-    } if (!selectedAccount) {
-      setUams([])
-    }
+    }, 300);
+  
+    fetchUams();
+  
     return () => {
       fetchUams.cancel();
     };
-  }, [selectedAccount, selectedUtilityCompany, utilityCompanies, selectedTextractBill])
+  }, [selectedAccount, selectedUtilityCompany, dateRange]);
 
   return (
     
