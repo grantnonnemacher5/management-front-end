@@ -212,8 +212,8 @@ export default function GPTBill({bill, setBill}) {
   && new Date(li.start_date) <= new Date(li.end_date)
 
   const billIsValid = gptBill => {
-    const isValid = !!(gptBill.charges.every(c => lineItemIsValid(c)) &&
-    gptBill.usages.every(u => lineItemIsValid(u)) &&
+    const isValid = !!(gptBill.charges.filter(c => c.applicable).every(c => lineItemIsValid(c)) &&
+    gptBill.usages.filter(u => u.applicable).every(u => lineItemIsValid(u)) &&
     gptBill.invoice_date)
     return isValid 
   }
