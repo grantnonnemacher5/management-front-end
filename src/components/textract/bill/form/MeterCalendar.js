@@ -27,7 +27,12 @@ export default function MeterCalendar({uam}) {
     const start = [...lineItems].filter(li => li.start_date).map(li => li.start_date).sort()[0]
     const end = [...lineItems].filter(li => li.end_date).map(li => li.end_date).sort().pop()
     if (!start || !end) return []
-    const days = getDaysArray(new Date(start), new Date(end))
+    let startDate = new Date(start)
+    const endDate = new Date(end)
+    const minimumStart = new Date('2021-01-01')
+    startDate = minimumStart > startDate ? minimumStart : startDate
+    const days = getDaysArray(startDate, endDate)
+
     return days.map(d => ({
       id: "Current Bill",
       start_date: start.slice(0,10),
