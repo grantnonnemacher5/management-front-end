@@ -29,8 +29,13 @@ export default function MeterCalendar({uam}) {
     if (!start || !end) return []
     let startDate = new Date(start)
     const endDate = new Date(end)
-    const minimumStart = new Date('2021-01-01')
+    const minimumStart = new Date(new Date().setFullYear(new Date().getFullYear() - 3))
+    const maximumEnd = new Date(new Date().setFullYear(new Date().getFullYear() + 1));
+
+
     startDate = minimumStart > startDate ? minimumStart : startDate
+    endDate = endDate > maximumEnd ? maximumEnd : endDate
+    
     const days = getDaysArray(startDate, endDate)
 
     return days.map(d => ({
