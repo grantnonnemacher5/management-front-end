@@ -49,14 +49,20 @@ export const buildGptBillFromUtilityBill = function(textractBill) {
   const newBill = {...ep_bill}
   newBill.usages.forEach(u => {
     u.applicable = true
-    const gptUsage = gptBillClone.usages.find(gptUsage => gptUsage.gpt_usage_id == u.id)
+    const gptUsage = gptBillClone.usages.find(gptUsage => gptUsage.id == u.gpt_usage_id)
+    console.log("Just looked for usage id", u.gpt_usage_id)
+    console.log(gptBillClone.usages)
+    console.log("Found", gptUsage)
     const newDescription = gptUsage ? gptUsage.description : "Manually Added Usage"
     u.description = newDescription
   })
   newBill.charges.forEach(c => {
     c.applicable = true
-    const gptCharge = gptBillClone.charges.find(gptCharge => gptCharge.gpt_charge_id == c.id)
-    const newDescription = gptCharge ? gptCharge.description : "Manually Added Usage"
+    const gptCharge = gptBillClone.charges.find(gptCharge => gptCharge.id == c.gpt_charge_id)
+    console.log("Just looked for charge id", c.gpt_charge_id)
+    console.log(gptBillClone.charges)
+    console.log("Found", gptCharge)
+    const newDescription = gptCharge ? gptCharge.description : "Manually Added Charge"
     c.description = newDescription
   })
   // newBill.usages.push(...unappliedUsages)
