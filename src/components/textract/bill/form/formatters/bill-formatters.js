@@ -3,22 +3,65 @@ import { groupBy } from "../../../../../helpers/arrayHelpers"
 export const buildLineItemGroups = (function() {
   const cache = {}
   return function(gptBill, uams) {
-  const groupedCharges = groupBy( gptBill.charges, c => c.utility_account_meter_id )
-  const groupedUsages = groupBy( gptBill.usages, u => u.utility_account_meter_id )
-  const chargeUsageUamIds = [...new Set([...Object.keys(groupedCharges), ...Object.keys(groupedUsages)])].sort((a,b) => +a - +b)
-  return chargeUsageUamIds.map(uamId => {
+    const groupedCharges = groupBy( gptBill.charges, c => c.utility_account_meter_id )
+    const groupedUsages = groupBy( gptBill.usages, u => u.utility_account_meter_id )
+    const chargeUsageUamIds = [...new Set([...Object.keys(groupedCharges), ...Object.keys(groupedUsages)])].sort((a,b) => +a - +b)
+    return chargeUsageUamIds.map(uamId => {
 
-    let uam = cache[+uamId] || uams.find(uam => uam.id === +uamId);
-    // uam = uam || uams[0]
-    cache[+uamId] = uam
-    const name = !uam ? "Loading uams..." : `${uam.meter_num} ${uam.display_name} ${uam.association_type != "STANDARD" ? uam.association_type : ''}`
-    return {
-      name,
-      utility_account_meter: uam,
-      energy_type_id: uam && uam.energy_type_id,
-      charges: groupedCharges[uamId] || [],
-      usages: groupedUsages[uamId] || [],
+      let uam = cache[+uamId] || uams.find(uam => uam.id === +uamId);
+      cache[+uamId] = uam
+      const name = !uam ? "Loading uams..." : `${uam.meter_num} ${uam.display_name} ${uam.association_type != "STANDARD" ? uam.association_type : ''}`
+      return {
+        name,
+        utility_account_meter: uam,
+        energy_type_id: uam && uam.energy_type_id,
+        charges: groupedCharges[uamId] || [],
+        usages: groupedUsages[uamId] || [],
 
-  }}).sort((a,b) => a.energy_type_id - b.energy_type_id)
+    }}).sort((a,b) => a.energy_type_id - b.energy_type_id)
   }
 })()
+
+
+
+export const buildGptBillFromUtilityBill = function(textractBill) {
+  console.log("HI in buildGptBill", textractBill)
+  const {ep_bill, gpt_bill} = textractBill
+  if  (!ep_bill || !gpt_bill) return null
+
+  console.log("building gpt bill from saved data...", ep_bill)
+  const gptBillClone = {...gpt_bill}
+
+  gptBillClone.charges.forEach(gptc => {
+    if (!ep_bill.charges.find(c => c.gpt_charge_id == gptc.id)) {
+      gptc.applicable = false
+    }
+  })
+  gptBillClone.usages.forEach(gptu => {
+    if (!ep_bill.usages.find(u => u.gpt_charge_id == gptu.id)) {
+      gptu.applicable = false
+    }
+  })
+
+  const unappliedCharges = gptBillClone.charges.filter(c => !c.applicable)
+  const unappliedUsages = gptBillClone.usages.filter(u => !u.applicable)
+  
+  const newBill = {...ep_bill}
+  newBill.usages.forEach(u => {
+    u.applicable = true
+    const gptUsage = gptBillClone.usages.find(gptUsage => gptUsage.gpt_usage_id == u.id)
+    const newDescription = gptUsage ? gptUsage.description : "Manually Added Usage"
+    u.description = newDescription
+  })
+  newBill.charges.forEach(c => {
+    c.applicable = true
+    const gptCharge = gptBillClone.charges.find(gptCharge => gptCharge.gpt_charge_id == c.id)
+    const newDescription = gptCharge ? gptCharge.description : "Manually Added Usage"
+    c.description = newDescription
+  })
+  // newBill.usages.push(...unappliedUsages)
+  // newBill.charges.push(...unappliedCharges)
+  console.log("built new gpt bill for saved data", newBill)
+
+  return newBill      
+}

@@ -47,10 +47,12 @@ export default function ShowBill(props) {
   }
 
   useEffect(_ => {
+    const apiCallId = Date.now()
+    console.log("Runnign the id useeffect", apiCallId, id)
     setLoadingQueue(true)
     axiosAuth().get(`/admin/textract_bills/${id}`)
     .then(r => {
-      console.log(r.data)
+      console.log(r.data, apiCallId)
       setSelectedTextractBill(r.data)
       if (r.data.gpt_bill) {
         setSubTabIndex(2)

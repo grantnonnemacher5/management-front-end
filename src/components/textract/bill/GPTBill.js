@@ -1,4 +1,4 @@
-import {Typography, Alert} from "@material-ui/core"
+import {Typography, Alert, Switch, FormControlLabel, Box} from "@material-ui/core"
 import axiosAuth from "../../../utils/axiosWithAuth"
 import {useEffect, useState, useContext, useRef, useCallback } from "react"
 import {useHistory} from 'react-router-dom'
@@ -11,7 +11,7 @@ import ErrorMessages from "./form/ErrorMessages"
 import SnackbarLoader from "../snackbar/SnackbarLoader"
 import GPTResponse from "./form/GPTResponse"
 import UamNotesModal from "../../request-emails/UamNotesModal"
-import { buildLineItemGroups } from "./form/formatters/bill-formatters"
+import { buildLineItemGroups, buildGptBillFromUtilityBill } from "./form/formatters/bill-formatters"
 import LineItemGroup from "./form/tables/LineItemGroup"
 import ServerErrors from "./ServerErrors"
 import { debounce } from 'lodash';
@@ -50,6 +50,9 @@ export default function GPTBill({bill, setBill}) {
   const [timeoutDone, setTimeoutDone] = useState(false)
   const [loadDelayOn, setLoadDelayOn] = useState(true)
   const [serverErrors, setServerErrors] = useState(null)
+  const [savedBillLineItemGroups, setSavedBillLineItemGroups] = useState([])
+  const [savedBillAsGptBill, setSavedBillAsGptBill] = useState(null)
+  const [showSavedBill, setShowSavedBill] = useState(false)
 
   const previousGptBillId = useRef();
 
@@ -100,15 +103,27 @@ export default function GPTBill({bill, setBill}) {
       return
     }
     if (!loadDelayOn) {
-      console.log("Buildling line item groups")
-      console.log("Previous GPT Bill id",previousGptBillId.current)
-      console.log("Current GPT Bill id",gptBill.id)
-      console.log("Current UAMs", uams)
       setLineItemGroups(
         buildLineItemGroups(gptBill, uams || []), 
       )
     }
   }, [gptBill, uams, loadDelayOn])
+
+  useEffect(_ => {
+    const newSavedBillAsGptBill = buildGptBillFromUtilityBill(selectedTextractBill)
+    if (selectedTextractBill.ep_bill) {
+      setShowSavedBill(true)
+    } else {
+      setShowSavedBill(false)
+    }
+    if (newSavedBillAsGptBill) {
+      setSavedBillAsGptBill(newSavedBillAsGptBill)
+      console.log("GROUPED SAVED BILL", buildLineItemGroups(newSavedBillAsGptBill, uams || []))
+      setSavedBillLineItemGroups(
+        buildLineItemGroups(newSavedBillAsGptBill, uams || [])
+      )
+    }
+  }, [selectedTextractBill, uams])
 
   const handleChargeChange = (li, event) => {
     const { name, value } = event.target;
@@ -223,7 +238,7 @@ export default function GPTBill({bill, setBill}) {
     !!gptBill
       ? 
       <div>
-        <GPTBillContext.Provider value={{gptBill, setGptBill, serverErrors, setServerErrors, setSelectedUam, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
+        <GPTBillContext.Provider value={{savedBillLineItemGroups, gptBill, setGptBill, serverErrors, setServerErrors, setSelectedUam, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
           {!bill.gpt_bill && <Typography variant="h4">
             {bill.tables
               ? `Click "Parse with GPT" to analyze line items`
@@ -236,25 +251,65 @@ export default function GPTBill({bill, setBill}) {
           <GPTBillData isDisabled={bill.status.includes("PROCESSED_")} textractBill={bill} gptBill={gptBill} setGptBill={setGptBill} />
           <div style={{opacity: timeoutDone ? 1 : 0, transition: '.3s', transform: `translateX(${timeoutDone ? 0 : '-20px'})`}}>
 
-          
+            {!!bill.ep_bill &&     
+            <Box display="flex" alignItems="center">
+              <Typography variant="body1" style={{ marginRight: 8 }}>
+                GPT Parsing
+              </Typography>
+
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="show_saved"
+                    checked={showSavedBill}
+                    onChange={() => setShowSavedBill(prev => !prev)}
+                  />
+                }
+                label={<Typography variant="body1">EP Bill</Typography>}
+                labelPlacement="end"
+                style={{ marginRight: 0 }} 
+              />
+            </Box>}
+
             {uams.length && lineItemGroups.length ? 
             <>
-              {lineItemGroups.map(
-                (lig, idx) => 
+              <div class='gpt-bill-container' style={{display: !showSavedBill ? "block" : "none"}}>
+                {lineItemGroups.map(
+                  (lig, idx) => 
                   <LineItemGroup 
-                    idx={idx}
-                    key={`${bill.id}-line-item-group-${idx}-${lig.name}`}
-                    group={lig}
-                    handleChargeChange={handleChargeChange}
-                    handleUsageChange={handleUsageChange}
-                    gptBill={gptBill}
-                    setGptBill={setGptBill}
-                    uam={lig.utility_account_meter}
-                    uams={uams}
-                    bill={bill}
-                    handleNewLineItem={handleNewLineItem}
+                  idx={idx}
+                  key={`${bill.id}-line-item-group-${idx}-${lig.name}`}
+                  group={lig}
+                  handleChargeChange={handleChargeChange}
+                  handleUsageChange={handleUsageChange}
+                  gptBill={gptBill}
+                  setGptBill={setGptBill}
+                  uam={lig.utility_account_meter}
+                  uams={uams}
+                  bill={bill}
+                  handleNewLineItem={handleNewLineItem}
                   />
-              )} 
+                )} 
+              </div>
+              <div class='ep-bill-container' style={{display: showSavedBill ? "block" : "none"}}>
+                {!!bill && !!bill.ep_bill && savedBillLineItemGroups.map(
+                  (lig, idx) => 
+                    <LineItemGroup 
+                      idx={idx}
+                      key={`${bill.id}-line-item-group-${idx}-${lig.name}`}
+                      group={lig}
+                      handleChargeChange={handleChargeChange}
+                      handleUsageChange={handleUsageChange}
+                      gptBill={savedBillAsGptBill}
+                      setGptBill={setSavedBillAsGptBill}
+                      disabled={true}
+                      uam={lig.utility_account_meter}
+                      uams={uams}
+                      bill={bill}
+                      handleNewLineItem={handleNewLineItem}
+                    />
+                )} 
+              </div>
             </>
             : <>
               <LineItemTable
