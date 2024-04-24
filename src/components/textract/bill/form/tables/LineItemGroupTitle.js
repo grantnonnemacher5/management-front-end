@@ -6,7 +6,7 @@ import GPTBillContext from "../../../../../contexts/GPTBillContext";
 
 
 export default ({uam, group}) => {
-  const {uams} = useContext(TextractContext)
+  const {uams,selectedTextractBill} = useContext(TextractContext)
   const {gptBill, setGptBill} = useContext(GPTBillContext)
   const [initialDates, setInitialDates] = useState({
     start: null,
@@ -53,46 +53,47 @@ export default ({uam, group}) => {
   
   return (
     <Paper key={initialDates.start || "key-placeholder-dates"} elevation={5} style={{padding: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
-      <Typography style={{fontWeight: 'bold'}} align='left' variant='h5'>
+      <Typography style={{fontWeight: 'bold', marginLeft: 20}} align='left' variant='h5'>
         {uam.utility_company_name} - {uam.acct_num} - {uam.meter_num || uam.um_meter_num || "No Meter #"} - {uam.display_name} - {uam.association_type}
       </Typography> 
       &nbsp;
-      <div>
-        <InvoyageTooltip title="Changing this will update all charges and usages on this meter." placement="top">
-          <TextField 
-            onChange={handleChange}
-            type="date"
-            name="start_date"
-            label='Start Date'
-            defaultValue={initialDates.start || null}
-            InputLabelProps={{
-              shrink: true,
-            }}
+      <InvoyageTooltip title="Change these to update all charges and usages on this meter." placement="top">
+        <div style={{display: 'flex', flexDirection: 'column', width: 335}}>
+          <div style={{display: 'flex'}}>
+            <TextField 
+              onChange={handleChange}
+              type="date"
+              name="start_date"
+              label='Start Date'
+              defaultValue={initialDates.start || null}
+              disabled={selectedTextractBill.processed}
+              InputLabelProps={{
+                shrink: true,
+              }}
             />
-        </InvoyageTooltip>
-        &nbsp;
-        <InvoyageTooltip title="Changing this will update all charges and usages on this meter." placement="top">
-          <TextField 
-            onChange={handleChange}
-            type="date"
-            name="end_date"
-            label='End Date'
-            defaultValue={initialDates.end || null}
-            InputLabelProps={{
-              shrink: true,
-            }}
+            &nbsp;
+            <TextField 
+              onChange={handleChange}
+              type="date"
+              name="end_date"
+              label='End Date'
+              defaultValue={initialDates.end || null}
+              disabled={selectedTextractBill.processed}
+              InputLabelProps={{
+                shrink: true,
+              }}
             />
-        </InvoyageTooltip>
-        &nbsp;
-        <InvoyageTooltip title="Changing this will update all charges and usages on this meter." placement="top">
-        
+          </div>
           <FormControl variant="outlined">
             <InputLabel htmlFor={`utility_account_meter_id_${uam.id}`}>Meter</InputLabel>
             <Select
+              fullWidth
+              style={{width: '100%'}}
               variant='outlined'
               onChange={handleChange}
               name='utility_account_meter_id'
               value={uam.id}
+              disabled={selectedTextractBill.processed}
               inputProps={{
                 id: `utility_account_meter_id_${uam.id}`,
               }}
@@ -102,8 +103,8 @@ export default ({uam, group}) => {
               </MenuItem>)}
             </Select>
           </FormControl>
-        </InvoyageTooltip>
-      </div>
+        </div>
+      </InvoyageTooltip>
     </Paper>  
   )
 }
