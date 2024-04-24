@@ -51,60 +51,59 @@ export default ({uam, group}) => {
     })
   }
   
-  return uam 
-  ? 
-  <Paper key={initialDates.start || "key-placeholder-dates"} elevation={5} style={{padding: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
-    <Typography style={{fontWeight: 'bold'}} align='left' variant='h5'>
-      {uam.utility_company_name} - {uam.acct_num} - {uam.meter_num || uam.um_meter_num || "No Meter #"} - {uam.display_name} - {uam.association_type}
-    </Typography> 
-    &nbsp;
-    <div>
-      <InvoyageTooltip title="Changing this will update all charges and usages on this meter." placement="top">
-        <TextField 
-          onChange={handleChange}
-          type="date"
-          name="start_date"
-          label='Start Date'
-          defaultValue={initialDates.start || null}
-          InputLabelProps={{
-            shrink: true,
-          }}
-        />
-      </InvoyageTooltip>
+  return (
+    <Paper key={initialDates.start || "key-placeholder-dates"} elevation={5} style={{padding: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
+      <Typography style={{fontWeight: 'bold'}} align='left' variant='h5'>
+        {uam.utility_company_name} - {uam.acct_num} - {uam.meter_num || uam.um_meter_num || "No Meter #"} - {uam.display_name} - {uam.association_type}
+      </Typography> 
       &nbsp;
-      <InvoyageTooltip title="Changing this will update all charges and usages on this meter." placement="top">
-        <TextField 
-          onChange={handleChange}
-          type="date"
-          name="end_date"
-          label='End Date'
-          defaultValue={initialDates.end || null}
-          InputLabelProps={{
-            shrink: true,
-          }}
-        />
-      </InvoyageTooltip>
-      &nbsp;
-      <InvoyageTooltip title="Changing this will update all charges and usages on this meter." placement="top">
-      
-        <FormControl variant="outlined">
-          <InputLabel htmlFor={`utility_account_meter_id_${uam.id}`}>Meter</InputLabel>
-          <Select
-            variant='outlined'
+      <div>
+        <InvoyageTooltip title="Changing this will update all charges and usages on this meter." placement="top">
+          <TextField 
             onChange={handleChange}
-            name='utility_account_meter_id'
-            value={uam.id}
-            inputProps={{
-              id: `utility_account_meter_id_${uam.id}`,
+            type="date"
+            name="start_date"
+            label='Start Date'
+            defaultValue={initialDates.start || null}
+            InputLabelProps={{
+              shrink: true,
             }}
-            >
-            {uams.map(uam => <MenuItem value={uam.id}>
-              {uam.meter_num || uam.um_meter_num} - {uam.display_name} {!!(uam.association_type == "STANDARD") && `(${uam.association_type})`} {!(uam.status == "Active") && `(${uam.status.toUpperCase()})`}
-            </MenuItem>)}
-          </Select>
-        </FormControl>
-      </InvoyageTooltip>
-    </div>
-  </Paper>
-  : null
+            />
+        </InvoyageTooltip>
+        &nbsp;
+        <InvoyageTooltip title="Changing this will update all charges and usages on this meter." placement="top">
+          <TextField 
+            onChange={handleChange}
+            type="date"
+            name="end_date"
+            label='End Date'
+            defaultValue={initialDates.end || null}
+            InputLabelProps={{
+              shrink: true,
+            }}
+            />
+        </InvoyageTooltip>
+        &nbsp;
+        <InvoyageTooltip title="Changing this will update all charges and usages on this meter." placement="top">
+        
+          <FormControl variant="outlined">
+            <InputLabel htmlFor={`utility_account_meter_id_${uam.id}`}>Meter</InputLabel>
+            <Select
+              variant='outlined'
+              onChange={handleChange}
+              name='utility_account_meter_id'
+              value={uam.id}
+              inputProps={{
+                id: `utility_account_meter_id_${uam.id}`,
+              }}
+              >
+              {uams.map(uam => <MenuItem value={uam.id}>
+                {uam.meter_num || uam.um_meter_num} - {uam.display_name} {!!(uam.association_type == "STANDARD") && `(${uam.association_type})`} {!(uam.status == "Active") && `(${uam.status.toUpperCase()})`}
+              </MenuItem>)}
+            </Select>
+          </FormControl>
+        </InvoyageTooltip>
+      </div>
+    </Paper>  
+  )
 }

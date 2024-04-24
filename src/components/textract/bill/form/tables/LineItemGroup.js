@@ -29,7 +29,7 @@ export default function LineItemGroup({uam, idx, group, bill, handleChargeChange
 
         <div className={styles.billEntryPaper}>
 
-          <LineItemGroupTitle uam={uam} group={group} />
+          {uam && <LineItemGroupTitle uam={uam} group={group} />}
           <br/>
           <LineItemTable
             isDisabled={!!bill.processed}
