@@ -3,6 +3,7 @@ import LineItemTable from "./LineItemTable"
 import { useState } from "react"
 import MeterInfo from "../MeterInfo"
 import { IANAZone } from "luxon"
+import LineItemGroupTitle from "./LineItemGroupTitle"
 
 const useStyles= makeStyles(theme => ({
 
@@ -19,10 +20,6 @@ const useStyles= makeStyles(theme => ({
   }
 }))
 
-const LigTitle = ({uam, group}) => uam ? <Typography style={{fontWeight: 'bold'}} align='left' variant='h5'>
-  {uam.utility_company_name} - {uam.acct_num} - {uam.meter_num || uam.um_meter_num || "No Meter #"} - {uam.display_name} - {uam.association_type}
-</Typography> : null
-
 export default function LineItemGroup({uam, idx, group, bill, handleChargeChange, handleUsageChange, handleNewLineItem, uams, gptBill, setGptBill}) {
   const styles=useStyles()
   return (
@@ -32,7 +29,7 @@ export default function LineItemGroup({uam, idx, group, bill, handleChargeChange
 
         <div className={styles.billEntryPaper}>
 
-          <LigTitle uam={uam} group={group} />
+          <LineItemGroupTitle uam={uam} group={group} />
           <br/>
           <LineItemTable
             isDisabled={!!bill.processed}
