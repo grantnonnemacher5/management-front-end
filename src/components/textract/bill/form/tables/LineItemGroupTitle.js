@@ -19,7 +19,6 @@ export default ({uam, group}) => {
     
     const initialStart = [...lineItems].filter(li => li.applicable && li.start_date).map(li => li.start_date).sort()[0]
     const initialEnd = [...lineItems].filter(li => li.applicable && li.end_date).map(li => li.end_date).sort().pop()
-    console.log("Initial Start", initialStart.split("T")[0])
     setInitialDates({
       start: initialStart ? initialStart.split("T")[0] : null,
       end: initialEnd ? initialEnd.split("T")[0] : null
