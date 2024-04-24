@@ -24,8 +24,8 @@ export default function MeterCalendar({uam}) {
     const lineItems = [...gptBill.charges, ...gptBill.usages].filter(li => li.utility_account_meter_id == uam.id)
     if (!lineItems.length) return []
     
-    const start = [...lineItems].filter(li => li.start_date).map(li => li.start_date).sort()[0]
-    const end = [...lineItems].filter(li => li.end_date).map(li => li.end_date).sort().pop()
+    const start = [...lineItems].filter(li => li.applicable && li.start_date).map(li => li.start_date).sort()[0]
+    const end = [...lineItems].filter(li => li.applicable && li.end_date).map(li => li.end_date).sort().pop()
     if (!start || !end) return []
     let startDate = new Date(start)
     let endDate = new Date(end)
