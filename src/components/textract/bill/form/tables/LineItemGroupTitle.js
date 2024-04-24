@@ -57,7 +57,7 @@ export default ({uam, group}) => {
         {uam.utility_company_name} - {uam.acct_num} - {uam.meter_num || uam.um_meter_num || "No Meter #"} - {uam.display_name} - {uam.association_type}
       </Typography> 
       &nbsp;
-      <InvoyageTooltip title="Change these to update all charges and usages on this meter." placement="top">
+      <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Change these to update all charges and usages on this meter."} placement="top">
         <div style={{display: 'flex', flexDirection: 'column', width: 335}}>
           <div style={{display: 'flex'}}>
             <TextField 
