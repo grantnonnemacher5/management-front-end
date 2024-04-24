@@ -109,21 +109,21 @@ export default function GPTBill({bill, setBill}) {
     }
   }, [gptBill, uams, loadDelayOn])
 
-  useEffect(_ => {
-    const newSavedBillAsGptBill = buildGptBillFromUtilityBill(selectedTextractBill)
-    if (selectedTextractBill.ep_bill) {
-      setShowSavedBill(true)
-    } else {
-      setShowSavedBill(false)
-    }
-    if (newSavedBillAsGptBill) {
-      setSavedBillAsGptBill(newSavedBillAsGptBill)
-      console.log("GROUPED SAVED BILL", buildLineItemGroups(newSavedBillAsGptBill, uams || []))
-      setSavedBillLineItemGroups(
-        buildLineItemGroups(newSavedBillAsGptBill, uams || [])
-      )
-    }
-  }, [selectedTextractBill, uams])
+  // useEffect(_ => {
+  //   const newSavedBillAsGptBill = buildGptBillFromUtilityBill(selectedTextractBill)
+  //   if (selectedTextractBill.ep_bill) {
+  //     setShowSavedBill(true)
+  //   } else {
+  //     setShowSavedBill(false)
+  //   }
+  //   if (newSavedBillAsGptBill) {
+  //     setSavedBillAsGptBill(newSavedBillAsGptBill)
+  //     console.log("GROUPED SAVED BILL", buildLineItemGroups(newSavedBillAsGptBill, uams || []))
+  //     setSavedBillLineItemGroups(
+  //       buildLineItemGroups(newSavedBillAsGptBill, uams || [])
+  //     )
+  //   }
+  // }, [selectedTextractBill, uams])
 
   const handleChargeChange = (li, event) => {
     const { name, value } = event.target;
@@ -273,7 +273,7 @@ export default function GPTBill({bill, setBill}) {
 
             {uams.length && lineItemGroups.length ? 
             <>
-              <div class='gpt-bill-container' style={{display: !showSavedBill ? "block" : "none"}}>
+              <div class='gpt-bill-container' style={{display: "block"}}>
                 {lineItemGroups.map(
                   (lig, idx) => 
                   <LineItemGroup 
@@ -291,7 +291,7 @@ export default function GPTBill({bill, setBill}) {
                   />
                 )} 
               </div>
-              <div class='ep-bill-container' style={{display: showSavedBill ? "block" : "none"}}>
+              {/* <div class='ep-bill-container' style={{display: showSavedBill ? "block" : "none"}}>
                 {!!bill && !!bill.ep_bill && savedBillLineItemGroups.map(
                   (lig, idx) => 
                     <LineItemGroup 
@@ -309,7 +309,7 @@ export default function GPTBill({bill, setBill}) {
                       handleNewLineItem={handleNewLineItem}
                     />
                 )} 
-              </div>
+              </div> */}
             </>
             : <>
               <LineItemTable

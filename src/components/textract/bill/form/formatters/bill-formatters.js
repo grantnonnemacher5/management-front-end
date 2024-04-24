@@ -54,6 +54,8 @@ export const buildGptBillFromUtilityBill = function(textractBill) {
     console.log(gptBillClone.usages)
     console.log("Found", gptUsage)
     const newDescription = gptUsage ? gptUsage.description : "Manually Added Usage"
+    if (gptUsage) u.meter_num = gptUsage.meter_num
+    if (gptUsage) u.measurement_unit = gptUsage.measurement_unit
     u.description = newDescription
   })
   newBill.charges.forEach(c => {
