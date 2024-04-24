@@ -58,6 +58,7 @@ export default function MeterCalendar({uam}) {
 
   function buildCalendarData(uamData, gptBillData,selectedTextractBill) {
     // needs to add overlaps
+    uamData = uamData || []
     const eventsByDate = {};
     const noDataEvents = uamData.filter(datum => datum.class == "no-data")
     const events = [...uamData.filter(datum => datum.class != "no-data"), ...gptBillData]
