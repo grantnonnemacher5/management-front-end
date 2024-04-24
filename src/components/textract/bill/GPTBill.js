@@ -15,6 +15,7 @@ import { buildLineItemGroups, buildGptBillFromUtilityBill } from "./form/formatt
 import LineItemGroup from "./form/tables/LineItemGroup"
 import ServerErrors from "./ServerErrors"
 import { debounce } from 'lodash';
+import ViewBillSwitch from "./ViewBillSwitch"
 
 const getBaseGptBill = tb => ({
   start_date: null,
@@ -251,25 +252,11 @@ export default function GPTBill({bill, setBill}) {
           <GPTBillData isDisabled={bill.status.includes("PROCESSED_")} textractBill={bill} gptBill={gptBill} setGptBill={setGptBill} />
           <div style={{opacity: timeoutDone ? 1 : 0, transition: '.3s', transform: `translateX(${timeoutDone ? 0 : '-20px'})`}}>
 
-            {!!bill.ep_bill &&     
-            <Box display="flex" alignItems="center">
-              <Typography variant="body1" style={{ marginRight: 8 }}>
-                GPT Parsing
-              </Typography>
-
-              <FormControlLabel
-                control={
-                  <Switch
-                    name="show_saved"
-                    checked={showSavedBill}
-                    onChange={() => setShowSavedBill(prev => !prev)}
-                  />
-                }
-                label={<Typography variant="body1">EP Bill</Typography>}
-                labelPlacement="end"
-                style={{ marginRight: 0 }} 
-              />
-            </Box>}
+            {/* {!!bill.ep_bill &&     
+            <ViewBillSwitch 
+              showSavedBill={showSavedBill}
+              setShowSavedBill={setShowSavedBill}
+            />} */}
 
             {uams.length && lineItemGroups.length ? 
             <>
