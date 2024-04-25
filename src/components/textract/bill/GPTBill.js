@@ -110,21 +110,24 @@ export default function GPTBill({bill, setBill}) {
     }
   }, [gptBill, uams, loadDelayOn])
 
-  // useEffect(_ => {
-  //   const newSavedBillAsGptBill = buildGptBillFromUtilityBill(selectedTextractBill)
-  //   if (selectedTextractBill.ep_bill) {
-  //     setShowSavedBill(true)
-  //   } else {
-  //     setShowSavedBill(false)
-  //   }
-  //   if (newSavedBillAsGptBill) {
-  //     setSavedBillAsGptBill(newSavedBillAsGptBill)
-  //     console.log("GROUPED SAVED BILL", buildLineItemGroups(newSavedBillAsGptBill, uams || []))
-  //     setSavedBillLineItemGroups(
-  //       buildLineItemGroups(newSavedBillAsGptBill, uams || [])
-  //     )
-  //   }
-  // }, [selectedTextractBill, uams])
+  useEffect(_ => {
+    const newSavedBillAsGptBill = buildGptBillFromUtilityBill(selectedTextractBill)
+    if (selectedTextractBill.ep_bill) {
+      setShowSavedBill(true)
+    } else {
+      setShowSavedBill(false)
+    }
+    if (newSavedBillAsGptBill) {
+      setSavedBillAsGptBill(newSavedBillAsGptBill)
+      console.log("About to build", newSavedBillAsGptBill.charges)
+      console.log("With uams", uams)
+      console.log("GROUPED SAVED BILL", buildLineItemGroups(newSavedBillAsGptBill, uams || []))
+
+      setSavedBillLineItemGroups(
+        buildLineItemGroups(newSavedBillAsGptBill, uams || [])
+      )
+    }
+  }, [selectedTextractBill, uams])
 
   const handleChargeChange = (li, event) => {
     const { name, value } = event.target;
@@ -239,7 +242,7 @@ export default function GPTBill({bill, setBill}) {
     !!gptBill
       ? 
       <div>
-        <GPTBillContext.Provider value={{savedBillLineItemGroups, gptBill, setGptBill, serverErrors, setServerErrors, setSelectedUam, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
+        <GPTBillContext.Provider value={{showSavedBill, savedBillLineItemGroups, gptBill, setGptBill, serverErrors, setServerErrors, setSelectedUam, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
           {!bill.gpt_bill && <Typography variant="h4">
             {bill.tables
               ? `Click "Parse with GPT" to analyze line items`
@@ -252,15 +255,15 @@ export default function GPTBill({bill, setBill}) {
           <GPTBillData isDisabled={bill.status.includes("PROCESSED_")} textractBill={bill} gptBill={gptBill} setGptBill={setGptBill} />
           <div style={{opacity: timeoutDone ? 1 : 0, transition: '.3s', transform: `translateX(${timeoutDone ? 0 : '-20px'})`}}>
 
-            {/* {!!bill.ep_bill &&     
+            {!!bill.ep_bill &&     
             <ViewBillSwitch 
               showSavedBill={showSavedBill}
               setShowSavedBill={setShowSavedBill}
-            />} */}
+            />}
 
             {uams.length && lineItemGroups.length ? 
             <>
-              <div class='gpt-bill-container' style={{display: "block"}}>
+              <div class='gpt-bill-container' style={{display: showSavedBill ? "none" : "block"}}>
                 {lineItemGroups.map(
                   (lig, idx) => 
                   <LineItemGroup 
@@ -278,7 +281,7 @@ export default function GPTBill({bill, setBill}) {
                   />
                 )} 
               </div>
-              {/* <div class='ep-bill-container' style={{display: showSavedBill ? "block" : "none"}}>
+              <div class='ep-bill-container' style={{display: showSavedBill ? "block" : "none"}}>
                 {!!bill && !!bill.ep_bill && savedBillLineItemGroups.map(
                   (lig, idx) => 
                     <LineItemGroup 
@@ -296,7 +299,7 @@ export default function GPTBill({bill, setBill}) {
                       handleNewLineItem={handleNewLineItem}
                     />
                 )} 
-              </div> */}
+              </div>
             </>
             : <>
               <LineItemTable

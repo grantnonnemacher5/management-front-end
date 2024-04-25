@@ -1,6 +1,6 @@
 import {Typography, Switch, FormControlLabel, Box} from "@material-ui/core"
 export default ({showSavedBill, setShowSavedBill}) => 
-<Box display="flex" alignItems="center">
+<Box display="flex" alignItems="center" style={{marginLeft: "20px", marginTop: 10, marginBottom: -15}}>
   <Typography variant="body1" style={{ marginRight: 8 }}>
     GPT Parsing
   </Typography>

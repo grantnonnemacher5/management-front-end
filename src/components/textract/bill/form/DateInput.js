@@ -2,12 +2,19 @@ import { TextField, useTheme } from "@material-ui/core";
 import { useState, useContext, useEffect } from "react";
 import GPTBillContext from "../../../../contexts/GPTBillContext";
 import TextractContext from "../../../../contexts/TextractContext";
+
 function DateInput(props) {
     const theme = useTheme()
     const {setSelectedTextractBill} = useContext(TextractContext)
-    const {setGptBill, gptBill} = useContext(GPTBillContext)
+    const {setGptBill, showSavedBill} = useContext(GPTBillContext)
     const [inputStyle, setInputStyle] = useState({});
-    const [dateValue, setDateValue] = useState(props.textractBill.invoice_date ? props.textractBill.invoice_date.split("T")[0] : props.gptBill.invoice_date ?  props.gptBill.invoice_date.split("T")[0] : "")
+    const [dateValue, setDateValue] = useState((showSavedBill && props.textractBill.ep_bill) 
+                      ? props.textractBill.ep_bill.invoice_date.split("T")[0]
+                      : props.textractBill.invoice_date 
+                        ? props.textractBill.invoice_date.split("T")[0] 
+                        : props.gptBill.invoice_date 
+                          ?  props.gptBill.invoice_date.split("T")[0] 
+                          : "")
     const handleChange = e => {
       console.log(props.gptBill)
       const changes = {[e.target.name]: e.target.value}
