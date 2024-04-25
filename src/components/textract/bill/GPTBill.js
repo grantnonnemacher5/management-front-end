@@ -119,9 +119,6 @@ export default function GPTBill({bill, setBill}) {
     }
     if (newSavedBillAsGptBill) {
       setSavedBillAsGptBill(newSavedBillAsGptBill)
-      console.log("About to build", newSavedBillAsGptBill.charges)
-      console.log("With uams", uams)
-      console.log("GROUPED SAVED BILL", buildLineItemGroups(newSavedBillAsGptBill, uams || []))
 
       setSavedBillLineItemGroups(
         buildLineItemGroups(newSavedBillAsGptBill, uams || [])
