@@ -85,7 +85,6 @@ export default ({uam, group}) => {
             />
           </div>
           <FormControl variant="outlined">
-            <InputLabel htmlFor={`utility_account_meter_id_${uam.id}`}>Meter</InputLabel>
             <Select
               fullWidth
               style={{width: '100%'}}
