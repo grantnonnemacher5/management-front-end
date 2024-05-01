@@ -74,11 +74,17 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
           <TableCell style={{width: '100px'}}>
               Total Cost (Textract)
           </TableCell>
-          <TableCell style={{width: '180px'}}>
-              Total Cost Currently Applied
+          <TableCell style={{width: '150px'}}>
+              Total Applied Charges
           </TableCell>
-          <TableCell style={{width: '180px'}}>
+          <TableCell style={{width: '150px'}}>
               Difference
+          </TableCell>
+          <TableCell style={{width: '150px'}}>
+              Total Unapplied Charges
+          </TableCell>
+          <TableCell style={{width: '120px'}}>
+              Grand Total
           </TableCell>
           <TableCell>
             {!textractBill.processed && <ClearButton 
@@ -97,11 +103,16 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
               {total.textract || ""}
           </TableCell>
           <TableCell>
-              ${gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2)}&nbsp;
-              
+              ${gptBill.charges.filter(c => c.utility_charge_type_id != 4).reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2)}&nbsp;
           </TableCell>
           <TableCell>
             {possibleStringsDifferenceSpan(gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2), total.textract)}
+          </TableCell>
+          <TableCell>
+              ${gptBill.charges.filter(c => c.utility_charge_type_id == 4).reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2)}&nbsp;
+          </TableCell>
+          <TableCell>
+              ${gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2)}&nbsp;
           </TableCell>
         </TableBody>
       </Table>
