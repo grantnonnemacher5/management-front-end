@@ -24,7 +24,7 @@ export default ({charges, role, handleNewLineItem, isProcessed, uam}) => {
           <TableCell align="center"  sx={{ width: '100px' }}>Meter Number</TableCell>
           { role == "usages" && <TableCell align="center" sx={{ width: '40px' }}>Est?</TableCell> }
           <TableCell align="center"  sx={{ width: '200px' }}>UAM</TableCell>
-          <TableCell align="center"  sx={{ width: '100px' }}>Applicable?</TableCell>
+          <TableCell align="center"  sx={{ width: '100px' }}>Include?</TableCell>
         </TableRow>
       }
     </TableHead>
