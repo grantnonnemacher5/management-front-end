@@ -72,7 +72,7 @@ export default function GPTBill({bill, setBill}) {
       
     }
     setLineItemGroups([])
-    setTimeout(_ => seTimeoutDone(true), 700)
+    setTimeout(_ => setTimeoutDone(true), 700)
     setTimeout(_ => setLoadDelayOn(false), 300)
   },[bill])
 
