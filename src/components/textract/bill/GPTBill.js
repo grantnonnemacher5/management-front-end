@@ -72,8 +72,7 @@ export default function GPTBill({bill, setBill}) {
       
     }
     setLineItemGroups([])
-    setTimeout(_ => setTimeoutDone(true), 700)
-    setTimeout(_ => setLoadDelayOn(false), 500)
+    setTimeout(_ => setLoadDelayOn(false), 200)
   },[bill])
 
   const fetchValidations = gptBill  => {
@@ -107,6 +106,7 @@ export default function GPTBill({bill, setBill}) {
       setLineItemGroups(
         buildLineItemGroups(gptBill, uams || []), 
       )
+      setTimeout( _ => setTimeoutDone(true), 200)
     }
   }, [gptBill, uams, loadDelayOn])
 
@@ -252,11 +252,11 @@ export default function GPTBill({bill, setBill}) {
           <GPTBillData isDisabled={bill.status.includes("PROCESSED_")} textractBill={bill} gptBill={gptBill} setGptBill={setGptBill} />
           <div style={{opacity: timeoutDone ? 1 : 0, transition: '.3s', transform: `translateX(${timeoutDone ? 0 : '-20px'})`}}>
 
-            {!!bill.ep_bill &&     
+            {/* {!!bill.ep_bill &&     
             <ViewBillSwitch 
               showSavedBill={showSavedBill}
               setShowSavedBill={setShowSavedBill}
-            />}
+            />} */}
 
             {uams.length && lineItemGroups.length ? 
             <>
