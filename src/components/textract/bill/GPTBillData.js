@@ -111,9 +111,9 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
           </TableCell>
           <TableCell>
               ${gptBill.charges.filter(c => c.utility_charge_type_id == 4).reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2)}&nbsp;
-              {gptBill.charges.filter(c => c.utility_charge_type_id == 4).reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0) > 0 
+              {gptBill.charges.filter(c => c.utility_charge_type_id == 4).reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0) != 0 
                 && <InvoyageTooltip title="'Other unapplied cost' cannot be reliably validated. Please ensure charges of this type are complete and accurate.">
-                  ⚠️
+                  <span>⚠️</span>
                 </InvoyageTooltip> }
           </TableCell>
           <TableCell>
