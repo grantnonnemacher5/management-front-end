@@ -1,7 +1,10 @@
 import axiosAuth from "../utils/axiosWithAuth";
 import React, { createContext, useContext, useState } from 'react';
 
-const AccountContext = createContext();
+const AccountContext = createContext({
+  markAsChecked: () => console.warn("markAsChecked not provided"),
+  fetchAccounts: () => console.warn("fetchAccounts not provided")
+});
 
 export const useIntakeAccounts = () => useContext(AccountContext);
 
