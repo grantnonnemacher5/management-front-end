@@ -6,7 +6,7 @@ import PrimaryColorLoader from "../PrimaryColorLoader";
 import TextractContext from "../../contexts/TextractContext";
 import { useIntakeAccounts } from "../../contexts/AccountContext";
 
-export default function TextractUploader({utility_company_id, account, selectNextRow, fetchParams}) {
+export default function TextractUploader({utility_company_id, account, selectNextRow, fetchParams, role}) {
   const [loading, setLoading] = useState(false)
   const {markAsChecked, fetchAccounts} = useIntakeAccounts()
   const {setSnackbar} = useContext(TextractContext)

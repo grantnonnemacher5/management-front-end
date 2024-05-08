@@ -12,6 +12,7 @@ import BlueStarMail from "../icons/BlueStarMail.png"
 import {requestHasAlarm} from "../helpers/date-helpers";
 import LaunchIcon from '@material-ui/icons/Launch';
 import PhoneInTalkIcon from '@material-ui/icons/PhoneInTalk';
+import TextractUploader from "../textract/TextractUploader";
 import moment from 'moment'
 import HiveLink from "./HiveLink"
 
@@ -148,9 +149,14 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                                 </FormControl>
                                 <Typography variant='h6' color='primary'>{!r.exclude_from_automated_requests ? "Automation Active 🤖" : "Automation Paused 🚧"}</Typography>
                                 <Button variant="contained" onClick={e => handleAutomationToggle(r)} >{!r.exclude_from_automated_requests ? "Exclude from Automation" : "Activate Automation"}</Button>
-                                
+                    
                                 </>
-                            }
+                            }            
+                            
+                            <div style={{maxWidth: '330px', marginTop: 15}}>
+                                <TextractUploader utility_company_id={r.utility_company_id} account={null} selectNextRow={null} role={"request"} />
+                            </div>
+
                             {
                                 viewingIssues &&
                                 <>
