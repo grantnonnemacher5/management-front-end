@@ -13,13 +13,17 @@ import {requestHasAlarm} from "../helpers/date-helpers";
 import LaunchIcon from '@material-ui/icons/Launch';
 import PhoneInTalkIcon from '@material-ui/icons/PhoneInTalk';
 import TextractUploader from "../textract/TextractUploader";
+import TextractSnackbar from "../textract/snackbar/TextractSnackbar";
 import moment from 'moment'
 import HiveLink from "./HiveLink"
 
 export default function RequestCard({r, setSelectedRequest, issue}) {
     const {selectedTemplate} = useContext(UserContext)
     const {groupedTemplates, openModal, setOpenModal, viewingIssues, handleMailToClick, setRequestOnWeek, handleAutomationToggle, templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
-
+    const [snackbar, setSnackbar] = useState({
+        message: "",
+        severity: "success"
+    })
     const [openSnackbar, setOpenSnackbar] = useState(false)
     const handleClose= _ => setOpenModal(false)
     const formatDateTime = dt => {
@@ -154,7 +158,7 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                             }            
                             
                             <div style={{maxWidth: '330px', marginTop: 15}}>
-                                <TextractUploader utility_company_id={r.utility_company_id} account={null} selectNextRow={null} role={"request"} />
+                                <TextractUploader setSnackbar={setSnackbar} utility_company_id={r.utility_company_id} account={null} selectNextRow={null} role={"request"} />
                             </div>
 
                             {
@@ -258,6 +262,10 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                             Email sent!
                         </Alert>
                     </Snackbar>
+                    <TextractSnackbar
+                        snackbar={snackbar}
+                        setSnackbar={setSnackbar}
+                    />
                 </div>
         </>
     )

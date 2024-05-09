@@ -6,9 +6,11 @@ import TextractContext from "../../../contexts/TextractContext";
 import { useIntakeAccounts } from '../../../contexts/AccountContext';
 import usePrevious from "../../../hooks/usePrevious"
 import { getFormattedDateUTC } from "../../helpers/date-helpers";
+
 export default function IntakeCard({account, setAccount, getNextRowId, selectRow, open, fetchParams}) {
   const [visible, setVisible] = useState(true);
   const [cardData, setCardData] = useState(account);
+  const {setSnackbar} = useContext(TextractContext)
   const prevAccountId = usePrevious(account?.id);
   const { accounts, markAsChecked, handleFollowUp } = useIntakeAccounts();
 
@@ -96,7 +98,7 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
                 </Button>
               </div>
               {account && !!account.online_follow_up_date && <span style={{marginTop: 15, cursor: 'pointer'}} title="Remove Follow-up date" onClick={_ => handleFollowUp(account, null, open, fetchParams)}>❌</span>}
-              <TextractUploader utility_company_id={account && account.utility_company_id} account={account} selectNextRow={!open ? null : getNextRowId() ? _ => selectRow(getNextRowId()) : _ => setAccount(null)} fetchParams={fetchParams} />
+              <TextractUploader utility_company_id={account && account.utility_company_id} account={account} selectNextRow={!open ? null : getNextRowId() ? _ => selectRow(getNextRowId()) : _ => setAccount(null)} fetchParams={fetchParams} setSnackbar={setSnackbar} />
             </div>
             <div className="intake-card-bottom-row">
               <div style={{textAlign: 'left'}}>

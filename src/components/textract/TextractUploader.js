@@ -6,10 +6,9 @@ import PrimaryColorLoader from "../PrimaryColorLoader";
 import TextractContext from "../../contexts/TextractContext";
 import { useIntakeAccounts } from "../../contexts/AccountContext";
 
-export default function TextractUploader({utility_company_id, account, selectNextRow, fetchParams, role}) {
+export default function TextractUploader({utility_company_id, account, selectNextRow, fetchParams, role, setSnackbar}) {
   const [loading, setLoading] = useState(false)
   const {markAsChecked, fetchAccounts} = useIntakeAccounts()
-  const {setSnackbar} = useContext(TextractContext)
   const onFileLoad = (e) => {
     const {files} = e.target;
     console.log(files)
