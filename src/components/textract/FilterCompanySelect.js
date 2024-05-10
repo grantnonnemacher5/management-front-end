@@ -46,7 +46,7 @@ export default function FilterCompanySelect({ filters, handleFilterChange, utili
           margin: '-6px',
           marginLeft: "-15px",
           marginRight: "-100px",
-          width: '212px',
+          width: '210px',
         }}>
           {/* <Typography noWrap> */}
             {option.name}{option.unprocessedCount ? ` (${option.unprocessedCount})` : ""}
