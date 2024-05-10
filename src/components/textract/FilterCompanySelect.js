@@ -42,6 +42,7 @@ export default function FilterCompanySelect({ filters, handleFilterChange, utili
       renderOption={(option) => (
         <li style={{ 
           backgroundColor: option.unprocessedCount ? highlightColor : '',
+          fontWeight: option.unprocessedCount ? "bold" : '',
           padding: '10px',
           margin: '-6px',
           marginLeft: "-15px",
