@@ -43,8 +43,10 @@ export default function FilterCompanySelect({ filters, handleFilterChange, utili
         <li style={{ 
           backgroundColor: option.unprocessedCount ? highlightColor : '',
           padding: '10px',
-          margin: "-6px -10px",
-          width: '100%',
+          margin: '-6px',
+          marginLeft: "-15px",
+          marginRight: "-100px",
+          width: '212px',
         }}>
           {/* <Typography noWrap> */}
             {option.name}{option.unprocessedCount ? ` (${option.unprocessedCount})` : ""}
