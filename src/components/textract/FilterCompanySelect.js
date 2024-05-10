@@ -35,7 +35,7 @@ export default function FilterCompanySelect({ filters, handleFilterChange, utili
     <Autocomplete
       id="utility-select"
       options={[ALL_UTILITIES_OPTION, UNMAPPED_OPTION, ...utilities]}
-      getOptionLabel={(option) => option.name}
+      getOptionLabel={(option) => `${option.name}${option.unprocessedCount ? ` (${option.unprocessedCount})` : ""}`}
       style={{ width: 250 }}
       value={seletedUtility}
       onChange={handleChange}
