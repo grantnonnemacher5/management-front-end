@@ -40,17 +40,16 @@ export default function FilterCompanySelect({ filters, handleFilterChange, utili
       getOptionLabel={(option) => `${option.name}${option.unprocessedCount ? ` (${option.unprocessedCount})` : ""}`}
       style={{ width: 250 }}
       renderOption={(option) => (
-        <div noWrap style={{ 
+        <li style={{ 
           backgroundColor: option.unprocessedCount ? highlightColor : '',
           padding: '10px',
-          margin: 0,
+          margin: "-6px -10px",
           width: '100%',
-          boxSizing: 'border-box'
-          }}>
-          <Typography noWrap>
+        }}>
+          {/* <Typography noWrap> */}
             {option.name}{option.unprocessedCount ? ` (${option.unprocessedCount})` : ""}
-          </Typography>
-        </div>
+          {/* </Typography> */}
+        </li>
       )}
       value={seletedUtility}
       onChange={handleChange}
