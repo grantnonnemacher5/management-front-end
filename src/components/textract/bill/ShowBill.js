@@ -14,11 +14,13 @@ import SnackbarLoader from "../snackbar/SnackbarLoader";
 import BillNav from "./BillNav";
 import Onboard from "./onboarding/Onboard";
 import TemplateList from "./TemplateList";
+import { useUser } from "../../../contexts/UserContext";
 
 export default function ShowBill(props) {
   // Get bills from api and list them
   const {loadingQueue, setLoadingQueue, deselectBill, textractBills, setTextractBills, selectedConfiguration, selectedTextractBillId, selectedTextractBill, setSelectedTextractBill, snackbar, setSnackbar} = useContext(TextractContext)
   const [subTabIndex, setSubTabIndex] = useState(0)
+  const {user} = useUser()
   let { id } = useParams();
   const parseWithGPT = (selectedTextractBill) => {
     if (selectedTextractBill.gpt_bill && !window.confirm("This bill has already been parsed by GPT. If you continue, the previous data will be archived before parsing again. Are you sure you wish to continue?")) {
@@ -101,7 +103,7 @@ export default function ShowBill(props) {
               <Tab label="Tables" {...a11yProps(1)} />
               {/* <Tab label="Expenses" {...a11yProps(3)} /> */}
               <Tab label="Process" {...a11yProps(2)} />
-              <Tab label="Onboard" {...a11yProps(3)} />
+              {!user.os && <Tab label="Onboard" {...a11yProps(3)} />}
           </Tabs>
           <TemplateList />
         </div>
