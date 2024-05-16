@@ -38,6 +38,8 @@ export default function Navigation() {
     }
     const pushTo = path => history.push(path)
 
+    const invoyageTab = <Tab style={{color: 'white'}} onClick={_ => pushTo("/invoyage")} className="nav-tab" label="Invoyage" />
+
     
     return(
         <AppBar style={{background: activeTheme.palette.mode == "dark" ? darkenHexColor(activeTheme.palette.primary.main, 30) : activeTheme.palette.primary.main}} position="static">
@@ -48,22 +50,19 @@ export default function Navigation() {
               indicatorColor={"secondary"}
               style={{color: "white"}}
               centered>
-                    {/* <Tab style={{color: 'white'}} className="nav-tab" label="Profile" to="/" component={Link} />
-                    <Tab style={{color: 'white'}} className="nav-tab" label="Confirm Email" to="/confirm" component={Link} /> */}
-                    {user.admin 
-                    ? [
-                            <Tab style={{color: 'white'}} onClick={_ => pushTo("/request")} className="nav-tab" label="Utility Requests" />,
-                            // <Tab style={{color: 'white'}} onClick={_ => pushTo("/quickbooks")} className="nav-tab" label="Quickbooks" />,
-                            <Tab style={{color: 'white'}} onClick={_ => pushTo("/invoyage")} className="nav-tab" label="Invoyage" />,
-                            
-                    ]
-                     
-                    : null
+                    {user.os 
+                        ? invoyageTab()
+                        : user.admin 
+                            ? [
+                                    <Tab style={{color: 'white'}} onClick={_ => pushTo("/request")} className="nav-tab" label="Utility Requests" />,
+                                    invoyageTab(),            
+                            ]
+                            : null
                     }
-                    {user.loggedIn ?
-                     <Tab style={{color: 'white'}} onClick={logout} className="nav-tab" label="Log Out" />
-                    : <Tab style={{color: 'white'}} className="nav-tab" label="Energyprint" />}
-                    {/* <Tab style={{color: 'white'}} className="nav-tab" label="Properties" to="/properties" component={Link} /> */}
+                    {user.loggedIn 
+                        ? <Tab style={{color: 'white'}} onClick={logout} className="nav-tab" label="Log Out" />
+                        : <Tab style={{color: 'white'}} className="nav-tab" label="Energyprint" />
+                    }
                     {user && user.loggedIn && user.admin && <ColorPicker />}
             </Tabs>
         </AppBar>
