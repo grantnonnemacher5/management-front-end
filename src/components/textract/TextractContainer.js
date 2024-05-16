@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useContext} from "react";
 import {ListSubheader, MenuItem} from "@material-ui/core"
 import TabPanel from "../request-emails/TabPanel"
 import Index from "./Index"
@@ -19,6 +19,7 @@ import { parseQueryString } from "../helpers/string-helpers";
 import ModeTabs from "./ModeTabs";
 import Intake from "./intake/Intake";
 import { IntakeAccountProvider } from "../../contexts/AccountContext";
+import UserContext from "../../contexts/UserContext";
 
 export default function TextractContainer() {
   const history = useHistory()
@@ -34,6 +35,7 @@ export default function TextractContainer() {
     provides_sewer_usage: false,
     gets_usage_from_queries: false
   }
+  const {user} = useContext(UserContext)
   const [fetchNew, setFetchNew] = useState(false)
   const [utilityCompanies, setUtilityCompanies] = useState([])
   const [accounts, setAccounts] = useState([])
