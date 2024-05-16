@@ -54,7 +54,7 @@ export default function TextractAppBar() {
           })}
         </Select>
     </div>
-        <Tabs   
+        {!user.os && <Tabs   
             centered 
             indicatorColor="primary" 
             value={tabIndex} 
@@ -63,7 +63,7 @@ export default function TextractAppBar() {
             <Tab label="Bills" {...a11yProps(1)} />
             {!user.os && <Tab label="Line Item Mappings" {...a11yProps(2)} />}
             {!user.os && <Tab label="AI Instructions" {...a11yProps(3)} /> }
-        </Tabs>
+        </Tabs>}
     </AppBar>
   )
 }

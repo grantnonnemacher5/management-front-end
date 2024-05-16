@@ -20,8 +20,7 @@ export default function IntakeAppBar({queueTabIndex, setQueueTabIndex}) {
             <Tab label="Checked/Follow Up" {...a11yProps(2)} />
             <Tab label="Scraped" {...a11yProps(3)} />
             <Tab label="ARDEM" {...a11yProps(4)} />
-            <Tab label="Delayed Invoice" {...a11yProps(5)} />
-            <Tab label="Scraper Monitoring" {...a11yProps(6)} />
+            <Tab label="Scraper Monitoring" {...a11yProps(5)} />
         </Tabs>
     </AppBar>
   
