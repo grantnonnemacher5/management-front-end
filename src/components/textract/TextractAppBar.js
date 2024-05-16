@@ -4,9 +4,10 @@ import {a11yProps} from "../helpers/a11y"
 import axiosAuth from "../../utils/axiosWithAuth";
 import TextractContext from "../../contexts/TextractContext"
 import DirectionsBoat from "@material-ui/icons/DirectionsBoat"
+import { useUser } from "../../contexts/UserContext";
 
 export default function TextractAppBar() {
-
+  const {user} = useUser()
   const {configurations, setConfigurations, selectedConfiguration, setSelectedConfiguration, tabIndex, setTabIndex} = useContext(TextractContext)
   const boxShadow = "0px 3px 4px -1px rgba(0,0,0,0.2)"
   const handleConfigChange = e => {
@@ -58,10 +59,10 @@ export default function TextractAppBar() {
             indicatorColor="primary" 
             value={tabIndex} 
             onChange={(e, val) => setTabIndex(val)}>
-            <Tab label="Extract Config" {...a11yProps(0)} />
+            {!user.os && <Tab label="Extract Config" {...a11yProps(0)} />}
             <Tab label="Bills" {...a11yProps(1)} />
-            <Tab label="Line Item Mappings" {...a11yProps(2)} />
-            <Tab label="AI Instructions" {...a11yProps(3)} />
+            {!user.os && <Tab label="Line Item Mappings" {...a11yProps(2)} />}
+            {!user.os && <Tab label="AI Instructions" {...a11yProps(3)} /> }
         </Tabs>
     </AppBar>
   )
