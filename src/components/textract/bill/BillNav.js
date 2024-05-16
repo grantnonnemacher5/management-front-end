@@ -1,6 +1,5 @@
-import {Tooltip, Button, Link, Typography, IconButton} from "@material-ui/core"
-import { useEffect, useContext, useState } from "react";
-import Launch from "@material-ui/icons/Launch";
+import { Button, Link, Typography, IconButton} from "@material-ui/core"
+import { useEffect, useContext } from "react";
 import InvoyageStatus from "./InvoyageStatus";
 import {Link as RouterLink} from "react-router-dom"
 import { ArrowBackOutlined, ArrowForwardOutlined, Description } from "@material-ui/icons";
@@ -10,12 +9,12 @@ import AccountSelect from "./form/AccountSelect";
 import CompanySelect from "./form/CompanySelect";
 import InvoyageTooltip from "./InvoyageTooltip";
 import { PictureAsPdf } from "@material-ui/icons";
-import UserContext from "../../../contexts/UserContext";
+import { useUser } from "../../../contexts/UserContext";
 import Loader from "react-loader-spinner";
 import { debounce } from 'lodash';
 
 const BillNavLoader = _ => {
-  const {activeTheme, setActiveTheme} = useContext(UserContext)
+  const {activeTheme} = useUser() 
 
   return <Loader
     style={{marginTop: 8}}
@@ -25,10 +24,10 @@ const BillNavLoader = _ => {
     width={32} 
   /> 
 }
+
 export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill,extractBill,selectedConfiguration}) => {
-
   const {dateRange, setDateRange, currentScaffold, setCurrentScaffold, loadingQueue, snackbar, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany } = useContext(TextractContext)
-
+  const {user} = useUser()
   useEffect(_ => {
     if (selectedTextractBill.utility_company_id && !selectedUtilityCompany) {
       setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedTextractBill.utility_company_id))
@@ -128,22 +127,23 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
           isDisabled={selectedTextractBill.status.includes("PROCESSED_")}
         />
         &nbsp;&nbsp;
-        <Button variant="contained" onClick={_ => extractBill(selectedTextractBill, selectedConfiguration)}>Extract Bill</Button>&nbsp;
-        {!!selectedTextractBill.tables && selectedTextractBill.utility_company_id && !selectedTextractBill.status.includes("PROCESSED_") && 
-          <>
-            <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>
-              {!selectedTextractBill.gpt_bill ? "Parse bill with GPT" : "Redo Bill Parsing"} ⚛ 
-            </Button>
-            &nbsp;
-            {selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => reparseAccount(selectedTextractBill.utility_account_id)}>
-               Redo Account Parsing ⚛ 
-            </Button>}
-          </>
-
-        }&nbsp;
-        <InvoyageTooltip title={selectedTextractBill.s3_key && selectedTextractBill.s3_key.split("/").pop()} arrow>
-          <Link href={selectedTextractBill.download_url} target="_blank"><IconButton color='primary'><PictureAsPdf /></IconButton></Link>
-        </InvoyageTooltip>
+        {!user.os && <div className="invoyage-bill-controls">
+          <Button variant="contained" onClick={_ => extractBill(selectedTextractBill, selectedConfiguration)}>Extract Bill</Button>&nbsp;
+          {!!selectedTextractBill.tables && selectedTextractBill.utility_company_id && !selectedTextractBill.status.includes("PROCESSED_") && 
+            <>
+              <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>
+                {!selectedTextractBill.gpt_bill ? "Parse bill with GPT" : "Redo Bill Parsing"} ⚛ 
+              </Button>
+              &nbsp;
+              {selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => reparseAccount(selectedTextractBill.utility_account_id)}>
+                Redo Account Parsing ⚛ 
+              </Button>}
+            </>
+          }&nbsp;
+          <InvoyageTooltip title={selectedTextractBill.s3_key && selectedTextractBill.s3_key.split("/").pop()} arrow>
+            <Link href={selectedTextractBill.download_url} target="_blank"><IconButton color='primary'><PictureAsPdf /></IconButton></Link>
+          </InvoyageTooltip>
+        </div>}
       </div>
       <div>
         <Button variant='outlined' onClick={_ => deselectBill()}>Close X</Button>
