@@ -25,7 +25,7 @@ export default ({mappings, setMappings}) => {
             <TableRow>
               <TableCell>Description</TableCell>
               <TableCell>Charge Type</TableCell>
-              <TableCell>Applicable</TableCell>
+              <TableCell>Include</TableCell>
               <TableCell>Date Created</TableCell>
             </TableRow>
           </TableHead>
@@ -70,7 +70,7 @@ export default ({mappings, setMappings}) => {
             <TableRow>
               <TableCell>Description</TableCell>
               <TableCell>Usage Type</TableCell>
-              <TableCell>Applicable</TableCell>
+              <TableCell>Include</TableCell>
               <TableCell>Date Created</TableCell>
             </TableRow>
           </TableHead>

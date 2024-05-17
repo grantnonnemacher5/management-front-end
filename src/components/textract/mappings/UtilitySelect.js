@@ -1,7 +1,6 @@
-import {Select, MenuItem} from "@material-ui/core"
 import {useState, useEffect} from "react"
-import axiosAuth from "../../../utils/axiosWithAuth"
-import CompanySelect from "./UtilitySelect"
+import { Autocomplete } from '@material-ui/lab';
+import { TextField } from '@material-ui/core';
 
 export default ({utilities, selectedUtility, setSelectedUtility}) => {
 
@@ -14,15 +13,32 @@ export default ({utilities, selectedUtility, setSelectedUtility}) => {
     console.log(selectedUtility)
   }, [selectedUtility])
 
-  const handleUtilityChange = e => setSelectedUtility(utilities.find(u => u.id == e.target.value))
+  const handleUtilityChange = e => setSelectedUtility(e.target.value)
+
+
+  const handleChange = (event, newValue) => {
+    console.log(newValue)
+    handleUtilityChange({
+      target: {
+        value: newValue,
+      },
+    });
+  };
 
   return (
-      <Select
-        variant="outlined"
-        value={selectedUtility && selectedUtility.id} 
-        onChange={handleUtilityChange}
-      >
-        {utilities.map(u => <MenuItem key={u.id} value={u.id}>{u.name} {u.has_unmapped && "🔴"}</MenuItem>)}
-      </Select>
+    <div style={{display: 'flex', justifyContent: 'center'}}>
+      <Autocomplete
+      id="utility-autocomplete"
+      options={utilities}
+      getOptionLabel={(option) => option.name + (option.has_unmapped ? " 🔴" : "")}
+      style={{ width: 550 }}
+      value={selectedUtility || null} // Set to null if no utility is selected
+      onChange={handleChange}
+      renderInput={(params) => (
+        <TextField {...params} label="Utility" variant="outlined" />
+        )}
+        getOptionSelected={(option, value) => option.id === value.id}
+      />
+    </div>
     )
   }

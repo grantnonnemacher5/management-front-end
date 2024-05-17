@@ -21,7 +21,7 @@ export default function CheckToken() {
         if (urlJwt) {
             const decodedJwt = decodeJwt(urlJwt)
             localStorage.setItem('jwt', urlJwt)   
-            setUser({...user, loggedIn: true, admin: decodedJwt.email.includes("energyprint.com")})
+            setUser({...user, loggedIn: true, admin: decodedJwt.admin, os: decodedJwt.os})
             if (url.includes("request")) {
                 history.push("/request")
             } else if (url.includes("source_bill_files")) {
@@ -42,8 +42,8 @@ export default function CheckToken() {
             // right now just always redirect rails traffic to checkout
         } else if (storedJwt) {
           const decodedJwt = decodeJwt(storedJwt)
-          if (decodedJwt.email.includes("energyprint.com")) {
-              setUser({...user, admin: true})
+          if (decodedJwt.admin) {
+              setUser({...user, admin: true, os: decodedJwt.os})
           }
           if (decodedJwt.exp < (Date.now() / 1000)) {
               localStorage.removeItem('jwt')

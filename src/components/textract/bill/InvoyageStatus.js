@@ -4,6 +4,7 @@ const COLOR_MAP = {
   PROCESSED_AUTO: "#1ab394",
   PROCESSED_MANUAL: "#1ab394",
   PROCESSED_FORCE: "#d88428",
+  PROCESSED_FORCE_AUTO: "#d88428",
   ERROR: "red"
 }
 
@@ -11,6 +12,7 @@ const TEXT_MAP = {
   PROCESSED_AUTO: "Auto Imported",
   PROCESSED_MANUAL: "Manually Imported",
   PROCESSED_FORCE: "Skipped",
+  PROCESSED_FORCE_AUTO: "Skipped 🤖",
   ERROR: "Error"
 }
 

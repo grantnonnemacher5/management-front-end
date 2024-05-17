@@ -13,10 +13,11 @@ import {useParams, Link as RouterLink} from "react-router-dom"
 import SnackbarLoader from "../snackbar/SnackbarLoader";
 import BillNav from "./BillNav";
 import Onboard from "./onboarding/Onboard";
+import TemplateList from "./TemplateList";
 
 export default function ShowBill(props) {
   // Get bills from api and list them
-  const {deselectBill, textractBills, setTextractBills, selectedConfiguration, selectedTextractBillId, selectedTextractBill, setSelectedTextractBill, snackbar, setSnackbar} = useContext(TextractContext)
+  const {loadingQueue, setLoadingQueue, deselectBill, textractBills, setTextractBills, selectedConfiguration, selectedTextractBillId, selectedTextractBill, setSelectedTextractBill, snackbar, setSnackbar} = useContext(TextractContext)
   const [subTabIndex, setSubTabIndex] = useState(0)
   let { id } = useParams();
   const parseWithGPT = (selectedTextractBill) => {
@@ -24,25 +25,40 @@ export default function ShowBill(props) {
       return
     }
     const body = {textract_bill_id: selectedTextractBill.id}
-    setSnackbar({message: "Parsing with GPT...", severity: "info", loader: <SnackbarLoader />, timeout: 40000})
+    setSnackbar({message: "Parsing with GPT...", severity: "info", loader: <SnackbarLoader />, timeout: 120000})
     axiosAuth().post(`/admin/openai/parse_tables`, body)
       .then(r => {
         setSnackbar({message: "Parsing complete!", severity: "success" })
-        console.log("Parse_tables response", r)
         setSelectedTextractBill(r.data.bill)
-        
-
       })
       .catch(err => setSnackbar({message: "GPT parsing failed", severity: "error" }))
+  }
+  const reparseAccount = (utility_account_id) => {
+    if (!window.confirm("You are about to attempt to reparse this ENTIRE ACCOUNT and all its unprocessed bills. Are you sure you wish to continue?")) {
+      return
     }
+    const body = { utility_account_id }
+    setSnackbar({message: "Parsing with GPT...", severity: "info", loader: <SnackbarLoader />, timeout: 120000})
+    axiosAuth().post(`/admin/openai/reparse_account`, body)
+      .then(r => {
+        setSnackbar({message: r.data.message, severity: "info", loader: <SnackbarLoader />, timeout: 10000})
+      })
+      .catch(err => setSnackbar({message: "GPT parsing failed", severity: "error" }))
+  }
 
   useEffect(_ => {
+    const apiCallId = Date.now()
+    console.log("Runnign the id useeffect", apiCallId, id)
+    setLoadingQueue(true)
     axiosAuth().get(`/admin/textract_bills/${id}`)
     .then(r => {
-      console.log(r.data)
+      console.log(r.data, apiCallId)
       setSelectedTextractBill(r.data)
       if (r.data.gpt_bill) {
         setSubTabIndex(2)
+        setTimeout(_ => setLoadingQueue(false), 250)
+      } else {
+        setLoadingQueue(false)
       }
     }).catch(console.error)
   },[id])
@@ -51,9 +67,8 @@ export default function ShowBill(props) {
     setSnackbar({message: "Beginning extract...", severity: "info", loader: <SnackbarLoader />})
     axiosAuth().post(`/admin/textract_bills/${selectedTextractBill.id}/extract`, {s3Key: selectedTextractBill.s3_key, config})
     .then(r => {
-      if (selectedTextractBill.id == r.data.id) {
-        setSelectedTextractBill(r.data)
-      }
+      setSelectedTextractBill(r.data)
+      
       setSnackbar({message: `Extract of bill #${selectedTextractBill.id} completed successfully.`, severity: "success"})
     })
     .catch(e => setSnackbar({message: `Extract of bill #${selectedTextractBill.id} failed.`, severity: "error"}))
@@ -69,23 +84,27 @@ export default function ShowBill(props) {
         textractBills={textractBills}
         selectedTextractBill={selectedTextractBill}
         parseWithGPT={parseWithGPT}
+        reparseAccount={reparseAccount}
         deselectBill={deselectBill}
       />
       <div style={{display: 'flex'}}>
+        <div style={{display: 'flex', flexDirection: "column"}}>
 
-        <Tabs   
-            centered 
-            indicatorColor="primary" 
-            value={subTabIndex} 
-            orientation="vertical"
-            onChange={(e, val) => setSubTabIndex(val)}>
-            <Tab label="Queries" {...a11yProps(0)} />
-            {/* <Tab label="Forms" {...a11yProps(1)} /> */}
-            <Tab label="Tables" {...a11yProps(1)} />
-            {/* <Tab label="Expenses" {...a11yProps(3)} /> */}
-            <Tab label="Process" {...a11yProps(2)} />
-            <Tab label="Onboard" {...a11yProps(3)} />
-        </Tabs>
+          <Tabs   
+              centered 
+              indicatorColor="primary" 
+              value={subTabIndex} 
+              orientation="vertical"
+              onChange={(e, val) => setSubTabIndex(val)}>
+              <Tab label="Queries" {...a11yProps(0)} />
+              {/* <Tab label="Forms" {...a11yProps(1)} /> */}
+              <Tab label="Tables" {...a11yProps(1)} />
+              {/* <Tab label="Expenses" {...a11yProps(3)} /> */}
+              <Tab label="Process" {...a11yProps(2)} />
+              <Tab label="Onboard" {...a11yProps(3)} />
+          </Tabs>
+          <TemplateList />
+        </div>
         
 
         <TabPanel style={{width: "100%"}} value={subTabIndex} index={0}>
@@ -101,7 +120,7 @@ export default function ShowBill(props) {
           <Expenses bill={selectedTextractBill} />
         </TabPanel> */}
         <TabPanel style={{width: "100%"}} value={subTabIndex} index={2}>
-          <GPTBill bill={selectedTextractBill} setBill={setSelectedTextractBill} />
+          {!loadingQueue && <GPTBill bill={selectedTextractBill} setBill={setSelectedTextractBill} />}
         </TabPanel>
         <TabPanel style={{width: "100%"}} value={subTabIndex} index={3}>
           <Onboard bill={selectedTextractBill} setBill={setSelectedTextractBill} />

@@ -1,5 +1,5 @@
 import {Tooltip, Button, Link, Typography, IconButton} from "@material-ui/core"
-import { useEffect, useContext } from "react";
+import { useEffect, useContext, useState } from "react";
 import Launch from "@material-ui/icons/Launch";
 import InvoyageStatus from "./InvoyageStatus";
 import {Link as RouterLink} from "react-router-dom"
@@ -10,30 +10,41 @@ import AccountSelect from "./form/AccountSelect";
 import CompanySelect from "./form/CompanySelect";
 import InvoyageTooltip from "./InvoyageTooltip";
 import { PictureAsPdf } from "@material-ui/icons";
-export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,selectedConfiguration}) => {
+import UserContext from "../../../contexts/UserContext";
+import Loader from "react-loader-spinner";
+import { debounce } from 'lodash';
 
-  const {snackbar, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany } = useContext(TextractContext)
-  
+const BillNavLoader = _ => {
+  const {activeTheme, setActiveTheme} = useContext(UserContext)
+
+  return <Loader
+    style={{marginTop: 8}}
+    color={activeTheme.palette.primary.main}
+    type="Oval"
+    height={32}
+    width={32} 
+  /> 
+}
+export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill,extractBill,selectedConfiguration}) => {
+
+  const {dateRange, setDateRange, currentScaffold, setCurrentScaffold, loadingQueue, snackbar, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany } = useContext(TextractContext)
+
   useEffect(_ => {
-
     if (selectedTextractBill.utility_company_id && !selectedUtilityCompany) {
-      console.log("hi finding uc", selectedTextractBill.utility_company_id)
       setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedTextractBill.utility_company_id))
     }
 
-    axiosAuth().get(`/admin/utility_companies`)
-    .then(r => {
-      setUtilityCompanies(r.data)
+    const billStartDate = new Date(selectedTextractBill.invoice_date || selectedTextractBill.start_date || new Date())
+    const rangeStartDate = (new Date(billStartDate)).setMonth(billStartDate.getMonth() - 8);
+    const rangeEndDate = (new Date(billStartDate)).setMonth(billStartDate.getMonth() + 4);
 
-      axiosAuth().get(`/admin/utility_companies/${selectedTextractBill.utility_company_id || r.data.utilityCompanies[0].id}/accounts`)
-        .then(accounts => {
-          console.log("Accounts for selector:", accounts.data)
-          setAccounts(accounts.data)
-        })
-        .catch(err => console.error(err.response))
-    
-    })
-    .catch(err => console.error(err.response))
+    setDateRange({start_date: rangeStartDate, end_date: rangeEndDate})
+
+    axiosAuth().get(`/admin/utility_companies/${selectedTextractBill.utility_company_id || utilityCompanies[0].id}/accounts`)
+      .then(accounts => {
+        setAccounts(accounts.data)
+      })
+      .catch(err => console.error(err.response))
   },[selectedTextractBill])
   
   useEffect(_ => {
@@ -41,12 +52,16 @@ export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,sel
       setAccounts([])
       return
     }
-    axiosAuth().get(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts`)
-        .then(accounts => {
-          setAccounts(accounts.data)
+    if (accounts.length && accounts[0].utility_company_id != selectedUtilityCompany.id) {
 
-        })
-        .catch(err => console.error(err.response))
+      axiosAuth().get(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts`)
+      .then(accounts => {
+        setAccounts(accounts.data)
+        
+      })
+      .catch(err => console.error(err.response))
+      
+    }
   },[selectedUtilityCompany])
 
   useEffect(_ => {
@@ -60,25 +75,34 @@ export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,sel
     
   }, [accounts])
 
-  useEffect(_ => {
-    console.log("selectedUtilityCompany",selectedUtilityCompany)
-    console.log("selectedAccount",selectedAccount)
+  useEffect(() => {
     if (selectedAccount) {
-      setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedAccount.utility_company_id))
+      setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id === selectedAccount.utility_company_id));
     } else {
-      setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == selectedTextractBill.utility_company_id))
+      setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id === selectedTextractBill.utility_company_id));
     }
-    if (selectedAccount && selectedUtilityCompany) {
-      axiosAuth().get(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts/${selectedAccount.id}/uams`)
-        .then(r => {
-          console.log(r.data)
-          setUams(r.data || [])
-        })
-        .catch(console.error)
-    } if (!selectedAccount) {
-      setUams([])
-    }
-  }, [selectedAccount, selectedUtilityCompany, utilityCompanies])
+  }, [selectedAccount, utilityCompanies, selectedTextractBill]);
+  
+  useEffect(() => {
+    const fetchUams = debounce(() => {
+      if (selectedAccount && selectedUtilityCompany) {
+        axiosAuth().post(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts/${selectedAccount.id}/uams`, dateRange)
+          .then(r => {
+            setUams(r.data.uams || []);
+            setCurrentScaffold(r.data.scaffold);
+          })
+          .catch(console.error);
+      } else if (!selectedAccount) {
+        setUams([]);
+      }
+    }, 300);
+  
+    fetchUams();
+  
+    return () => {
+      fetchUams.cancel();
+    };
+  }, [selectedAccount, selectedUtilityCompany, dateRange]);
 
   return (
     
@@ -86,6 +110,7 @@ export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,sel
       <div className='nav-controls'>
         {<RouterLink className='nav-link' to={!!selectedTextractBill.queue.prev ? `/invoyage/${selectedTextractBill.queue.prev}` : "#"}><Button disabled={!selectedTextractBill.queue.prev}><ArrowBackOutlined />&nbsp;Prev</Button></RouterLink>}
         {<RouterLink className='nav-link'to={!!selectedTextractBill.queue.next ? `/invoyage/${selectedTextractBill.queue.next}` : "#"}><Button disabled={!selectedTextractBill.queue.next}>Next <ArrowForwardOutlined /></Button></RouterLink>}
+        {loadingQueue && <BillNavLoader /> }
       </div>
       <div className='textract-bill-header'>
         <Typography style={{display: 'inline-block'}} variant="h4"> Invoyage #{selectedTextractBill.id} </Typography>
@@ -104,12 +129,19 @@ export default ({selectedTextractBill,parseWithGPT, deselectBill,extractBill,sel
         />
         &nbsp;&nbsp;
         <Button variant="contained" onClick={_ => extractBill(selectedTextractBill, selectedConfiguration)}>Extract Bill</Button>&nbsp;
-        {!!selectedTextractBill.tables && selectedTextractBill.tables.length && selectedTextractBill.utility_company_id && !selectedTextractBill.status.includes("PROCESSED_") && 
-          <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>
-            {!selectedTextractBill.gpt_bill ? "Parse with GPT" : "Redo GPT Parsing"} ⚛ 
-          </Button>
+        {!!selectedTextractBill.tables && selectedTextractBill.utility_company_id && !selectedTextractBill.status.includes("PROCESSED_") && 
+          <>
+            <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>
+              {!selectedTextractBill.gpt_bill ? "Parse bill with GPT" : "Redo Bill Parsing"} ⚛ 
+            </Button>
+            &nbsp;
+            {selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => reparseAccount(selectedTextractBill.utility_account_id)}>
+               Redo Account Parsing ⚛ 
+            </Button>}
+          </>
+
         }&nbsp;
-        <InvoyageTooltip title="View Original Bill" arrow>
+        <InvoyageTooltip title={selectedTextractBill.s3_key && selectedTextractBill.s3_key.split("/").pop()} arrow>
           <Link href={selectedTextractBill.download_url} target="_blank"><IconButton color='primary'><PictureAsPdf /></IconButton></Link>
         </InvoyageTooltip>
       </div>

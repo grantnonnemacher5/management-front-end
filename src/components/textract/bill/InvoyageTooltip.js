@@ -16,7 +16,7 @@ function InvoyageTooltip(props) {
   const classes = useStyles();
 
   return (
-    <Tooltip open={props.open} disableHoverListener={props.open !== undefined} title={props.title} classes={{ tooltip: classes.tooltip }}>
+    <Tooltip open={props.open} disableHoverListener={props.open !== undefined} title={props.title} classes={{ tooltip: classes.tooltip }} placement={props.placement}>
       {props.children}
     </Tooltip>
   );

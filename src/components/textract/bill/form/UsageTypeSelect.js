@@ -9,6 +9,7 @@ export default function UsageTypeSelect({usage, liIndex, setGptBill, disabled}) 
         const usageTypeId = e.target.value;
         setGptBill(prevState => {
             const newUsages = [...prevState.usages];
+            const liIndex = newUsages.findIndex(u => u.id == usage.id)
             newUsages[liIndex].utility_usage_type_id = usageTypeId;
             return { ...prevState, usages: newUsages };
         });

@@ -1,12 +1,19 @@
-import {Typography, Button, Link, Table, TableRow, TableBody, TableContainer, TableHead, TableCell, Paper} from "@material-ui/core"
+import {Typography, Table, TableRow, TableBody, TableContainer, TableHead, TableCell, Paper} from "@material-ui/core"
+import {useEffect, useState} from 'react';
+import axiosAuth from "../../../utils/axiosWithAuth"
 
 export default function Tables({bill}) {
-  console.log(bill.tables)
+  const [tables, setTables] = useState(null)
+  useEffect(_ => {
+    axiosAuth().get(`/admin/textract_bills/${bill.id}/tables`)
+      .then(r => setTables(r.data.tables))
+      .catch(console.error)
+  },[])
   return (
-    !!bill.tables && !!bill.tables.length
+    !!tables 
       && <div>
         <Typography variant="h4">Tables</Typography>
-        {bill.tables.sort((a,b) => a.ord - b.ord).map((t, idx) => {
+        {tables.sort((a,b) => a.ord - b.ord).map((t, idx) => {
           return  <TableContainer style={{marginTop: 10}} component={Paper}>
             <Table sx={{ minWidth: 650 }} aria-label="Tables Data">
               <TableHead>

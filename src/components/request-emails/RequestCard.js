@@ -12,13 +12,18 @@ import BlueStarMail from "../icons/BlueStarMail.png"
 import {requestHasAlarm} from "../helpers/date-helpers";
 import LaunchIcon from '@material-ui/icons/Launch';
 import PhoneInTalkIcon from '@material-ui/icons/PhoneInTalk';
+import TextractUploader from "../textract/TextractUploader";
+import TextractSnackbar from "../textract/snackbar/TextractSnackbar";
 import moment from 'moment'
 import HiveLink from "./HiveLink"
 
 export default function RequestCard({r, setSelectedRequest, issue}) {
     const {selectedTemplate} = useContext(UserContext)
     const {groupedTemplates, openModal, setOpenModal, viewingIssues, handleMailToClick, setRequestOnWeek, handleAutomationToggle, templates, setEmailTemplateId, handleDateRemoval, setOpenNotesModal, authLetters, setFollowUpDate, markAsSent, markAsReceived} = useContext(RequestListContext)
-
+    const [snackbar, setSnackbar] = useState({
+        message: "",
+        severity: "success"
+    })
     const [openSnackbar, setOpenSnackbar] = useState(false)
     const handleClose= _ => setOpenModal(false)
     const formatDateTime = dt => {
@@ -148,9 +153,14 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                                 </FormControl>
                                 <Typography variant='h6' color='primary'>{!r.exclude_from_automated_requests ? "Automation Active 🤖" : "Automation Paused 🚧"}</Typography>
                                 <Button variant="contained" onClick={e => handleAutomationToggle(r)} >{!r.exclude_from_automated_requests ? "Exclude from Automation" : "Activate Automation"}</Button>
-                                
+                    
                                 </>
-                            }
+                            }            
+                            
+                            <div style={{maxWidth: '330px', marginTop: 15}}>
+                                <TextractUploader setSnackbar={setSnackbar} utility_company_id={r.utility_company_id} account={null} selectNextRow={null} role={"request"} />
+                            </div>
+
                             {
                                 viewingIssues &&
                                 <>
@@ -233,6 +243,11 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                     </div>
                     {!!r.loa_required && <p style={{textAlign: 'left'}}><strong>Auth Path:</strong> {[r.c1_name, r.c2_name].filter(v => v).join(" -> ")} {"->"} authorization folder</p>}
                     {viewingIssues && <p style={{textAlign: 'left'}}><strong>Issue Note:</strong> {r.issue_note || "Not Found ❓"}</p>}
+                    <p style={{textAlign: 'left'}}>
+                        Delivery Method: {r.delivery_method}
+                        <br/>
+                        Billing Status: {r.billing_status}
+                    </p>
                     {!!r.hive_action_id &&
                         <div>
                             <HiveLink hive_action_id={r.hive_action_id} hive_action_simple_id={r.hive_action_simple_id} />
@@ -247,6 +262,10 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                             Email sent!
                         </Alert>
                     </Snackbar>
+                    <TextractSnackbar
+                        snackbar={snackbar}
+                        setSnackbar={setSnackbar}
+                    />
                 </div>
         </>
     )

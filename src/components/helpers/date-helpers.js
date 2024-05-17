@@ -61,6 +61,19 @@ export function getFormattedDate(date) {
     return month + '/' + day + '/' + year;
   }
 
+  export function getFormattedDateUTC(date) {
+    date = new Date(date);
+    var year = date.getUTCFullYear();
+  
+    var month = (1 + date.getUTCMonth()).toString();
+    month = month.length > 1 ? month : '0' + month;
+  
+    var day = date.getUTCDate().toString();
+    day = day.length > 1 ? day : '0' + day;
+  
+    return month + '/' + day + '/' + year;
+  }
+
   export function getFormattedDateTZ(date) {
     var d = new Date(date)
     if (!date || d == "Invalid Date") return ""
@@ -69,3 +82,25 @@ export function getFormattedDate(date) {
 
     return getFormattedDate(d)
   }
+
+  export function parseYYYYMMDDToLocaleString(yyyyMMdd) {
+    const year = yyyyMMdd.substring(0, 4)
+    const month = yyyyMMdd.substring(4, 6)
+    const day = yyyyMMdd.substring(6, 8)
+    return `${month}/${day}/${year}`;
+  }
+
+export function getDaysArray(startDate, endDate) {
+    const dateArray = [];
+    let currentDate = new Date(startDate);
+
+    while (currentDate <= endDate) {
+        // Push a copy of currentDate converted to UTC
+        dateArray.push(new Date(Date.UTC(currentDate.getUTCFullYear(), currentDate.getUTCMonth(), currentDate.getUTCDate())));
+        
+        // Increment the date by adding 1 day
+        currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+    }
+
+    return dateArray;
+}

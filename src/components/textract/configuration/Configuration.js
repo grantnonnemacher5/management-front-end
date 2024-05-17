@@ -1,4 +1,4 @@
-import {Tooltip, Button, FormControlLabel, FormGroup, Switch, Typography, TextField, IconButton} from "@material-ui/core"
+import {Tooltip, Button, FormControlLabel, FormGroup, Switch, Typography, TextField, IconButton, Select, MenuItem} from "@material-ui/core"
 import {useState, useContext} from "react";
 import axiosAuth from "../../../utils/axiosWithAuth";
 import TextractContext from "../../../contexts/TextractContext"
@@ -7,7 +7,7 @@ import {HelpOutline} from '@material-ui/icons';
 import InvoyageTooltip from "../bill/InvoyageTooltip";
 
 export default function Configuration() {
-  const {CONFIGURATION_BASE, snackbar, setSnackbar, selectedConfiguration, setSelectedConfiguration, setConfigurations} = useContext(TextractContext)
+  const {CONFIGURATION_BASE, snackbar, setSnackbar, selectedConfiguration, setSelectedConfiguration, configurations, setConfigurations, groupedConfigurations, utilityCompanies} = useContext(TextractContext)
 
 
   const handleQueryChange = e => {
@@ -65,6 +65,11 @@ export default function Configuration() {
       [e.target.name]: e.target.value
     }))
   }
+  const handleConfigSelect = (e) => {
+    axiosAuth().get("/admin/textract_configurations/" + e.target.value).then(r => {
+      setSelectedConfiguration(r.data.configuration)
+    })
+  }
   const handleNewConfiguration = _ => {
 
     axiosAuth().post(`/admin/textract_configurations/new`, CONFIGURATION_BASE)
@@ -82,20 +87,41 @@ export default function Configuration() {
           <HelpOutline />
         </IconButton>
       </InvoyageTooltip>
+      <Select
+        value={selectedConfiguration && selectedConfiguration.id}
+        variant="outlined"
+        onChange={handleConfigSelect}
+      >
+        {groupedConfigurations}
+      </Select>
       <Button onClick={handleNewConfiguration}>Create New +</Button> 
       
       </Typography> 
-      <div style={{display: 'flex', justifyContent: 'space-around'}} >
+      <div style={{display: 'flex', justifyContent: 'center'}} >
         <TextField
             InputLabelProps={{ shrink: true }}
-            style={{width: 500}}
+            style={{width: 500, marginRight: 20}}
             margin="normal"
             id="name"
             label="Name"
             name="name"
+            disabled={selectedConfiguration.name == "Invoice Metadata"}
             value={selectedConfiguration.name || ""}
             onChange={handleConfigChange}
         />
+        {selectedConfiguration.name != "Invoice Metadata" && 
+          <Select
+            value={selectedConfiguration && selectedConfiguration.utility_company_id}
+            variant="outlined"
+            margin="normal"
+            style={{width: 500, marginRight: 20, height: 56, marginTop: 16}}
+            onChange={handleConfigChange}
+            name="utility_company_id"
+          >
+            <MenuItem key='null-uc' value="999999">None</MenuItem>
+            {utilityCompanies.sort((a,b) => a.name.localeCompare(b.name)).map(uc => <MenuItem key={uc.id} value={uc.id}>{uc.name}</MenuItem>)}
+          </Select>
+        }
         <FormGroup>
           <FormControlLabel control={<Switch
             name="use_forms"
@@ -119,6 +145,34 @@ export default function Configuration() {
             />} label="Queries" />
         </FormGroup>
       </div>
+      {/* /* gets_usage_from_queries: false,
+       provides_sewer_usage: false, 
+       storm_water_always_one_esu: false, 
+       no_lighting_usage: false */}
+      {selectedConfiguration && !(selectedConfiguration.name == "Invoice Metadata") &&
+       <FormGroup row style={{justifyContent: "center"}}>
+          <FormControlLabel control={<Switch
+            name="no_lighting_usage"
+            checked={selectedConfiguration.no_lighting_usage}
+            onChange={handleSwitchToggle}
+            />} label="No Lighting Usage" />
+          <FormControlLabel control={<Switch 
+            name="storm_water_always_one_esu"
+            checked={selectedConfiguration.storm_water_always_one_esu}
+            onChange={handleSwitchToggle}
+            />} label="Default Storm Water to one ESU" />
+          <FormControlLabel control={<Switch 
+            name="provides_sewer_usage"
+            checked={selectedConfiguration.provides_sewer_usage}
+            onChange={handleSwitchToggle}
+          />} label="Provides Sewer Usage" />
+          <FormControlLabel control={<Switch
+            name="gets_usage_from_queries"
+            checked={selectedConfiguration.gets_usage_from_queries}
+            onChange={handleSwitchToggle}
+            />} label="Gets Usage From Queries" />
+        </FormGroup>
+      }
       <Queries handleNewQuery={handleNewQuery} handleQueryChange={handleQueryChange} queries={selectedConfiguration.queries} />
       {/* basic config form */}
 

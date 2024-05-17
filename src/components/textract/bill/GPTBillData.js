@@ -1,61 +1,123 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState, useContext} from 'react';
 import {Card, CardContent, Grid, Container, Typography, TableHead, Paper, Table, TableBody, TableCell, TableContainer} from "@material-ui/core";
 import {toSnakeCase} from "../../helpers/regex-helpers"
-import { getFormattedDateTZ } from '../../helpers/date-helpers';
-import CompanySelect from "./form/CompanySelect"
-import AccountSelect from "./form/AccountSelect"
 import DateInput from './form/DateInput';
-import GPTBill from './GPTBill';
 import LineItemDateInput from "./form/LineItemDateInput"
+import ClearButton from './ClearButton';
+import TextractContext from '../../../contexts/TextractContext';
+import InvoyageTooltip from './InvoyageTooltip';
 
-const GriddedCard = ({gptBill, textractBill, isDisabled}) => {
-
-  const [total, setTotal] = useState(0)
-  useEffect(_ => {
-    let newTotal = 0;
-    let queryTotal = textractBill.queries.find(q => q.name == "total_charges" && q.response)
-    if (queryTotal) {
-      newTotal = queryTotal.response
-    } else if (gptBill["total_cost"]) {
-      newTotal = gptBill["total_cost"]
+const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
+  const {currentScaffold} = useContext(TextractContext)
+  const sortConfidence = (a, b) => (b.confidence || 0) - (a.confidence || 0)
+  const sortCharges = (a, b) => {
+    if (a.response.includes('.') && !b.response.includes('.')) {
+        return -1; 
+    } else if (!a.response.includes('.') && b.response.includes('.')) {
+        return 1; 
     }
-    setTotal(newTotal)
+        return 0;
+  }
+  const [total, setTotal] = useState({
+    textract: 0,
+    gpt: null
+  })
+  useEffect(_ => {
+    let textract, gpt;
+    let queryTotal = textractBill.queries.filter(q => q.name == "total_charges" && q.response).sort(sortConfidence).sort(sortCharges)[0]
+    if (queryTotal) {
+      textract = queryTotal.response
+    } if (gptBill["total_cost"]) {
+      gpt = gptBill["total_cost"]
+    } 
+
+    setTotal({gpt, textract})
   }, [textractBill])
   const fields = [
     { name: 'Start Date', formatter: _ => <LineItemDateInput disabled={isDisabled} role="start_date" gptBill={gptBill} /> },
     { name: 'End Date', formatter: _ => <LineItemDateInput disabled={isDisabled} role="end_date" gptBill={gptBill} />},
-    { name: 'Invoice Date', formatter: _ => <DateInput disabled={isDisabled} name="invoice_date" gptBill={gptBill} /> },
-    // { name: '', formatter:  _ => "More Stats" },
-    // { name: '', formatter:  _ => "More stats" },
-    // { name: 'Total Cost', formatter:  v => (v ? `$${v.toFixed(2)}` : v) }
+    { name: 'Invoice Date', formatter: _ => <DateInput disabled={isDisabled} name="invoice_date" gptBill={gptBill} textractBill={textractBill} /> },
   ];
+
+  const handleClear = e => {
+    const scaffoldBill = {...gptBill, ...currentScaffold}
+    const emptyLines = (!gptBill.charges.length && !gptBill.usages.length)
+    
+    return ((currentScaffold && JSON.stringify(gptBill) != JSON.stringify(scaffoldBill)) || emptyLines)
+    ? setGptBill(prevState => ({...prevState, ...currentScaffold}) )
+    : setGptBill(prevState => ({
+      ...prevState,
+      charges: [],
+      usages: [{utility_usage_type_id: 1, amount: null, start_date: gptBill.start_date, end_date: gptBill.end_date, applicable: true}]
+    }))
+}
+
+
+  const possibleStringsDifferenceSpan = (s1, s2) => {
+    if (!s2) return <Typography variant='span'>⚠️</Typography>
+    s1 = +`${s1}`.replace(/[^\d\.]/g, "")
+    s2 = +`${s2}`.replace(/[^\d\.]/g, "")
+    if (Number.isNaN(!s1) || Number.isNaN(!s2)) return "?"
+    const difference = +s1.toFixed(2) - +s2.toFixed(2)
+    if (difference == 0) return <Typography variant='span'>0 ✅</Typography>
+    return <Typography variant='span' >{`${difference > 0 ? "+" : "-" }$${Math.abs(difference).toFixed(2)} ⚠️`}</Typography>
+  }
 
   return (
     <TableContainer style={{marginTop: 10}} component={Paper} elevation={5}>
       <Table sx={{ minWidth: 800 }} aria-label="Tables Data">
         <TableHead>
           {fields.map((field, index) => (
-              <TableCell style={{width: '100px'}}>
-                  {field.name}
-              </TableCell>
-            ))}
             <TableCell style={{width: '100px'}}>
-                Total Cost
+                {field.name}
             </TableCell>
-            <TableCell />
-            <TableCell />
-            <TableCell />
-            <TableCell />
+          ))}
+          <TableCell style={{width: '100px'}}>
+              Total Cost (Textract)
+          </TableCell>
+          <TableCell style={{width: '150px'}}>
+              Total Applied Charges
+          </TableCell>
+          <TableCell style={{width: '150px'}}>
+              Difference
+          </TableCell>
+          <TableCell style={{width: '150px'}}>
+              Total Unapplied Charges
+          </TableCell>
+          <TableCell style={{width: '120px'}}>
+              Grand Total
+          </TableCell>
+          <TableCell>
+            {!textractBill.processed && <ClearButton 
+              handleClear={handleClear}
+            />}
+          </TableCell>
 
         </TableHead>
         <TableBody>
           {fields.map((field, index) => (
             <TableCell>
-                {field.formatter(textractBill[toSnakeCase(field.name)] || gptBill[toSnakeCase(field.name)])}
+                {field.formatter(textractBill[toSnakeCase(field.name) || gptBill[toSnakeCase(field.name)]])}
             </TableCell>
           ))}  
           <TableCell>
-              {total}
+              {total.textract || ""}
+          </TableCell>
+          <TableCell>
+              ${gptBill.charges.filter(c => c.utility_charge_type_id != 4).reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2)}&nbsp;
+          </TableCell>
+          <TableCell>
+            {possibleStringsDifferenceSpan(gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2), total.textract)}
+          </TableCell>
+          <TableCell>
+              ${gptBill.charges.filter(c => c.utility_charge_type_id == 4).reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2)}&nbsp;
+              {gptBill.charges.filter(c => c.utility_charge_type_id == 4).reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0) != 0 
+                && <InvoyageTooltip title="'Other unapplied cost' cannot be reliably validated. Please ensure charges of this type are complete and accurate.">
+                  <span>⚠️</span>
+                </InvoyageTooltip> }
+          </TableCell>
+          <TableCell>
+              ${gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2)}&nbsp;
           </TableCell>
         </TableBody>
       </Table>

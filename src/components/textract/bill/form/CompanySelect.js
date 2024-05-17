@@ -8,18 +8,24 @@ import axiosAuth from "../../../../utils/axiosWithAuth";
 
 
 const CompanySelect = ({isDisabled}) => {
-    const {selectedUtilityCompany, utilityCompanies, setSelectedUtilityCompany, selectedTextractBill, setSelectedTextractBill} = useContext(TextractContext)
+    const {selectedUtilityCompany, utilityCompanies, setSelectedAccount, setSelectedUtilityCompany, selectedTextractBill, setSelectedTextractBill} = useContext(TextractContext)
     const handleChange = (e, newValue) => {
-        const paramsToUpdate = {utility_company_id: newValue.id}
-        if (!newValue.id) paramsToUpdate.utility_account_id = null
+        const paramsToUpdate = {utility_company_id: newValue ? newValue.id : null}
+        if (!newValue || !newValue.id) paramsToUpdate.utility_account_id = null
+        if (newValue && newValue.id != selectedTextractBill.id) {
+            paramsToUpdate.utility_account_id = null
+            setSelectedAccount(null)
+        }
+    
         axiosAuth().put(`/admin/textract_bills/${selectedTextractBill.id}`, paramsToUpdate)
-            .then(console.log)
+            .then(r => {
+                setSelectedTextractBill(r.data.textractBill)
+            })
             .catch(console.error)
-        console.log("newValue", newValue)
         setSelectedUtilityCompany(!newValue ? null : utilityCompanies.find(uc => uc.id == newValue.id))
         setSelectedTextractBill({...selectedTextractBill, ...paramsToUpdate})
     }
-    useEffect(_ => {console.log("selectedUtilityCompany", selectedUtilityCompany)}, [selectedUtilityCompany])
+
     const navigateToResource = (company) => {
         window.open(`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_companies/${company.id}/edit`)
     }

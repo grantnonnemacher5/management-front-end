@@ -2,8 +2,8 @@ import { useContext } from 'react';
 import { Button } from "@material-ui/core"
 import Loader from "react-loader-spinner"
 import GPTBillContext from "../../../contexts/GPTBillContext"
-export default ({handleSave, gptBill, textractBill, handleReprocess, handleSkip, loading}) => {
-  const {billIsValid} = useContext(GPTBillContext)
+export default ({handleSave, gptBill, textractBill, handleReprocess, handleSkip, loading, billIsValid}) => {
+
   return (
     
     <div className='bill-creation-controls'>
@@ -17,18 +17,18 @@ export default ({handleSave, gptBill, textractBill, handleReprocess, handleSkip,
       ? <>
           <Button 
               disabled={loading}
-              onClick={_ => handleSkip(gptBill, textractBill)} 
+              onClick={_ => handleSkip(textractBill)} 
               className='control-button' 
               variant="outlined">Skip</Button>
-          <Button 
+          {gptBill && <Button 
               disabled={loading || !billIsValid(gptBill)}
               onClick={_ => handleSave(gptBill, textractBill)} 
               className='control-button' 
-              variant="contained">Save Bill</Button>
+              variant="contained">Save Bill</Button>}
         </>
       : <Button 
           disabled={loading}
-          onClick={_ => handleReprocess(gptBill)} 
+          onClick={_ => handleReprocess(textractBill)} 
           className="control-button reprocess-button" 
           variant="outlined">Reprocess</Button>}
     </div>

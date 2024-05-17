@@ -48,10 +48,10 @@ export default ({bill, setBill, formData, }) => {
     axiosAuth().post(`/admin/textract_bills/onboarding/utility_meter`, {textract_bill_id: bill.id, newMeter})
       .then(createResponse => {
         console.log("createResponse", createResponse)
-        axiosAuth().get(`/admin/utility_companies/${bill.utility_company_id}/accounts/${bill.utility_account_id}/uams`)
+        axiosAuth().post(`/admin/utility_companies/${bill.utility_company_id}/accounts/${bill.utility_account_id}/uams`)
         .then(uams => {
           console.log("list", uams)
-          setUams(uams.data)
+          setUams(uams.data.uams)
           setSelectedTextractBill(createResponse.data.newBill)
         })
       })

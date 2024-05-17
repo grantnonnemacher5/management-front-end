@@ -1,9 +1,15 @@
 import { useState } from 'react';
 
-const useLocalStorage = (key, initialValue) => {
+const useLocalStorage = (key, initialValue, changes={}) => {
   const [storedValue, setStoredValue] = useState(() => {
-    const item = JSON.parse(localStorage.getItem(key))
-    return item !== null ? item : initialValue
+    let item = JSON.parse(localStorage.getItem(key))
+    item = item || initialValue
+    if (Object.keys(changes).length) {
+      Object.entries(changes).forEach(([key, value]) => {
+        item[key] = value
+      })
+    }
+    return item
   })
 
   const setValue = newVal => {

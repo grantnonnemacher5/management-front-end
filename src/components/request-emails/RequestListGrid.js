@@ -15,6 +15,7 @@ import {olderThanDays, getLaterDate, requestHasAlarm, getFormattedDate} from "..
 import RequestCard from "./RequestCard"
 import UamNotesModal from "./UamNotesModal"
 import PlaceholderCard  from "./PlaceholderCard";
+import { getEntry } from "../helpers/datagrid-helpers";
 
 const styles= {
     follow_up_input: {
@@ -34,30 +35,28 @@ const styles= {
 export default function RequestListGrid({requests, issue}) {
     const {handleMailToClick, templates, openNotesModal, setOpenNotesModal, selectedRequest, setSelectedRequest, markAsSent, markAsReceived, setFollowUpDate, setEmailTemplateId, handleDateRemoval} = useContext(RequestListContext)
     const {selectedTemplate} = useContext(UserContext)
+    const [sortModel, setSortModel] = useState([]);
+    const [filterModel, setFilterModel] = useState({ items: [] });
+    const handleSortModelChange = (newModel) => {
+        if (JSON.stringify(filterModel) != JSON.stringify(newModel.sortModel)) {
+          setSortModel(newModel.sortModel);
+        }
+      };
+      const handleFilterModelChange = (newModel) => {
+        if (JSON.stringify(filterModel) != JSON.stringify(newModel.filterModel)) {
+    
+          console.log(newModel)
+          setFilterModel(newModel.filterModel);
+        }
+      };
     const handleSelectionChange = newSelection => {
         const dataGridId = newSelection.selectionModel[0]
         const foundRequest = requests.find(r => r.id == dataGridId)
         setSelectedRequest(foundRequest)
     }
 
-    const getEntry = params => {
-        const {api} = params;
-        const fields = api
-        .getAllColumns()
-        .map((c) => c.field)
-        .filter((c) => c !== "__check__" && !!c);
-        const thisRow = {};
-        
-        fields.forEach((f) => {
-            thisRow[f] = params.getValue(f);
-        });
-
-        return thisRow
-    }
-
     const getRowClassName = params => `super-app-theme--${params.getValue(params.id, 'property_name')}`
   
-
     const INITIAL_COLUMNS = [
         { field: 'id', headerName: 'DataGrid uuid', width: 100, hide: true },
         {
@@ -605,8 +604,19 @@ export default function RequestListGrid({requests, issue}) {
             headerAlign: 'center',
             hide: true
         },
-        ];
+    ];
 
+    const [columns, setColumns] = useState(INITIAL_COLUMNS)
+    const handleColumnVisibilityChange = (params) => {
+        setColumns(currentColumns =>
+          currentColumns.map((column) => {
+            if (column.field === params.field) {
+              return { ...column, hide: !params.isVisible };
+            }
+            return column;
+          }),
+        );
+    };
         
     return (
         <>
@@ -622,13 +632,18 @@ export default function RequestListGrid({requests, issue}) {
                 : <PlaceholderCard /> }
                 <DataGrid
                     rows={requests}
-                    columns={INITIAL_COLUMNS}
                     pageSize={20}
                     rowsPerPageOptions={[20,50,100]}
                     getRowClassName={getRowClassName}
                     disableColumnMenu
                     autoHeight
                     onSelectionModelChange={handleSelectionChange}
+                    sortModel={sortModel}
+                    onSortModelChange={handleSortModelChange}
+                    filterModel={filterModel}
+                    onFilterModelChange={handleFilterModelChange}
+                    columns={columns}
+                    onColumnVisibilityChange={handleColumnVisibilityChange}
                     components={{
                         Toolbar: GridToolbar,
                     }}
