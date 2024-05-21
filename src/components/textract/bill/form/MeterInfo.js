@@ -4,6 +4,7 @@ import { useContext } from "react";
 import GPTBillContext from "../../../../contexts/GPTBillContext";
 import Comment from "@material-ui/icons/Comment";
 import MeterCalendar from "./MeterCalendar";
+import { useUser } from "../../../../contexts/UserContext";
 
 const linkTo = (url, text) => <Link target="_blank" href={`${process.env.REACT_APP_EP_BASE_URL}/admin/${url}`}>{text}</Link>
 
@@ -24,6 +25,7 @@ const DeliveryDetails = ({uam}) => uam.delivery_email
 
 export default function MeterInfo({uam, group}) {
   const {setSelectedUam} = useContext(GPTBillContext)
+  const {user} = useUser()
   
   return (
     !!uam && <Paper style={{alignSelf: 'flex-start', margin: "21px 8px 21px", width: "25%"}} elevation={8} className="lig-meter-info">
@@ -40,7 +42,7 @@ export default function MeterInfo({uam, group}) {
         <Typography variant="h6">Property: {linkTo(`properties/${uam.property_id}/edit`, uam.property_name)}</Typography>
         <Divider style={{margin: 20}} />
         <Typography variant="h6">Delivery Method: {uam.delivery_method}</Typography>
-        <DeliveryDetails uam={uam} />
+        {!user.os && <DeliveryDetails uam={uam} />}
       </Box>
       <MeterCalendar uam={uam} />
     </Paper>
