@@ -127,23 +127,28 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
           isDisabled={selectedTextractBill.status.includes("PROCESSED_")}
         />
         &nbsp;&nbsp;
-        {!user.os && <div className="invoyage-bill-controls">
-          <Button variant="contained" onClick={_ => extractBill(selectedTextractBill, selectedConfiguration)}>Extract Bill</Button>&nbsp;
-          {!!selectedTextractBill.tables && selectedTextractBill.utility_company_id && !selectedTextractBill.status.includes("PROCESSED_") && 
-            <>
-              <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>
-                {!selectedTextractBill.gpt_bill ? "Parse bill with GPT" : "Redo Bill Parsing"} ⚛ 
-              </Button>
+        <div className="invoyage-bill-controls">
+        {!user.os && 
+            <div>
+              <Button variant="contained" onClick={_ => extractBill(selectedTextractBill, selectedConfiguration)}>Extract Bill</Button>&nbsp;
+              {!!selectedTextractBill.tables && selectedTextractBill.utility_company_id && !selectedTextractBill.status.includes("PROCESSED_") && 
+                <>
+                  <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>
+                    {!selectedTextractBill.gpt_bill ? "Parse bill with GPT" : "Redo Bill Parsing"} ⚛ 
+                  </Button>
+                  &nbsp;
+                  {selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => reparseAccount(selectedTextractBill.utility_account_id)}>
+                    Redo Account Parsing ⚛ 
+                  </Button>}
+                </>
+              }
               &nbsp;
-              {selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => reparseAccount(selectedTextractBill.utility_account_id)}>
-                Redo Account Parsing ⚛ 
-              </Button>}
-            </>
-          }&nbsp;
+            </div>
+          }
           <InvoyageTooltip title={selectedTextractBill.s3_key && selectedTextractBill.s3_key.split("/").pop()} arrow>
             <Link href={selectedTextractBill.download_url} target="_blank"><IconButton color='primary'><PictureAsPdf /></IconButton></Link>
           </InvoyageTooltip>
-        </div>}
+        </div>
       </div>
       <div>
         <Button variant='outlined' onClick={_ => deselectBill()}>Close X</Button>
