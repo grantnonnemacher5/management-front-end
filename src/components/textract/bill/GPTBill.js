@@ -111,19 +111,19 @@ export default function GPTBill({bill, setBill}) {
   }, [gptBill, uams, loadDelayOn])
 
   useEffect(_ => {
-    // const newSavedBillAsGptBill = buildGptBillFromUtilityBill(selectedTextractBill)
-    // if (selectedTextractBill.ep_bill) {
-    //   setShowSavedBill(true)
-    // } else {
-    //   setShowSavedBill(false)
-    // }
-    // if (newSavedBillAsGptBill) {
-    //   setSavedBillAsGptBill(newSavedBillAsGptBill)
+    const newSavedBillAsGptBill = buildGptBillFromUtilityBill(selectedTextractBill)
+    if (selectedTextractBill.ep_bill) {
+      setShowSavedBill(true)
+    } else {
+      setShowSavedBill(false)
+    }
+    if (newSavedBillAsGptBill) {
+      setSavedBillAsGptBill(newSavedBillAsGptBill)
 
-    //   setSavedBillLineItemGroups(
-    //     buildLineItemGroups(newSavedBillAsGptBill, uams || [])
-    //   )
-    // }
+      setSavedBillLineItemGroups(
+        buildLineItemGroups(newSavedBillAsGptBill, uams || [])
+      )
+    }
   }, [selectedTextractBill, uams])
 
   const handleChargeChange = (li, event) => {
@@ -252,11 +252,11 @@ export default function GPTBill({bill, setBill}) {
           <GPTBillData isDisabled={bill.status.includes("PROCESSED_")} textractBill={bill} gptBill={gptBill} setGptBill={setGptBill} />
           <div style={{opacity: timeoutDone ? 1 : 0, transition: '.3s', transform: `translateX(${timeoutDone ? 0 : '-20px'})`}}>
 
-            {/* {!!bill.ep_bill &&     
+            {!!bill.ep_bill &&     
             <ViewBillSwitch 
               showSavedBill={showSavedBill}
               setShowSavedBill={setShowSavedBill}
-            />} */}
+            />}
 
             {uams.length && lineItemGroups.length ? 
             <>
