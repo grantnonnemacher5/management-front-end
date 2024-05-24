@@ -38,6 +38,7 @@ export default function MeterInfo({uam, group}) {
         <Typography variant="h6">Account: {linkTo(`utility_accounts/${uam.utility_account_id}/edit`, uam.acct_num)}</Typography>
         <Typography variant="h6">Connection Type: {linkTo(`utility_meters/${uam.utility_meter_id}/utility_account_meters/${uam.id}/edit`, uam.association_type)}</Typography>
         <Typography variant="h6">Meter #: {linkTo(`utility_meters/${uam.utility_meter_id}/edit`, uam.meter_num || "No Meter #")}</Typography>
+        <Typography variant="h6">Measurement Unit: {uam.measurement_unit_name}</Typography>
         {!!uam.premise_num && <Typography variant="h6">Premise #: {uam.premise_num}</Typography>}
         <Typography variant="h6">Property: {linkTo(`properties/${uam.property_id}/edit`, uam.property_name)}</Typography>
         <Divider style={{margin: 20}} />
