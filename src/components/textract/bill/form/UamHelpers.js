@@ -1,5 +1,5 @@
 export const utilityMappings = [
-  { keywords: [/sewer|wastewater|w\/w|backflow|grease/i], utilityType: "Sewer" },
+  { keywords: [/fogsurcharge|^sw\s|sewer|wastewater|w\/w|backflow|grease/i], utilityType: "Sewer" },
   { keywords: [/StormWater|surfacewater|drainage|storm|cleanriversiac|riversmart/i], utilityType: "Storm" },
   { keywords: [/electric/i], utilityType: "Electric" },
   { keywords: [/Gas/], utilityType: "Gas" },
@@ -7,7 +7,7 @@ export const utilityMappings = [
   { keywords: [/sprinkler|irriga/i], utilityType: "Irrigation" },
   { keywords: [/fireservice|fireline/i], utilityType: "Fireline" },
   { keywords: [/water|potable/i, /^[1-2]$/], utilityType: ["Potable", "Irrigation"] },
-  { keywords: [/recycling/i], utilityType: "Recycling" },
+  { keywords: [/recycling|recy/i], utilityType: "Recycling" },
   { keywords: [/waste|garbage|dumpster|landfill|sharedcontainer/i], utilityType: "Waste" },
 ];
 
