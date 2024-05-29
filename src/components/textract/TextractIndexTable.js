@@ -16,7 +16,7 @@ import TextractContext from '../../contexts/TextractContext';
 import IndexLink from './IndexLink';
 import { PictureAsPdf } from '@material-ui/icons';
 import { makeStyles } from '@material-ui/core/styles';
-import UserContext from '../../contexts/UserContext';
+import UserContext, { useUser } from '../../contexts/UserContext';
 import {parseYYYYMMDDToLocaleString} from "../helpers/date-helpers"
 import PrimaryColorLoader from '../PrimaryColorLoader';
 import FilterCompanySelect from './FilterCompanySelect';
@@ -24,6 +24,7 @@ import FilterCompanySelect from './FilterCompanySelect';
 
 function PaginatedTable({setSelectedTextractBillId}) {
   const {activeTheme} = useContext(UserContext)
+  const {user} = useUser();
   const useStyles = makeStyles({
     tableCell: {
       padding: "6px 16px",
@@ -370,7 +371,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                       resourceText={bill.utility_company_name}
                       resourceId={bill.utility_company_id}
                     />
-                    {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && 
+                    {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && !user.os && 
                     <InvoyageTooltip title={`Auto-Process ${bill.ep_utility_company_name}`} arrow>
                       <Button onClick={_ => handleAutoProcess({utility_company_id: bill.utility_company_id})}>🤖</Button>
                     </InvoyageTooltip>
@@ -383,7 +384,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                       resourceText={bill.acct_num}
                       resourceId={bill.utility_account_id}
                     />
-                    {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && 
+                    {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && !user.os &&
                     <InvoyageTooltip title={`Auto-Process ${bill.ep_acct_num}`} arrow>
                       <Button onClick={_ => handleAutoProcess({utility_account_id: bill.utility_account_id})}>🤖</Button>
                     </InvoyageTooltip>
