@@ -5,6 +5,7 @@ import GPTBillContext from "../../../../contexts/GPTBillContext";
 import Comment from "@material-ui/icons/Comment";
 import MeterCalendar from "./MeterCalendar";
 import { useUser } from "../../../../contexts/UserContext";
+import InvoyageTooltip from "../InvoyageTooltip";
 
 const linkTo = (url, text) => <Link target="_blank" href={`${process.env.REACT_APP_EP_BASE_URL}/admin/${url}`}>{text}</Link>
 
@@ -33,7 +34,9 @@ export default function MeterInfo({uam, group}) {
         <div style={{display: 'flex', justifyContent: 'space-between'}}>
           <Typography variant="h5">{uam.display_name}</Typography>
           <div>
-            {!uam.third_party_eligible && "❗❗‼️"}
+            <InvoyageTooltip title="This is a tricky account!">
+              {!uam.third_party_eligible && "❗❗"}
+            </InvoyageTooltip>
             <Button onClick={e => setSelectedUam({utility_account_meter_id: uam.id})}>Notes</Button> 
           </div> 
         </div>
