@@ -34,9 +34,9 @@ export default function MeterInfo({uam, group}) {
         <div style={{display: 'flex', justifyContent: 'space-between'}}>
           <Typography variant="h5">{uam.display_name}</Typography>
           <div>
-            <InvoyageTooltip title="This is a tricky account!">
-              {!uam.third_party_eligible && "❗❗"}
-            </InvoyageTooltip>
+            {/* <InvoyageTooltip title="This is a tricky account!"> */}
+              <span>{!uam.third_party_eligible && "❗❗"}</span>
+            {/* </InvoyageTooltip> */}
             <Button onClick={e => setSelectedUam({utility_account_meter_id: uam.id})}>Notes</Button> 
           </div> 
         </div>
