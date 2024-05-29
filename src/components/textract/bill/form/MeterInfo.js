@@ -31,7 +31,11 @@ export default function MeterInfo({uam, group}) {
     !!uam && <Paper style={{alignSelf: 'flex-start', margin: "21px 8px 21px", width: "25%"}} elevation={8} className="lig-meter-info">
       <Box p={3} style={{textAlign: 'left'}}>
         <div style={{display: 'flex', justifyContent: 'space-between'}}>
-          <Typography variant="h5">{uam.display_name}</Typography><Button onClick={e => setSelectedUam({utility_account_meter_id: uam.id})}>Notes</Button>  
+          <Typography variant="h5">{uam.display_name}</Typography>
+          <div>
+            {!uam.third_party_eligible && "❗❗‼️"}
+            <Button onClick={e => setSelectedUam({utility_account_meter_id: uam.id})}>Notes</Button> 
+          </div> 
         </div>
         <Typography variant="h6">Status: <MeterStatus uam={uam} /></Typography>
         <Typography variant="h6">Utility Company: {linkTo(`utility_companies/${uam.utility_company_id}/edit`, uam.utility_company_name)}</Typography>
