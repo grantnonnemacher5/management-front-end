@@ -34,15 +34,16 @@ export default function MeterInfo({uam, group}) {
         <div style={{display: 'flex', justifyContent: 'space-between'}}>
           <Typography variant="h5">{uam.display_name}</Typography>
           <div>
-            {/* <InvoyageTooltip title="This is a tricky account!"> */}
-              <span>{!uam.third_party_eligible && "❗❗"}</span>
-            {/* </InvoyageTooltip> */}
             <Button onClick={e => setSelectedUam({utility_account_meter_id: uam.id})}>Notes</Button> 
           </div> 
         </div>
         <Typography variant="h6">Status: <MeterStatus uam={uam} /></Typography>
         <Typography variant="h6">Utility Company: {linkTo(`utility_companies/${uam.utility_company_id}/edit`, uam.utility_company_name)}</Typography>
-        <Typography variant="h6">Account: {linkTo(`utility_accounts/${uam.utility_account_id}/edit`, uam.acct_num)}</Typography>
+        <Typography variant="h6">
+          Account: {linkTo(`utility_accounts/${uam.utility_account_id}/edit`, uam.acct_num)} 
+          <InvoyageTooltip title="This is a tricky account! Check the notes and proceed with caution.">
+            <span>{!uam.third_party_eligible && "❗❗"}</span>
+          </InvoyageTooltip></Typography>
         <Typography variant="h6">Connection Type: {linkTo(`utility_meters/${uam.utility_meter_id}/utility_account_meters/${uam.id}/edit`, uam.association_type)}</Typography>
         <Typography variant="h6">Meter #: {linkTo(`utility_meters/${uam.utility_meter_id}/edit`, uam.meter_num || "No Meter #")}</Typography>
         <Typography variant="h6">Measurement Unit: {uam.measurement_unit_name}</Typography>
