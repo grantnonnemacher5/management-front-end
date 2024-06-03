@@ -13,7 +13,7 @@ export const utilityMappings = [
 
 const meterNumberMatches = (li, uam, textractBill) => {
   if(!li.meter_num) return false
-  return [uam.meter_num, uam.um_meter_num].includes(li.meter_num)
+  return [uam.meter_num, uam.um_meter_num].includes(li.meter_num) && uam.utility_company_id == textractBill.utility_company_id
 }
 
 export function findMatchingUtility(li, uams, textractBill) {
@@ -27,7 +27,7 @@ export function findMatchingUtility(li, uams, textractBill) {
       const utilityTypes = Array.isArray(utilityType) ? utilityType : [utilityType];
 
       for (const type of utilityTypes) {
-        chosenUam = uams.find(uam => uam.display_name.includes(type) && meterNumberMatches(li, uam));
+        chosenUam = uams.find(uam => uam.display_name.includes(type) && meterNumberMatches(li, uam, textractBill));
         if (chosenUam) return chosenUam;
 
         chosenUam = uams.find(uam => uam.display_name.includes(type));
