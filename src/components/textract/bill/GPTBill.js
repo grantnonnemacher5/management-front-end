@@ -240,6 +240,13 @@ export default function GPTBill({bill, setBill}) {
       ? 
       <div>
         <GPTBillContext.Provider value={{showSavedBill, savedBillLineItemGroups, gptBill, setGptBill, serverErrors, setServerErrors, setSelectedUam, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
+          {
+          !!bill.ep_bill &&     
+            <ViewBillSwitch 
+              showSavedBill={showSavedBill}
+              setShowSavedBill={setShowSavedBill}
+            />
+          }
           {!bill.gpt_bill && <Typography variant="h4">
             {bill.tables
               ? `Click "Parse with GPT" to analyze line items`
@@ -252,11 +259,7 @@ export default function GPTBill({bill, setBill}) {
           <GPTBillData isDisabled={bill.status.includes("PROCESSED_")} textractBill={bill} gptBill={gptBill} setGptBill={setGptBill} />
           <div style={{opacity: timeoutDone ? 1 : 0, transition: '.3s', transform: `translateX(${timeoutDone ? 0 : '-20px'})`}}>
 
-            {!!bill.ep_bill &&     
-            <ViewBillSwitch 
-              showSavedBill={showSavedBill}
-              setShowSavedBill={setShowSavedBill}
-            />}
+
 
             {uams.length && lineItemGroups.length ? 
             <>
