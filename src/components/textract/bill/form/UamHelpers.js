@@ -35,8 +35,11 @@ export function findMatchingUtility(li, uams, textractBill) {
       }
     }
   }
+  console.log("Done with mapping regex loop. chosenUam:", chosenUam)
   chosenUam = uams.find(uam => meterNumberMatches(li, uam, textractBill))
-  chosenUam = uams.find(uam => uam.utility_company_id == textractBill.utility_company_id)
-  if (chosenUam) return chosenUam;
+  console.log("Done looking for meter number match. ChosenUam:", chosenUam)
+  chosenUam = chosenUam || uams.find(uam => uam.utility_company_id == textractBill.utility_company_id)
+  console.log("Done looking for company match. ChosenUam:", chosenUam)
+  if (chosenUam) return chosenUam;♂
   return uams[0];
 }
