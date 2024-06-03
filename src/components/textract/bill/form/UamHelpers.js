@@ -27,7 +27,7 @@ export function findMatchingUtility(li, uams, textractBill) {
       const utilityTypes = Array.isArray(utilityType) ? utilityType : [utilityType];
 
       for (const type of utilityTypes) {
-        chosenUam = uams.find(uam => uam.display_name.includes(type));
+        chosenUam = uams.find(uam => uam.display_name.includes(type) && meterNumberMatches(li, uam));
         if (chosenUam) return chosenUam;
 
         chosenUam = uams.find(uam => uam.display_name.includes(type));
