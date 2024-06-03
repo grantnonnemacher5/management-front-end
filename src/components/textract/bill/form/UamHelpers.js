@@ -11,12 +11,12 @@ export const utilityMappings = [
   { keywords: [/waste|garbage|dumpster|landfill|sharedcontainer/i], utilityType: "Waste" },
 ];
 
-const meterNumberMatches = (li, uam) => {
+const meterNumberMatches = (li, uam, textractBill) => {
   if(!li.meter_num) return false
   return [uam.meter_num, uam.um_meter_num].includes(li.meter_num)
 }
 
-export function findMatchingUtility(li, uams) {
+export function findMatchingUtility(li, uams, textractBill) {
   let chosenUam;
   if (!li.description) return uams[0]
   for (const mapping of utilityMappings) {
@@ -25,9 +25,9 @@ export function findMatchingUtility(li, uams) {
       let chosenUam;
 
       const utilityTypes = Array.isArray(utilityType) ? utilityType : [utilityType];
-      
+
       for (const type of utilityTypes) {
-        chosenUam = uams.find(uam => uam.display_name.includes(type) && meterNumberMatches(li, uam));
+        chosenUam = uams.find(uam => uam.display_name.includes(type));
         if (chosenUam) return chosenUam;
 
         chosenUam = uams.find(uam => uam.display_name.includes(type));
@@ -35,7 +35,8 @@ export function findMatchingUtility(li, uams) {
       }
     }
   }
-  chosenUam = uams.find(uam => meterNumberMatches(li, uam))
+  chosenUam = uams.find(uam => meterNumberMatches(li, uam, textractBill))
+  chosenUam = uams.find(uam => uam.utility_company_id == textractBill.utility_company_id)
   if (chosenUam) return chosenUam;
   return uams[0];
 }
