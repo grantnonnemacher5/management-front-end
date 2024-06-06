@@ -18,9 +18,10 @@ export default function PropertyList() {
         return 0;
     }
     useEffect(_ => {
-        axiosAuth().get("/vitality/propertieslist")
+        axiosAuth().get("/properties")
             .then(r => {
-              setProperties(r.data.response.sort(alphabetize))
+              console.log(r.data)
+              setProperties(r.data.properties.sort(alphabetize))
               console.log(r.data.response)
             })
             .catch(console.error)

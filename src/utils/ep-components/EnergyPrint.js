@@ -31,8 +31,9 @@ export default function EnergyPrint() {
           !selectedProperties.length
           ? <PropertyList />
           : <> 
-            <VitalityChart />
-            {/* <PropertyChart /> */}
+            {/* <VitalityChart /> */}
+            <ControlBar />
+            <PropertyChart />
           </>
         }
       </WidgetContext.Provider>
