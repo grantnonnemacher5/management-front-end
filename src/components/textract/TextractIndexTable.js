@@ -384,6 +384,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                       resourceText={bill.acct_num}
                       resourceId={bill.utility_account_id}
                     />
+                    {bill.os_can_process ? " T1" : ""}
                     {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && !user.os &&
                     <InvoyageTooltip title={`Auto-Process ${bill.ep_acct_num}`} arrow>
                       <Button onClick={_ => handleAutoProcess({utility_account_id: bill.utility_account_id})}>🤖</Button>
