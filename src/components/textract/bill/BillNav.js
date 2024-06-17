@@ -72,7 +72,7 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
       setSelectedUtilityCompany(utilityCompanies.find(uc => uc.id == foundAccount.id))
     }
     
-  }, [accounts])
+  }, [accounts, selectedTextractBill])
 
   useEffect(() => {
     if (selectedAccount) {
