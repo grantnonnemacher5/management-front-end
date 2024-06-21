@@ -116,6 +116,10 @@ function PaginatedTable({setSelectedTextractBillId}) {
     setFilters({...filters, [e.target.name]: e.target.value, ...resetPageParams})
   }
 
+  const handleUserIdChange = e => {
+    setFilters({...filters, created_by_user_id: e.target.value})
+  }
+
   const handleAutoProcess = (params) => {
     let interval;
     setSnackbar({ message: `Auto processing ${JSON.stringify(params)}...`, severity: "info", loader: null });
@@ -177,31 +181,31 @@ function PaginatedTable({setSelectedTextractBillId}) {
 
               </Select>
             </FormControl>
-            
-            
             <FormControl variant="outlined" style={{marginLeft: 10, textAlign: 'left'}}>
-              {/* <InputLabel id="utility-label" htmlFor="utility-select">Utility</InputLabel> */}
+              <InputLabel id="processed-by-label" htmlFor="processed-by-select">Processed By</InputLabel>
+              <Select
+                label="Processed By"
+                labelId="processed-by-label"
+                id="processed-by-select"
+                variant="outlined"
+                value={filters.created_by_user_id}
+                onChange={handleFilterChange}
+                style={{ width: 250, height: 56}}
+                name="created_by_user_id"
+              >
+                <MenuItem key={"all-option-created-by"} value={"all"}>All</MenuItem>
+                <MenuItem key={"amanda.spice@energyprint.com"} value={221}>amanda.spice@energyprint.com</MenuItem>
+                <MenuItem key={"karrie.ferrier@energyprint.com"} value={964}>karrie.ferrier@energyprint.com</MenuItem>
+                <MenuItem key={"michael.harms@energyprint.com"} value={5690}>michael.harms@energyprint.com</MenuItem>
+                <MenuItem key={"muneebcovers"} value={6688}>muneebcovers@gmail.com</MenuItem>
+              </Select>
+            </FormControl>
+            <FormControl variant="outlined" style={{marginLeft: 10, textAlign: 'left'}}>
               <FilterCompanySelect
                 filters={filters} 
                 handleFilterChange={handleFilterChange} 
                 utilities={utilities}
               />
-              {/* <Select
-                label="Utility"
-                labelId="utility-label"
-                id="utility-select"
-                variant="outlined"
-                value={filters.utility_company_id}
-                onChange={handleFilterChange}
-                style={{ width: 250, height: 56}}
-                name="utility_company_id"
-              >
-                <MenuItem key={"all"} value={"all"}>All Utilities</MenuItem>
-                <MenuItem key={"unmapped"} value={"unmapped"}>Unmapped</MenuItem>
-                {utilities.map(uc => 
-                  <MenuItem key={uc.id} value={uc.id}>{uc.name}</MenuItem>
-                )}
-              </Select> */}
             </FormControl>
             <FormControl variant="outlined" style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}>
               <InputLabel id="status-label" htmlFor="status-select">Status</InputLabel>
@@ -345,7 +349,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
             </TableHead>
             <TableBody>
               {bills.map(bill => (
-                <TableRow key={bill.id} className={classes.row}>
+                <TableRow key={bill.id-JSON.stringify(filters)} className={classes.row}>
                   <TableCell className={classes.tableCell}>
                     <Link 
                     component={RouterLink}
