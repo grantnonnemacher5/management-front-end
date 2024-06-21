@@ -116,10 +116,6 @@ function PaginatedTable({setSelectedTextractBillId}) {
     setFilters({...filters, [e.target.name]: e.target.value, ...resetPageParams})
   }
 
-  const handleUserIdChange = e => {
-    setFilters({...filters, created_by_user_id: e.target.value})
-  }
-
   const handleAutoProcess = (params) => {
     let interval;
     setSnackbar({ message: `Auto processing ${JSON.stringify(params)}...`, severity: "info", loader: null });
@@ -188,10 +184,10 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 labelId="processed-by-label"
                 id="processed-by-select"
                 variant="outlined"
-                value={filters.created_by_user_id}
+                value={filters.processed_by_user_id}
                 onChange={handleFilterChange}
                 style={{ width: 250, height: 56}}
-                name="created_by_user_id"
+                name="processed_by_user_id"
               >
                 <MenuItem key={"all-option-created-by"} value={"all"}>All</MenuItem>
                 <MenuItem key={"amanda.spice@energyprint.com"} value={221}>amanda.spice@energyprint.com</MenuItem>
