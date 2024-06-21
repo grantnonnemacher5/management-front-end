@@ -8,6 +8,10 @@ export default ({isDisabled, li, handleChange}) => {
     handleChange(li, { target: { name: 'amount', value: newAmount } });
   }, 300), []);
 
+  const handleWheel = (event) => {
+    event.preventDefault();
+  };
+
 const handleAmountInputChange = (event) => {
   const { value } = event.target;
   setAmount(value); // Update local state immediately for a responsive UI
@@ -21,5 +25,10 @@ const handleAmountInputChange = (event) => {
     name="amount"
     value={amount}
     onChange={handleAmountInputChange}
+    InputProps={{
+      inputProps: {
+        onWheel: handleWheel, // prevent scrolling on input
+      },
+    }}
   />
 }
