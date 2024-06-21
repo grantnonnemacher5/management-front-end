@@ -9,13 +9,13 @@ export default ({isDisabled, li, handleChange}) => {
   }, 300), []);
 
   const handleWheel = (event) => {
-    event.preventDefault();
+    event.target.blur()
   };
 
 const handleAmountInputChange = (event) => {
   const { value } = event.target;
-  setAmount(value); // Update local state immediately for a responsive UI
-  debouncedHandleChange(value); // Pass the value directly to the debounced function
+  setAmount(value);
+  debouncedHandleChange(value);
 };
 
   return <TextField
@@ -25,10 +25,7 @@ const handleAmountInputChange = (event) => {
     name="amount"
     value={amount}
     onChange={handleAmountInputChange}
-    InputProps={{
-      inputProps: {
-        onWheel: handleWheel, // prevent scrolling on input
-      },
-    }}
+    onWheel={handleWheel}
+    
   />
 }
