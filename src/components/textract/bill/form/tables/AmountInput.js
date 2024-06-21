@@ -12,11 +12,11 @@ export default ({isDisabled, li, handleChange}) => {
     event.target.blur()
   };
 
-const handleAmountInputChange = (event) => {
-  const { value } = event.target;
-  setAmount(value);
-  debouncedHandleChange(value);
-};
+  const handleAmountInputChange = (event) => {
+    const { value } = event.target;
+    setAmount(value);
+    debouncedHandleChange(value);
+  };
 
   return <TextField
     disabled={isDisabled}
@@ -26,6 +26,5 @@ const handleAmountInputChange = (event) => {
     value={amount}
     onChange={handleAmountInputChange}
     onWheel={handleWheel}
-    
   />
 }
