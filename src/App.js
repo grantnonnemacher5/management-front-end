@@ -38,13 +38,13 @@ function App() {
       <UserContext.Provider value={{activeTheme, setActiveTheme, user, setUser, properties, setProperties, selectedTemplate, setSelectedTemplate }}>
         <div key={`${activeTheme.palette.mode}-mode`}class={`${activeTheme.palette.mode}-mode`}>
           <BrowserRouter>
+            <CheckToken />
             <Switch>
               <Route path="/widgets">
                 <Widgets />
               </Route>
               <Route>
                 <div className="App">
-                  <CheckToken />
                   <Navigation />
                   <PrivateRoute exact path="/" component={StripeContainer} />
                   <PrivateRoute exact path="/request" component={RequestEmail} />
