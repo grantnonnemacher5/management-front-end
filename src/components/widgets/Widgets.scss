@@ -14,9 +14,10 @@
   display: flex;
 }
 
-.yoy-flex-align-container {
+.table-column-title-container {
   display: flex;
   align-items: center;
+  justify-content: space-between;
 }
 
 .yoy-content {

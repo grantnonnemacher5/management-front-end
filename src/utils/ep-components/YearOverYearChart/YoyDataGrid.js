@@ -37,15 +37,15 @@ const YoyDataTable = ({ data, cost  }) => {
       <TableHead>
         <TableRow>
           <TableCell style={{ width: 100, borderRight: '1px solid rgba(224, 224, 224, 1)' }} className='sort-header yoy-cell' key='year-header' onClick={() => handleSort('year')}>
-            <div className="yoy-flex-align-container">
-              <span>Year</span>
+            <div className="table-column-title-container">
+              <span>Year&nbsp;</span>
               {sortParams.column === 'year' && (sortParams.direction === 'asc' ? <ArrowUpward fontSize="1em" /> : <ArrowDownward fontSize="1em" />)}
             </div>
           </TableCell>
           {data.labels.map((label, index) => (
             <TableCell className='sort-header yoy-cell' borderRight={index === data.labels.length - 1 ? 0 : 1} key={index} onClick={() => handleSort(index)}>
-              <div className="yoy-flex-align-container">
-                <span>{label}</span>
+              <div className="table-column-title-container">
+                <span>{label}&nbsp;</span>
                 {sortParams.column === index && (sortParams.direction === 'asc' ? <ArrowUpward fontSize="1em" /> : <ArrowDownward fontSize="1em" />)}
               </div>
             </TableCell>
