@@ -78,8 +78,8 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
 
   
   const fields = [
-    { name: 'Start Date', formatter: _ => <LineItemDateInput disabled={isDisabled} role="start_date" gptBill={gptBill} /> },
-    { name: 'End Date', formatter: _ => <LineItemDateInput disabled={isDisabled} role="end_date" gptBill={gptBill} />},
+    { name: 'Start Date', formatter: _ => <LineItemDateInput disabled={isDisabled} role="start_date" gptBill={showSavedBill ? textractBill.ep_bill : gptBill} /> },
+    { name: 'End Date', formatter: _ => <LineItemDateInput disabled={isDisabled} role="end_date" gptBill={showSavedBill ? textractBill.ep_bill : gptBill} />},
     { name: 'Invoice Date', formatter: _ => <DateInput disabled={isDisabled} name="invoice_date" gptBill={gptBill} textractBill={textractBill} /> },
   ];
 
@@ -151,7 +151,7 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
               ${totalCharges.applied.toFixed(2)}&nbsp;
           </TableCell>
           <TableCell>
-            {possibleStringsDifferenceSpan(gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2), total.textract)}
+            {possibleStringsDifferenceSpan(totalCharges.total.toFixed(2), total.textract)}
           </TableCell>
           <TableCell>
               ${totalCharges.unapplied.toFixed(2)}&nbsp;
