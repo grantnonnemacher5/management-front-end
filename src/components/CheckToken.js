@@ -32,7 +32,9 @@ export default function CheckToken() {
                 
                 qboId ? history.push("/quickbooks?qbo_id=" + qboId) : history.push("/quickbooks")
             } else if (url.includes("widgets")) {
-                // history.push("")
+                const newUrl = new URL(url);
+                newUrl.searchParams.delete('jwt');
+                history.push(newUrl.pathname + newUrl.search);
             }
             else {
                 redirectToRails();
