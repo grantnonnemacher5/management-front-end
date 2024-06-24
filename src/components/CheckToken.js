@@ -31,6 +31,8 @@ export default function CheckToken() {
             else if (url.includes("quickbooks")) {
                 
                 qboId ? history.push("/quickbooks?qbo_id=" + qboId) : history.push("/quickbooks")
+            } else if (url.includes("widgets")) {
+                // history.push("")
             }
             else {
                 redirectToRails();
