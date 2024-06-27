@@ -15,7 +15,7 @@ import {
   Legend,
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
-import {FormControl, InputLabel, NativeSelect, Grid, Button, Tabs, Tab } from "@material-ui/core"
+import {FormControl, InputLabel, NativeSelect, Grid, Button, Tabs, Tab, ListSubheader, MenuItem, Select } from "@material-ui/core"
 import TabPanel from "../../../components/request-emails/TabPanel";
 
 import { abbreviateCommaNumber } from '../../../components/helpers/string-helpers';
@@ -50,19 +50,28 @@ export const options = {
       text: 'Property Details',
     },
     tooltip: {
+      titleFont: {
+        size: 24,
+        weight: 'bold'
+      },
+      bodyFont: {
+        size: 20
+      },
       mode: 'index',
       intersect: false,
       callbacks: {
         label: function({ dataset, parsed }) {
-          console.log({ dataset, parsed });
           const { label = '', measurementUnit = 'kbtus' } = dataset;
-          let result = label ? `${label}: ` : '';
+          let result = label ? ` ${label}: ` : '';
           if (parsed.y !== null) {
             result += `${parseInt(parsed.y).toLocaleString()} ${measurementUnit}`;
           }
           return result;
         }
-      }
+      },
+      itemSort: function(a, b) {
+        return b.raw - a.raw;
+      },
     }
   },
   scales: {
@@ -98,19 +107,16 @@ const currencyOptions = {
   },
   plugins: {
     tooltip: {
-      mode: 'index',
-      intersect: false,
+      ...options.plugins.tooltip,
       callbacks: {
         label: function(context) {
-          console.log(context)
-          let label = context.dataset.label || '';
+          let label = " " + context.dataset.label || '';
   
           if (label) {
               label += ': ';
           }
           const y = context.parsed.y
           if (y !== null) {
-              console.log("Adding context parsed y: ", y)
               const currencyFormattingOptions = { style: 'currency', currency: 'USD' }
               if (y < 1) {
                 currencyFormattingOptions.minimumSignificantDigits = 2
@@ -119,8 +125,8 @@ const currencyOptions = {
               label += new Intl.NumberFormat('en-US', currencyFormattingOptions).format(y);
           }
           return label;
-      }
-      }
+        }
+      },
     },
   }
 }
@@ -150,14 +156,16 @@ export default function YearOverYearChart({propertyId}) {
     const [cumulativeUsageData, setCumulativeUsageData] = useState(null)
     const [cumulativeCostData, setCumulativeCostData] = useState(null)
     const [actualUsageCostPerUnitData, setActualUsageCostPerUnitData] = useState(null)
-    const [energyType, setEnergyType] = useState("")
+    const [energyType, setEnergyType] = useState("all-energy")
     const [fyStart, setFyStart] = useState(0)
     const [sideNavTabIndex, setSideNavTabIndex] = useState(0)
     const [loadingChart, setLoadingChart] = useState(false)
-    const [visibility, setVisibility] = useState(null);
+    const [visibleYears, setVisibleYears] = useState(new Set())
     const [activeOptions, setActiveOptions] = useState(options)
     const [activeData, setActiveData] = useState(null)
     const [costActive, setCostActive] = useState(false)
+    const [utilityAccountMeters,setUtilityAccountMeters] = useState([])
+    const [groupedEnergyTypes, setGroupedEnergyTypes] = useState([<ListSubheader>Loading...</ListSubheader>])
     useEffect(() => {
       setActiveOptions(() => {
         if (sideNavTabIndex === 0) {
@@ -187,93 +195,110 @@ export default function YearOverYearChart({propertyId}) {
       })
     }, [sideNavTabIndex, cumulativeUsageData])
 
-    const toggleDataset = (index) => {
-      setVisibility(visibility.map((v, i) => (i === index ? !v : v)));
+    const toggleDataset = (year) => {
+      console.log("toggling year", year)
+      setVisibleYears(prevYears => {
+        const updatedYears = new Set(prevYears);
+        if (updatedYears.has(year)) {
+          updatedYears.delete(year);
+        } else {
+          updatedYears.add(year);
+        }
+        return updatedYears;
+      });
     };
 
     useEffect(_ => {
-      if (visibility && !loading) {
+      if (visibleYears.size && !loading) {
         setActualCostData(prevState => ({
           ...prevState, 
           datasets: prevState.datasets.map((ds, index) => ({
             ...ds,
-            hidden: !visibility[index]
+            hidden: !visibleYears.has(ds.label)
           })),
         }))
         setActualUsageData(prevState => ({
           ...prevState, 
           datasets: prevState.datasets.map((ds, index) => ({
             ...ds,
-            hidden: !visibility[index]
+            hidden: !visibleYears.has(ds.label)
           })),
         }))
         setCumulativeCostData(prevState => ({
           ...prevState, 
           datasets: prevState.datasets.map((ds, index) => ({
             ...ds,
-            hidden: !visibility[index]
+            hidden: !visibleYears.has(ds.label)
           })),
         }))
         setCumulativeUsageData(prevState => ({
           ...prevState, 
           datasets: prevState.datasets.map((ds, index) => ({
             ...ds,
-            hidden: !visibility[index]
+            hidden: !visibleYears.has(ds.label)
           })),
         }))
 
       }
-    }, [visibility, loading, energyType])
+    }, [visibleYears, loading, energyType])
+
+    useEffect(_ => console.log(visibleYears), [visibleYears])
 
     useEffect(_ => {
-      // TODO: build and get Yoy chart data
+      console.log("energyType", energyType)
         axiosAuth().post(`/properties/${propertyId}/yearoveryearchart`, {fy_start_month: fyStart, energy_type_name: energyType})
             .then(r => {
-                console.log(r);
-                const {labels, cumulativeCostDatasets, actualCostDatasets, actualUsageDatasets, cumulativeUsageDatasets, actualCostPerUnitDatasets, energyTypes, property} = r.data
-                let mcds;
+                const {labels, cumulativeCostDatasets, actualCostDatasets, actualUsageDatasets, cumulativeUsageDatasets, actualCostPerUnitDatasets, energyTypes, property, utilityAccountMeters} = r.data
 
-                const newVisibility = visibility || actualCostDatasets.map(() => true)
+                if (!visibleYears.size) {
+                  const newVisibility = actualCostDatasets.map((ds, index) => ds.label).map(Number).sort().reverse().slice(0,5).map(String)
+  
+                  setVisibleYears(new Set(newVisibility))
 
-                if (!visibility) {
-                  setVisibility(newVisibility)
+                }
+                
+
+                if (energyType == 'all-costs' && [1,3].includes(sideNavTabIndex)) {
+                  console.log("Deactivating tabs")
+                  setSideNavTabIndex(0)
                 }
 
                 setEnergyTypes(energyTypes)
+                setUtilityAccountMeters(utilityAccountMeters)
                 setProperty(property)
                 setActualCostData({
                   labels, 
                   datasets: actualCostDatasets.map((ds, index) => ({
                     ...ds,
-                    hidden: !newVisibility[index]
+                    hidden: !visibleYears.has(ds.label)
                   })),
                 })
                 setActualUsageData({
                   labels, 
                   datasets: actualUsageDatasets.map((ds, index) => ({
                     ...ds,
-                    hidden: !newVisibility[index]
+                    hidden: !visibleYears.has(ds.label)
                   })),
                 })
                 setActualUsageCostPerUnitData({
                   labels, 
                   datasets: actualCostPerUnitDatasets.map((ds, index) => ({
                     ...ds,
-                    hidden: !newVisibility[index]
+                    hidden: !visibleYears.has(ds.label)
                   })),
                 })
                 setCumulativeCostData({
                   labels, 
                   datasets: cumulativeCostDatasets.map((ds, index) => ({
                     ...ds,
-                    hidden: !newVisibility[index]
+                    hidden: !visibleYears.has(ds.label)
                   })),
                 })
                 setCumulativeUsageData({
                   labels, 
                   datasets: cumulativeUsageDatasets.map((ds, index) => ({
                     ...ds,
-                    hidden: !newVisibility[index]
+                    hidden: !visibleYears.has(ds.label)
                   })),
                 })
 
@@ -282,8 +307,33 @@ export default function YearOverYearChart({propertyId}) {
             })
             .catch(console.error)
     }, [fyStart, energyType])
+
+    useEffect(_ => {
+      let groupedEnergyTypeSelector = []
+    
+      groupedEnergyTypeSelector.push(<MenuItem value="all-costs" style={{ paddingLeft: "25px" }}>All Costs</MenuItem>)
+      groupedEnergyTypeSelector.push(<ListSubheader style={{fontSize: "1.25rem", fontWeight: "bold"}}>Energy</ListSubheader>)
+      groupedEnergyTypeSelector.push(<MenuItem value="all-energy" style={{ paddingLeft: "25px" }}>All (Kbtus)</MenuItem>)
+      energyTypes.filter(et => !et.water).forEach(et => {
+        groupedEnergyTypeSelector.push(<MenuItem key={"energy-type-" + et.id} value={et.name} style={{ paddingLeft: "25px" }}>{et.display_name}</MenuItem>)
+      })
+      const waterTypes = energyTypes.filter(et => et.water)
+      if (waterTypes.length) {
+        groupedEnergyTypeSelector.push(<ListSubheader style={{fontSize: "1.25rem", fontWeight: "bold"}}>Water</ListSubheader>)
+        groupedEnergyTypeSelector.push(<MenuItem value="all-water" style={{ paddingLeft: "25px" }}>All (Gallons)</MenuItem>)
+        waterTypes.forEach(et => {
+          groupedEnergyTypeSelector.push(<MenuItem key={"energy-type-" + et.id} value={et.name} style={{ paddingLeft: "25px" }}>{et.display_name}</MenuItem>)
+        })
+      }
+      
+      groupedEnergyTypeSelector.push(<ListSubheader style={{fontSize: "1.25rem", fontWeight: "bold"}}>Meters</ListSubheader>)
+      utilityAccountMeters.forEach(uam => {
+        groupedEnergyTypeSelector.push(<MenuItem key={"energy-type-uam-" + uam.id} value={`utility-account-meter-${uam.water ? "water-" : ""}${uam.id}`} style={{ paddingLeft: "25px" }}>{uam.energy_type_display_name } - {uam.utility_company_name} - {uam.acct_num} ({uam.meter_num})</MenuItem>)
+
+      })
+      setGroupedEnergyTypes(groupedEnergyTypeSelector)
+    }, [energyTypes, utilityAccountMeters])
   return <>
-      {console.log(options)}
       {loading
           ? <Loader
           type="Oval"
@@ -316,8 +366,8 @@ export default function YearOverYearChart({propertyId}) {
                 </NativeSelect>
               </FormControl>
               <FormControl>
-                <InputLabel shrink htmlFor="energy-type-select">Energy Type</InputLabel>
-                <NativeSelect
+                <InputLabel shrink htmlFor="energy-type-select">Resource Type</InputLabel>
+                <Select
                   value={energyType}
                   onChange={e => setEnergyType(e.target.value)}
                   inputProps={{
@@ -325,42 +375,26 @@ export default function YearOverYearChart({propertyId}) {
                     id: 'energy-type-select',
                   }}
                 >
-                  <option value="">All</option>
+                  {groupedEnergyTypes}
+                  {/* <option value="all-kbtu">All</option>
                   {
                     energyTypes.map(et => <option key={et.name} value={et.name}>{et.display_name}</option>)
-                  }
-                </NativeSelect>
+                  } */}
+                  
+                </Select>
               </FormControl>
             </div><br></br>
             {actualCostData && actualCostData.datasets && 
               <Grid container style={{justifyContent: 'center'}} spacing={2}>
                 {actualCostData.datasets.map((ds, index) => (
                   <Grid item key={ds.label}>
-                    <Button variant="contained" onClick={() => toggleDataset(index)} style={{ background: ds.borderColor, borderColor: ds.borderColor, opacity: visibility[index] ? '1' : '.4' }}>
+                    <Button variant="contained" onClick={() => toggleDataset(ds.label)} style={{ background: ds.borderColor, borderColor: ds.borderColor, opacity: visibleYears.has(ds.label) ? '1' : '.4' }}>
                       {ds.label}
                     </Button>
                   </Grid>
                 ))}
               </Grid>
             }
-              {/* <Grid container direction="row" spacing={2}>
-                <Grid item xs={6}>
-                  <Line options={{...options, ...currencyOptions, plugins: {...options.plugins, ...currencyOptions.plugins, title: { display: true, text: `Monthly Cost Year over Year` }}}} data={actualCostData} />
-                  {actualCostData && <YoYDataTable cost={true} data={actualCostData} />}
-                </Grid>
-                <Grid item xs={6}>
-                  <Line options={{...options, plugins: {...options.plugins, title: { display: true, text: `Monthly Usage Year over Year` }}}} data={actualUsageData} />
-                  {actualUsageData && <YoYDataTable data={actualUsageData} />}
-                </Grid>
-                <Grid item xs={6}>
-                  <Line options={{...options, ...currencyOptions, plugins: {...options.plugins, ...currencyOptions.plugins, title: { display: true, text: `Cumulative Cost Year over Year` }}}} data={cumulativeCostData} />
-                  {cumulativeCostData && <YoYDataTable cost={true} data={cumulativeCostData} />}
-                </Grid>
-                <Grid item xs={6}>
-                  <Line options={{...options, plugins: {...options.plugins, title: { display: true, text: `Cumulative Usage Year over Year` }}}} data={cumulativeUsageData} />
-                  {cumulativeUsageData && <YoYDataTable data={cumulativeUsageData} />}
-                </Grid>
-              </Grid> */}
             <div class="yoy-flex-nav-container">
               <div class="yoy-side-nav">
                 <Tabs   
@@ -370,30 +404,15 @@ export default function YearOverYearChart({propertyId}) {
                   orientation="vertical"
                   onChange={(e, val) => {setLoadingChart(true) ; setSideNavTabIndex(val) ; setTimeout(_ => setLoadingChart(false), 10)}}>
                   <Tab label="Monthly Cost" {...a11yProps(0)} />
-                  <Tab label="Monthly Usage" {...a11yProps(1)} />
+                  <Tab label="Monthly Usage" {...a11yProps(1)} disabled={energyType === 'all-costs'} />
                   <Tab label="Cumulative Cost" {...a11yProps(2)} />
-                  <Tab label="Cumulative Usage" {...a11yProps(3)} />
-                  <Tab label="Monthly Usage Cost per Unit" {...a11yProps(4)} />
+                  <Tab label="Cumulative Usage" {...a11yProps(3)} disabled={energyType === 'all-costs'} />
                 </Tabs>
 
               </div>
               <div class='yoy-content'>
                   <Line options={activeOptions} data={activeData} />
                   {!loadingChart && <YoYDataTable cost={costActive} data={activeData} />}
-                {/* <TabPanel value={sideNavTabIndex} index={0}>
-                </TabPanel>
-                <TabPanel value={sideNavTabIndex} index={1}>
-                  <Line options={{...options, plugins: {...options.plugins, title: { display: true, text: `Monthly Usage Year over Year (${actualUsageData.datasets[0].measurementUnit})`, font: {size: 30 } }}}} data={actualUsageData} />
-                  {!loadingChart && actualUsageData && <YoYDataTable data={actualUsageData} />}
-                </TabPanel>
-                <TabPanel value={sideNavTabIndex} index={2}>
-                  <Line options={{...options, ...currencyOptions, plugins: {...options.plugins, ...currencyOptions.plugins, title: { display: true, text: `Cumulative Cost Year over Year`, font: {size: 30 } }}}} data={cumulativeCostData} />
-                  {!loadingChart && cumulativeCostData && <YoYDataTable cost={true} data={cumulativeCostData} />}
-                </TabPanel>
-                <TabPanel value={sideNavTabIndex} index={3}>
-                  <Line options={{...options, plugins: {...options.plugins, title: { display: true, text: `Cumulative Usage Year over Year (${actualUsageData.datasets[0].measurementUnit})`, font: {size: 30 } }}}} data={cumulativeUsageData} />
-                  {!loadingChart && cumulativeUsageData && <YoYDataTable data={cumulativeUsageData} />}
-                </TabPanel> */}
               </div>
             </div>
           </div>
