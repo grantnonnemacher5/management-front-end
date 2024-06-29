@@ -24,7 +24,7 @@ export default function YoYNav({sideNavTabIndex, energyType, setSideNavTabIndex,
   const {windowWidth} = useContext(WidgetContext)
   return ( 
 
-    <Paper style={{background: "#fcfcfc", marginBottom: 10}}>
+    // <Paper style={{background: "#fcfcfc", marginBottom: 10}}>
       <Tabs   
         centered 
         indicatorColor="primary" 
@@ -41,6 +41,6 @@ export default function YoYNav({sideNavTabIndex, energyType, setSideNavTabIndex,
         <Tab label="Cumulative Cost" {...a11yProps(2)} className={classes.tab} />
         <Tab label="Cumulative Usage" {...a11yProps(3)} disabled={energyType === 'all-costs'} className={classes.tab} />
       </Tabs>
-    </Paper>
+    // </Paper>
   )
 }
