@@ -433,6 +433,17 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
               }
               </div>
             </div><br></br>
+           
+            <div class='horizontal-nav-container'>
+              <YoYNav
+                sideNavTabIndex={sideNavTabIndex}
+                energyType={energyType}
+                setSideNavTabIndex={setSideNavTabIndex}
+                setLoadingChart={setLoadingChart}
+                orientation={"horizontal"}
+              />
+            </div>
+
             {actualCostData && actualCostData.datasets && 
               <Grid container style={{justifyContent: 'center'}} spacing={2}>
                 {actualCostData.datasets.map((ds, index) => (
@@ -444,15 +455,6 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
                 ))}
               </Grid>
             }
-            <div class='horizontal-nav-container'>
-              <YoYNav
-                sideNavTabIndex={sideNavTabIndex}
-                energyType={energyType}
-                setSideNavTabIndex={setSideNavTabIndex}
-                setLoadingChart={setLoadingChart}
-                orientation={"horizontal"}
-              />
-            </div>
             
             <div class="yoy-flex-nav-container">
               {sideNav && <div class="yoy-side-nav">

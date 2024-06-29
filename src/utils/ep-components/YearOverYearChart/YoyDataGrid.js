@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { Table, TableHead, TableRow, TableCell, TableBody, Typography, Button, IconButton, Menu, MenuItem, makeStyles } from '@material-ui/core';
+import React, { useState, useEffect, useContext } from 'react';
+import { Table, TableHead, TableRow, TableCell, TableBody, Typography, Button, IconButton, Menu, MenuItem, makeStyles, TableContainer } from '@material-ui/core';
 import { ArrowUpward, ArrowDownward, CloudDownload as CloudDownloadIcon } from '@material-ui/icons';
 import * as FileSaver from 'file-saver';
 import * as XLSX from 'xlsx';
 import {abbreviateNumber} from "../../../components/helpers/number-helpers"
 import InvoyageTooltip from '../../../components/textract/bill/InvoyageTooltip';
+import WidgetContext from '../../../contexts/WidgetContext';
 
 const useStyles = makeStyles(theme => ({
   tableCell: {
@@ -25,26 +26,15 @@ const useStyles = makeStyles(theme => ({
         fontSize: '1.45rem', // smaller icon size for smaller screens
       },
     },
-    '@media (max-width: 700px)': {
-      padding: '0px 2px', // smaller padding for smaller screens
-      '& svg': {
-        fontSize: '1.25rem', // smaller icon size for smaller screens
-      },
-    },
-    '@media (max-width: 500px)': {
-      padding: '0px 2px', // smaller padding for smaller screens
-      '& svg': {
-        fontSize: '1rem', // smaller icon size for smaller screens
-      },
-    },
   },
 }));
 const YoyDataTable = ({ data, cost, loadingChart }) => {
   const classes = useStyles();
   const [sortParams, setSortParams] = useState({ column: 'year', direction: 'asc' });
   const [sortedData, setSortedData] = useState(data.datasets);
+  const {windowWidth, setWindowWidth} = useContext(WidgetContext)
 
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  
 
   useEffect(() => {
     const handleResize = () => {
@@ -135,7 +125,8 @@ const YoyDataTable = ({ data, cost, loadingChart }) => {
 
   return (
     <>
-      <Table border={1}>
+    <TableContainer style={{ overflowX: 'auto' }}>
+      <Table border={1} style={{overflowX: 'auto'}}>
         <TableHead>
           <TableRow style={{ backgroundColor: '#e5e5e5' }}>  {/* Distinct header row color */}
             <TableCell style={{ width: 100, borderRight: '1px solid rgba(224, 224, 224, 1)' }} className={`${classes.tableCell} sort-header yoy-cell`} key='year-header' onClick={() => handleSort('year')}>
@@ -151,11 +142,7 @@ const YoyDataTable = ({ data, cost, loadingChart }) => {
                   {sortParams.column === index && (sortParams.direction === 'asc' ? <ArrowUpward fontSize="1em" /> : <ArrowDownward fontSize="1em" />)}
                   {index == 11 && 
                   <>
-                    <InvoyageTooltip title={`Export Data`} arrow>
-                      <IconButton className={classes.iconButton} style={{padding: "0px 5px"}} onClick={handleClick}>
-                        <CloudDownloadIcon />
-                      </IconButton>
-                    </InvoyageTooltip>
+                    
                     <Menu
                       id="export-menu"
                       anchorEl={anchorEl}
@@ -191,6 +178,12 @@ const YoyDataTable = ({ data, cost, loadingChart }) => {
           ))}
         </TableBody>
       </Table>
+      </TableContainer>
+      <InvoyageTooltip title={`Export Data`} arrow>
+        <IconButton className={classes.iconButton} style={{padding: "0px 5px", float: 'right'}} onClick={handleClick}>
+          <CloudDownloadIcon />
+        </IconButton>
+      </InvoyageTooltip>
     </>
   );
 };

@@ -14,6 +14,7 @@ export default function YearOverYearChartContainer({showPropertySelect}) {
   const [modeString, setModeString] = useState("")
   const { search } = useLocation();
   const queryParams = Object.fromEntries(new URLSearchParams(search).entries())
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
   const cardStyles = {
     padding: 10,
@@ -26,9 +27,8 @@ export default function YearOverYearChartContainer({showPropertySelect}) {
 
   return(
     <>
-    <br/>
     <Paper style={cardStyles} elevation={3}>
-      <WidgetContext.Provider value={{modeString, setModeString, properties, setProperties, selectedProperties, setSelectedProperties}}>
+      <WidgetContext.Provider value={{windowWidth, setWindowWidth, modeString, setModeString, properties, setProperties, selectedProperties, setSelectedProperties}}>
         <YearOverYearChart propertyId={id} propertySelect={showPropertySelect} {...queryParams} />
       </WidgetContext.Provider>
       {queryParams.showLogo && <div style={{display: 'flex', justifyContent: 'center'}}>
