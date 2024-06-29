@@ -1,7 +1,16 @@
 .filter-form {
-  display:flex;
+  display: flex;
   gap: 10px;
   justify-content: center;
+  @media (max-width: 600px) {
+    flex-direction: column;
+  }
+}
+
+.yoy-loader {
+  @media (max-width: 600px) {
+    display:none;
+  }
 }
 
 .flex-row-center {
@@ -30,6 +39,7 @@
 }
 .yoy-cell {
   border-color: rgba(224, 224, 224, 1);
+  padding: 2px;
 }
 
 .resource-option {

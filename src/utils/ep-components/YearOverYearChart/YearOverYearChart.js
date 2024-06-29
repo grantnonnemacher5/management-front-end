@@ -1,9 +1,8 @@
 import React, {useState, useEffect,useContext} from 'react';
 import WidgetContext  from '../../../contexts/WidgetContext';
-import axiosAuth from "../../axiosWithAuth"
+import axiosAuth from "../../axiosWithAuth";
 import Loader from "react-loader-spinner";
-import { a11yProps } from "../../../components/helpers/a11y";
-import YoYDataTable from "./YoyDataGrid"
+import YoYDataTable from "./YoyDataGrid";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -16,9 +15,10 @@ import {
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
 import {FormControl, InputLabel, NativeSelect, Grid, Button, Tabs, Tab, ListSubheader, MenuItem, Select } from "@material-ui/core"
-import TabPanel from "../../../components/request-emails/TabPanel";
 
 import { abbreviateCommaNumber } from '../../../components/helpers/string-helpers';
+import YoYNav from './YoYNav';
+import PrimaryColorLoader from '../../../components/PrimaryColorLoader';
 
 ChartJS.register(
   CategoryScale,
@@ -75,6 +75,14 @@ export const options = {
     }
   },
   scales: {
+    x: {
+      ticks: {
+        display: false, // This hides the labels on the x-axis
+      },
+      grid: {
+        drawTicks: false, // This removes the tick marks below the x-axis
+      },
+    },
     y: {
         scaleLabel: {
             display: true,
@@ -92,6 +100,7 @@ export const options = {
 
 const currencyOptions = {
   scales: {
+    ...options.scales,
     y: {
       scaleLabel: {
         display: true,
@@ -146,7 +155,7 @@ export const INITIAL_DATA = {
   ],
 };
 
-export default function YearOverYearChart({propertyId}) {
+export default function YearOverYearChart({propertyId, sideNav, propertySelect, includePropertyName, includeFYSelect}) {
     const {selectedProperties, modeString} = useContext(WidgetContext)
     const [property, setProperty] = useState(null)
     const [energyTypes, setEnergyTypes] = useState([])
@@ -165,29 +174,35 @@ export default function YearOverYearChart({propertyId}) {
     const [activeData, setActiveData] = useState(null)
     const [costActive, setCostActive] = useState(false)
     const [utilityAccountMeters,setUtilityAccountMeters] = useState([])
+    const [properties, setProperties] = useState([])
+    const [selectedPropertyId, setSelectedPropertyId] = useState(propertyId)
     const [groupedEnergyTypes, setGroupedEnergyTypes] = useState([<ListSubheader>Loading...</ListSubheader>])
+
+    const showPropertyName = _ => includePropertyName != 'false'
+    const showFYSelect = _ => includeFYSelect != 'false'
+
     useEffect(() => {
       setActiveOptions(() => {
         if (sideNavTabIndex === 0) {
           setActiveData(actualCostData)
           setCostActive(true)
-          return {...options, ...currencyOptions, plugins: {...options.plugins, ...currencyOptions.plugins, title: { display: true, text: `Monthly Cost Year over Year`, font: {size: 30 } }}}
+          return {...options, ...currencyOptions, plugins: {...options.plugins, ...currencyOptions.plugins, title: { display: false, text: `Monthly Cost Year over Year`, font: {size: 30 } }}}
         } else if (sideNavTabIndex === 1) {
           setCostActive(false)
           setActiveData(actualUsageData)
-          return {...options, plugins: {...options.plugins, title: { display: true, text: `Monthly Usage Year over Year (${actualUsageData.datasets[0].measurementUnit})`, font: {size: 30 } }}}
+          return {...options, plugins: {...options.plugins, title: { display: false, text: `Monthly Usage Year over Year (${actualUsageData.datasets[0].measurementUnit})`, font: {size: 30 } }}}
         } else if (sideNavTabIndex === 2) {
           setCostActive(true)
           setActiveData(cumulativeCostData)
-          return {...options, ...currencyOptions, plugins: {...options.plugins, ...currencyOptions.plugins, title: { display: true, text: `Cumulative Cost Year over Year`, font: {size: 30 } }}}
+          return {...options, ...currencyOptions, plugins: {...options.plugins, ...currencyOptions.plugins, title: { display: false, text: `Cumulative Cost Year over Year`, font: {size: 30 } }}}
         } else if (sideNavTabIndex === 3) {
           setCostActive(false)
           setActiveData(cumulativeUsageData)
-          return {...options, plugins: {...options.plugins, title: { display: true, text: `Cumulative Usage Year over Year (${actualUsageData.datasets[0].measurementUnit})`, font: {size: 30 } }}}
+          return {...options, plugins: {...options.plugins, title: { display: false, text: `Cumulative Usage Year over Year (${actualUsageData.datasets[0].measurementUnit})`, font: {size: 30 } }}}
         } else if (sideNavTabIndex === 4) {
           setCostActive(true)
           setActiveData(actualUsageCostPerUnitData)
-          return {...options, plugins: {...options.plugins, ...currencyOptions.plugins, title: { display: true,  text: `Monstly Usage Cost Per Unit Year Over Year`, font: {size: 30 } }}}
+          return {...options, plugins: {...options.plugins, ...currencyOptions.plugins, title: { display: false,  text: `Monstly Usage Cost Per Unit Year Over Year`, font: {size: 30 } }}}
         } else {
           setActiveData(actualCostData)
           return options
@@ -206,7 +221,7 @@ export default function YearOverYearChart({propertyId}) {
         }
         return updatedYears;
       });
-    };
+    }; 
 
     useEffect(_ => {
       if (visibleYears.size && !loading) {
@@ -242,71 +257,84 @@ export default function YearOverYearChart({propertyId}) {
       }
     }, [visibleYears, loading, energyType])
 
-    useEffect(_ => console.log(visibleYears), [visibleYears])
+    const sortPropertiesByName = (a, b) => a.name.replace("*static*", "").trim().localeCompare(b.name.replace("*static*", "").trim())
+    const sortPropertiesByStatus = (a,b) => a.status.localeCompare(b.status)
 
     useEffect(_ => {
-      console.log("energyType", energyType)
-        axiosAuth().post(`/properties/${propertyId}/yearoveryearchart`, {fy_start_month: fyStart, energy_type_name: energyType})
-            .then(r => {
-                const {labels, cumulativeCostDatasets, actualCostDatasets, actualUsageDatasets, cumulativeUsageDatasets, actualCostPerUnitDatasets, energyTypes, property, utilityAccountMeters} = r.data
+      if ((!selectedPropertyId || propertySelect) && !properties.length) {
+        axiosAuth().get(`/properties`)
+          .then(r => {
+            console.log(r)
+            const sortedProperties = r.data.properties.filter(p => !["Inactive", "Delete"].includes(p.status)).sort(sortPropertiesByName).sort(sortPropertiesByStatus)
+            setProperties(sortedProperties);
+            setSelectedPropertyId(sortedProperties[0].id)
+          })
+          .catch(e => console.log(e))
+          return
+      }
+      setLoadingChart(true)
+      axiosAuth().post(`/properties/${selectedPropertyId}/yearoveryearchart`, {fy_start_month: fyStart, energy_type_name: energyType})
+          .then(r => {
+              const {labels, cumulativeCostDatasets, actualCostDatasets, actualUsageDatasets, cumulativeUsageDatasets, actualCostPerUnitDatasets, energyTypes, property, utilityAccountMeters} = r.data
 
-                if (!visibleYears.size) {
-                  const newVisibility = actualCostDatasets.map((ds, index) => ds.label).map(Number).sort().reverse().slice(0,5).map(String)
-  
-                  setVisibleYears(new Set(newVisibility))
+              if (!visibleYears.size) {
+                const newVisibility = actualCostDatasets.map((ds, index) => ds.label).map(Number).sort().reverse().slice(0,5).map(String)
 
-                }
-                
+                setVisibleYears(new Set(newVisibility))
 
-                if (energyType == 'all-costs' && [1,3].includes(sideNavTabIndex)) {
-                  console.log("Deactivating tabs")
-                  setSideNavTabIndex(0)
-                }
+              }
+              
 
-                setEnergyTypes(energyTypes)
-                setUtilityAccountMeters(utilityAccountMeters)
-                setProperty(property)
-                setActualCostData({
-                  labels, 
-                  datasets: actualCostDatasets.map((ds, index) => ({
-                    ...ds,
-                    hidden: !visibleYears.has(ds.label)
-                  })),
-                })
-                setActualUsageData({
-                  labels, 
-                  datasets: actualUsageDatasets.map((ds, index) => ({
-                    ...ds,
-                    hidden: !visibleYears.has(ds.label)
-                  })),
-                })
-                setActualUsageCostPerUnitData({
-                  labels, 
-                  datasets: actualCostPerUnitDatasets.map((ds, index) => ({
-                    ...ds,
-                    hidden: !visibleYears.has(ds.label)
-                  })),
-                })
-                setCumulativeCostData({
-                  labels, 
-                  datasets: cumulativeCostDatasets.map((ds, index) => ({
-                    ...ds,
-                    hidden: !visibleYears.has(ds.label)
-                  })),
-                })
-                setCumulativeUsageData({
-                  labels, 
-                  datasets: cumulativeUsageDatasets.map((ds, index) => ({
-                    ...ds,
-                    hidden: !visibleYears.has(ds.label)
-                  })),
-                })
+              if (energyType == 'all-costs' && [1,3].includes(sideNavTabIndex)) {
+                console.log("Deactivating tabs")
+                setSideNavTabIndex(0)
+              }
 
-                setLoading(false)
+              setEnergyTypes(energyTypes)
+              setUtilityAccountMeters(utilityAccountMeters)
+              setProperty(property)
+              setActualCostData({
+                labels, 
+                datasets: actualCostDatasets.map((ds, index) => ({
+                  ...ds,
+                  hidden: !visibleYears.has(ds.label)
+                })),
+              })
+              setActualUsageData({
+                labels, 
+                datasets: actualUsageDatasets.map((ds, index) => ({
+                  ...ds,
+                  hidden: !visibleYears.has(ds.label)
+                })),
+              })
+              setActualUsageCostPerUnitData({
+                labels, 
+                datasets: actualCostPerUnitDatasets.map((ds, index) => ({
+                  ...ds,
+                  hidden: !visibleYears.has(ds.label)
+                })),
+              })
+              setCumulativeCostData({
+                labels, 
+                datasets: cumulativeCostDatasets.map((ds, index) => ({
+                  ...ds,
+                  hidden: !visibleYears.has(ds.label)
+                })),
+              })
+              setCumulativeUsageData({
+                labels, 
+                datasets: cumulativeUsageDatasets.map((ds, index) => ({
+                  ...ds,
+                  hidden: !visibleYears.has(ds.label)
+                })),
+              })
 
-            })
-            .catch(console.error)
-    }, [fyStart, energyType])
+              setLoading(false)
+              setLoadingChart(false)
+
+          })
+          .catch(console.error)
+    }, [fyStart, energyType, selectedPropertyId])
 
     useEffect(_ => {
       let groupedEnergyTypeSelector = []
@@ -342,9 +370,23 @@ export default function YearOverYearChart({propertyId}) {
           width={40} />
           : 
           <div>
-            {property && <h1 align='center'>{property.name}</h1>}
+            {property && showPropertyName() && <h1 align='center'>{property.name}</h1>}
             <div className="filter-form">
-              <FormControl>
+              {propertySelect &&
+                <FormControl>
+                  <InputLabel shrink htmlFor="energy-typeproperty-select">Property</InputLabel>
+                  <NativeSelect
+                    label="Property"
+                    value={selectedPropertyId}
+                    onChange={e => setSelectedPropertyId(e.target.value)}
+                  >
+                    {
+                      properties.map(prop => <option value={prop.id}>{prop.name} {prop.status != "Active" && `(${prop.status})`}</option>)
+                    }
+                  </NativeSelect>
+                </FormControl>
+              }
+              {showFYSelect() && <FormControl>
                 <InputLabel shrink htmlFor="energy-type-select">Fiscal Period</InputLabel>
                 <NativeSelect
                   label="Fiscal Period"
@@ -364,7 +406,7 @@ export default function YearOverYearChart({propertyId}) {
                   <option value={10}>November-October</option>
                   <option value={11}>December-November</option>
                 </NativeSelect>
-              </FormControl>
+              </FormControl>}
               <FormControl>
                 <InputLabel shrink htmlFor="energy-type-select">Resource Type</InputLabel>
                 <Select
@@ -383,6 +425,13 @@ export default function YearOverYearChart({propertyId}) {
                   
                 </Select>
               </FormControl>
+              <div style={{width: 24}}>
+              {loadingChart &&
+                <div className="yoy-loader">
+                  <PrimaryColorLoader />
+                </div>
+              }
+              </div>
             </div><br></br>
             {actualCostData && actualCostData.datasets && 
               <Grid container style={{justifyContent: 'center'}} spacing={2}>
@@ -395,24 +444,32 @@ export default function YearOverYearChart({propertyId}) {
                 ))}
               </Grid>
             }
+            <div class='horizontal-nav-container'>
+              <YoYNav
+                sideNavTabIndex={sideNavTabIndex}
+                energyType={energyType}
+                setSideNavTabIndex={setSideNavTabIndex}
+                setLoadingChart={setLoadingChart}
+                orientation={"horizontal"}
+              />
+            </div>
+            
             <div class="yoy-flex-nav-container">
-              <div class="yoy-side-nav">
-                <Tabs   
-                  centered 
-                  indicatorColor="primary" 
-                  value={sideNavTabIndex} 
-                  orientation="vertical"
-                  onChange={(e, val) => {setLoadingChart(true) ; setSideNavTabIndex(val) ; setTimeout(_ => setLoadingChart(false), 10)}}>
-                  <Tab label="Monthly Cost" {...a11yProps(0)} />
-                  <Tab label="Monthly Usage" {...a11yProps(1)} disabled={energyType === 'all-costs'} />
-                  <Tab label="Cumulative Cost" {...a11yProps(2)} />
-                  <Tab label="Cumulative Usage" {...a11yProps(3)} disabled={energyType === 'all-costs'} />
-                </Tabs>
+              {sideNav && <div class="yoy-side-nav">
+                <YoYNav
+                  sideNavTabIndex={sideNavTabIndex}
+                  energyType={energyType}
+                  setSideNavTabIndex={setSideNavTabIndex}
+                  setLoadingChart={setLoadingChart}
+                />
 
-              </div>
+              </div>}
               <div class='yoy-content'>
                   <Line options={activeOptions} data={activeData} />
-                  {!loadingChart && <YoYDataTable cost={costActive} data={activeData} />}
+                  
+                  <div>
+                    <YoYDataTable loadingChart={loadingChart} cost={costActive} data={activeData} />
+                  </div>
               </div>
             </div>
           </div>

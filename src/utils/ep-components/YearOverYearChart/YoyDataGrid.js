@@ -1,12 +1,63 @@
 import React, { useState, useEffect } from 'react';
-import { Table, TableHead, TableRow, TableCell, TableBody, Typography, Button } from '@material-ui/core';
-import { ArrowUpward, ArrowDownward } from '@material-ui/icons';
+import { Table, TableHead, TableRow, TableCell, TableBody, Typography, Button, IconButton, Menu, MenuItem, makeStyles } from '@material-ui/core';
+import { ArrowUpward, ArrowDownward, CloudDownload as CloudDownloadIcon } from '@material-ui/icons';
 import * as FileSaver from 'file-saver';
 import * as XLSX from 'xlsx';
+import {abbreviateNumber} from "../../../components/helpers/number-helpers"
+import InvoyageTooltip from '../../../components/textract/bill/InvoyageTooltip';
 
-const YoyDataTable = ({ data, cost }) => {
+const useStyles = makeStyles(theme => ({
+  tableCell: {
+    padding: '2px',
+    fontSize: '.75rem', // default fontSize
+    '@media (max-width: 900px)': {
+      fontSize: '.65rem'
+    },
+    '@media (max-width: 700px)': {
+      fontSize: '.6rem'
+    },
+  },
+  iconButton: {
+    padding: '0px 5px', // default padding
+    '@media (max-width: 900px)': {
+      padding: '0px 2px', // smaller padding for smaller screens
+      '& svg': {
+        fontSize: '1.45rem', // smaller icon size for smaller screens
+      },
+    },
+    '@media (max-width: 700px)': {
+      padding: '0px 2px', // smaller padding for smaller screens
+      '& svg': {
+        fontSize: '1.25rem', // smaller icon size for smaller screens
+      },
+    },
+    '@media (max-width: 500px)': {
+      padding: '0px 2px', // smaller padding for smaller screens
+      '& svg': {
+        fontSize: '1rem', // smaller icon size for smaller screens
+      },
+    },
+  },
+}));
+const YoyDataTable = ({ data, cost, loadingChart }) => {
+  const classes = useStyles();
   const [sortParams, setSortParams] = useState({ column: 'year', direction: 'asc' });
   const [sortedData, setSortedData] = useState(data.datasets);
+
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setWindowWidth(window.innerWidth);
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    // Clean up event listener on component unmount
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
 
   const handleSort = (column) => {
     setSortParams(prevParams => ({
@@ -70,42 +121,71 @@ const YoyDataTable = ({ data, cost }) => {
     FileSaver.saveAs(dataBlob, fileName + fileExtension);
   };
 
-  const exportToXLSX = () => exportData('xlsx');
-  const exportToCSV = () => exportData('csv');
+  const [anchorEl, setAnchorEl] = useState(null);
+
+  const handleClick = (event) => {
+    event.stopPropagation();
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClose = (e) => {
+    e.stopPropagation()
+    setAnchorEl(null);
+  };
 
   return (
     <>
-      <Button onClick={_ => exportData("xlsx")} variant="contained" color="primary" style={{ marginBottom: '10px', marginRight: '10px' }}>
-        Export to XLSX
-      </Button>
-      <Button onClick={_ => exportData("csv")} variant="contained" color="secondary" style={{ marginBottom: '10px' }}>
-        Export to CSV
-      </Button>
       <Table border={1}>
         <TableHead>
-          <TableRow>
-            <TableCell style={{ width: 100, borderRight: '1px solid rgba(224, 224, 224, 1)' }} className='sort-header yoy-cell' key='year-header' onClick={() => handleSort('year')}>
+          <TableRow style={{ backgroundColor: '#e5e5e5' }}>  {/* Distinct header row color */}
+            <TableCell style={{ width: 100, borderRight: '1px solid rgba(224, 224, 224, 1)' }} className={`${classes.tableCell} sort-header yoy-cell`} key='year-header' onClick={() => handleSort('year')}>
               <div className="table-column-title-container">
                 <span>Year&nbsp;</span>
                 {sortParams.column === 'year' && (sortParams.direction === 'asc' ? <ArrowUpward fontSize="1em" /> : <ArrowDownward fontSize="1em" />)}
               </div>
             </TableCell>
             {data.labels.map((label, index) => (
-              <TableCell className='sort-header yoy-cell' borderRight={index === data.labels.length - 1 ? 0 : 1} key={index} onClick={() => handleSort(index)}>
+              <TableCell className={`${classes.tableCell} sort-header yoy-cell`} style={{ borderRight: '1px solid rgba(224, 224, 224, 1)' }} key={index} onClick={() => handleSort(index)}>
                 <div className="table-column-title-container">
-                  <span>{label}&nbsp;</span>
+                  <span>{windowWidth < 700 ? label.substring(0, 3) : label}&nbsp;</span>
                   {sortParams.column === index && (sortParams.direction === 'asc' ? <ArrowUpward fontSize="1em" /> : <ArrowDownward fontSize="1em" />)}
+                  {index == 11 && 
+                  <>
+                    <InvoyageTooltip title={`Export Data`} arrow>
+                      <IconButton className={classes.iconButton} style={{padding: "0px 5px"}} onClick={handleClick}>
+                        <CloudDownloadIcon />
+                      </IconButton>
+                    </InvoyageTooltip>
+                    <Menu
+                      id="export-menu"
+                      anchorEl={anchorEl}
+                      keepMounted
+                      open={Boolean(anchorEl)}
+                      onClose={handleClose}
+                    >
+                      <MenuItem onClick={(e) => { e.stopPropagation(); exportData("xlsx"); handleClose(); }}>
+                        Export to XLSX
+                      </MenuItem>
+                      <MenuItem onClick={(e) => { e.stopPropagation(); exportData("csv"); handleClose(); }}>
+                        Export to CSV
+                      </MenuItem>
+                    </Menu>
+                  </>
+                }
                 </div>
               </TableCell>
             ))}
           </TableRow>
         </TableHead>
-        <TableBody>
-          {sortedData.map((row, rowIndex) => (
-            !row.hidden && <TableRow key={rowIndex}>
-              <TableCell className='yoy-cell' key={`${row.cellIndex}-year`} borderRight={1}><Typography variant='subtitle2'>{row.label}</Typography></TableCell>
+        <TableBody style={{opacity: loadingChart ? 0 : 1}}>
+          {sortedData.filter(row => !row.hidden).map((row, rowIndex) => (
+            !row.hidden && <TableRow key={rowIndex} 
+              style={{ backgroundColor: rowIndex % 2 === 0 ? '#f7f7f7' : '#ffffff' }}
+              onMouseEnter={e => e.currentTarget.style.backgroundColor = '#FFEBD6'}
+              onMouseLeave={e => e.currentTarget.style.backgroundColor = rowIndex % 2 === 0 ? '#f7f7f7' : '#ffffff'}>
+              <TableCell className={`${classes.tableCell} yoy-cell`} key={`${row.cellIndex}-year`} borderRight={1}><Typography style={{fontWeight: "bold", fontSize: 'inherit'}}>{row.label}</Typography></TableCell>
               {row.data.map((cell, cellIndex) => (
-                <TableCell className='yoy-cell' key={cellIndex} borderRight={cellIndex === row.data.length - 1 ? 0 : 1}>{cell && `${cost ? "$" : ""}${cell === 0 ? "0" : cell.toLocaleString()}`}</TableCell>
+                <TableCell className={`${classes.tableCell} yoy-cell`} key={cellIndex} borderRight={cellIndex === row.data.length - 1 ? 0 : 1}>{cell && `${cost ? "$" : ""}${cell === 0 ? "0" : windowWidth < 700 ? abbreviateNumber(cell) : cell.toLocaleString()}`}</TableCell>
               ))}
             </TableRow>
           ))}

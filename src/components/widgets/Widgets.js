@@ -17,6 +17,7 @@ export default function Widgets() {
     }, [])
     return <div>
         <Route path='/widgets/intervalchart' component={EnergyPrint} />
+        <Route exact path='/widgets/yearoveryearchart' render={_ => <YearOverYearChartContainer showPropertySelect={true} />} />
         <Route path='/widgets/:id/yearoveryearchart' component={YearOverYearChartContainer} />
     </div>
 }
