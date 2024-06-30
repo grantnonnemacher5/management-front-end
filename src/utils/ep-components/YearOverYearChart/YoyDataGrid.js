@@ -119,7 +119,7 @@ const YoyDataTable = ({ data, cost, loadingChart }) => {
   };
 
   const handleClose = (e) => {
-    e.stopPropagation()
+    if (e) e.stopPropagation()
     setAnchorEl(null);
   };
 
@@ -172,7 +172,15 @@ const YoyDataTable = ({ data, cost, loadingChart }) => {
               onMouseLeave={e => e.currentTarget.style.backgroundColor = rowIndex % 2 === 0 ? '#f7f7f7' : '#ffffff'}>
               <TableCell className={`${classes.tableCell} yoy-cell`} key={`${row.cellIndex}-year`} borderRight={1}><Typography style={{fontWeight: "bold", fontSize: 'inherit'}}>{row.label}</Typography></TableCell>
               {row.data.map((cell, cellIndex) => (
-                <TableCell className={`${classes.tableCell} yoy-cell`} key={cellIndex} borderRight={cellIndex === row.data.length - 1 ? 0 : 1}>{cell && `${cost ? "$" : ""}${cell === 0 ? "0" : windowWidth < 700 ? abbreviateNumber(cell) : cell.toLocaleString()}`}</TableCell>
+                <TableCell className={`${classes.tableCell} yoy-cell`} key={cellIndex} borderRight={cellIndex === row.data.length - 1 ? 0 : 1}>{cell && `
+                  ${cell === 0 
+                    ? "0" 
+                    : windowWidth < 700 
+                      ? abbreviateNumber(cell) 
+                      : cost 
+                        ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 }).format(cell) 
+                        : cell.toLocaleString()}`}
+                </TableCell>
               ))}
             </TableRow>
           ))}

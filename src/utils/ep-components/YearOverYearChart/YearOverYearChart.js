@@ -14,7 +14,7 @@ import {
   Legend,
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
-import {FormControl, InputLabel, NativeSelect, Grid, Button, Tabs, Tab, ListSubheader, MenuItem, Select } from "@material-ui/core"
+import {FormControl, InputLabel, NativeSelect, Grid, Button, Tabs, Tab, ListSubheader, MenuItem, Select, makeStyles } from "@material-ui/core"
 
 import { abbreviateCommaNumber } from '../../../components/helpers/string-helpers';
 import YoYNav from './YoYNav';
@@ -155,8 +155,19 @@ export const INITIAL_DATA = {
   ],
 };
 
+const MOBILE_BREAKPOINT = 600
+
+const useStyles = makeStyles((theme) => ({
+  menuItem: {
+    whiteSpace: 'normal',  // Ensures normal wrapping behavior
+    wordWrap: 'break-word',  // Allows words to break onto new lines
+    maxWidth: '400px',  // Optional: Set a max width to control wrapping
+  },
+}));
+
 export default function YearOverYearChart({propertyId, sideNav, propertySelect, includePropertyName, includeFYSelect}) {
-    const {selectedProperties, modeString} = useContext(WidgetContext)
+    const classes = useStyles()
+    const {windowWidth} = useContext(WidgetContext)
     const [property, setProperty] = useState(null)
     const [energyTypes, setEnergyTypes] = useState([])
     const [loading, setLoading] = useState(true)
@@ -339,35 +350,37 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
     useEffect(_ => {
       let groupedEnergyTypeSelector = []
     
-      groupedEnergyTypeSelector.push(<MenuItem value="all-costs" style={{ paddingLeft: "25px" }}>All Costs</MenuItem>)
+      groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} value="all-costs" style={{ paddingLeft: "25px" }}>All Costs</MenuItem>)
       groupedEnergyTypeSelector.push(<ListSubheader style={{fontSize: "1.25rem", fontWeight: "bold"}}>Energy</ListSubheader>)
-      groupedEnergyTypeSelector.push(<MenuItem value="all-energy" style={{ paddingLeft: "25px" }}>All (Kbtus)</MenuItem>)
+      groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} value="all-energy" style={{ paddingLeft: "25px" }}>All (Kbtus)</MenuItem>)
       energyTypes.filter(et => !et.water).forEach(et => {
-        groupedEnergyTypeSelector.push(<MenuItem key={"energy-type-" + et.id} value={et.name} style={{ paddingLeft: "25px" }}>{et.display_name}</MenuItem>)
+        groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} key={"energy-type-" + et.id} value={et.name} style={{ paddingLeft: "25px" }}>{et.display_name}</MenuItem>)
       })
       const waterTypes = energyTypes.filter(et => et.water)
       if (waterTypes.length) {
         groupedEnergyTypeSelector.push(<ListSubheader style={{fontSize: "1.25rem", fontWeight: "bold"}}>Water</ListSubheader>)
-        groupedEnergyTypeSelector.push(<MenuItem value="all-water" style={{ paddingLeft: "25px" }}>All (Gallons)</MenuItem>)
+        groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} value="all-water" style={{ paddingLeft: "25px" }}>All (Gallons)</MenuItem>)
         waterTypes.forEach(et => {
-          groupedEnergyTypeSelector.push(<MenuItem key={"energy-type-" + et.id} value={et.name} style={{ paddingLeft: "25px" }}>{et.display_name}</MenuItem>)
+          groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} key={"energy-type-" + et.id} value={et.name} style={{ paddingLeft: "25px" }}>{et.display_name}</MenuItem>)
         })
       }
       
       groupedEnergyTypeSelector.push(<ListSubheader style={{fontSize: "1.25rem", fontWeight: "bold"}}>Meters</ListSubheader>)
       utilityAccountMeters.forEach(uam => {
-        groupedEnergyTypeSelector.push(<MenuItem key={"energy-type-uam-" + uam.id} value={`utility-account-meter-${uam.water ? "water-" : ""}${uam.id}`} style={{ paddingLeft: "25px" }}>{uam.energy_type_display_name } - {uam.utility_company_name} - {uam.acct_num} ({uam.meter_num})</MenuItem>)
+        groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} key={"energy-type-uam-" + uam.id} value={`utility-account-meter-${uam.water ? "water-" : ""}${uam.id}`} style={{ paddingLeft: "25px" }}>{uam.energy_type_display_name } - {uam.utility_company_name} - {uam.acct_num} ({uam.meter_num})</MenuItem>)
 
       })
       setGroupedEnergyTypes(groupedEnergyTypeSelector)
     }, [energyTypes, utilityAccountMeters])
   return <>
       {loading
-          ? <Loader
-          type="Oval"
-          color="orange"
-          height={40}
-          width={40} />
+          ? <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 500}}>
+            <Loader
+              type="Oval"
+              color="orange"
+              height={40}
+              width={40} />
+            </div>
           : 
           <div>
             {property && showPropertyName() && <h1 align='center'>{property.name}</h1>}
@@ -425,6 +438,24 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
                   
                 </Select>
               </FormControl>
+              {windowWidth <= MOBILE_BREAKPOINT
+              && <FormControl>
+                <InputLabel shrink htmlFor="metric-type-select">Metric</InputLabel>
+                <Select
+                  value={sideNavTabIndex}
+                  onChange={e => setSideNavTabIndex(e.target.value)}
+                  inputProps={{
+                    name: 'metricType',
+                    id: 'metric-type-select',
+                  }}
+                >
+                  <MenuItem value={0}>Monthly Cost</MenuItem>
+                  <MenuItem value={1}>Monthly Usage</MenuItem>
+                  <MenuItem value={2}>Cost Annual Running Total</MenuItem>
+                  <MenuItem value={3}>Usage Annual Running Total</MenuItem>
+                  
+                </Select>
+              </FormControl>}
               <div style={{width: 24}}>
               {loadingChart &&
                 <div className="yoy-loader">
@@ -434,15 +465,17 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
               </div>
             </div><br></br>
            
-            <div class='horizontal-nav-container'>
-              <YoYNav
-                sideNavTabIndex={sideNavTabIndex}
-                energyType={energyType}
-                setSideNavTabIndex={setSideNavTabIndex}
-                setLoadingChart={setLoadingChart}
-                orientation={"horizontal"}
-              />
+            {windowWidth > MOBILE_BREAKPOINT && 
+              <div class='horizontal-nav-container'>
+                <YoYNav
+                  sideNavTabIndex={sideNavTabIndex}
+                  energyType={energyType}
+                  setSideNavTabIndex={setSideNavTabIndex}
+                  setLoadingChart={setLoadingChart}
+                  orientation={"horizontal"}
+                />
             </div>
+            }
 
             {actualCostData && actualCostData.datasets && 
               <Grid container style={{justifyContent: 'center'}} spacing={2}>
