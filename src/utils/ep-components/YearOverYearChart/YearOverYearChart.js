@@ -239,35 +239,18 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
 
     useEffect(_ => {
       if (yearsLoaded && !loading) {
-        setActualCostData(prevState => ({
-          ...prevState, 
-          datasets: prevState.datasets.map((ds, index) => ({
+        const updateVisibility = (prevState) => ({
+          ...prevState,
+          datasets: prevState.datasets.map(ds => ({
             ...ds,
             hidden: !visibleYears.has(ds.label)
-          })),
-        }))
-        setActualUsageData(prevState => ({
-          ...prevState, 
-          datasets: prevState.datasets.map((ds, index) => ({
-            ...ds,
-            hidden: !visibleYears.has(ds.label)
-          })),
-        }))
-        setCumulativeCostData(prevState => ({
-          ...prevState, 
-          datasets: prevState.datasets.map((ds, index) => ({
-            ...ds,
-            hidden: !visibleYears.has(ds.label)
-          })),
-        }))
-        setCumulativeUsageData(prevState => ({
-          ...prevState, 
-          datasets: prevState.datasets.map((ds, index) => ({
-            ...ds,
-            hidden: !visibleYears.has(ds.label)
-          })),
-        }))
-
+          }))
+        });
+    
+        setActualCostData(prevState => updateVisibility(prevState));
+        setActualUsageData(prevState => updateVisibility(prevState));
+        setCumulativeCostData(prevState => updateVisibility(prevState));
+        setCumulativeUsageData(prevState => updateVisibility(prevState));
       }
     }, [visibleYears, loading, energyType])
 
@@ -302,9 +285,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
 
                 setTimeout(_ => setVisibleYears(new Set(newVisibility)), 100)
                 setYearsLoaded(true)
-
               }
-              
 
               if (energyType == 'all-costs' && [1,3].includes(sideNavTabIndex)) {
                 console.log("Deactivating tabs")
@@ -317,41 +298,24 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
               if (!actualCostDatasets.length) {
                 setEnergyType(energyType == "all-energy" ? "all-costs": "all-energy")
               }
-              setActualCostData({
-                labels, 
-                datasets: actualCostDatasets.map((ds, index) => ({
-                  ...ds,
-                  hidden: !visibleYears.has(ds.label)
-                })),
-              })
-              setActualUsageData({
-                labels, 
-                datasets: actualUsageDatasets.map((ds, index) => ({
-                  ...ds,
-                  hidden: !visibleYears.has(ds.label)
-                })),
-              })
-              setActualUsageCostPerUnitData({
-                labels, 
-                datasets: actualCostPerUnitDatasets.map((ds, index) => ({
-                  ...ds,
-                  hidden: !visibleYears.has(ds.label)
-                })),
-              })
-              setCumulativeCostData({
-                labels, 
-                datasets: cumulativeCostDatasets.map((ds, index) => ({
-                  ...ds,
-                  hidden: !visibleYears.has(ds.label)
-                })),
-              })
-              setCumulativeUsageData({
-                labels, 
-                datasets: cumulativeUsageDatasets.map((ds, index) => ({
-                  ...ds,
-                  hidden: !visibleYears.has(ds.label)
-                })),
-              })
+
+              const dataSets = [
+                { key: 'ActualCostData', value: actualCostDatasets },
+                { key: 'ActualUsageData', value: actualUsageDatasets },
+                { key: 'ActualUsageCostPerUnitData', value: actualCostPerUnitDatasets },
+                { key: 'CumulativeCostData', value: cumulativeCostDatasets },
+                { key: 'CumulativeUsageData', value: cumulativeUsageDatasets }
+              ];
+
+              dataSets.forEach(dataset => {
+                this[`set${dataset.key}`]({
+                  labels,
+                  datasets: dataset.value.map(ds => ({
+                    ...ds,
+                    hidden: !visibleYears.has(ds.label)
+                  }))
+                });
+              });
 
               setLoading(false)
               setLoadingChart(false)
