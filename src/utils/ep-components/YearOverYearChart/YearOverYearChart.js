@@ -191,6 +191,14 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
     const [selectedPropertyId, setSelectedPropertyId] = useState(propertyId)
     const [yearsLoaded, setYearsLoaded] = useState(false)
     const [groupedEnergyTypes, setGroupedEnergyTypes] = useState([<ListSubheader>Loading...</ListSubheader>])
+
+    const setters = {
+      ActualCostData: setActualCostData,
+      ActualUsageData: setActualUsageData,
+      ActualUsageCostPerUnitData: setActualUsageCostPerUnitData,
+      CumulativeCostData: setCumulativeCostData,
+      CumulativeUsageData: setCumulativeUsageData
+    };
     
 
     const showPropertyName = _ => includePropertyName != 'false'
@@ -310,7 +318,8 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
               ];
 
               dataSets.forEach(dataset => {
-                this[`set${dataset.key}`]({
+                const setter = setters[dataset.key];
+                setter({
                   labels,
                   datasets: dataset.value.map(ds => ({
                     ...ds,

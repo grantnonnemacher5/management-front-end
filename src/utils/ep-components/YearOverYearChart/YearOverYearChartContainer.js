@@ -37,11 +37,13 @@ export default function YearOverYearChartContainer({showPropertySelect, sendHeig
 
   return(
     <div>
-      <Paper elevation={3} style={{
-  backgroundColor: activeTheme.palette.background.paper,
-  color: activeTheme.palette.text.primary,
-  transition: 'background-color 0.3s ease'
-}}>
+      <Paper elevation={0} style={{
+        backgroundColor: activeTheme.palette.background.paper,
+        color: activeTheme.palette.text.primary,
+        transition: 'background-color 0.3s ease',
+        border: 'none',
+        boxShadow: 'none'
+      }}>
         <WidgetContext.Provider value={{windowWidth, setWindowWidth, modeString, setModeString, properties, setProperties, selectedProperties, setSelectedProperties}}>
           <YearOverYearChart sendHeight={sendHeight} propertyId={id} propertySelect={showPropertySelect} {...queryParams} />
         </WidgetContext.Provider>
