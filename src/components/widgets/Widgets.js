@@ -11,6 +11,7 @@ export default function Widgets() {
     
     const sendHeight = () => {
         const height = document.documentElement.scrollHeight;
+        console.log("Sending height of ", height)
         window.parent.postMessage(height, "*"); // Make sure to replace with your actual domain
     }
 

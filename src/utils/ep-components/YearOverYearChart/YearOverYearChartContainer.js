@@ -12,11 +12,12 @@ const useStyles = makeStyles(theme => ({
     margin: '0 auto',
     maxWidth: 2800,
     border: '2px solid #ccc',
-    borderRadius: '10px',
     boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
-    backgroundColor: theme.palette.background.paper, // Ensure correct theme property usage
-    color: theme.palette.text.primary, // Ensure correct theme property usage
     transition: 'background-color 0.3s ease',
+    '@media (max-width: 700px)': {
+      minHeight: "100vh"
+    },
+   
   },
 }), { index: 1 });
 
@@ -34,13 +35,8 @@ export default function YearOverYearChartContainer({showPropertySelect}) {
   const queryParams = Object.fromEntries(new URLSearchParams(search).entries())
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
-  useEffect(_ => console.log(activeTheme, "in yoychartcontainer"), [activeTheme])
-
-  console.log("Rendering with theme mode:", activeTheme.palette.mode);
-  console.log("Background color:", activeTheme.palette.background.paper);
-
   return(
-    <div key={activeTheme.palette.mode}>
+    <div>
       <Paper elevation={3} style={{
   backgroundColor: activeTheme.palette.background.paper,
   color: activeTheme.palette.text.primary,
