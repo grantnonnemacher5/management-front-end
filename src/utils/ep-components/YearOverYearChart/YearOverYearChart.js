@@ -261,7 +261,9 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
         setActualUsageData(prevState => updateVisibility(prevState));
         setCumulativeCostData(prevState => updateVisibility(prevState));
         setCumulativeUsageData(prevState => updateVisibility(prevState));
+        callFunctionAtInterval(sendHeight, 100, 1000)
       }
+      
     }, [visibleYears, loading, energyType])
 
     const sortPropertiesByName = (a, b) => a.name.replace("*static*", "").trim().localeCompare(b.name.replace("*static*", "").trim())
