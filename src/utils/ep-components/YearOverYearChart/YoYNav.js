@@ -32,9 +32,6 @@ export default function YoYNav({sideNavTabIndex, energyType, setSideNavTabIndex,
         value={sideNavTabIndex} 
         orientation={windowWidth < 600 ? "vertical" : orientation || "horizontal"}
         className={classes.tabs}
-        TabIndicatorProps={{
-          style: {display: 'none'}
-        }}
         onChange={(e, val) => {setLoadingChart(true); setSideNavTabIndex(val); setTimeout(_ => setLoadingChart(false), 25)}}>
         <Tab label="Monthly Cost" {...a11yProps(0)} className={classes.tab} />
         <Tab label="Monthly Usage" {...a11yProps(1)} disabled={energyType === 'all-costs'} className={classes.tab} />

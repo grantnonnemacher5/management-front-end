@@ -19,6 +19,9 @@ export const buildTheme = _ => {
 
   return createMuiTheme({
     palette: {
+      background: {
+        paper: darkMode === 'dark' ? '#121212' : '#ffffff',
+      },
       mode: darkMode,
       primary: {
         main: themeColor,

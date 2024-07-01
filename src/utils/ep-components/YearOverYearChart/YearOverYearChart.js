@@ -15,7 +15,7 @@ import {
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
 import {FormControl, InputLabel, NativeSelect, Grid, Button, Tabs, Tab, ListSubheader, MenuItem, Select, makeStyles } from "@material-ui/core"
-
+import UserContext from '../../../contexts/UserContext';
 import { abbreviateCommaNumber } from '../../../components/helpers/string-helpers';
 import YoYNav from './YoYNav';
 import PrimaryColorLoader from '../../../components/PrimaryColorLoader';
@@ -166,6 +166,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 export default function YearOverYearChart({propertyId, sideNav, propertySelect, includePropertyName, includeFYSelect}) {
+    const {activeTheme} = useContext(UserContext)
     const classes = useStyles()
     const {windowWidth} = useContext(WidgetContext)
     const [property, setProperty] = useState(null)
@@ -187,6 +188,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
     const [utilityAccountMeters,setUtilityAccountMeters] = useState([])
     const [properties, setProperties] = useState([])
     const [selectedPropertyId, setSelectedPropertyId] = useState(propertyId)
+    const [yearsLoaded, setYearsLoaded] = useState(false)
     const [groupedEnergyTypes, setGroupedEnergyTypes] = useState([<ListSubheader>Loading...</ListSubheader>])
 
     const showPropertyName = _ => includePropertyName != 'false'
@@ -230,12 +232,13 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
         } else {
           updatedYears.add(year);
         }
+        console.log("updatedYears", updatedYears)
         return updatedYears;
       });
     }; 
 
     useEffect(_ => {
-      if (visibleYears.size && !loading) {
+      if (yearsLoaded && !loading) {
         setActualCostData(prevState => ({
           ...prevState, 
           datasets: prevState.datasets.map((ds, index) => ({
@@ -272,6 +275,12 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
     const sortPropertiesByStatus = (a,b) => a.status.localeCompare(b.status)
 
     useEffect(_ => {
+      if (energyType.includes("utility-account-meter")) {
+        setEnergyType("all-energy")
+      }
+    }, [selectedPropertyId])
+
+    useEffect(_ => {
       if ((!selectedPropertyId || propertySelect) && !properties.length) {
         axiosAuth().get(`/properties`)
           .then(r => {
@@ -291,7 +300,8 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
               if (!visibleYears.size) {
                 const newVisibility = actualCostDatasets.map((ds, index) => ds.label).map(Number).sort().reverse().slice(0,5).map(String)
 
-                setVisibleYears(new Set(newVisibility))
+                setTimeout(_ => setVisibleYears(new Set(newVisibility)), 100)
+                setYearsLoaded(true)
 
               }
               
@@ -304,6 +314,9 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
               setEnergyTypes(energyTypes)
               setUtilityAccountMeters(utilityAccountMeters)
               setProperty(property)
+              if (!actualCostDatasets.length) {
+                setEnergyType(energyType == "all-energy" ? "all-costs": "all-energy")
+              }
               setActualCostData({
                 labels, 
                 datasets: actualCostDatasets.map((ds, index) => ({
@@ -465,6 +478,16 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
               </div>
             </div><br></br>
            
+            {actualCostData && actualCostData.datasets && 
+            <Grid container style={{justifyContent: 'center'}} spacing={2}>
+              {actualCostData.datasets.map((ds, index) => (
+                <Grid item key={ds.label}>
+                  <Button variant="contained" onClick={() => toggleDataset(ds.label)} style={{ background: ds.borderColor, borderColor: ds.borderColor, opacity: visibleYears.has(ds.label) ? '1' : '.4' }}>
+                    {ds.label}
+                  </Button>
+                </Grid>
+              ))}
+            </Grid>}
             {windowWidth > MOBILE_BREAKPOINT && 
               <div class='horizontal-nav-container'>
                 <YoYNav
@@ -477,17 +500,6 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
             </div>
             }
 
-            {actualCostData && actualCostData.datasets && 
-              <Grid container style={{justifyContent: 'center'}} spacing={2}>
-                {actualCostData.datasets.map((ds, index) => (
-                  <Grid item key={ds.label}>
-                    <Button variant="contained" onClick={() => toggleDataset(ds.label)} style={{ background: ds.borderColor, borderColor: ds.borderColor, opacity: visibleYears.has(ds.label) ? '1' : '.4' }}>
-                      {ds.label}
-                    </Button>
-                  </Grid>
-                ))}
-              </Grid>
-            }
             
             <div class="yoy-flex-nav-container">
               {sideNav && <div class="yoy-side-nav">
@@ -502,8 +514,8 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
               <div class='yoy-content'>
                   <Line options={activeOptions} data={activeData} />
                   
-                  <div>
-                    <YoYDataTable loadingChart={loadingChart} cost={costActive} data={activeData} />
+                  <div style={{marginRight: 4}}>
+                    <YoYDataTable activeTheme={activeTheme} loadingChart={loadingChart} cost={costActive} data={activeData} />
                   </div>
               </div>
             </div>

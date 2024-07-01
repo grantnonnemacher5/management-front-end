@@ -6,13 +6,26 @@ import {tokenIsExpired} from "../helpers/token-helpers"
 import "./Widgets.scss"
 export default function Widgets() {
 
-    const location = useLocation();
+    const location = useLocation()
+
+    
+    const sendHeight = () => {
+        const height = document.documentElement.scrollHeight;
+        window.parent.postMessage(height, "*"); // Make sure to replace with your actual domain
+    }
+
     useEffect( _ => {
         const urlJwt = new URLSearchParams(location.search).get('jwt')
         if (urlJwt && (!localStorage.getItem('jwt') || tokenIsExpired())) { 
             localStorage.setItem("jwt", urlJwt)
             window.location.reload()
         }
+
+        sendHeight();
+    
+        // Optional: Send height on window resize
+        window.addEventListener('resize', sendHeight);
+        return () => window.removeEventListener('resize', sendHeight);
         
     }, [])
     return <div>

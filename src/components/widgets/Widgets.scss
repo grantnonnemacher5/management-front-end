@@ -45,3 +45,24 @@
 .resource-option {
   padding-left: 25px;
 }
+
+.horizontal-nav-container {
+  border-bottom: 1px solid #d0d0d0;
+  margin-bottom: 8px
+}
+
+.dark-mode {
+  .yoy-cell {
+    border-color: #444;
+    padding: 2px;
+  }
+  .horizontal-nav-container {
+    border-bottom: 1px solid #444;
+
+  }
+} 
+
+.widget-controls {
+  display: flex;
+  justify-content: flex-end;
+}
