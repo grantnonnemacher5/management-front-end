@@ -23,7 +23,7 @@ const useStyles = makeStyles(theme => ({
 
 
 
-export default function YearOverYearChartContainer({showPropertySelect}) {
+export default function YearOverYearChartContainer({showPropertySelect, sendHeight}) {
   
   let { id } = useParams();
   const classes = useStyles();
@@ -43,7 +43,7 @@ export default function YearOverYearChartContainer({showPropertySelect}) {
   transition: 'background-color 0.3s ease'
 }}>
         <WidgetContext.Provider value={{windowWidth, setWindowWidth, modeString, setModeString, properties, setProperties, selectedProperties, setSelectedProperties}}>
-          <YearOverYearChart propertyId={id} propertySelect={showPropertySelect} {...queryParams} />
+          <YearOverYearChart sendHeight={sendHeight} propertyId={id} propertySelect={showPropertySelect} {...queryParams} />
         </WidgetContext.Provider>
         {queryParams.showLogo && <div style={{display: 'flex', justifyContent: 'center'}}>
           <img style={{margin: 20, height: 24, width: 102}}src={logo} />

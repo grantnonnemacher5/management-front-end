@@ -19,6 +19,7 @@ import UserContext from '../../../contexts/UserContext';
 import { abbreviateCommaNumber } from '../../../components/helpers/string-helpers';
 import YoYNav from './YoYNav';
 import PrimaryColorLoader from '../../../components/PrimaryColorLoader';
+import {callFunctionAtInterval} from "../../../components/helpers/interval-helpers"
 
 ChartJS.register(
   CategoryScale,
@@ -165,7 +166,7 @@ const useStyles = makeStyles((theme) => ({
   },
 }));
 
-export default function YearOverYearChart({propertyId, sideNav, propertySelect, includePropertyName, includeFYSelect}) {
+export default function YearOverYearChart({propertyId, sideNav, propertySelect, includePropertyName, includeFYSelect, sendHeight}) {
     const {activeTheme} = useContext(UserContext)
     const classes = useStyles()
     const {windowWidth} = useContext(WidgetContext)
@@ -190,6 +191,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
     const [selectedPropertyId, setSelectedPropertyId] = useState(propertyId)
     const [yearsLoaded, setYearsLoaded] = useState(false)
     const [groupedEnergyTypes, setGroupedEnergyTypes] = useState([<ListSubheader>Loading...</ListSubheader>])
+    
 
     const showPropertyName = _ => includePropertyName != 'false'
     const showFYSelect = _ => includeFYSelect != 'false'
@@ -319,6 +321,8 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
 
               setLoading(false)
               setLoadingChart(false)
+
+              callFunctionAtInterval(sendHeight, 200, 3000)
 
           })
           .catch(console.error)
