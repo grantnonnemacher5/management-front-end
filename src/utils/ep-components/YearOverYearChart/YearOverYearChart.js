@@ -286,6 +286,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
         setActualUsageData(prevState => updateVisibility(prevState));
         setCumulativeCostData(prevState => updateVisibility(prevState));
         setCumulativeUsageData(prevState => updateVisibility(prevState));
+        console.log("sending height on 289")
         callFunctionAtInterval(sendHeight, 100, 1000)
       }
       
@@ -357,7 +358,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
 
               setLoading(false)
               setLoadingChart(false)
-
+              console.log("sending height on 361")
               callFunctionAtInterval(sendHeight, 200, 3000)
 
           })
