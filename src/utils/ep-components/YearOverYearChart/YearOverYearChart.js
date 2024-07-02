@@ -20,6 +20,7 @@ import { abbreviateCommaNumber } from '../../../components/helpers/string-helper
 import YoYNav from './YoYNav';
 import PrimaryColorLoader from '../../../components/PrimaryColorLoader';
 import {callFunctionAtInterval} from "../../../components/helpers/interval-helpers"
+import { deepMerge } from '../../../components/helpers/object-helpers';
 
 ChartJS.register(
   CategoryScale,
@@ -140,6 +141,28 @@ const currencyOptions = {
     },
   }
 }
+
+const darkModeOptions = {
+  scales: {
+    x: {
+
+      ticks: {
+        color: "#fff",
+      },
+      grid: {
+        color: "#515151",
+      },
+    },
+    y: {
+      ticks: {
+        color: "#fff",
+      },
+      grid: {
+        color: "#515151",
+      },
+    },
+  }
+}
 // labels are all the months
 const labels = ['INITIAL'];
 
@@ -206,22 +229,24 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
 
     useEffect(() => {
       setActiveOptions(() => {
+        const activeDarkModeOptions = activeTheme.palette.mode == "dark" ? darkModeOptions : {}
         if (sideNavTabIndex === 0) {
           setActiveData(actualCostData)
           setCostActive(true)
-          return {...options, ...currencyOptions, plugins: {...options.plugins, ...currencyOptions.plugins, title: { display: false, text: `Monthly Cost Year over Year`, font: {size: 30 } }}}
+          console.log('merge', deepMerge({}, options, currencyOptions, darkModeOptions))
+          return {...deepMerge(deepMerge(deepMerge({}, options), currencyOptions), activeDarkModeOptions), plugins: {...options.plugins, ...currencyOptions.plugins, title: { display: false, text: `Monthly Cost Year over Year`, font: {size: 30 } }}}
         } else if (sideNavTabIndex === 1) {
           setCostActive(false)
           setActiveData(actualUsageData)
-          return {...options, plugins: {...options.plugins, title: { display: false, text: `Monthly Usage Year over Year (${actualUsageData.datasets[0].measurementUnit})`, font: {size: 30 } }}}
+          return {...deepMerge(deepMerge({}, options), activeDarkModeOptions), plugins: {...options.plugins, title: { display: false, text: `Monthly Usage Year over Year (${actualUsageData.datasets[0].measurementUnit})`, font: {size: 30 } }}}
         } else if (sideNavTabIndex === 2) {
           setCostActive(true)
           setActiveData(cumulativeCostData)
-          return {...options, ...currencyOptions, plugins: {...options.plugins, ...currencyOptions.plugins, title: { display: false, text: `Cumulative Cost Year over Year`, font: {size: 30 } }}}
+          return {...deepMerge(deepMerge(deepMerge({}, options), currencyOptions), activeDarkModeOptions), plugins: {...options.plugins, ...currencyOptions.plugins, title: { display: false, text: `Cumulative Cost Year over Year`, font: {size: 30 } }}}
         } else if (sideNavTabIndex === 3) {
           setCostActive(false)
           setActiveData(cumulativeUsageData)
-          return {...options, plugins: {...options.plugins, title: { display: false, text: `Cumulative Usage Year over Year (${actualUsageData.datasets[0].measurementUnit})`, font: {size: 30 } }}}
+          return {...deepMerge(deepMerge({}, options), activeDarkModeOptions), plugins: {...options.plugins, title: { display: false, text: `Cumulative Usage Year over Year (${actualUsageData.datasets[0].measurementUnit})`, font: {size: 30 } }}}
         } else if (sideNavTabIndex === 4) {
           setCostActive(true)
           setActiveData(actualUsageCostPerUnitData)
@@ -231,7 +256,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
           return options
         }
       })
-    }, [sideNavTabIndex, cumulativeUsageData])
+    }, [sideNavTabIndex, cumulativeUsageData, activeTheme])
 
     const toggleDataset = (year) => {
       console.log("toggling year", year)
@@ -489,14 +514,14 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
                   setLoadingChart={setLoadingChart}
                 />
 
-              </div>}
-              <div class='yoy-content'>
-                  <Line options={activeOptions} data={activeData} />
-                  
-                  <div style={{marginRight: 4}}>
-                    <YoYDataTable activeTheme={activeTheme} loadingChart={loadingChart} cost={costActive} data={activeData} />
-                  </div>
-              </div>
+            </div>}
+            </div>
+            <div class='yoy-content'>
+                <Line options={activeOptions} data={activeData} />
+                
+                <div style={{marginRight: 4}}>
+                  <YoYDataTable activeTheme={activeTheme} loadingChart={loadingChart} cost={costActive} data={activeData} />
+                </div>
             </div>
           </div>
             

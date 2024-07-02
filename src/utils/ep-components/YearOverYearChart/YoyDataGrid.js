@@ -156,42 +156,25 @@ const YoyDataTable = ({ data, cost, loadingChart }) => {
     setAnchorEl(null);
   };
 
+  const getBorderRule = windowWidth => `${windowWidth >= 700 ? `1px solid ${rowColors.border}` : "none" }`
+
   return (
     <>
     <TableContainer style={{ overflowX: 'auto' }}>
-      <Table border={1} style={{overflowX: 'auto'}}>
+      <Table border={windowWidth < 700 ? 0 : 1} style={{overflowX: 'auto'}}>
         <TableHead>
           <TableRow style={{ backgroundColor: ROW_COLORS[activeTheme.palette.title] }}>  {/* Distinct header row color */}
-            <TableCell style={{ width: 100, borderRight: `1px solid ${rowColors.border}` }} className={`${classes.tableCell} sort-header yoy-cell`} key='year-header' onClick={() => handleSort('year')}>
+            <TableCell style={{ width: 100, borderRight: getBorderRule()}} className={`${classes.tableCell} sort-header yoy-cell`} key='year-header' onClick={() => handleSort('year')}>
               <div className="table-column-title-container">
                 <span>Year&nbsp;</span>
                 {sortParams.column === 'year' && (sortParams.direction === 'asc' ? <ArrowUpward fontSize="1em" /> : <ArrowDownward fontSize="1em" />)}
               </div>
             </TableCell>
             {data.labels.map((label, index) => (
-              <TableCell className={`${classes.tableCell} sort-header yoy-cell`} style={{ borderRight: `1px solid ${rowColors.border}` }} key={index} onClick={() => handleSort(index)}>
+              <TableCell className={`${classes.tableCell} sort-header yoy-cell`} style={{ borderRight: (index == 11 ? `1px solid ${rowColors.border}` : getBorderRule()) }} key={index} onClick={() => handleSort(index)}>
                 <div className="table-column-title-container">
                   <span>{windowWidth < 700 ? label.substring(0, 3) : label}&nbsp;</span>
                   {sortParams.column === index && (sortParams.direction === 'asc' ? <ArrowUpward fontSize="1em" /> : <ArrowDownward fontSize="1em" />)}
-                  {index == 11 && 
-                  <>
-                    
-                    <Menu
-                      id="export-menu"
-                      anchorEl={anchorEl}
-                      keepMounted
-                      open={Boolean(anchorEl)}
-                      onClose={handleClose}
-                    >
-                      <MenuItem onClick={(e) => { e.stopPropagation(); exportData("xlsx"); handleClose(); }}>
-                        Export to XLSX
-                      </MenuItem>
-                      <MenuItem onClick={(e) => { e.stopPropagation(); exportData("csv"); handleClose(); }}>
-                        Export to CSV
-                      </MenuItem>
-                    </Menu>
-                  </>
-                }
                 </div>
               </TableCell>
             ))}
@@ -239,6 +222,23 @@ const YoyDataTable = ({ data, cost, loadingChart }) => {
             <ShareIcon color='primary' />
           </IconButton>
         </InvoyageTooltip>
+        <>
+                    
+          <Menu
+            id="export-menu"
+            anchorEl={anchorEl}
+            keepMounted
+            open={Boolean(anchorEl)}
+            onClose={handleClose}
+          >
+            <MenuItem onClick={(e) => { e.stopPropagation(); exportData("xlsx"); handleClose(); }}>
+              Export to XLSX
+            </MenuItem>
+            <MenuItem onClick={(e) => { e.stopPropagation(); exportData("csv"); handleClose(); }}>
+              Export to CSV
+            </MenuItem>
+          </Menu>
+        </>
       </div>
     </>
   );

@@ -29,7 +29,7 @@ export default function Widgets() {
         return () => window.removeEventListener('resize', sendHeight);
         
     }, [])
-    return <div>
+    return <div style={{minHeight: '100vh'}}>
         <Route path='/widgets/intervalchart' component={EnergyPrint} />
         <Route exact path='/widgets/yearoveryearchart' render={_ => <YearOverYearChartContainer sendHeight={sendHeight} showPropertySelect={true} />} />
         <Route path='/widgets/:id/yearoveryearchart' render={_ => <YearOverYearChartContainer sendHeight={sendHeight} showPropertySelect={true} />} />
