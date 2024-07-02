@@ -156,12 +156,12 @@ const YoyDataTable = ({ data, cost, loadingChart }) => {
     setAnchorEl(null);
   };
 
-  const getBorderRule = windowWidth => `${windowWidth >= 700 ? `1px solid ${rowColors.border}` : "none" }`
+  const getBorderRule = windowWidth => `${windowWidth > 700 ? `1px solid ${rowColors.border}` : "none" }`
 
   return (
     <>
     <TableContainer style={{ overflowX: 'auto' }}>
-      <Table border={windowWidth < 700 ? 0 : 1} style={{overflowX: 'auto'}}>
+      <Table border={windowWidth <= 700 ? 0 : 1} style={{overflowX: 'auto'}}>
         <TableHead>
           <TableRow style={{ backgroundColor: ROW_COLORS[activeTheme.palette.title] }}>  {/* Distinct header row color */}
             <TableCell style={{ width: 100, borderRight: getBorderRule()}} className={`${classes.tableCell} sort-header yoy-cell`} key='year-header' onClick={() => handleSort('year')}>
@@ -173,7 +173,7 @@ const YoyDataTable = ({ data, cost, loadingChart }) => {
             {data.labels.map((label, index) => (
               <TableCell className={`${classes.tableCell} sort-header yoy-cell`} style={{ borderRight: (index == 11 ? `1px solid ${rowColors.border}` : getBorderRule()) }} key={index} onClick={() => handleSort(index)}>
                 <div className="table-column-title-container">
-                  <span>{windowWidth < 700 ? label.substring(0, 3) : label}&nbsp;</span>
+                  <span>{windowWidth <= 700 ? label.substring(0, 3) : label}&nbsp;</span>
                   {sortParams.column === index && (sortParams.direction === 'asc' ? <ArrowUpward fontSize="1em" /> : <ArrowDownward fontSize="1em" />)}
                 </div>
               </TableCell>
@@ -191,7 +191,7 @@ const YoyDataTable = ({ data, cost, loadingChart }) => {
                 <TableCell className={`${classes.tableCell} yoy-cell`} key={cellIndex} borderRight={cellIndex === row.data.length - 1 ? 0 : 1}>{cell && `
                   ${cell === 0 
                     ? "0" 
-                    : windowWidth < 700 
+                    : windowWidth <= 700 
                       ? `${cost ? "$" : ""}${abbreviateNumber(cell)}`
                       : cost 
                         ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 }).format(cell) 

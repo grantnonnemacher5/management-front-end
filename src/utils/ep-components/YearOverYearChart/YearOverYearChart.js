@@ -179,7 +179,7 @@ export const INITIAL_DATA = {
   ],
 };
 
-const MOBILE_BREAKPOINT = 600
+const MOBILE_BREAKPOINT = 700
 
 const useStyles = makeStyles((theme) => ({
   menuItem: {
@@ -371,14 +371,14 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
     
       groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} value="all-costs" style={{ paddingLeft: "25px" }}>All Costs</MenuItem>)
       groupedEnergyTypeSelector.push(<ListSubheader style={{fontSize: "1.25rem", fontWeight: "bold"}}>Energy</ListSubheader>)
-      groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} value="all-energy" style={{ paddingLeft: "25px" }}>All (Kbtus)</MenuItem>)
+      groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} value="all-energy" style={{ paddingLeft: "25px" }}>All Energy</MenuItem>)
       energyTypes.filter(et => !et.water).forEach(et => {
         groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} key={"energy-type-" + et.id} value={et.name} style={{ paddingLeft: "25px" }}>{et.display_name}</MenuItem>)
       })
       const waterTypes = energyTypes.filter(et => et.water)
       if (waterTypes.length) {
         groupedEnergyTypeSelector.push(<ListSubheader style={{fontSize: "1.25rem", fontWeight: "bold"}}>Water</ListSubheader>)
-        groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} value="all-water" style={{ paddingLeft: "25px" }}>All (Gallons)</MenuItem>)
+        groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} value="all-water" style={{ paddingLeft: "25px" }}>All Water</MenuItem>)
         waterTypes.forEach(et => {
           groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} key={"energy-type-" + et.id} value={et.name} style={{ paddingLeft: "25px" }}>{et.display_name}</MenuItem>)
         })
@@ -407,37 +407,38 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
               {propertySelect &&
                 <FormControl>
                   <InputLabel shrink htmlFor="energy-typeproperty-select">Property</InputLabel>
-                  <NativeSelect
+                  <Select
                     label="Property"
                     value={selectedPropertyId}
                     onChange={e => setSelectedPropertyId(e.target.value)}
+                    style={{fontWeight: 'bold'}}
                   >
                     {
-                      properties.map(prop => <option value={prop.id}>{prop.name} {prop.status != "Active" && `(${prop.status})`}</option>)
+                      properties.map(prop => <MenuItem value={prop.id}>{prop.name} {prop.status !== "Active" && `(${prop.status})`}</MenuItem>)
                     }
-                  </NativeSelect>
+                  </Select>
                 </FormControl>
               }
               {showFYSelect() && <FormControl>
                 <InputLabel shrink htmlFor="energy-type-select">Fiscal Period</InputLabel>
-                <NativeSelect
+                <Select
                   label="Fiscal Period"
                   value={fyStart}
                   onChange={e => setFyStart(e.target.value)}
                 >
-                  <option value={0}>January-December</option>
-                  <option value={1}>February-January</option>
-                  <option value={2}>March-February</option>
-                  <option value={3}>April-March</option>
-                  <option value={4}>May-April</option>
-                  <option value={5}>June-May</option>
-                  <option value={6}>July-June</option>
-                  <option value={7}>August-July</option>
-                  <option value={8}>September-August</option>
-                  <option value={9}>October-September</option>
-                  <option value={10}>November-October</option>
-                  <option value={11}>December-November</option>
-                </NativeSelect>
+                  <MenuItem value={0}>January-December</MenuItem>
+                  <MenuItem value={1}>February-January</MenuItem>
+                  <MenuItem value={2}>March-February</MenuItem>
+                  <MenuItem value={3}>April-March</MenuItem>
+                  <MenuItem value={4}>May-April</MenuItem>
+                  <MenuItem value={5}>June-May</MenuItem>
+                  <MenuItem value={6}>July-June</MenuItem>
+                  <MenuItem value={7}>August-July</MenuItem>
+                  <MenuItem value={8}>September-August</MenuItem>
+                  <MenuItem value={9}>October-September</MenuItem>
+                  <MenuItem value={10}>November-October</MenuItem>
+                  <MenuItem value={11}>December-November</MenuItem>
+                </Select>
               </FormControl>}
               <FormControl>
                 <InputLabel shrink htmlFor="energy-type-select">Resource Type</InputLabel>
