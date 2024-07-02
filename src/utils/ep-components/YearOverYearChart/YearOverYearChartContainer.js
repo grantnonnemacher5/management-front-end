@@ -43,7 +43,7 @@ export default function YearOverYearChartContainer({showPropertySelect, sendHeig
         transition: 'background-color 0.3s ease',
         border: 'none',
         boxShadow: 'none',
-        minHeight: '100vh',
+        minHeight: !queryParams.embed ? '100vh' : undefined,
         padding: 8
       }}>
         <WidgetContext.Provider value={{windowWidth, setWindowWidth, modeString, setModeString, properties, setProperties, selectedProperties, setSelectedProperties}}>
