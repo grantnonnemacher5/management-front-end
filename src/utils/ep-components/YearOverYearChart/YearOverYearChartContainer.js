@@ -6,27 +6,9 @@ import UserContext from '../../../contexts/UserContext';
 import {Paper, makeStyles} from "@material-ui/core"
 import logo from "../../../images/branding/logo.png";
 
-const useStyles = makeStyles(theme => ({
-  cardStyles: {
-    padding: 10,
-    margin: '0 auto',
-    maxWidth: 2800,
-    border: '2px solid #ccc',
-    boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
-    transition: 'background-color 0.3s ease',
-    '@media (max-width: 700px)': {
-      minHeight: "100vh"
-    },
-   
-  },
-}), { index: 1 });
-
-
-
 export default function YearOverYearChartContainer({showPropertySelect, sendHeight}) {
   
   let { id } = useParams();
-  const classes = useStyles();
   const [properties, setProperties] = useState([])
   const {setActiveTheme, activeTheme} = useContext(UserContext)
   const [selectedProperties, setSelectedProperties] = useState([])

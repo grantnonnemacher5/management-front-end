@@ -308,11 +308,11 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
             console.log(r)
             const sortedProperties = r.data.properties.filter(p => !["Inactive", "Delete"].includes(p.status)).sort(sortPropertiesByName).sort(sortPropertiesByStatus)
             setProperties(sortedProperties);
-            setSelectedPropertyId(sortedProperties[0].id)
-            
+            if (!selectedPropertyId) {
+              setSelectedPropertyId(sortedProperties[0].id)
+            }
           })
           .catch(e => console.log(e))
-          return
       }
       setLoadingChart(true)
       axiosAuth().post(`/properties/${selectedPropertyId}/yearoveryearchart`, {fy_start_month: fyStart, energy_type_name: energyType})
