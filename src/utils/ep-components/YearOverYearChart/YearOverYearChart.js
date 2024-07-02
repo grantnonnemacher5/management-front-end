@@ -308,7 +308,9 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
             console.log(r)
             const sortedProperties = r.data.properties.filter(p => !["Inactive", "Delete"].includes(p.status)).sort(sortPropertiesByName).sort(sortPropertiesByStatus)
             setProperties(sortedProperties);
-            setSelectedPropertyId(sortedProperties[0].id)
+            if (!selectedProeprtyId) {
+              setSelectedPropertyId(sortedProperties[0].id)
+            }
           })
           .catch(e => console.log(e))
           return
