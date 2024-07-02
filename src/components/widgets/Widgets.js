@@ -7,6 +7,8 @@ import "./Widgets.scss"
 export default function Widgets() {
 
     const location = useLocation()
+    const { search } = useLocation();
+    const queryParams = Object.fromEntries(new URLSearchParams(search).entries())
 
     
     const sendHeight = () => {
@@ -29,7 +31,7 @@ export default function Widgets() {
         return () => window.removeEventListener('resize', sendHeight);
         
     }, [])
-    return <div style={{minHeight: '100vh'}}>
+    return <div style={{minHeight: queryParams.embed ? undefined : '100vh'}}>
         <Route path='/widgets/intervalchart' component={EnergyPrint} />
         <Route exact path='/widgets/yearoveryearchart' render={_ => <YearOverYearChartContainer sendHeight={sendHeight} showPropertySelect={true} />} />
         <Route path='/widgets/:id/yearoveryearchart' render={_ => <YearOverYearChartContainer sendHeight={sendHeight} showPropertySelect={false} />} />
