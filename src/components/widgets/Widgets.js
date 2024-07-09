@@ -8,8 +8,10 @@ export default function Widgets() {
 
     const location = useLocation()
     const { search } = useLocation();
-    const queryParams = Object.fromEntries(new URLSearchParams(search).entries())
-
+    const queryParams = Object.fromEntries(new URLSearchParams(search).entries());
+    if (queryParams.selectedPropertyIds) {
+        queryParams.selectedPropertyIds = queryParams.selectedPropertyIds.split(',');
+    }
     
     const sendHeight = () => {
         const height = document.body.scrollHeight;
@@ -33,7 +35,7 @@ export default function Widgets() {
     }, [])
     return <div style={{minHeight: queryParams.embed ? undefined : '100vh'}}>
         <Route path='/widgets/intervalchart' component={EnergyPrint} />
-        <Route exact path='/widgets/yearoveryearchart' render={_ => <YearOverYearChartContainer queryParams={queryParams} sendHeight={sendHeight} showPropertySelect={true} />} />
-        <Route path='/widgets/:id/yearoveryearchart' render={_ => <YearOverYearChartContainer queryParams={queryParams} sendHeight={sendHeight} showPropertySelect={false} />} />
+        <Route exact path='/widgets/yearoveryear' render={_ => <YearOverYearChartContainer queryParams={queryParams} sendHeight={sendHeight} showPropertySelect={true} />} />
+        <Route path='/widgets/:id/yearoveryear' render={_ => <YearOverYearChartContainer queryParams={queryParams} sendHeight={sendHeight} showPropertySelect={false} />} />
     </div>
 }

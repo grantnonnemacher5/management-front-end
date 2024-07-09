@@ -189,10 +189,10 @@ const useStyles = makeStyles((theme) => ({
   },
 }));
 
-export default function YearOverYearChart({propertyId, sideNav, propertySelect, includePropertyName, includeFYSelect, sendHeight}) {
+export default function YearOverYearChart({propertyId, sideNav, propertySelect, includePropertyName, includeFYSelect, sendHeight, includeTable, includeChart}) {
     const {activeTheme} = useContext(UserContext)
     const classes = useStyles()
-    const {windowWidth} = useContext(WidgetContext)
+    const {windowWidth, properties, setProperties, queryParams} = useContext(WidgetContext)
     const [property, setProperty] = useState(null)
     const [energyTypes, setEnergyTypes] = useState([])
     const [loading, setLoading] = useState(true)
@@ -210,7 +210,6 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
     const [activeData, setActiveData] = useState(null)
     const [costActive, setCostActive] = useState(false)
     const [utilityAccountMeters,setUtilityAccountMeters] = useState([])
-    const [properties, setProperties] = useState([])
     const [selectedPropertyId, setSelectedPropertyId] = useState(propertyId)
     const [yearsLoaded, setYearsLoaded] = useState(false)
     const [groupedEnergyTypes, setGroupedEnergyTypes] = useState([<ListSubheader>Loading...</ListSubheader>])
@@ -226,6 +225,8 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
 
     const showPropertyName = _ => includePropertyName != 'false'
     const showFYSelect = _ => includeFYSelect != 'false'
+    const showTable = _ => includeTable != 'false'
+    const showChart = _ => includeChart != 'false'
 
     useEffect(() => {
       setActiveOptions(() => {
@@ -233,7 +234,6 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
         if (sideNavTabIndex === 0) {
           setActiveData(actualCostData)
           setCostActive(true)
-          console.log('merge', deepMerge({}, options, currencyOptions, darkModeOptions))
           return {...deepMerge(deepMerge(deepMerge({}, options), currencyOptions), activeDarkModeOptions), plugins: {...options.plugins, ...currencyOptions.plugins, title: { display: false, text: `Monthly Cost Year over Year`, font: {size: 30 } }}}
         } else if (sideNavTabIndex === 1) {
           setCostActive(false)
@@ -305,8 +305,11 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
       if ((!selectedPropertyId || propertySelect) && !properties.length) {
         axiosAuth().get(`/properties`)
           .then(r => {
-            console.log(r)
-            const sortedProperties = r.data.properties.filter(p => !["Inactive", "Delete"].includes(p.status)).sort(sortPropertiesByName).sort(sortPropertiesByStatus)
+            let sortedProperties = r.data.properties.filter(p => !["Inactive", "Delete"].includes(p.status)).sort(sortPropertiesByName).sort(sortPropertiesByStatus)
+            const {selectedPropertyIds} = queryParams
+            if (selectedPropertyIds) {
+              sortedProperties = sortedProperties.filter(p => selectedPropertyIds.includes(`${p.id}`))
+            }
             setProperties(sortedProperties);
             if (!selectedPropertyId) {
               setSelectedPropertyId(sortedProperties[0].id)
@@ -315,7 +318,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
           .catch(e => console.log(e))
       }
       setLoadingChart(true)
-      axiosAuth().post(`/properties/${selectedPropertyId}/yearoveryearchart`, {fy_start_month: fyStart, energy_type_name: energyType})
+      axiosAuth().post(`/properties/${selectedPropertyId}/yearoveryear`, {fy_start_month: fyStart, energy_type_name: energyType})
           .then(r => {
               const {labels, cumulativeCostDatasets, actualCostDatasets, actualUsageDatasets, cumulativeUsageDatasets, actualCostPerUnitDatasets, energyTypes, property, utilityAccountMeters} = r.data
 
@@ -369,7 +372,9 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
     useEffect(_ => {
       let groupedEnergyTypeSelector = []
     
-      groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} value="all-costs" style={{ paddingLeft: "25px" }}>All Costs</MenuItem>)
+      if (queryParams.includeCosts && queryParams.includeCosts != false) {
+        groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} value="all-costs" style={{ paddingLeft: "25px" }}>All Costs</MenuItem>)
+      }
       groupedEnergyTypeSelector.push(<ListSubheader style={{fontSize: "1.25rem", fontWeight: "bold"}}>Energy</ListSubheader>)
       groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} value="all-energy" style={{ paddingLeft: "25px" }}>All Energy</MenuItem>)
       energyTypes.filter(et => !et.water).forEach(et => {
@@ -402,13 +407,14 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
             </div>
           : 
           <div>
-            {property && showPropertyName() && <h1 align='center'>{property.name}</h1>}
+            {property && showPropertyName() && properties.length > 1 && <h1 align='center'>{property.name}</h1>}
             <div className="filter-form">
-              {propertySelect &&
-                <FormControl>
+              {propertySelect && propertySelect != 'false' && properties.length > 1 &&
+                <FormControl >
                   <InputLabel shrink htmlFor="energy-typeproperty-select">Property</InputLabel>
                   <Select
                     label="Property"
+                    
                     value={selectedPropertyId}
                     onChange={e => setSelectedPropertyId(e.target.value)}
                     style={{fontWeight: 'bold'}}
@@ -419,9 +425,10 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
                   </Select>
                 </FormControl>
               }
-              {showFYSelect() && <FormControl>
+              {showFYSelect() && <FormControl >
                 <InputLabel shrink htmlFor="energy-type-select">Fiscal Period</InputLabel>
                 <Select
+                  
                   label="Fiscal Period"
                   value={fyStart}
                   onChange={e => setFyStart(e.target.value)}
@@ -440,7 +447,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
                   <MenuItem value={11}>December-November</MenuItem>
                 </Select>
               </FormControl>}
-              <FormControl>
+              <FormControl style={{minWidth: 110}}>
                 <InputLabel shrink htmlFor="energy-type-select">Resource Type</InputLabel>
                 <Select
                   value={energyType}
@@ -520,11 +527,11 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
             </div>}
             </div>
             <div class='yoy-content'>
-                <Line options={activeOptions} data={activeData} />
+                {showChart() && <Line options={activeOptions} data={activeData} />}
                 
-                <div style={{marginRight: 4}}>
+                { showTable() && <div style={{marginRight: 4}}>
                   <YoYDataTable activeTheme={activeTheme} loadingChart={loadingChart} cost={costActive} data={activeData} />
-                </div>
+                </div>}
             </div>
           </div>
             

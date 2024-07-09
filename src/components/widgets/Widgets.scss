@@ -31,6 +31,7 @@
 
 .yoy-content {
   width: 100%;
+  margin-top: -10px;
 }
 
 .sort-header {
@@ -47,17 +48,16 @@
 }
 
 .horizontal-nav-container {
-  border-bottom: 1px solid #d0d0d0;
-  margin-bottom: 8px
+  // border-bottom: 1px solid #d0d0d0;
+  // margin-bottom: 8px
 }
 
 .dark-mode {
   .yoy-cell {
     border-color: #444;
-    padding: 2px;
   }
   .horizontal-nav-container {
-    border-bottom: 1px solid #444;
+    border-color: #444;
 
   }
 } 

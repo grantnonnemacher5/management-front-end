@@ -21,7 +21,7 @@ const useStyles = makeStyles(theme => ({
 
 export default function YoYNav({sideNavTabIndex, energyType, setSideNavTabIndex, setLoadingChart, orientation}) {
   const classes = useStyles();
-  const {windowWidth} = useContext(WidgetContext)
+  const {windowWidth, queryParams} = useContext(WidgetContext)
   return ( 
 
     // <Paper style={{background: "#fcfcfc", marginBottom: 10}}>

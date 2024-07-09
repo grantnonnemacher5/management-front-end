@@ -56,7 +56,7 @@ const YoyDataTable = ({ data, cost, loadingChart }) => {
   const classes = useStyles();
   const [sortParams, setSortParams] = useState({ column: 'year', direction: 'asc' });
   const [sortedData, setSortedData] = useState(data.datasets);
-  const {windowWidth, setWindowWidth} = useContext(WidgetContext)
+  const {windowWidth, setWindowWidth, handleOpenModal} = useContext(WidgetContext)
   const {activeTheme, setActiveTheme} = useContext(UserContext)
   const [rowColors, setRowColors] = useState(ROW_COLORS[activeTheme.palette.mode])
   
@@ -123,25 +123,17 @@ const YoyDataTable = ({ data, cost, loadingChart }) => {
 
   const exportData = (format) => {
     const flatData = flattenDatasets();
-    const fileName = 'exported_data';
-    let fileType, fileExtension, dataBlob;
 
-    if (format === 'xlsx') {
-      fileType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8';
-      fileExtension = '.xlsx';
-      const ws = XLSX.utils.json_to_sheet(flatData);
-      const wb = { Sheets: { 'data': ws }, SheetNames: ['data'] };
-      const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-      dataBlob = new Blob([excelBuffer], {type: fileType});
-    } else if (format === 'csv') {
-      fileType = 'text/csv;charset=utf-8;';
-      fileExtension = '.csv';
-      const csvData = XLSX.utils.sheet_to_csv(XLSX.utils.json_to_sheet(flatData));
-      dataBlob = new Blob([csvData], {type: fileType});
-      console.log('saving file...');
-    }
+    const worker = new Worker('/workers/exportWorker.js');
+    worker.postMessage({ flatData, format });
 
-    FileSaver.saveAs(dataBlob, fileName + fileExtension);
+    worker.onmessage = function(e) {
+      const { blob } = e.data;
+      const fileExtension = format === 'xlsx' ? '.xlsx' : '.csv';
+      const fileName = 'exported_data' + fileExtension;
+      FileSaver.saveAs(blob, fileName);
+      worker.terminate();
+    };
   };
 
   const [anchorEl, setAnchorEl] = useState(null);
@@ -218,7 +210,7 @@ const YoyDataTable = ({ data, cost, loadingChart }) => {
           </IconButton>
         </InvoyageTooltip>
         <InvoyageTooltip title={`Share`} arrow>
-          <IconButton onClick={_ => alert("Share is not implemented yet")}>
+          <IconButton onClick={handleOpenModal}>
             <ShareIcon color='primary' />
           </IconButton>
         </InvoyageTooltip>
