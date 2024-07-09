@@ -52,6 +52,8 @@ const ROW_COLORS = {
   }
 }
 
+const baseUrl = process.env.REACT_APP_URL;
+
 const YoyDataTable = ({ data, cost, loadingChart }) => {
   const classes = useStyles();
   const [sortParams, setSortParams] = useState({ column: 'year', direction: 'asc' });
@@ -124,8 +126,9 @@ const YoyDataTable = ({ data, cost, loadingChart }) => {
   const exportData = (format) => {
     const flatData = flattenDatasets();
 
-    const worker = new Worker('/workers/exportWorker.js');
-    worker.postMessage({ flatData, format });
+    const worker = new Worker(`${baseUrl}/workers/exportWorker.js`);
+    
+    worker.postMessage({ flatData, format, baseUrl });
 
     worker.onmessage = function(e) {
       const { blob } = e.data;

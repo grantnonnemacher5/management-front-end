@@ -1,9 +1,10 @@
-self.importScripts("./lib/xlsx.js")
 
 self.onmessage = function(e) {
   try {
+    
+    const { flatData, format, baseUrl } = e.data;
 
-    const { flatData, format } = e.data;
+    self.importScripts(`${baseUrl}/workers/lib/xlsx.js`)
     let fileType, fileExtension, dataBlob;
     if (format === 'xlsx') {
       fileType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8';
