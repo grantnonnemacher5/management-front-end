@@ -1,9 +1,11 @@
-import { Modal, Paper, Typography, makeStyles, Checkbox, FormControlLabel, FormControl, InputLabel, Select, MenuItem, Button, TextField, IconButton, Grid } from "@material-ui/core";
+import { Alert, Snackbar, Modal, Paper, Typography, makeStyles, Checkbox, FormControlLabel, FormControl, InputLabel, Select, MenuItem, Button, TextField, IconButton, Grid } from "@material-ui/core";
 import { useState, useEffect, useContext } from 'react';
 import ContentCopyIcon from '@material-ui/icons/FileCopy';
 import CloseIcon from '@material-ui/icons/Close';
 import {resizeIframeScript} from "./shareable-helpers"
 import WidgetContext from "../../../contexts/WidgetContext";
+import axiosAuth from "../../axiosWithAuth";
+
 const useStyles = makeStyles(theme => ({
   paper: {
     position: 'absolute',
@@ -43,36 +45,52 @@ export default function YoyModal(props) {
     includeUsage: true
   });
 
+  const [shareableToken, setShareableToken] = useState(null)
+  const [snackbarMessage, setSnackbarMessage] = useState("")
+
   const [shareables, setShareables] = useState({
     link: "placeholder link",
     iframe: "<iframe id='embedded-react-app' src='https://qa-management.energyprint.com/widgets/yearoveryear'></iframe>"
   })
 
-  const buildLink = form => {
-    const queryString = Object.entries(form)
-      .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
-      .join('&');
-    return `${process.env.REACT_APP_URL}/widgets/yearoveryear?${queryString}`;
+  const buildLink = token => {
+    return `${process.env.REACT_APP_URL}/widgets/yearoveryear?widgetToken=${token}`;
   }
 
-  const buildIframe = form => `<iframe src='${buildLink(form)}'></iframe>${resizeIframeScript}`;
+  const buildIframe = token => `<iframe src='${buildLink(token)}'></iframe>${resizeIframeScript}`;
+
+  const generateShareables = form => {
+    axiosAuth().post("/properties/generate_shareables", form)
+      .then(r => {
+        console.log(r.data.token)
+        setShareableToken(r.data.token)
+        // build link and iframe here
+      })
+      .catch(e => console.log(e))
+  }
 
   useEffect(_ => {
-    const link = buildLink(form)
-    const iframe = buildIframe(form)
+    const link = buildLink(shareableToken)
+    const iframe = buildIframe(shareableToken)
     setShareables({
       link, 
       iframe 
     })
-  },[form])
+  },[shareableToken])
 
   const handleSelectAll = () => {
     setForm(prevState => ({...prevState, selectedPropertyIds: properties.map(p => p.id)}));
   };
 
   useEffect(() => {
-    handleSelectAll();
-  }, [properties]);
+    if (props.propertyId) {
+      console.log("setting to propertyId")
+      setForm(prevState => ({...prevState, selectedPropertyIds: [+props.propertyId]}))
+    } else {
+      console.log("selecting all")
+      handleSelectAll();
+    }
+  }, [properties, props.propertyId]);
 
   const handleCheckboxChange = e => setForm(prevState => ({ ...prevState, [e.target.name]: e.target.checked}))
   const handleFormChange = e => setForm(prevState => ({ ...prevState, [e.target.name]: e.target.value}))
@@ -161,13 +179,19 @@ export default function YoyModal(props) {
             </Button>
           </div>
         </FormControl>
+        <FormControl className={classes.formControl}>
+          <Button onClick={_ => generateShareables(form)} variant='contained' disabled={!form.includeCosts && !form.includeUsage}>Generate Sharing Links</Button>
+        </FormControl>
 
         <div style={{ minHeight: 270}}>
-          {form.selectedPropertyIds.length ? (
+          {shareableToken ? (
             <div>
               <Typography variant='h5' style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 Shareable Link:
-                <IconButton onClick={() => handleCopy(shareables.link)} color="primary">
+                <IconButton onClick={() => {
+                    handleCopy(shareables.link);
+                    setSnackbarMessage("Copied sharing link!");
+                }} color="primary">
                   <ContentCopyIcon />
                 </IconButton>
               </Typography>
@@ -176,9 +200,22 @@ export default function YoyModal(props) {
               </Typography>
               <Typography variant='h5' style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 Embed Code:
-                <IconButton onClick={() => handleCopy(shareables.iframe)} color="primary">
+                <IconButton onClick={() => {
+                    handleCopy(shareables.iframe);
+                    setSnackbarMessage("Copied embed code!");
+                }} color="primary">
                   <ContentCopyIcon />
                 </IconButton>
+                <Snackbar
+                  open={!!snackbarMessage}
+                  autoHideDuration={2000}
+                  onClose={() => setSnackbarMessage("")}
+                  anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+                >
+                  <Alert onClose={() => setSnackbarMessage("")} severity="success">
+                    {snackbarMessage}
+                  </Alert>
+                </Snackbar>
               </Typography>
               <Typography variant="body2" className={classes.codeBlock} style={{ maxHeight: '100px', overflowY: 'auto' }}>
                 {shareables.iframe}
@@ -187,7 +224,7 @@ export default function YoyModal(props) {
           ) : (
             <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', height: 270}}>
               <Typography variant="h6" style={{ textAlign: 'center' }}>
-                Select a Property
+                Your links will appear here
               </Typography>
             </div>
         )}

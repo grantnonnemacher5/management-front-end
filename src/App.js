@@ -30,12 +30,13 @@ function App() {
   const [properties, setProperties] = useState([])
   const [activeTheme, setActiveTheme] = useState(theme)
   const [selectedTemplate, setSelectedTemplate] = useState({name: "", subject: "", body: ""})
+  const [widgetOptions, setWidgetOptions] = useState({})
   const prefersDarkMode = useMediaQuery('(prefers-color-scheme: dark)');
   const darkMode = false;
   useEffect(_ => setActiveTheme(user && user.loggedIn && (true || user.admin) ? buildTheme() : theme), [user]) // TODO: Make this dynamic on embeds
   return (
     <ThemeProvider theme={activeTheme}>
-      <UserContext.Provider value={{activeTheme, setActiveTheme, user, setUser, properties, setProperties, selectedTemplate, setSelectedTemplate }}>
+      <UserContext.Provider value={{widgetOptions, setWidgetOptions, activeTheme, setActiveTheme, user, setUser, properties, setProperties, selectedTemplate, setSelectedTemplate }}>
         <div key={`${activeTheme.palette.mode}-mode`} className={`${activeTheme.palette.mode}-mode`}>
           <BrowserRouter>
             <CheckToken />

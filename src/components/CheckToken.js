@@ -5,22 +5,41 @@ import decodeJwt from 'jwt-decode';
 import {redirectToRails} from "./helpers/rails-helpers";
 import { theme, adminTheme, buildTheme } from "../themes/eptheme";
 
+const DEFAULT_WIDGET_OPTIONS = {
+    includeCosts: true,
+    includeUsage: true,
+    propertySelect: true,
+
+}
+
 export default function CheckToken() {
-    const {user, setUser, setActiveTheme} = useContext(UserContext)
+    const {user, setUser, setActiveTheme, setWidgetOptions} = useContext(UserContext)
     const url = window.location.href
     const history = useHistory()
     const location = useLocation()
     const storedJwt = localStorage.getItem("jwt")
+    const storedWidgetJwt = localStorage.getItem("widgetJwt")
 
     useEffect(_ => {
         const urlJwt = new URLSearchParams(location.search).get('jwt');
+        const widgetUrlJwt = new URLSearchParams(location.search).get('widgetToken');
         const qboId = new URLSearchParams(location.search).get('qbo_id');
         const tbId = new URLSearchParams(location.search).get('tb_id') || "";
 
-        if (urlJwt) {
+        if (widgetUrlJwt) {
+            let decodedJwt = decodeJwt(widgetUrlJwt)
+            localStorage.setItem('widgetJwt', widgetUrlJwt)
+            // potentially set theme-color and darkMode here
+            setUser({...user, loggedIn: true, admin: false, os: false})
+            const newUrl = new URL(url);
+            newUrl.searchParams.delete('widgetToken');
+            setWidgetOptions(decodedJwt)
+        } else if (urlJwt) {
+            localStorage.removeItem('widgetJwt', widgetUrlJwt)
             const decodedJwt = decodeJwt(urlJwt)
             localStorage.setItem('jwt', urlJwt)   
             setUser({...user, loggedIn: true, admin: decodedJwt.admin, os: decodedJwt.os})
+            setWidgetOptions(DEFAULT_WIDGET_OPTIONS)
             if (url.includes("request")) {
                 history.push("/request")
             } else if (url.includes("source_bill_files")) {
@@ -41,7 +60,9 @@ export default function CheckToken() {
             }
             // right now just always redirect rails traffic to checkout
         } else if (storedJwt) {
+            localStorage.removeItem('widgetJwt', widgetUrlJwt)
           const decodedJwt = decodeJwt(storedJwt)
+          setWidgetOptions(DEFAULT_WIDGET_OPTIONS)
           if (decodedJwt.admin) {
               setUser({...user, admin: true, os: decodedJwt.os})
           }
@@ -50,7 +71,7 @@ export default function CheckToken() {
               setUser({...user, loggedIn: false})
               history.push('/login?expired=true')
           }
-      }
+        } 
       
   },[])
 

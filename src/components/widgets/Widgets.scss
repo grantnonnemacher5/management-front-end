@@ -2,13 +2,13 @@
   display: flex;
   gap: 10px;
   justify-content: center;
-  @media (max-width: 600px) {
+  @media (max-width: 700px) {
     flex-direction: column;
   }
 }
 
 .yoy-loader {
-  @media (max-width: 600px) {
+  @media (max-width: 700px) {
     display:none;
   }
 }

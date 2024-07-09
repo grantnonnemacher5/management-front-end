@@ -1,27 +1,19 @@
-import React, {useState, useContext, useEffect, useMemo} from 'react';
-import WidgetContext from "../../../contexts/WidgetContext"
+import React, { useContext } from 'react';
 import YearOverYearChart from "./YearOverYearChart"
-import { useParams, useLocation } from 'react-router-dom';
 import UserContext from '../../../contexts/UserContext';
-import {Paper, makeStyles, Modal} from "@material-ui/core"
+import {Paper, makeStyles, Modal} from "@material-ui/core";
+import {useParams} from 'react-router-dom';
 import logo from "../../../images/branding/logo.png";
-import YoyModal from "./YoyModal"
+import YoyModal from "./YoyModal";
+import WidgetContext from '../../../contexts/WidgetContext';
 
-export default function YearOverYearChartContainer({showPropertySelect, sendHeight, queryParams}) {
-  
+export default function YearOverYearChartContainer({showPropertySelect, sendHeight, widgetOptions }) {
   let { id } = useParams();
-  const [properties, setProperties] = useState([])
+  console.log("params id", id)
   const {setActiveTheme, activeTheme} = useContext(UserContext)
-  const [selectedProperties, setSelectedProperties] = useState([])
-  const [modeString, setModeString] = useState("")
-  const [openModal, setOpenModal] = useState(false);
+  const {propertyId, openModal, handleCloseModal, queryParams } = useContext(WidgetContext)
 
-  const handleOpenModal = () => setOpenModal(true);
-  const handleCloseModal = () => setOpenModal(false);
-
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
-
-  console.log("queryParams", queryParams)
+  console.log("widgetOptions", widgetOptions)
 
   return(
     <div>
@@ -36,14 +28,13 @@ export default function YearOverYearChartContainer({showPropertySelect, sendHeig
         maxWidth: 1200,
         margin: '0 auto'
       }}>
-        <WidgetContext.Provider value={{windowWidth, setWindowWidth, modeString, setModeString, properties, setProperties, selectedProperties, setSelectedProperties, openModal, handleOpenModal, handleCloseModal, queryParams}}>
-          <YearOverYearChart sendHeight={sendHeight} propertyId={id} propertySelect={showPropertySelect} {...queryParams} />
+          <YearOverYearChart sendHeight={sendHeight} propertyId={id} propertySelect={showPropertySelect} {...queryParams} {...widgetOptions} />
           <YoyModal
+            propertyId={id}
             open={openModal}
             onClose={handleCloseModal}
           />
-        </WidgetContext.Provider>
-        {queryParams.showLogo && <div style={{display: 'flex', justifyContent: 'center',  alignItems: 'flex-end', backgroundColor: activeTheme.palette.mode === 'dark' ? '#000' : 'transparent', borderRadius: activeTheme.palette.mode === 'dark' ? '8px' : '0', width: 180, margin: '0 auto'}}>
+        {widgetOptions.showLogo && <div style={{display: 'flex', justifyContent: 'center',  alignItems: 'flex-end', backgroundColor: activeTheme.palette.mode === 'dark' ? '#000' : 'transparent', borderRadius: activeTheme.palette.mode === 'dark' ? '8px' : '0', width: 180, margin: '0 auto'}}>
           <img style={{margin: 20, height: 36, width: 153}} src={logo} />
         </div>}
       </Paper>

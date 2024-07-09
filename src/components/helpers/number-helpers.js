@@ -1,5 +1,4 @@
 export function abbreviateNumber(value) {
-  console.log(value)
   if (value === null || value === undefined || isNaN(value)) {
     return '-';
   }
@@ -19,6 +18,5 @@ export function abbreviateNumber(value) {
     shortValue = shortValue.toFixed(1);
   }
 
-  console.log(`${shortValue}${suffixes[suffixNum]}`)
   return `${shortValue}${suffixes[suffixNum]}`;
 }

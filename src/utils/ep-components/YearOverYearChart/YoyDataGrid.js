@@ -202,11 +202,6 @@ const YoyDataTable = ({ data, cost, loadingChart }) => {
         <InvoyageTooltip title={`Toggle Dark Mode`} arrow>
           <NightModeToggle color='primary' activeTheme={activeTheme} handleDarkModeToggle={handleDarkModeToggle} />
         </InvoyageTooltip>
-        <InvoyageTooltip title={`Embed Code`} arrow>
-          <IconButton onClick={_ => alert("Embed is not implemented yet")}>
-            <CodeIcon color='primary' />
-          </IconButton>
-        </InvoyageTooltip>
         <InvoyageTooltip title={`Export Data`} arrow>
           <IconButton onClick={handleClick}>
             <CloudDownloadIcon color='primary' />
