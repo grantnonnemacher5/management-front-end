@@ -9,11 +9,8 @@ import WidgetContext from '../../../contexts/WidgetContext';
 
 export default function YearOverYearChartContainer({showPropertySelect, sendHeight, widgetOptions }) {
   let { id } = useParams();
-  console.log("params id", id)
   const {setActiveTheme, activeTheme} = useContext(UserContext)
   const {propertyId, openModal, handleCloseModal, queryParams } = useContext(WidgetContext)
-
-  console.log("widgetOptions", widgetOptions)
 
   return(
     <div>
