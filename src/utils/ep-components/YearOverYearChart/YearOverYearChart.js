@@ -192,7 +192,7 @@ const useStyles = makeStyles((theme) => ({
 export default function YearOverYearChart({propertyId, sideNav, propertySelect, includePropertyName, includeFYSelect, sendHeight, includeTable, includeChart}) {
     const {activeTheme} = useContext(UserContext)
     const classes = useStyles()
-    const [selectOpenStates, setSelectOpenStates] = useState([]);
+    const [selectOpenStates, setSelectOpenStates] = useState(Array(3).fill(false));
     const {windowWidth, properties, setProperties, widgetOptions} = useContext(WidgetContext)
     const [property, setProperty] = useState(null)
     const [energyTypes, setEnergyTypes] = useState([])
@@ -226,6 +226,8 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
     const handleCloseDropdowns = () => {
       setSelectOpenStates(states => states.map(() => false));
     };
+
+    useEffect(_ => console.log(selectOpenStates), [selectOpenStates])
 
 
     useEffect(() => {
