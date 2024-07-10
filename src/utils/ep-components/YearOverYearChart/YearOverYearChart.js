@@ -231,6 +231,8 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
     useEffect(() => {
       const handleMessage = (event) => {
           if (event.data === 'closeDropdown') {
+            console.log("closing dropdowns")
+            console.log(selectOpenStates)
               handleCloseDropdowns()
           }
       };
