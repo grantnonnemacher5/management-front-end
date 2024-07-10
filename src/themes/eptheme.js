@@ -13,9 +13,9 @@ export const theme = createMuiTheme({
   },
 });
 
-export const buildTheme = _ => {
-  const darkMode = localStorage.getItem("dark-mode") || "light";
-  const themeColor = localStorage.getItem("theme-color") || "#2f4050";
+export const buildTheme = ({params}) => {
+  const darkMode = params.dark || localStorage.getItem("dark-mode") || (params.prefersDarkMode ? "dark" : "light");
+  const themeColor = params.color || localStorage.getItem("theme-color") || "#2f4050";
 
   return createMuiTheme({
     palette: {

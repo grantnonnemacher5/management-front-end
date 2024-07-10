@@ -3,7 +3,7 @@ import {useHistory, useLocation} from "react-router-dom";
 import UserContext from "../contexts/UserContext";
 import decodeJwt from 'jwt-decode';
 import {redirectToRails} from "./helpers/rails-helpers";
-import { theme, adminTheme, buildTheme } from "../themes/eptheme";
+import axiosAuth from "../utils/axiosWithAuth";
 
 const DEFAULT_WIDGET_OPTIONS = {
     includeCosts: true,
@@ -18,13 +18,13 @@ export default function CheckToken() {
     const history = useHistory()
     const location = useLocation()
     const storedJwt = localStorage.getItem("jwt")
-    const storedWidgetJwt = localStorage.getItem("widgetJwt")
 
     useEffect(_ => {
-        const urlJwt = new URLSearchParams(location.search).get('jwt');
-        const widgetUrlJwt = new URLSearchParams(location.search).get('widgetToken');
-        const qboId = new URLSearchParams(location.search).get('qbo_id');
-        const tbId = new URLSearchParams(location.search).get('tb_id') || "";
+        const searchParams = new URLSearchParams(location.search)
+        const urlJwt = searchParams.get('jwt');
+        const widgetUrlJwt = searchParams.get('widgetToken');
+        const qboId = searchParams.get('qbo_id');
+        const tbId = searchParams.get('tb_id') || "";
 
         if (widgetUrlJwt) {
             let decodedJwt = decodeJwt(widgetUrlJwt)
@@ -72,8 +72,20 @@ export default function CheckToken() {
               history.push('/login?expired=true')
           }
         } 
+
+        if (storedJwt || urlJwt || widgetUrlJwt) {
+            axiosAuth().get("/auth/checkToken")
+            .then(r => console.log("Token is valid"))
+            .catch(err => {
+                localStorage.removeItem('jwt')
+                localStorage.removeItem('widgetToken')
+                setUser({...user, loggedIn: false})
+                history.push('/login?expired=true')
+            })
+        }
+
       
-  },[])
+    },[])
 
     return(
         <div className="token-checker-component"></div>

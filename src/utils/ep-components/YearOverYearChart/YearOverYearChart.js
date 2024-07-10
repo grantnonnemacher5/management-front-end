@@ -1,4 +1,4 @@
-import React, {useState, useEffect,useContext} from 'react';
+import React, {useState, useEffect,useContext, useRef} from 'react';
 import WidgetContext  from '../../../contexts/WidgetContext';
 import axiosAuth from "../../axiosWithAuth";
 import Loader from "react-loader-spinner";
@@ -185,7 +185,7 @@ const useStyles = makeStyles((theme) => ({
   menuItem: {
     whiteSpace: 'normal',  // Ensures normal wrapping behavior
     wordWrap: 'break-word',  // Allows words to break onto new lines
-    maxWidth: '400px',  // Optional: Set a max width to control wrapping
+    maxWidth: '600px',  // Optional: Set a max width to control wrapping
   },
 }));
 
@@ -213,6 +213,32 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
     const [selectedPropertyId, setSelectedPropertyId] = useState(propertyId)
     const [yearsLoaded, setYearsLoaded] = useState(false)
     const [groupedEnergyTypes, setGroupedEnergyTypes] = useState([<ListSubheader>Loading...</ListSubheader>])
+
+    const selectRefs = useRef([]);
+
+    const addSelectRef = (ref) => {
+        if (ref && !selectRefs.current.includes(ref)) {
+            selectRefs.current.push(ref);
+        }
+    };
+
+    useEffect(() => {
+      const handleMessage = (event) => {
+          if (event.data === 'closeDropdown') {
+              selectRefs.current.forEach(ref => {
+                  if (ref) {
+                      ref.blur();
+                  }
+              });
+          }
+      };
+
+      window.addEventListener('message', handleMessage);
+
+      return () => {
+          window.removeEventListener('message', handleMessage);
+      };
+  }, []);
 
     useEffect(_ => {
       if (!widgetOptions.includeCosts && actualUsageData) {
@@ -421,8 +447,8 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
                 <FormControl >
                   <InputLabel shrink htmlFor="energy-typeproperty-select">Property</InputLabel>
                   <Select
+                    inputRef={addSelectRef}
                     label="Property"
-                    
                     value={selectedPropertyId}
                     onChange={e => setSelectedPropertyId(e.target.value)}
                     style={{fontWeight: 'bold'}}
@@ -436,7 +462,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
               {showFYSelect() && <FormControl >
                 <InputLabel shrink htmlFor="energy-type-select">Fiscal Period</InputLabel>
                 <Select
-                  
+                  inputRef={addSelectRef}
                   label="Fiscal Period"
                   value={fyStart}
                   onChange={e => setFyStart(e.target.value)}
@@ -458,6 +484,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
               <FormControl style={{minWidth: 110}}>
                 <InputLabel shrink htmlFor="energy-type-select">Resource Type</InputLabel>
                 <Select
+                  inputRef={addSelectRef}
                   value={energyType}
                   onChange={e => setEnergyType(e.target.value)}
                   inputProps={{
@@ -477,6 +504,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
               && <FormControl>
                 <InputLabel shrink htmlFor="metric-type-select">Metric</InputLabel>
                 <Select
+                  inputRef={addSelectRef}
                   value={sideNavTabIndex}
                   onChange={e => setSideNavTabIndex(e.target.value)}
                   inputProps={{

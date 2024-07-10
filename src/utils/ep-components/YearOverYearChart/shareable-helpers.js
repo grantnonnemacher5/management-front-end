@@ -3,7 +3,7 @@ export const resizeIframeScript = `
   // Script for dynamically resizing iframe based on postMessage events
   window.addEventListener('message', function(event) {
     const newHeight = parseInt(event.data, 10); // Ensure the height is an integer
-    const iframe = document.getElementById('embedded-react-app');
+    const iframe = document.getElementById('embedded-ep-app');
     const newHeightString = \`\${newHeight}px\`;
 
     // Update iframe height if the new height is valid and different from the current
@@ -11,5 +11,9 @@ export const resizeIframeScript = `
       iframe.style.height = newHeightString;
     }
   }, false);
+  document.addEventListener('click', () => {
+    const iframe = document.getElementById('embedded-ep-app');
+    iframe.contentWindow.postMessage('closeDropdown', '*');
+  });
 </script>
 `;

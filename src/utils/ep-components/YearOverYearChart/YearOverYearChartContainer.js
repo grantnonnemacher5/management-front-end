@@ -34,7 +34,7 @@ export default function YearOverYearChartContainer({showPropertySelect, sendHeig
             open={openModal}
             onClose={handleCloseModal}
           />
-        {widgetOptions.showLogo && <div style={{display: 'flex', justifyContent: 'center',  alignItems: 'flex-end', backgroundColor: activeTheme.palette.mode === 'dark' ? '#000' : 'transparent', borderRadius: activeTheme.palette.mode === 'dark' ? '8px' : '0', width: 180, margin: '0 auto'}}>
+        {(queryParams.showLogo || widgetOptions.showLogo) && <div style={{display: 'flex', justifyContent: 'center',  alignItems: 'flex-end', backgroundColor: activeTheme.palette.mode === 'dark' ? '#000' : 'transparent', borderRadius: activeTheme.palette.mode === 'dark' ? '8px' : '0', width: 180, margin: '0 auto'}}>
           <img style={{margin: 20, height: 36, width: 153}} src={logo} />
         </div>}
       </Paper>

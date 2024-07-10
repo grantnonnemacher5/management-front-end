@@ -33,7 +33,7 @@ function App() {
   const [widgetOptions, setWidgetOptions] = useState({})
   const prefersDarkMode = useMediaQuery('(prefers-color-scheme: dark)');
   const darkMode = false;
-  useEffect(_ => setActiveTheme(user && user.loggedIn && (true || user.admin) ? buildTheme() : theme), [user]) // TODO: Make this dynamic on embeds
+  useEffect(_ => setActiveTheme(user && user.loggedIn && (true || user.admin) ? buildTheme({prefersDarkMode}) : theme), [user]) // TODO: Make this dynamic on embeds
   return (
     <ThemeProvider theme={activeTheme}>
       <UserContext.Provider value={{widgetOptions, setWidgetOptions, activeTheme, setActiveTheme, user, setUser, properties, setProperties, selectedTemplate, setSelectedTemplate }}>

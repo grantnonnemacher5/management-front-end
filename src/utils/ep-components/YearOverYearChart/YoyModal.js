@@ -1,4 +1,4 @@
-import { Alert, Snackbar, Modal, Paper, Typography, makeStyles, Checkbox, FormControlLabel, FormControl, InputLabel, Select, MenuItem, Button, TextField, IconButton, Grid } from "@material-ui/core";
+import { Alert, Snackbar, Modal, Paper, Typography, makeStyles, Checkbox, FormControlLabel, FormControl, InputLabel, Select, MenuItem, Button, TextField, IconButton, Grid, Divider } from "@material-ui/core";
 import { useState, useEffect, useContext } from 'react';
 import ContentCopyIcon from '@material-ui/icons/FileCopy';
 import CloseIcon from '@material-ui/icons/Close';
@@ -42,7 +42,11 @@ export default function YoyModal(props) {
     includeFYSelect: false,
     selectedPropertyIds: [],
     includeCosts: false,
-    includeUsage: true
+    includeUsage: true,
+    hideDarkModeToggle: false,
+    hideExportData: false,
+    hideShareLink: true,
+    showLogo: true
   });
 
   const [shareableToken, setShareableToken] = useState(null)
@@ -50,7 +54,7 @@ export default function YoyModal(props) {
 
   const [shareables, setShareables] = useState({
     link: "placeholder link",
-    iframe: "<iframe id='embedded-react-app' src='https://qa-management.energyprint.com/widgets/yearoveryear'></iframe>"
+    iframe: "<iframe id='embedded-ep-app' src='https://qa-management.energyprint.com/widgets/yearoveryear'></iframe>"
   })
 
   const buildLink = token => {
@@ -123,6 +127,21 @@ export default function YoyModal(props) {
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6}>
             <FormControlLabel
+              control={<Checkbox name="includeCosts" checked={form.includeCosts} />}
+              label="Share Cost Data"
+              onChange={handleCheckboxChange}
+            />
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <FormControlLabel
+              control={<Checkbox name="includeUsage" checked={form.includeUsage} />}
+              label="Share Usage Data"
+              onChange={handleCheckboxChange}
+            />
+          </Grid>
+          <Divider style={{ width: '100%', margin: '10px 0' }} />
+          <Grid item xs={12} sm={6}>
+            <FormControlLabel
               control={<Checkbox name="propertySelect" checked={form.propertySelect} />}
               label="Include Property Select"
               onChange={handleCheckboxChange}
@@ -137,15 +156,22 @@ export default function YoyModal(props) {
           </Grid>
           <Grid item xs={12} sm={6}>
             <FormControlLabel
-              control={<Checkbox name="includeCosts" checked={form.includeCosts} />}
-              label="Share Cost Data"
+              control={<Checkbox name="hideDarkModeToggle" checked={form.hideDarkModeToggle} />}
+              label="Hide Dark Mode Toggle"
               onChange={handleCheckboxChange}
             />
           </Grid>
           <Grid item xs={12} sm={6}>
             <FormControlLabel
-              control={<Checkbox name="includeUsage" checked={form.includeUsage} />}
-              label="Share Usage Data"
+              control={<Checkbox name="hideExportData" checked={form.hideExportData} />}
+              label="Hide Export Data"
+              onChange={handleCheckboxChange}
+            />
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <FormControlLabel
+              control={<Checkbox name="hideShareLink" checked={form.hideShareLink} />}
+              label="Hide Sharing Options"
               onChange={handleCheckboxChange}
             />
           </Grid>

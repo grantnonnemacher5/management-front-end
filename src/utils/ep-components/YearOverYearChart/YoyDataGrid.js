@@ -58,7 +58,7 @@ const YoyDataTable = ({ data, cost, loadingChart }) => {
   const classes = useStyles();
   const [sortParams, setSortParams] = useState({ column: 'year', direction: 'asc' });
   const [sortedData, setSortedData] = useState(data.datasets);
-  const {windowWidth, setWindowWidth, handleOpenModal} = useContext(WidgetContext)
+  const {windowWidth, setWindowWidth, handleOpenModal, queryParams, widgetOptions} = useContext(WidgetContext)
   const {activeTheme, setActiveTheme} = useContext(UserContext)
   const [rowColors, setRowColors] = useState(ROW_COLORS[activeTheme.palette.mode])
   
@@ -199,19 +199,19 @@ const YoyDataTable = ({ data, cost, loadingChart }) => {
       </Table>
       </TableContainer>
       <div className="widget-controls">
-        <InvoyageTooltip title={`Toggle Dark Mode`} arrow>
+        {(!queryParams.hideDarkModeToggle && !widgetOptions.hideDarkModeToggle) && <InvoyageTooltip title={`Toggle Dark Mode`} arrow>
           <NightModeToggle color='primary' activeTheme={activeTheme} handleDarkModeToggle={handleDarkModeToggle} />
-        </InvoyageTooltip>
-        <InvoyageTooltip title={`Export Data`} arrow>
+        </InvoyageTooltip>}
+        {(!queryParams.hideExportData && !widgetOptions.hideExportData) && <InvoyageTooltip title={`Export Data`} arrow>
           <IconButton onClick={handleClick}>
             <CloudDownloadIcon color='primary' />
           </IconButton>
-        </InvoyageTooltip>
-        <InvoyageTooltip title={`Share`} arrow>
+        </InvoyageTooltip>}
+        {(!queryParams.hideShareLink && !widgetOptions.hideShareLink) &&<InvoyageTooltip title={`Share`} arrow>
           <IconButton onClick={handleOpenModal}>
             <ShareIcon color='primary' />
           </IconButton>
-        </InvoyageTooltip>
+        </InvoyageTooltip>}
         <>
                     
           <Menu
