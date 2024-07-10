@@ -458,6 +458,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
                     value={selectedPropertyId}
                     onChange={e => setSelectedPropertyId(e.target.value)}
                     style={{fontWeight: 'bold'}}
+                    open={selectOpenStates[0] || false}
                     onClose={() => setSelectOpenStates(states => {
                       const newStates = [...states];
                       newStates[0] = false;
@@ -481,6 +482,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
                   inputRef={(ref) => addSelectRef(ref, 1)}
                   label="Fiscal Period"
                   value={fyStart}
+                  open={selectOpenStates[1] || false}
                   onChange={e => setFyStart(e.target.value)}
                   onClose={() => setSelectOpenStates(states => {
                     const newStates = [...states];
@@ -513,6 +515,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
                   inputRef={(ref) => addSelectRef(ref, 2)}
                   value={energyType}
                   onChange={e => setEnergyType(e.target.value)}
+                  open={selectOpenStates[2] || false}
                   inputProps={{
                     name: 'energyType',
                     id: 'energy-type-select',
