@@ -69,6 +69,7 @@ export default function YoyModal(props) {
         console.log(r.data.token)
         setShareableToken(r.data.token)
         // build link and iframe here
+        setSnackbarMessage("Generated new links")
       })
       .catch(e => console.log(e))
   }
@@ -206,7 +207,7 @@ export default function YoyModal(props) {
           </div>
         </FormControl>
         <FormControl className={classes.formControl}>
-          <Button onClick={_ => generateShareables(form)} variant='contained' disabled={!form.includeCosts && !form.includeUsage}>Generate Sharing Links</Button>
+          <Button onClick={_ => generateShareables(form)} variant='contained' disabled={(!form.includeCosts && !form.includeUsage) || !selectedPropertyIds.length}>Generate Sharing Links</Button>
         </FormControl>
 
         <div style={{ minHeight: 270}}>
@@ -216,7 +217,7 @@ export default function YoyModal(props) {
                 Shareable Link:
                 <IconButton onClick={() => {
                     handleCopy(shareables.link);
-                    setSnackbarMessage("Copied sharing link!");
+                    setSnackbarMessage("Copied sharing link");
                 }} color="primary">
                   <ContentCopyIcon />
                 </IconButton>
@@ -228,7 +229,7 @@ export default function YoyModal(props) {
                 Embed Code:
                 <IconButton onClick={() => {
                     handleCopy(shareables.iframe);
-                    setSnackbarMessage("Copied embed code!");
+                    setSnackbarMessage("Copied embed code");
                 }} color="primary">
                   <ContentCopyIcon />
                 </IconButton>
