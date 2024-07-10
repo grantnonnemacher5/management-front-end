@@ -192,6 +192,7 @@ const useStyles = makeStyles((theme) => ({
 export default function YearOverYearChart({propertyId, sideNav, propertySelect, includePropertyName, includeFYSelect, sendHeight, includeTable, includeChart}) {
     const {activeTheme} = useContext(UserContext)
     const classes = useStyles()
+    const [selectOpenStates, setSelectOpenStates] = useState([]);
     const {windowWidth, properties, setProperties, widgetOptions} = useContext(WidgetContext)
     const [property, setProperty] = useState(null)
     const [energyTypes, setEnergyTypes] = useState([])
@@ -216,20 +217,21 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
 
     const selectRefs = useRef([]);
 
-    const addSelectRef = (ref) => {
-        if (ref && !selectRefs.current.includes(ref)) {
-            selectRefs.current.push(ref);
-        }
+    const addSelectRef = (ref, index) => {
+      if (ref && !selectRefs.current.includes(ref)) {
+          selectRefs.current[index] = ref;
+      }
     };
+
+    const handleCloseDropdowns = () => {
+      setSelectOpenStates(states => states.map(() => false));
+    };
+
 
     useEffect(() => {
       const handleMessage = (event) => {
           if (event.data === 'closeDropdown') {
-              selectRefs.current.forEach(ref => {
-                  if (ref && ref.input) {
-                      ref.input.blur();
-                  }
-              });
+              handleCloseDropdowns()
           }
       };
 
@@ -447,11 +449,21 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
                 <FormControl >
                   <InputLabel shrink htmlFor="energy-typeproperty-select">Property</InputLabel>
                   <Select
-                    inputRef={addSelectRef}
+                    inputRef={(ref) => addSelectRef(ref, 0)}
                     label="Property"
                     value={selectedPropertyId}
                     onChange={e => setSelectedPropertyId(e.target.value)}
                     style={{fontWeight: 'bold'}}
+                    onClose={() => setSelectOpenStates(states => {
+                      const newStates = [...states];
+                      newStates[0] = false;
+                      return newStates;
+                    })}
+                    onOpen={() => setSelectOpenStates(states => {
+                        const newStates = [...states];
+                        newStates[0] = true;
+                        return newStates;
+                    })}
                   >
                     {
                       properties.map(prop => <MenuItem value={prop.id}>{prop.name} {prop.status !== "Active" && `(${prop.status})`}</MenuItem>)
@@ -462,10 +474,20 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
               {showFYSelect() && <FormControl >
                 <InputLabel shrink htmlFor="energy-type-select">Fiscal Period</InputLabel>
                 <Select
-                  inputRef={addSelectRef}
+                  inputRef={(ref) => addSelectRef(ref, 1)}
                   label="Fiscal Period"
                   value={fyStart}
                   onChange={e => setFyStart(e.target.value)}
+                  onClose={() => setSelectOpenStates(states => {
+                    const newStates = [...states];
+                    newStates[1] = false;
+                    return newStates;
+                  })}
+                  onOpen={() => setSelectOpenStates(states => {
+                      const newStates = [...states];
+                      newStates[1] = true;
+                      return newStates;
+                  })}
                 >
                   <MenuItem value={0}>January-December</MenuItem>
                   <MenuItem value={1}>February-January</MenuItem>
@@ -484,13 +506,23 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
               <FormControl style={{minWidth: 110}}>
                 <InputLabel shrink htmlFor="energy-type-select">Resource Type</InputLabel>
                 <Select
-                  inputRef={addSelectRef}
+                  inputRef={(ref) => addSelectRef(ref, 2)}
                   value={energyType}
                   onChange={e => setEnergyType(e.target.value)}
                   inputProps={{
                     name: 'energyType',
                     id: 'energy-type-select',
                   }}
+                  onClose={() => setSelectOpenStates(states => {
+                    const newStates = [...states];
+                    newStates[2] = false;
+                    return newStates;
+                  })}
+                  onOpen={() => setSelectOpenStates(states => {
+                      const newStates = [...states];
+                      newStates[2] = true;
+                      return newStates;
+                  })}
                 >
                   {groupedEnergyTypes}
                   {/* <option value="all-kbtu">All</option>
