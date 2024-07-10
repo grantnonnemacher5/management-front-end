@@ -226,8 +226,8 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
       const handleMessage = (event) => {
           if (event.data === 'closeDropdown') {
               selectRefs.current.forEach(ref => {
-                  if (ref) {
-                      ref.blur();
+                  if (ref && ref.input) {
+                      ref.input.blur();
                   }
               });
           }
