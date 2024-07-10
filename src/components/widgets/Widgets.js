@@ -14,12 +14,30 @@ export default function Widgets() {
     const [selectedProperties, setSelectedProperties] = useState([])
     const [modeString, setModeString] = useState("")
     const [openModal, setOpenModal] = useState(false);
-    const {widgetOptions} = useContext(UserContext)
+    const {widgetOptions, setActiveTheme, activeTheme} = useContext(UserContext)
   
     const handleOpenModal = () => setOpenModal(true);
     const handleCloseModal = () => setOpenModal(false);
   
     const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+
+    useEffect( _ => {
+        const primaryColor = widgetOptions.primaryColor || queryParams.primaryColor
+        const secondaryColor = widgetOptions.secondaryColor || queryParams.secondaryColor
+        const darkMode = widgetOptions.darkMode || queryParams.darkMode
+        const newTheme = {...activeTheme}
+        if (darkMode && ["dark", "light"].includes(darkMode)) {
+            newTheme.palette.mode = darkMode
+        }
+        if (primaryColor && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(primaryColor)) {
+            newTheme.palette.primary.main = primaryColor
+            newTheme.palette.secondary.main = primaryColor
+        }
+        if (secondaryColor && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(secondaryColor)) {
+            newTheme.palette.primary.main = secondaryColor
+        }
+        setActiveTheme(newTheme)
+    }, [queryParams])
     
     const sendHeight = () => {
         const height = document.body.scrollHeight;
