@@ -28,7 +28,7 @@ export default function YearOverYearChartContainer({showPropertySelect, sendHeig
         maxWidth: 1200,
         margin: '0 auto'
       }}>
-          <YearOverYearChart sendHeight={sendHeight} propertyId={id} propertySelect={showPropertySelect} {...queryParams} {...widgetOptions} />
+          <YearOverYearChart sendHeight={sendHeight} propertyId={id} {...queryParams} {...widgetOptions} propertySelect={showPropertySelect} />
           <YoyModal
             propertyId={id}
             open={openModal}
