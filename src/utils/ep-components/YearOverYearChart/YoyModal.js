@@ -207,7 +207,7 @@ export default function YoyModal(props) {
           </div>
         </FormControl>
         <FormControl className={classes.formControl}>
-          <Button onClick={_ => generateShareables(form)} variant='contained' disabled={(!form.includeCosts && !form.includeUsage) || !selectedPropertyIds.length}>Generate Sharing Links</Button>
+          <Button onClick={_ => generateShareables(form)} variant='contained' disabled={(!form.includeCosts && !form.includeUsage) || !form.selectedPropertyIds.length}>Generate Sharing Links</Button>
         </FormControl>
 
         <div style={{ minHeight: 270}}>
