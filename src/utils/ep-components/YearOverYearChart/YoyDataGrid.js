@@ -54,7 +54,7 @@ const ROW_COLORS = {
 
 const baseUrl = process.env.REACT_APP_URL;
 
-const YoyDataTable = ({ data, cost, loadingChart }) => {
+const YoyDataTable = ({ data, cost, loadingChart, actualCostData, actualUsageData, cumulativeCostData, cumulativeUsageData, property, energyType }) => {
   const classes = useStyles();
   const [sortParams, setSortParams] = useState({ column: 'year', direction: 'asc' });
   const [sortedData, setSortedData] = useState(data.datasets);
@@ -109,22 +109,27 @@ const YoyDataTable = ({ data, cost, loadingChart }) => {
     }
   }, [data]);
 
-  const flattenDatasets = _ => {
-    console.log(data.datasets)
-    const months = data.labels
-    return data.datasets.map(ds => ({
-      Year: ds.label,
-      "Measurement Unit": ds.measurementUnit,
-      ...data.labels.reduce( (acc,label, idx) => {
-        acc[label] = ds.data[idx]
-        return acc
-      }, {}),
-
-    }), [])
+  const flattenDatasets = dataObj => {
+    console.log(dataObj.datasets)
+    const months = dataObj.labels
+    return {
+      title: dataObj.datasets[0] && dataObj.datasets[0].title,
+      json: dataObj.datasets.map(ds => ({
+        Year: ds.label,
+        "Measurement Unit": ds.measurementUnit,
+        ...months.reduce( (acc,label, idx) => {
+          acc[label] = ds.data[idx]
+          return acc
+        }, {})
+      }))
+    }
   }
 
+
+
   const exportData = (format) => {
-    const flatData = flattenDatasets();
+    const flatData = [actualCostData, actualUsageData, cumulativeCostData, cumulativeUsageData].map(flattenDatasets)
+    // const flatData = flattenDatasets();
 
     const worker = new Worker(`${baseUrl}/workers/exportWorker.js`);
     
@@ -133,7 +138,7 @@ const YoyDataTable = ({ data, cost, loadingChart }) => {
     worker.onmessage = function(e) {
       const { blob } = e.data;
       const fileExtension = format === 'xlsx' ? '.xlsx' : '.csv';
-      const fileName = 'exported_data' + fileExtension;
+      const fileName = `${property.name.replace(/[^\w\d\s]/g, "")}_${energyType}_year_over_year` + fileExtension;
       FileSaver.saveAs(blob, fileName);
       worker.terminate();
     };
