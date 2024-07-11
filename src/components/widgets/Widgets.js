@@ -21,23 +21,30 @@ export default function Widgets() {
   
     const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
-    // useEffect( _ => {
-    //     const primaryColor = widgetOptions.primaryColor || queryParams.primaryColor
-    //     const secondaryColor = widgetOptions.secondaryColor || queryParams.secondaryColor
-    //     const darkMode = widgetOptions.darkMode || queryParams.darkMode
-    //     const newTheme = {...activeTheme}
-    //     if (darkMode && ["dark", "light"].includes(darkMode)) {
-    //         newTheme.palette.mode = darkMode
-    //     }
-    //     if (primaryColor && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(primaryColor)) {
-    //         newTheme.palette.primary.main = primaryColor
-    //         newTheme.palette.secondary.main = primaryColor
-    //     }
-    //     if (secondaryColor && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(secondaryColor)) {
-    //         newTheme.palette.primary.main = secondaryColor
-    //     }
-    //     setActiveTheme(newTheme)
-    // }, [queryParams, widgetOptions])
+    const themesAreDifferent = (theme1, theme2) => {
+        return !(theme1.palette.mode == theme2.palette.mode && 
+        theme1.palette.primary.main == theme2.palette.primary.main &&
+        theme1.palette.secondary.main == theme2.palette.secondary.main)
+    }
+
+    useEffect( _ => {
+        const primaryColor = widgetOptions.primaryColor || queryParams.primaryColor
+        const darkMode = widgetOptions.darkMode || queryParams.darkMode
+        const newTheme = {...activeTheme}
+        if (darkMode && ["dark", "light"].includes(darkMode)) {
+            newTheme.palette.mode = darkMode
+            localStorage.setItem("dark-mode", darkMode)
+        }
+        if (primaryColor && /^[0-9a-f]{3}|[0-9a-f]{6}$/i.test(primaryColor)) {
+            const primaryColorHex = `#${primaryColor.replace("#", "")}`
+            newTheme.palette.primary.main = primaryColorHex
+            localStorage.setItem("theme-color", primaryColorHex)
+            newTheme.palette.secondary.main = primaryColorHex
+        }
+        if (themesAreDifferent(newTheme, activeTheme)) {
+            setActiveTheme(newTheme)
+        }
+    }, [queryParams, widgetOptions, activeTheme])
     
     const sendHeight = () => {
         const height = document.body.scrollHeight;

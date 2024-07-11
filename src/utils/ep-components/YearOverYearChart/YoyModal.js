@@ -1,10 +1,12 @@
-import { Alert, Snackbar, Modal, Paper, Typography, makeStyles, Checkbox, FormControlLabel, FormControl, InputLabel, Select, MenuItem, Button, TextField, IconButton, Grid, Divider } from "@material-ui/core";
+import { Box, Alert, Snackbar, Modal, Paper, Typography, makeStyles, Checkbox, FormControlLabel, FormControl, InputLabel, Select, MenuItem, Button, TextField, IconButton, Grid, Divider } from "@material-ui/core";
 import { useState, useEffect, useContext } from 'react';
 import ContentCopyIcon from '@material-ui/icons/FileCopy';
 import CloseIcon from '@material-ui/icons/Close';
 import {resizeIframeScript} from "./shareable-helpers"
 import WidgetContext from "../../../contexts/WidgetContext";
 import axiosAuth from "../../axiosWithAuth";
+import orange from '@material-ui/core/colors/orange';
+import { SketchPicker } from "react-color";
 
 const useStyles = makeStyles(theme => ({
   paper: {
@@ -46,11 +48,14 @@ export default function YoyModal(props) {
     hideDarkModeToggle: false,
     hideExportData: false,
     hideShareLink: true,
-    showLogo: true
+    showLogo: true,
+    primaryColor: orange[600],
+    darkMode: 'light'
   });
 
   const [shareableToken, setShareableToken] = useState(null)
   const [snackbarMessage, setSnackbarMessage] = useState("")
+  const [openColorPicker, setOpenColorPicker] = useState(false)
 
   const [shareables, setShareables] = useState({
     link: "placeholder link",
@@ -102,6 +107,11 @@ export default function YoyModal(props) {
 
   const handleCopy = str => {
     navigator.clipboard.writeText(str);
+  };
+
+  const handleColorChange = (color) => {
+    if (!color) return
+    setForm(form => ({...form, primaryColor: color.hex}));
   };
 
 
@@ -175,6 +185,38 @@ export default function YoyModal(props) {
               label="Hide Sharing Options"
               onChange={handleCheckboxChange}
             />
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            
+          </Grid>
+          <Divider style={{ width: '100%', margin: '10px 0' }} />
+          <Grid item xs={12} sm={6}>
+            <FormControlLabel
+              control={<Checkbox name="darkMode" checked={form.darkMode == 'dark'} />}
+              label="Use Dark Mode"
+              onChange={e => handleFormChange({ target: { name: 'darkMode', value: e.target.checked ? 'dark' : 'light' } })}
+            />
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <FormControlLabel
+            style={{marginTop: 7}}
+              control={
+                <Box style={{ marginLeft: 12, marginRight: 8, width: 18, height: 18, borderRadius: 2, backgroundColor: form.primaryColor, border: '1px solid #ccc', cursor: 'pointer' }} onClick={() => setOpenColorPicker(!openColorPicker)} />
+              }
+              label="Color"
+            />
+            {openColorPicker && (
+              <div style={{ position: 'absolute', zIndex: 2 }}>
+
+                <SketchPicker
+                  color={form.primaryColor}
+                  onChangeComplete={color => {
+                    handleColorChange(color);
+                  }}
+                  onClose={() => setOpenColorPicker(false)}
+                />
+              </div>
+            )}
           </Grid>
         </Grid>
 

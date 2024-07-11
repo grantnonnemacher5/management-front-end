@@ -77,10 +77,12 @@ export default function CheckToken() {
             axiosAuth().get("/auth/checkToken")
             .then(r => console.log("Token is valid"))
             .catch(err => {
-                localStorage.removeItem('jwt')
-                localStorage.removeItem('widgetToken')
-                setUser({...user, loggedIn: false})
-                history.push('/login?expired=true')
+                if (err.response && err.response.status === 401) {
+                    localStorage.removeItem('jwt')
+                    localStorage.removeItem('widgetToken')
+                    setUser({...user, loggedIn: false})
+                    history.push('/login?expired=true')
+                }
             })
         }
 
