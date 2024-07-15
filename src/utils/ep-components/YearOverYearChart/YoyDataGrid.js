@@ -93,7 +93,7 @@ const YoyDataTable = ({ data, cost, loadingChart, actualCostData, actualUsageDat
 
   const sortData = (a, b) => {
     const asort = sortParams.column == 'year' ? a.year : a.data[sortParams.column];
-    const bsort = sortParams.column == 'year' ? b.year : b.data[sortParams.column];
+    const bsort = sortParams.column == 'yearne' ? b.year : b.data[sortParams.column];
     return sortParams.direction === 'asc' ? asort - bsort : bsort - asort;
   };
 
@@ -133,7 +133,7 @@ const YoyDataTable = ({ data, cost, loadingChart, actualCostData, actualUsageDat
 
     const worker = new Worker(`${baseUrl}/workers/exportWorker.js`);
     
-    worker.postMessage({ flatData, format, baseUrl });
+    worker.postMessage({ flatData, format, baseUrl, widgetOptions: widgetOptions });
 
     worker.onmessage = function(e) {
       const { blob } = e.data;

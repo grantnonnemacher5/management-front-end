@@ -421,7 +421,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
       }
       groupedEnergyTypeSelector.push(<ListSubheader style={{fontSize: "1.25rem", fontWeight: "bold"}}>Energy</ListSubheader>)
       groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} value="all-energy" style={{ paddingLeft: "25px" }}>All Energy</MenuItem>)
-      energyTypes.filter(et => !et.water).forEach(et => {
+      energyTypes.filter(et => !et.water && ![22,23,27].includes(et.id)).forEach(et => {
         groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} key={"energy-type-" + et.id} value={et.name} style={{ paddingLeft: "25px" }}>{et.display_name}</MenuItem>)
       })
       const waterTypes = energyTypes.filter(et => et.water)
@@ -429,6 +429,17 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
         groupedEnergyTypeSelector.push(<ListSubheader style={{fontSize: "1.25rem", fontWeight: "bold"}}>Water</ListSubheader>)
         groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} value="all-water" style={{ paddingLeft: "25px" }}>All Water</MenuItem>)
         waterTypes.forEach(et => {
+          groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} key={"energy-type-" + et.id} value={et.name} style={{ paddingLeft: "25px" }}>{et.display_name}</MenuItem>)
+        })
+      }
+      
+      const wasteTypes = energyTypes.filter(et => [22,23,27].includes(et.id))
+      
+      if (wasteTypes.length) {
+        
+        groupedEnergyTypeSelector.push(<ListSubheader style={{fontSize: "1.25rem", fontWeight: "bold"}}>Materials</ListSubheader>)
+        groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} value="all-materials" style={{ paddingLeft: "25px" }}>All Materials</MenuItem>)
+        wasteTypes.forEach(et => {
           groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} key={"energy-type-" + et.id} value={et.name} style={{ paddingLeft: "25px" }}>{et.display_name}</MenuItem>)
         })
       }

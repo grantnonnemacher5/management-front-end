@@ -2,9 +2,16 @@
 self.onmessage = function(e) {
   try {
     
-    const { flatData, format, baseUrl } = e.data;
+    let { flatData, format, baseUrl, widgetOptions } = e.data;
 
     console.log('flatData', flatData)
+
+    if (widgetOptions && !widgetOptions.includeCosts) {
+      flatData = flatData.filter(d => !/cost/i.test(d.title) )
+    }
+    if (widgetOptions && !widgetOptions.includeUsage) {
+      flatData = flatData.filter(d => !/usage/i.test(d.title) )
+    }
 
     self.importScripts(`${baseUrl}/workers/lib/xlsx.js`)
     let fileType, dataBlob;
