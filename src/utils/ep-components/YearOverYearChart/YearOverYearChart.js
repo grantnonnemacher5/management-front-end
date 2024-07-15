@@ -446,7 +446,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
       
       groupedEnergyTypeSelector.push(<ListSubheader style={{fontSize: "1.25rem", fontWeight: "bold"}}>Meters</ListSubheader>)
       utilityAccountMeters.forEach(uam => {
-        groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} key={"energy-type-uam-" + uam.id} value={`utility-account-meter-${uam.water ? "water-" : ""}${uam.id}`} style={{ paddingLeft: "25px" }}>{uam.energy_type_display_name } - {uam.utility_company_name} - {uam.acct_num} ({uam.meter_num})</MenuItem>)
+        groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} key={"energy-type-uam-" + uam.id} value={`utility-account-meter-${uam.water ? "water-" : ""}${uam.id}`} style={{ paddingLeft: "25px" }}>{uam.energy_type_display_name } - {uam.utility_company_name} - {uam.acct_num} {uam.meter_num ? `(${uam.meter_num})` : ""}</MenuItem>)
 
       })
       setGroupedEnergyTypes(groupedEnergyTypeSelector)
