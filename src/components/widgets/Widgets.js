@@ -6,6 +6,7 @@ import {tokenIsExpired} from "../helpers/token-helpers"
 import "./Widgets.scss"
 import WidgetContext from '../../contexts/WidgetContext'
 import UserContext from '../../contexts/UserContext'
+import Chat from "./chat/Chat"
 export default function Widgets() {
     const { search } = useLocation();
     const queryParams = Object.fromEntries(new URLSearchParams(search).entries());
@@ -72,6 +73,7 @@ export default function Widgets() {
                 <Route path='/widgets/intervalchart' component={EnergyPrint} />
                 <Route exact path='/widgets/yearoveryear' render={_ => <YearOverYearChartContainer widgetOptions={widgetOptions} sendHeight={sendHeight} showPropertySelect={true} />} />
                 <Route path='/widgets/:id/yearoveryear' render={_ => <YearOverYearChartContainer widgetOptions={widgetOptions} sendHeight={sendHeight} showPropertySelect={false} />} />
+                <Route path='/widgets/chat' render={_ => <Chat widgetOptions={widgetOptions} sendHeight={sendHeight} />} />
             </div>
         </WidgetContext.Provider>
     )
