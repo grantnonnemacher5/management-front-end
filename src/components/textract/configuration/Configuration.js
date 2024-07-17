@@ -151,7 +151,7 @@ export default function Configuration() {
        no_lighting_usage: false */}
       {selectedConfiguration && !(selectedConfiguration.name == "Invoice Metadata") &&
        // Start of  Selection
-       <Grid container justify="center" spacing={2}>
+       <Grid container justify="center" spacing={1}>
           <Grid item xs={2}>
             <FormControlLabel control={<Switch
               name="no_lighting_usage"
