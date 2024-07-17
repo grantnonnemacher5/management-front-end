@@ -1,77 +1,90 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useContext } from 'react';
 import { Paper, TextField, Button, Divider } from '@material-ui/core';
 import AudioRecorder from '../util/AudioRecorder';
+import axiosAuth from '../../../utils/axiosWithAuth';
+import MessageList from './MessageList';
+import WidgetContext from '../../../contexts/WidgetContext';
+import logo from '../../../images/branding/logo.png'
 
 export default function Chat() {
+  const {queryParams} = useContext(WidgetContext)
   const [messages, setMessages] = React.useState([]);
   const [inputValue, setInputValue] = React.useState('');
+  const [loadingReply, setLoadingReply] = React.useState(true)
   const messagesEndRef = useRef(null);
 
   const handleInputChange = (event) => {
     setInputValue(event.target.value);
   };
 
-  const handleSendMessage = () => {
+  const handleSendMessage = (messages) => {
     if (inputValue.trim()) {
-      const newMessage = { id: messages.length + 1, type: 'user', text: inputValue };
+      
+      const newMessage = { role: 'user', content: inputValue };
       setMessages([...messages, newMessage]);
-      simulateBotResponse(inputValue);
       setInputValue('');
+      setLoadingReply(true)
+      axiosAuth().post("/admin/chat/continue", {messages, userMessage: newMessage})
+      .then(r => {
+        console.log(r.data)
+        setMessages(r.data.messages)
+        setLoadingReply(false)
+      }).catch(err => console.log(err))
     }
   };
 
-  const simulateBotResponse = (userInput) => {
-    const botMessage = { id: messages.length + 2, type: 'bot', text: `Echo: ${userInput}` };
+  const simulateBotResponse = (userInput, messages) => {
+    const botMessage = { id: messages.length + 2, role: 'bot', content: `Echo: ${userInput}` };
     setTimeout(() => setMessages(prevMessages => [...prevMessages, botMessage]), 1000);
   };
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    console.log(messages)
   }, [messages]);
 
+  useEffect(_ => {
+    // initialize chat, once complete, unlock interface
+    console.log(messages)
+    axiosAuth().post("/admin/chat/initialize", {utilityType: "ELECTRIC"})
+      .then(r => {
+        console.log(r.data.messages)
+        setMessages(r.data.messages)
+        setLoadingReply(false)
+      }).catch(err => console.log(err))
+  }, [])
+
   return (
-    <Paper elevation={3} style={{ padding: '20px', margin: '20px auto', display: 'flex', flexDirection: 'column', minHeight: '90vh', maxWidth: '1200px' }}>
-      <div style={{ flexGrow: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column-reverse' }}>
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {messages.map(message => (
-            <div key={message.id} style={{
-              textAlign: message.type === 'user' ? 'right' : 'left',
-              border: '1px solid #ddd',
-              margin: '5px',
-              padding: '10px',
-              borderRadius: '10px',
-              backgroundColor: message.type === 'user' ? '#f0f0f0' : '#e0e0e0'
-            }}>
-              <p dangerouslySetInnerHTML={{ __html: message.text.replace(/\n/g, '<br/>') }}></p>
-            </div>
-          ))}
+    <>
+      <img src={logo} style={{height: 48, width: 204, padding: 20}} />
+      <div style={{ padding: '20px', margin: '20px auto', display: 'flex', flexDirection: 'column', minHeight: '90vh', maxWidth: '1200px' }}>
+        <MessageList loadingReply={loadingReply} messages={messages} messagesEndRef={messagesEndRef} />
+        <Divider style={{ backgroundColor: 'gray', width: '100%', margin: 10, marginBottom: 16 }} />
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          <TextField
+            fullWidth
+            variant="outlined"
+            value={inputValue}
+            onChange={handleInputChange}
+            placeholder="Type your message..."
+            multiline
+            disabled={!messages.length}
+            style={{ marginRight: '10px', flexGrow: 1 }}
+            onKeyPress={(event) => {
+              if (event.key === 'Enter' && event.shiftKey) {
+                  setInputValue(inputValue + '\n');
+                  event.preventDefault();
+              } else if (event.key === 'Enter') {
+                  handleSendMessage(messages);
+                  event.preventDefault();
+              }
+            }}
+          />
+          <Button variant="contained" color="primary" onClick={handleSendMessage}>
+            Send
+          </Button>
         </div>
-        <div ref={messagesEndRef} />
       </div>
-      <Divider style={{ backgroundColor: 'gray', width: '100%', margin: 10, marginBottom: 16 }} />
-      <div style={{ display: 'flex', alignItems: 'center' }}>
-        <TextField
-          fullWidth
-          variant="outlined"
-          value={inputValue}
-          onChange={handleInputChange}
-          placeholder="Type your message..."
-          multiline
-          style={{ marginRight: '10px', flexGrow: 1 }}
-          onKeyPress={(event) => {
-            if (event.key === 'Enter' && event.shiftKey) {
-                setInputValue(inputValue + '\n');
-                event.preventDefault();
-            } else if (event.key === 'Enter') {
-                handleSendMessage();
-                event.preventDefault();
-            }
-          }}
-        />
-        <Button variant="contained" color="primary" onClick={handleSendMessage}>
-          Send
-        </Button>
-      </div>
-    </Paper>
+    </>
   );
 }

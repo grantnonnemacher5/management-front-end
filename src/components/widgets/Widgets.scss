@@ -66,3 +66,19 @@
   display: flex;
   justify-content: flex-end;
 }
+
+.chat-message {
+  table, th, td {
+    border: 1px solid gray;
+    border-collapse: collapse;
+  }
+}
+
+.chat-badge-container {
+  display: flex;
+  align-items: center;
+}
+
+.chat-message > div > p:first-child {
+  margin-top: 0;
+}
