@@ -21,6 +21,7 @@ import YoYNav from './YoYNav';
 import PrimaryColorLoader from '../../../components/PrimaryColorLoader';
 import {callFunctionAtInterval} from "../../../components/helpers/interval-helpers"
 import { deepMerge } from '../../../components/helpers/object-helpers';
+import {debounce} from 'lodash'
 
 ChartJS.register(
   CategoryScale,
@@ -189,7 +190,7 @@ const useStyles = makeStyles((theme) => ({
   },
 }));
 
-export default function YearOverYearChart({propertyId, sideNav, propertySelect, includePropertyName, includeFYSelect, sendHeight, includeTable, includeChart, fillScreen}) {
+export default function YearOverYearChart({propertyId, sideNav, propertySelect, includePropertyName, includeFYSelect, sendHeight, includeTable, includeChart, fillScreen, slideShow}) {
     const {activeTheme} = useContext(UserContext)
     const classes = useStyles()
     const [selectOpenStates, setSelectOpenStates] = useState(Array(3).fill(false));
@@ -214,8 +215,51 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
     const [selectedPropertyId, setSelectedPropertyId] = useState(propertyId)
     const [yearsLoaded, setYearsLoaded] = useState(false)
     const [groupedEnergyTypes, setGroupedEnergyTypes] = useState([<ListSubheader>Loading...</ListSubheader>])
-
+    const [energyTypeValues, setEnergyTypeValues] = useState([])
+    const sideNavTabOptions = [0,1,2,3].filter(n => widgetOptions.includeCosts == false 
+      ? n % 2 != 1 
+      : widgetOptions.includeUsage  == false
+                                                    ? n % 2 != 0 
+                                                    : true
+                                                )
     const selectRefs = useRef([]);
+    const sideNavTabIndexRef = useRef(sideNavTabIndex);
+    
+
+    useEffect(() => {
+      sideNavTabIndexRef.current = sideNavTabIndex;
+    }, [sideNavTabIndex]);
+
+    useEffect(() => {
+      let intervalId;
+      if (slideShow && energyTypeValues.length && properties.length) {
+        intervalId = setInterval(() => advanceSlideShow(energyTypeValues, energyType, sideNavTabIndexRef.current), 4000);
+      }
+      return () => clearInterval(intervalId);
+    }, [properties, energyTypeValues, slideShow])
+
+    const advanceSlideShow = (options, energyType, sideNavTabIndex) => {
+      console.log("advancing slideshow")
+      console.log("options", options)
+      console.log("energyType", energyType)
+      if (options[options.length-1] == energyType) {
+        // advance property
+        console.log("advancing property")
+        const propIdx = properties.findIndex(p => p.id == selectedPropertyId)
+        setSelectedPropertyId(properties[(propIdx + 1) % properties.length].id)
+      } else if (sideNavTabIndex == sideNavTabOptions[sideNavTabOptions.length-1]) {
+        console.log("advancing energy type")
+        console.log("options", options)
+        console.log("energyType", energyType)
+        const etIdx = options.findIndex(o => o === energyType)
+        console.log("changing to energy type", options[etIdx + 1])
+        setEnergyType(options[etIdx + 1])
+      } else {
+        console.log("advancing slideshow metric", sideNavTabIndex + 1)
+        setSideNavTabIndex(sideNavTabOptions[sideNavTabIndex + 1])
+      }
+    }
+    
 
     const addSelectRef = (ref, index) => {
       if (ref && !selectRefs.current.includes(ref)) {
@@ -338,98 +382,119 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
     const sortPropertiesByStatus = (a,b) => a.status.localeCompare(b.status)
 
     useEffect(_ => {
-      if (energyType.includes("utility-account-meter")) {
+      if (energyType.includes("utility-account-meter") || slideShow) {
         setEnergyType("all-energy")
       }
     }, [selectedPropertyId])
 
     useEffect(_ => {
-      const {selectedPropertyIds} = widgetOptions
-      if (!properties.length) {
-        axiosAuth().get(`/properties`)
-          .then(r => {
-            let sortedProperties = r.data.properties.filter(p => !["Inactive", "Delete"].includes(p.status)).sort(sortPropertiesByName).sort(sortPropertiesByStatus)
-            if (selectedPropertyIds) {
-              sortedProperties = sortedProperties.filter(p => selectedPropertyIds.includes(p.id))
-            }
-            setProperties(sortedProperties);
-            console.log(sortedProperties)
-            if (!selectedPropertyId) {
-              setSelectedPropertyId(sortedProperties[0].id)
-            }
-          })
-          .catch(e => console.log(e))
-      }
-      setLoadingChart(true)
-      if (!selectedPropertyId) return
-      axiosAuth().post(`/properties/${selectedPropertyId}/yearoveryear`, {fy_start_month: fyStart, energy_type_name: energyType})
-          .then(r => {
-              const {labels, cumulativeCostDatasets, actualCostDatasets, actualUsageDatasets, cumulativeUsageDatasets, actualCostPerUnitDatasets, energyTypes, property, utilityAccountMeters} = r.data
-
-              if (!visibleYears.size) {
-                const newVisibility = actualCostDatasets.map((ds, index) => ds.label).map(Number).sort().reverse().slice(0,5).map(String)
-
-                setTimeout(_ => setVisibleYears(new Set(newVisibility)), 100)
-                setYearsLoaded(true)
+      const fetchData = () => {
+        const {selectedPropertyIds} = widgetOptions
+        if (!properties.length) {
+          axiosAuth().get(`/properties`)
+            .then(r => {
+              let sortedProperties = r.data.properties.filter(p => !["Inactive", "Delete"].includes(p.status)).sort(sortPropertiesByName).sort(sortPropertiesByStatus)
+              if (selectedPropertyIds) {
+                sortedProperties = sortedProperties.filter(p => selectedPropertyIds.includes(p.id))
               }
-
-              if (energyType == 'all-costs' && [1,3].includes(sideNavTabIndex)) {
-                console.log("Deactivating tabs")
-                setSideNavTabIndex(0)
+              setProperties(sortedProperties);
+              console.log(sortedProperties)
+              if (!selectedPropertyId) {
+                setSelectedPropertyId(sortedProperties[0].id)
               }
+            })
+            .catch(e => console.log(e))
+        }
+        setLoadingChart(true)
+        if (!selectedPropertyId) return
+        axiosAuth().post(`/properties/${selectedPropertyId}/yearoveryear`, {fy_start_month: fyStart, energy_type_name: energyType})
+            .then(r => {
+                const {labels, cumulativeCostDatasets, actualCostDatasets, actualUsageDatasets, cumulativeUsageDatasets, actualCostPerUnitDatasets, energyTypes, property, utilityAccountMeters} = r.data
 
-              setEnergyTypes(energyTypes)
-              setUtilityAccountMeters(utilityAccountMeters)
-              setProperty(property)
-              if (!actualCostDatasets.length) {
-                setEnergyType(energyType == "all-energy" ? "all-costs": "all-energy")
-              }
+                if (!visibleYears.size || slideShow) {
+                  const newVisibility = actualCostDatasets.map((ds, index) => ds.label).map(Number).sort().reverse().slice(0,5).map(String)
 
-              const dataSets = [
-                { key: 'ActualCostData', value: actualCostDatasets },
-                { key: 'ActualUsageData', value: actualUsageDatasets },
-                { key: 'ActualUsageCostPerUnitData', value: actualCostPerUnitDatasets },
-                { key: 'CumulativeCostData', value: cumulativeCostDatasets },
-                { key: 'CumulativeUsageData', value: cumulativeUsageDatasets }
-              ];
+                  setTimeout(_ => setVisibleYears(new Set(newVisibility)), 100)
+                  setYearsLoaded(true)
+                }
+                if (slideShow) {
+                  setSideNavTabIndex(widgetOptions.includeCosts == false ? 1 : 0)
+                }
 
-              dataSets.forEach(dataset => {
-                const setter = setters[dataset.key];
-                setter({
-                  labels,
-                  datasets: dataset.value.map(ds => ({
-                    ...ds,
-                    hidden: !visibleYears.has(ds.label)
-                  }))
+                if (energyType == 'all-costs' && [1,3].includes(sideNavTabIndex)) {
+                  console.log("Deactivating tabs")
+                  setSideNavTabIndex(0)
+                }
+
+                setEnergyTypes(energyTypes)
+                setUtilityAccountMeters(utilityAccountMeters)
+                setProperty(property)
+                if (!actualCostDatasets.length) {
+                  if (slideShow) {
+                    advanceSlideShow(energyTypeValues, energyType, sideNavTabIndexRef.current)
+                  } else {
+                    setEnergyType(energyType == "all-energy" ? "all-costs": "all-energy")
+                  }
+                  return
+                }
+
+                const dataSets = [
+                  { key: 'ActualCostData', value: actualCostDatasets },
+                  { key: 'ActualUsageData', value: actualUsageDatasets },
+                  { key: 'ActualUsageCostPerUnitData', value: actualCostPerUnitDatasets },
+                  { key: 'CumulativeCostData', value: cumulativeCostDatasets },
+                  { key: 'CumulativeUsageData', value: cumulativeUsageDatasets }
+                ];
+
+                dataSets.forEach(dataset => {
+                  const setter = setters[dataset.key];
+                  setter({
+                    labels,
+                    datasets: dataset.value.map(ds => ({
+                      ...ds,
+                      hidden: !visibleYears.has(ds.label)
+                    }))
+                  });
                 });
-              });
 
-              setLoading(false)
-              setLoadingChart(false)
-              console.log("sending height on 361")
-              callFunctionAtInterval(sendHeight, 200, 3000)
+                setLoading(false)
+                setLoadingChart(false)
+                console.log("sending height on 361")
+                callFunctionAtInterval(sendHeight, 200, 1000)
 
-          })
-          .catch(console.error)
+            })
+            .catch(console.error)
+      };
+
+      const debouncedFetchData = debounce(fetchData, 100);
+      debouncedFetchData();
     }, [fyStart, energyType, selectedPropertyId])
 
     useEffect(_ => {
       let groupedEnergyTypeSelector = []
-    
+      let newEnergyTypeValues = []
       if (widgetOptions.includeCosts != "false") {
         groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} value="all-costs" style={{ paddingLeft: "25px" }}>All Costs</MenuItem>)
+        newEnergyTypeValues.push('all-costs')
       }
       groupedEnergyTypeSelector.push(<ListSubheader style={{fontSize: "1.25rem", fontWeight: "bold"}}>Energy</ListSubheader>)
       groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} value="all-energy" style={{ paddingLeft: "25px" }}>All Energy</MenuItem>)
-      energyTypes.filter(et => !et.water && ![22,23,27].includes(et.id)).forEach(et => {
+      newEnergyTypeValues.push('all-energy')
+
+      const kbtuEnergyTypes = energyTypes.filter(et => !et.water && ![22,23,27].includes(et.id))
+      kbtuEnergyTypes.forEach(et => {
         groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} key={"energy-type-" + et.id} value={et.name} style={{ paddingLeft: "25px" }}>{et.display_name}</MenuItem>)
+        newEnergyTypeValues.push(et.name)
       })
+      
       const waterTypes = energyTypes.filter(et => et.water)
       if (waterTypes.length) {
         groupedEnergyTypeSelector.push(<ListSubheader style={{fontSize: "1.25rem", fontWeight: "bold"}}>Water</ListSubheader>)
         groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} value="all-water" style={{ paddingLeft: "25px" }}>All Water</MenuItem>)
+        newEnergyTypeValues.push('all-water')
         waterTypes.forEach(et => {
           groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} key={"energy-type-" + et.id} value={et.name} style={{ paddingLeft: "25px" }}>{et.display_name}</MenuItem>)
+          newEnergyTypeValues.push(et.name)
         })
       }
       
@@ -439,8 +504,10 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
         
         groupedEnergyTypeSelector.push(<ListSubheader style={{fontSize: "1.25rem", fontWeight: "bold"}}>Materials</ListSubheader>)
         groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} value="all-materials" style={{ paddingLeft: "25px" }}>All Materials</MenuItem>)
+        newEnergyTypeValues.push("all-materials")
         wasteTypes.forEach(et => {
           groupedEnergyTypeSelector.push(<MenuItem className={classes.menuItem} key={"energy-type-" + et.id} value={et.name} style={{ paddingLeft: "25px" }}>{et.display_name}</MenuItem>)
+          newEnergyTypeValues.push(et.name)
         })
       }
       
@@ -450,6 +517,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
 
       })
       setGroupedEnergyTypes(groupedEnergyTypeSelector)
+      setEnergyTypeValues(newEnergyTypeValues)
     }, [energyTypes, utilityAccountMeters])
   return <>
       {loading
@@ -585,7 +653,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
             {actualCostData && actualCostData.datasets && 
             <Grid container style={{justifyContent: 'center'}} spacing={2}>
               {actualCostData.datasets.map((ds, index) => (
-                <Grid item key={ds.label}>
+                <Grid item key={ds.label} style={!visibleYears.has(ds.label) && slideShow ? {display:  'none'} : {}}>
                   <Button variant="contained" onClick={() => toggleDataset(ds.label)} style={{ background: ds.borderColor, borderColor: ds.borderColor, opacity: visibleYears.has(ds.label) ? '1' : '.4' }}>
                     {ds.label}
                   </Button>

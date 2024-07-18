@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import YearOverYearChart from "./YearOverYearChart"
 import UserContext from '../../../contexts/UserContext';
 import {Paper, makeStyles, Modal} from "@material-ui/core";
@@ -10,7 +10,20 @@ import WidgetContext from '../../../contexts/WidgetContext';
 export default function YearOverYearChartContainer({showPropertySelect, sendHeight, widgetOptions }) {
   let { id } = useParams();
   const {setActiveTheme, activeTheme} = useContext(UserContext)
-  const {propertyId, openModal, handleCloseModal, queryParams } = useContext(WidgetContext)
+  const {propertyId, openModal, handleCloseModal, queryParams, setWindowWidth } = useContext(WidgetContext)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setWindowWidth(window.innerWidth);
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    // Clean up event listener on component unmount
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
 
   return(
     <div>

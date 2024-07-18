@@ -58,7 +58,7 @@ const YoyDataTable = ({ data, cost, loadingChart, actualCostData, actualUsageDat
   const classes = useStyles();
   const [sortParams, setSortParams] = useState({ column: 'year', direction: 'asc' });
   const [sortedData, setSortedData] = useState(data.datasets);
-  const {windowWidth, setWindowWidth, handleOpenModal, queryParams, widgetOptions} = useContext(WidgetContext)
+  const {windowWidth, handleOpenModal, queryParams, widgetOptions} = useContext(WidgetContext)
   const {activeTheme, setActiveTheme} = useContext(UserContext)
   const [rowColors, setRowColors] = useState(ROW_COLORS[activeTheme.palette.mode])
   
@@ -68,21 +68,6 @@ const YoyDataTable = ({ data, cost, loadingChart, actualCostData, actualUsageDat
 
     setActiveTheme(buildTheme());
   };
-
-  
-
-  useEffect(() => {
-    const handleResize = () => {
-      setWindowWidth(window.innerWidth);
-    };
-
-    window.addEventListener('resize', handleResize);
-
-    // Clean up event listener on component unmount
-    return () => {
-      window.removeEventListener('resize', handleResize);
-    };
-  }, []);
 
   const handleSort = (column) => {
     setSortParams(prevParams => ({
