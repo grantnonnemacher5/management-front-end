@@ -21,6 +21,9 @@
 
 .yoy-flex-nav-container {
   display: flex;
+  @media (max-width: 700px) {
+    margin-top: 16px;
+  }
 }
 
 .table-column-title-container {

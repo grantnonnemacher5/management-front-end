@@ -57,7 +57,7 @@ export default function Chat() {
   return (
     <>
       <img src={logo} style={{height: 48, width: 204, padding: 20}} />
-      <div style={{ padding: '20px', margin: '20px auto', display: 'flex', flexDirection: 'column', minHeight: '90vh', maxWidth: '1200px' }}>
+      <div style={{ padding: '20px', margin: '20px auto', display: 'flex', flexDirection: 'column', minHeight: '80vh', maxWidth: '1200px' }}>
         <MessageList loadingReply={loadingReply} messages={messages} messagesEndRef={messagesEndRef} />
         <Divider style={{ backgroundColor: 'gray', width: '100%', margin: 10, marginBottom: 16 }} />
         <div style={{ display: 'flex', alignItems: 'center' }}>
