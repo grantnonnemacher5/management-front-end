@@ -530,131 +530,145 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
             </div>
           : 
           <div>
-            {(properties.length == 1 || (property && showPropertyName())) && <h1 align='center'>{property.name}</h1>}
-            <div className="filter-form">
-              {propertySelect && propertySelect != 'false' && properties.length > 1 &&
-                <FormControl >
-                  <InputLabel shrink htmlFor="energy-typeproperty-select">Property</InputLabel>
+            <div style={{margin: '0 auto', display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
+              {(properties.length == 1 || (property && showPropertyName())) && <h1 style={{display: 'inline-block', marginRight: 15}} align='center'>{property.name}</h1>}
+              <div className="filter-form">
+                {propertySelect && propertySelect != 'false' && properties.length > 1 &&
+                  <FormControl >
+                    <InputLabel shrink htmlFor="energy-typeproperty-select">Property</InputLabel>
+                    <Select
+                      disabled={slideShow}  
+                      inputRef={(ref) => addSelectRef(ref, 0)}
+                      label="Property"
+                      value={selectedPropertyId}
+                      onChange={e => setSelectedPropertyId(e.target.value)}
+                      style={{fontWeight: 'bold'}}
+                      open={selectOpenStates[0] || false}
+                      onClose={() => setSelectOpenStates(states => {
+                        const newStates = [...states];
+                        newStates[0] = false;
+                        return newStates;
+                      })}
+                      onOpen={() => setSelectOpenStates(states => {
+                          const newStates = [...states];
+                          newStates[0] = true;
+                          return newStates;
+                      })}
+                    >
+                      {
+                        properties.map(prop => <MenuItem value={prop.id}>{prop.name} {prop.status !== "Active" && `(${prop.status})`}</MenuItem>)
+                      }
+                    </Select>
+                  </FormControl>
+                }
+                {showFYSelect() && <FormControl >
+                  <InputLabel shrink htmlFor="energy-type-select">Fiscal Period</InputLabel>
                   <Select
-                    inputRef={(ref) => addSelectRef(ref, 0)}
-                    label="Property"
-                    value={selectedPropertyId}
-                    onChange={e => setSelectedPropertyId(e.target.value)}
-                    style={{fontWeight: 'bold'}}
-                    open={selectOpenStates[0] || false}
+                    disabled={slideShow} 
+                    inputRef={(ref) => addSelectRef(ref, 1)}
+                    label="Fiscal Period"
+                    value={fyStart}
+                    open={selectOpenStates[1] || false}
+                    onChange={e => setFyStart(e.target.value)}
                     onClose={() => setSelectOpenStates(states => {
                       const newStates = [...states];
-                      newStates[0] = false;
+                      newStates[1] = false;
                       return newStates;
                     })}
                     onOpen={() => setSelectOpenStates(states => {
                         const newStates = [...states];
-                        newStates[0] = true;
+                        newStates[1] = true;
                         return newStates;
                     })}
                   >
+                    <MenuItem value={0}>January-December</MenuItem>
+                    <MenuItem value={1}>February-January</MenuItem>
+                    <MenuItem value={2}>March-February</MenuItem>
+                    <MenuItem value={3}>April-March</MenuItem>
+                    <MenuItem value={4}>May-April</MenuItem>
+                    <MenuItem value={5}>June-May</MenuItem>
+                    <MenuItem value={6}>July-June</MenuItem>
+                    <MenuItem value={7}>August-July</MenuItem>
+                    <MenuItem value={8}>September-August</MenuItem>
+                    <MenuItem value={9}>October-September</MenuItem>
+                    <MenuItem value={10}>November-October</MenuItem>
+                    <MenuItem value={11}>December-November</MenuItem>
+                  </Select>
+                </FormControl>}
+                <FormControl style={{minWidth: 110}}>
+                  <InputLabel shrink htmlFor="energy-type-select">Resource Type</InputLabel>
+                  <Select
+                    disabled={slideShow} 
+                    inputRef={(ref) => addSelectRef(ref, 2)}
+                    value={energyType}
+                    onChange={e => setEnergyType(e.target.value)}
+                    open={selectOpenStates[2] || false}
+                    inputProps={{
+                      name: 'energyType',
+                      id: 'energy-type-select',
+                    }}
+                    onClose={() => setSelectOpenStates(states => {
+                      const newStates = [...states];
+                      newStates[2] = false;
+                      return newStates;
+                    })}
+                    onOpen={() => setSelectOpenStates(states => {
+                        const newStates = [...states];
+                        newStates[2] = true;
+                        return newStates;
+                    })}
+                  >
+                    {groupedEnergyTypes}
+                    {/* <option value="all-kbtu">All</option>
                     {
-                      properties.map(prop => <MenuItem value={prop.id}>{prop.name} {prop.status !== "Active" && `(${prop.status})`}</MenuItem>)
-                    }
+                      energyTypes.map(et => <option key={et.name} value={et.name}>{et.display_name}</option>)
+                    } */}
+                    
                   </Select>
                 </FormControl>
-              }
-              {showFYSelect() && <FormControl >
-                <InputLabel shrink htmlFor="energy-type-select">Fiscal Period</InputLabel>
-                <Select
-                  inputRef={(ref) => addSelectRef(ref, 1)}
-                  label="Fiscal Period"
-                  value={fyStart}
-                  open={selectOpenStates[1] || false}
-                  onChange={e => setFyStart(e.target.value)}
-                  onClose={() => setSelectOpenStates(states => {
-                    const newStates = [...states];
-                    newStates[1] = false;
-                    return newStates;
-                  })}
-                  onOpen={() => setSelectOpenStates(states => {
-                      const newStates = [...states];
-                      newStates[1] = true;
-                      return newStates;
-                  })}
-                >
-                  <MenuItem value={0}>January-December</MenuItem>
-                  <MenuItem value={1}>February-January</MenuItem>
-                  <MenuItem value={2}>March-February</MenuItem>
-                  <MenuItem value={3}>April-March</MenuItem>
-                  <MenuItem value={4}>May-April</MenuItem>
-                  <MenuItem value={5}>June-May</MenuItem>
-                  <MenuItem value={6}>July-June</MenuItem>
-                  <MenuItem value={7}>August-July</MenuItem>
-                  <MenuItem value={8}>September-August</MenuItem>
-                  <MenuItem value={9}>October-September</MenuItem>
-                  <MenuItem value={10}>November-October</MenuItem>
-                  <MenuItem value={11}>December-November</MenuItem>
-                </Select>
-              </FormControl>}
-              <FormControl style={{minWidth: 110}}>
-                <InputLabel shrink htmlFor="energy-type-select">Resource Type</InputLabel>
-                <Select
-                  inputRef={(ref) => addSelectRef(ref, 2)}
-                  value={energyType}
-                  onChange={e => setEnergyType(e.target.value)}
-                  open={selectOpenStates[2] || false}
-                  inputProps={{
-                    name: 'energyType',
-                    id: 'energy-type-select',
-                  }}
-                  onClose={() => setSelectOpenStates(states => {
-                    const newStates = [...states];
-                    newStates[2] = false;
-                    return newStates;
-                  })}
-                  onOpen={() => setSelectOpenStates(states => {
-                      const newStates = [...states];
-                      newStates[2] = true;
-                      return newStates;
-                  })}
-                >
-                  {groupedEnergyTypes}
-                  {/* <option value="all-kbtu">All</option>
-                  {
-                    energyTypes.map(et => <option key={et.name} value={et.name}>{et.display_name}</option>)
-                  } */}
-                  
-                </Select>
-              </FormControl>
-              {windowWidth <= MOBILE_BREAKPOINT
-              && <FormControl>
-                <InputLabel shrink htmlFor="metric-type-select">Metric</InputLabel>
-                <Select
-                  inputRef={addSelectRef}
-                  value={sideNavTabIndex}
-                  onChange={e => setSideNavTabIndex(e.target.value)}
-                  inputProps={{
-                    name: 'metricType',
-                    id: 'metric-type-select',
-                  }}
-                >
-                  <MenuItem value={0}>Monthly Cost</MenuItem>
-                  <MenuItem value={1}>Monthly Usage</MenuItem>
-                  <MenuItem value={2}>Cost Annual Running Total</MenuItem>
-                  <MenuItem value={3}>Usage Annual Running Total</MenuItem>
-                  
-                </Select>
-              </FormControl>}
-              <div style={{width: 24}}>
-              {loadingChart &&
-                <div className="yoy-loader">
-                  <PrimaryColorLoader />
+                {windowWidth <= MOBILE_BREAKPOINT
+                && <FormControl>
+                  <InputLabel shrink htmlFor="metric-type-select">Metric</InputLabel>
+                  <Select
+                    inputRef={addSelectRef}
+                    value={sideNavTabIndex}
+                    onChange={e => setSideNavTabIndex(e.target.value)}
+                    inputProps={{
+                      name: 'metricType',
+                      id: 'metric-type-select',
+                    }}
+                  >
+                    <MenuItem value={0}>Monthly Cost</MenuItem>
+                    <MenuItem value={1}>Monthly Usage</MenuItem>
+                    <MenuItem value={2}>Cost Annual Running Total</MenuItem>
+                    <MenuItem value={3}>Usage Annual Running Total</MenuItem>
+                    
+                  </Select>
+                </FormControl>}
+                <div style={{width: 24}}>
+                {loadingChart &&
+                  <div className="yoy-loader">
+                    <PrimaryColorLoader />
+                  </div>
+                }
                 </div>
-              }
               </div>
-            </div><br></br>
+            </div>
            
             {actualCostData && actualCostData.datasets && 
             <Grid container style={{justifyContent: 'center'}} spacing={2}>
               {actualCostData.datasets.map((ds, index) => (
                 <Grid item key={ds.label} style={!visibleYears.has(ds.label) && slideShow ? {display:  'none'} : {}}>
-                  <Button variant="contained" onClick={() => toggleDataset(ds.label)} style={{ background: ds.borderColor, borderColor: ds.borderColor, opacity: visibleYears.has(ds.label) ? '1' : '.4' }}>
+                  <Button 
+                    variant="contained" 
+                    onClick={() => toggleDataset(ds.label)} 
+                    style={{ 
+                      background: ds.borderColor, 
+                      borderColor: ds.borderColor, 
+                      opacity: visibleYears.has(ds.label) ? '1' : '.4',
+                      pointerEvents: slideShow ? 'none' : 'auto'
+                    }}
+                  >
                     {ds.label}
                   </Button>
                 </Grid>
@@ -687,7 +701,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
             <div class='yoy-content'>
               {showChart() && <div style={{
                   width: '100%',
-                  height: fillScreen ? 'calc(100vh - 400px)' : 'default', // Adjust based on the remaining components' height
+                  height: fillScreen ? 'calc(100vh - 420px)' : 'default', // Adjust based on the remaining components' height
               }}>
                  <Line options={activeOptions} data={activeData} />
               </div>}

@@ -35,7 +35,7 @@ export default function YearOverYearChartContainer({showPropertySelect, sendHeig
         boxShadow: 'none',
         minHeight: !queryParams.embed ? '100vh' : undefined,
         padding: 8,
-        maxWidth: queryParams.fillScreen ? '95%' : 1200,
+        maxWidth: (queryParams.fillScreen || widgetOptions.fillScreen) ? '95%' : 1200,
         margin: '0 auto'
       }}>
           <YearOverYearChart sendHeight={sendHeight} propertyId={id} {...queryParams} {...widgetOptions} propertySelect={showPropertySelect} />

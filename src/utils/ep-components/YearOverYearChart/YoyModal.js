@@ -43,14 +43,16 @@ export default function YoyModal(props) {
     propertySelect: true, 
     includeFYSelect: false,
     selectedPropertyIds: [],
-    includeCosts: false,
+    includeCosts: true,
     includeUsage: true,
     hideDarkModeToggle: false,
     hideExportData: false,
     hideShareLink: true,
     showLogo: true,
     primaryColor: orange[600],
-    darkMode: 'light'
+    darkMode: 'light',
+    fillScreen: false,
+    slideShow: false,
   });
 
   const [shareableToken, setShareableToken] = useState(null)
@@ -217,6 +219,21 @@ export default function YoyModal(props) {
                 />
               </div>
             )}
+          </Grid>
+          <Divider style={{ width: '100%', margin: '10px 0' }} />
+          <Grid item xs={12} sm={6}>
+            <FormControlLabel
+              control={<Checkbox name="slideShow" checked={form.slideShow} />}
+              label="Slideshow Mode"
+              onChange={handleCheckboxChange}
+            />
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <FormControlLabel
+              control={<Checkbox name="fillScreen" checked={form.fillScreen} />}
+              label="Fullscreen (Kiosk)"
+              onChange={handleCheckboxChange}
+            />
           </Grid>
         </Grid>
 
