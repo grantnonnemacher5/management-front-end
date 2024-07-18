@@ -531,9 +531,9 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
           : 
           <div>
             <div style={{margin: '0 auto', display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
-              {(properties.length == 1 || (property && showPropertyName())) && <h1 style={{display: 'inline-block', marginRight: 15}} align='center'>{property.name}</h1>}
+              {(properties.length == 1 || slideShow || (property && showPropertyName())) && <h1 style={{display: 'inline-block', marginRight: 15}} align='center'>{property.name}</h1>}
               <div className="filter-form">
-                {propertySelect && propertySelect != 'false' && properties.length > 1 &&
+                {propertySelect && !slideShow && propertySelect != 'false' && properties.length > 1 &&
                   <FormControl >
                     <InputLabel shrink htmlFor="energy-typeproperty-select">Property</InputLabel>
                     <Select
