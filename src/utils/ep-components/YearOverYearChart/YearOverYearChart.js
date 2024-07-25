@@ -663,6 +663,7 @@ export default function YearOverYearChart({propertyId, sideNav, propertySelect, 
                     variant="contained" 
                     onClick={() => toggleDataset(ds.label)} 
                     style={{ 
+                      marginTop: 12,
                       background: ds.borderColor, 
                       borderColor: ds.borderColor, 
                       opacity: visibleYears.has(ds.label) ? '1' : '.4',

@@ -7,6 +7,7 @@ import "./Widgets.scss"
 import WidgetContext from '../../contexts/WidgetContext'
 import UserContext from '../../contexts/UserContext'
 import Chat from "./chat/Chat"
+import { callFunctionAtInterval } from '../helpers/interval-helpers';
 export default function Widgets() {
     const { search } = useLocation();
     const queryParams = Object.fromEntries(new URLSearchParams(search).entries());
@@ -17,8 +18,14 @@ export default function Widgets() {
     const [openModal, setOpenModal] = useState(false);
     const {widgetOptions, setActiveTheme, activeTheme} = useContext(UserContext)
   
-    const handleOpenModal = () => setOpenModal(true);
-    const handleCloseModal = () => setOpenModal(false);
+    const handleOpenModal = () => {
+        setOpenModal(true)
+        callFunctionAtInterval(sendHeight, 200, 1000)
+    };
+    const handleCloseModal = () => {
+        setOpenModal(false)
+        callFunctionAtInterval(sendHeight, 200, 1000)
+    };
   
     const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
