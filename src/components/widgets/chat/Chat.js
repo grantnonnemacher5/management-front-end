@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useContext } from 'react';
-import { Paper, TextField, Button, Divider } from '@material-ui/core';
+import { Paper, TextField, Button, Divider, Typography } from '@material-ui/core';
 import AudioRecorder from '../util/AudioRecorder';
 import axiosAuth from '../../../utils/axiosWithAuth';
 import MessageList from './MessageList';
@@ -11,22 +11,26 @@ export default function Chat() {
   const [messages, setMessages] = React.useState([]);
   const [inputValue, setInputValue] = React.useState('');
   const [loadingReply, setLoadingReply] = React.useState(true)
+  const [tokenUsage, setTokenUsage] = React.useState(0)
+  const [perTokenPrice, setPerTokenPrice] = React.useState(0.00000015)
   const messagesEndRef = useRef(null);
 
   const handleInputChange = (event) => {
     setInputValue(event.target.value);
   };
 
-  const handleSendMessage = (messages) => {
+  const handleSendMessage = (messages, tokenUsage) => {
     if (inputValue.trim()) {
       
       const newMessage = { role: 'user', content: inputValue };
       setMessages([...messages, newMessage]);
       setInputValue('');
       setLoadingReply(true)
-      axiosAuth().post("/admin/chat/continue", {messages, userMessage: newMessage})
+      axiosAuth().post("/admin/chat/continue", {messages, userMessage: newMessage, tokenUsage: tokenUsage})
       .then(r => {
         console.log(r.data)
+        setTokenUsage(+r.data.tokenUsage)
+        
         setMessages(r.data.messages)
         setLoadingReply(false)
       }).catch(err => console.log(err))
@@ -46,10 +50,13 @@ export default function Chat() {
   useEffect(_ => {
     // initialize chat, once complete, unlock interface
     console.log(messages)
-    axiosAuth().post("/admin/chat/initialize", {utilityType: "ELECTRIC"})
+    axiosAuth().post("/admin/chat/initialize", {utilityType: ""})
       .then(r => {
         console.log(r.data.messages)
         setMessages(r.data.messages)
+
+        setPerTokenPrice(+r.data.perTokenPrice)
+        setTokenUsage(+r.data.tokenUsage)
         setLoadingReply(false)
       }).catch(err => console.log(err))
   }, [])
@@ -75,16 +82,18 @@ export default function Chat() {
                   setInputValue(inputValue + '\n');
                   event.preventDefault();
               } else if (event.key === 'Enter') {
-                  handleSendMessage(messages);
+                  handleSendMessage(messages, tokenUsage);
                   event.preventDefault();
               }
             }}
           />
-          <Button variant="contained" color="primary" onClick={handleSendMessage}>
+          <Button variant="contained" color="primary" onClick={_ => handleSendMessage(messages, tokenUsage)}>
             Send
           </Button>
         </div>
       </div>
+      <Typography style={{textAlign: 'center'}} variant="body1">Tokens used: {tokenUsage}</Typography>
+      <Typography style={{textAlign: 'center'}} variant="body1">Cost of this chat: ${(tokenUsage * perTokenPrice).toFixed(3)}</Typography>
     </>
   );
 }
