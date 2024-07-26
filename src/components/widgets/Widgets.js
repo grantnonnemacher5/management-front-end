@@ -8,6 +8,7 @@ import WidgetContext from '../../contexts/WidgetContext'
 import UserContext from '../../contexts/UserContext'
 import Chat from "./chat/Chat"
 import { callFunctionAtInterval } from '../helpers/interval-helpers';
+import CostAvoidanceChartContainer from '../../utils/ep-components/CostAvoidance/CostAvoidanceContainer'
 export default function Widgets() {
     const { search } = useLocation();
     const queryParams = Object.fromEntries(new URLSearchParams(search).entries());
@@ -80,6 +81,8 @@ export default function Widgets() {
                 <Route path='/widgets/intervalchart' component={EnergyPrint} />
                 <Route exact path='/widgets/yearoveryear' render={_ => <YearOverYearChartContainer widgetOptions={widgetOptions} sendHeight={sendHeight} showPropertySelect={true} />} />
                 <Route path='/widgets/:id/yearoveryear' render={_ => <YearOverYearChartContainer widgetOptions={widgetOptions} sendHeight={sendHeight} showPropertySelect={false} />} />
+                <Route exact path='/widgets/cost_avoidance' render={_ => <CostAvoidanceChartContainer widgetOptions={widgetOptions} sendHeight={sendHeight} />} />
+                <Route path='/widgets/:id/cost_avoidance' render={_ => <CostAvoidanceChartContainer widgetOptions={widgetOptions} sendHeight={sendHeight} />} />
                 <Route path='/widgets/chat' render={_ => <Chat widgetOptions={widgetOptions} sendHeight={sendHeight} />} />
             </div>
         </WidgetContext.Provider>
