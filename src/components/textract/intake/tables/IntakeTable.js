@@ -148,6 +148,16 @@ const INITIAL_COLUMNS = [
     width: 200
   },
   { 
+    field: 'auto_process_in_invoyage', 
+    headerName: 'Auto', 
+    width: 60,
+    valueFormatter: function(v) { 
+      return v.row.auto_process_in_invoyage  
+      ? "🤖"
+      : ""
+    }
+  },
+  { 
     field: 'utility_company_id', 
     headerName: 'Utility Company ID', 
     width: 200,
