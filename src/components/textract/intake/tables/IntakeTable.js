@@ -154,7 +154,7 @@ const INITIAL_COLUMNS = [
     valueFormatter: function(v) { 
       return v.row.auto_process_in_invoyage  
       ? "🤖"
-      : ""
+      : " "
     }
   },
   { 
