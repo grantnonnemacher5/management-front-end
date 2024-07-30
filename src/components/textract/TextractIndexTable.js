@@ -372,7 +372,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                       resourceText={bill.utility_company_name}
                       resourceId={bill.utility_company_id}
                     />
-                    {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && !user.os && 
+                    {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && !user.os && bill.auto_process_in_invoyage &&
                     <InvoyageTooltip title={`Auto-Process ${bill.ep_utility_company_name}`} arrow>
                       <Button onClick={_ => handleAutoProcess({utility_company_id: bill.utility_company_id})}>🤖</Button>
                     </InvoyageTooltip>
@@ -385,7 +385,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                       resourceText={bill.acct_num}
                       resourceId={bill.utility_account_id}
                     />
-                    {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && !user.os &&
+                    {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && !user.os && bill.auto_process_in_invoyage &&
                     <InvoyageTooltip title={`Auto-Process ${bill.ep_acct_num}`} arrow>
                       <Button onClick={_ => handleAutoProcess({utility_account_id: bill.utility_account_id})}>🤖</Button>
                     </InvoyageTooltip>
