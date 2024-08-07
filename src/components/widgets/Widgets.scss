@@ -85,3 +85,16 @@
 .chat-message > div > p:first-child {
   margin-top: 0;
 }
+
+.chart-test-container {
+  max-width: 1400px;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+}
+
+.MuiAutocomplete-inputRoot[class*="MuiOutlinedInput-root"] .MuiAutocomplete-endAdornment {
+  top: 7px
+}

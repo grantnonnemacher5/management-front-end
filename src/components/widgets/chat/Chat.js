@@ -4,10 +4,10 @@ import AudioRecorder from '../util/AudioRecorder';
 import axiosAuth from '../../../utils/axiosWithAuth';
 import MessageList from './MessageList';
 import WidgetContext from '../../../contexts/WidgetContext';
-import logo from '../../../images/branding/logo.png'
+import ChatHeader from './ChatHeader';
 
 export default function Chat() {
-  const {queryParams} = useContext(WidgetContext)
+  const {queryParams, selectedProperty, setSelectedProperty, properties, setProperties} = useContext(WidgetContext)
   const [messages, setMessages] = React.useState([]);
   const [inputValue, setInputValue] = React.useState('');
   const [loadingReply, setLoadingReply] = React.useState(true)
@@ -37,10 +37,6 @@ export default function Chat() {
     }
   };
 
-  const simulateBotResponse = (userInput, messages) => {
-    const botMessage = { id: messages.length + 2, role: 'bot', content: `Echo: ${userInput}` };
-    setTimeout(() => setMessages(prevMessages => [...prevMessages, botMessage]), 1000);
-  };
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -49,22 +45,34 @@ export default function Chat() {
 
   useEffect(_ => {
     // initialize chat, once complete, unlock interface
-    console.log(messages)
-    axiosAuth().post("/admin/chat/initialize", {utilityType: ""})
+    console.log("Property changed...", selectedProperty)
+    if (!properties.length) {
+
+      axiosAuth().get("/admin/properties")
+      .then(r => {
+        setProperties(r.data.properties)
+        let propertyToSelectByDefault = r.data.properties.find(p => p.id == queryParams.property_id) || r.data.properties[0]
+        setSelectedProperty(propertyToSelectByDefault)
+      }).catch(err => console.log(err))
+    } else {
+      setMessages([])
+      setLoadingReply(true)
+      axiosAuth().post("/admin/chat/initialize", {utilityType: "", property_id: selectedProperty.id})
       .then(r => {
         console.log(r.data.messages)
         setMessages(r.data.messages)
-
+        
         setPerTokenPrice(+r.data.perTokenPrice)
         setTokenUsage(+r.data.tokenUsage)
         setLoadingReply(false)
       }).catch(err => console.log(err))
-  }, [])
+    }
+  }, [selectedProperty])
 
   return (
     <>
-      <img src={logo} style={{height: 48, width: 204, padding: 20}} />
-      <div style={{ padding: '20px', margin: '20px auto', display: 'flex', flexDirection: 'column', minHeight: '80vh', maxWidth: '1200px' }}>
+      <ChatHeader properties={properties} setSelectedProperty={setSelectedProperty} selectedProperty={selectedProperty} />
+      <div style={{ padding: '20px', margin: '20px auto', display: 'flex', flexDirection: 'column', minHeight: '85vh', maxWidth: '1200px' }}>
         <MessageList loadingReply={loadingReply} messages={messages} messagesEndRef={messagesEndRef} />
         <Divider style={{ backgroundColor: 'gray', width: '100%', margin: 10, marginBottom: 16 }} />
         <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -92,8 +100,8 @@ export default function Chat() {
           </Button>
         </div>
       </div>
-      <Typography style={{textAlign: 'center'}} variant="body1">Tokens used: {tokenUsage}</Typography>
-      <Typography style={{textAlign: 'center'}} variant="body1">Cost of this chat: ${(tokenUsage * perTokenPrice).toFixed(3)}</Typography>
+      {/* <Typography style={{textAlign: 'center'}} variant="body1">Tokens used: {tokenUsage}</Typography>
+      <Typography style={{textAlign: 'center'}} variant="body1">Cost of this chat: ${(tokenUsage * perTokenPrice).toFixed(3)}</Typography> */}
     </>
   );
 }

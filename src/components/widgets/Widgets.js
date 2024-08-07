@@ -9,11 +9,14 @@ import UserContext from '../../contexts/UserContext'
 import Chat from "./chat/Chat"
 import { callFunctionAtInterval } from '../helpers/interval-helpers';
 import CostAvoidanceChartContainer from '../../utils/ep-components/CostAvoidance/CostAvoidanceContainer'
+import ChartTester from './ChartTester';
+
 export default function Widgets() {
     const { search } = useLocation();
     const queryParams = Object.fromEntries(new URLSearchParams(search).entries());
 
     const [properties, setProperties] = useState([])
+    const [selectedProperty, setSelectedProperty] = useState(null)
     const [selectedProperties, setSelectedProperties] = useState([])
     const [modeString, setModeString] = useState("")
     const [openModal, setOpenModal] = useState(false);
@@ -76,7 +79,7 @@ export default function Widgets() {
         
     }, [])
     return (
-        <WidgetContext.Provider value={{windowWidth, setWindowWidth, modeString, setModeString, properties, setProperties, selectedProperties, setSelectedProperties, openModal, handleOpenModal, handleCloseModal, widgetOptions, queryParams}}>
+        <WidgetContext.Provider value={{windowWidth, setWindowWidth, modeString, setModeString, properties, setProperties, selectedProperties, setSelectedProperties, openModal, handleOpenModal, handleCloseModal, widgetOptions, queryParams, selectedProperty, setSelectedProperty}}>
             <div style={{minHeight: queryParams.embed ? undefined : '100vh'}}>
                 <Route path='/widgets/intervalchart' component={EnergyPrint} />
                 <Route exact path='/widgets/yearoveryear' render={_ => <YearOverYearChartContainer widgetOptions={widgetOptions} sendHeight={sendHeight} showPropertySelect={true} />} />
@@ -84,6 +87,7 @@ export default function Widgets() {
                 <Route exact path='/widgets/cost_avoidance' render={_ => <CostAvoidanceChartContainer widgetOptions={widgetOptions} sendHeight={sendHeight} />} />
                 <Route path='/widgets/:id/cost_avoidance' render={_ => <CostAvoidanceChartContainer widgetOptions={widgetOptions} sendHeight={sendHeight} />} />
                 <Route path='/widgets/chat' render={_ => <Chat widgetOptions={widgetOptions} sendHeight={sendHeight} />} />
+                <Route path='/widgets/testchart' render={_ => <ChartTester widgetOptions={widgetOptions} sendHeight={sendHeight} />} />
             </div>
         </WidgetContext.Provider>
     )
