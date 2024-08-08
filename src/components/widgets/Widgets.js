@@ -80,7 +80,7 @@ export default function Widgets() {
     }, [])
     return (
         <WidgetContext.Provider value={{windowWidth, setWindowWidth, modeString, setModeString, properties, setProperties, selectedProperties, setSelectedProperties, openModal, handleOpenModal, handleCloseModal, widgetOptions, queryParams, selectedProperty, setSelectedProperty}}>
-            <div style={{minHeight: queryParams.embed ? undefined : '100vh'}}>
+            <div className="widget-container" style={{minHeight: queryParams.embed ? undefined : '100vh'}}>
                 <Route path='/widgets/intervalchart' component={EnergyPrint} />
                 <Route exact path='/widgets/yearoveryear' render={_ => <YearOverYearChartContainer widgetOptions={widgetOptions} sendHeight={sendHeight} showPropertySelect={true} />} />
                 <Route path='/widgets/:id/yearoveryear' render={_ => <YearOverYearChartContainer widgetOptions={widgetOptions} sendHeight={sendHeight} showPropertySelect={false} />} />
