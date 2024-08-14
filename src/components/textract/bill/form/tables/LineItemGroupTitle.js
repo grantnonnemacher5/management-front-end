@@ -84,6 +84,14 @@ export default ({uam, group}) => {
       </Typography> 
       &nbsp;
       <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Change these to update all charges and usages on this meter."} placement="top">
+        <div style={{display: "flex", flexDirection: 'column'}}>
+          <IconButton onClick={_ => handleToggleAllApplicable(true)}>
+            <CheckBox />
+          </IconButton>
+          <IconButton onClick={_ => handleToggleAllApplicable(false)}>
+            <CheckBoxOutlineBlank />
+          </IconButton>
+        </div>
         <div style={{display: 'flex', flexDirection: 'column', width: 335}}>
           <div style={{display: 'flex'}}>
             <TextField 
@@ -128,12 +136,6 @@ export default ({uam, group}) => {
               </MenuItem>)}
             </Select>
           </FormControl>
-        <IconButton onClick={_ => handleToggleAllApplicable(true)} variant="outlined">
-          <CheckBox />
-        </IconButton>
-        <IconButton onClick={_ => handleToggleAllApplicable(false)} variant="outlined">
-          <CheckBoxOutlineBlank />
-        </IconButton>
         </div>
       </InvoyageTooltip>
     </Paper>  
