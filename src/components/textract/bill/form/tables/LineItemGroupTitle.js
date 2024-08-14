@@ -1,8 +1,11 @@
-import { Paper,MenuItem, Select, TextField, Typography, FormControl, InputLabel } from "@material-ui/core";
+import { Paper,MenuItem, Select, TextField, Typography, FormControl, InputLabel, IconButton } from "@material-ui/core";
 import InvoyageTooltip from "../../InvoyageTooltip";
 import { useContext, useState, useEffect } from "react";
 import TextractContext from "../../../../../contexts/TextractContext";
 import GPTBillContext from "../../../../../contexts/GPTBillContext";
+import CheckBox from '@material-ui/icons/CheckBox';
+import CheckBoxOutlineBlank from '@material-ui/icons/CheckBoxOutlineBlank';
+
 
 
 export default ({uam, group}) => {
@@ -125,10 +128,12 @@ export default ({uam, group}) => {
               </MenuItem>)}
             </Select>
           </FormControl>
-        </div>
-        <Button onClick={_ => handleToggleAllApplicable(true)}>Apply All</Button>
-        <Button onClick={_ => handleToggleAllApplicable(false)}>Unapply All</Button>
-      </InvoyageTooltip>
+        <IconButton onClick={_ => handleToggleAllApplicable(true)} variant="outlined">
+          <CheckBox />
+        </IconButton>
+        <IconButton onClick={_ => handleToggleAllApplicable(false)} variant="outlined">
+          <CheckBoxOutlineBlank />
+        </IconButton>
     </Paper>  
   )
 }
