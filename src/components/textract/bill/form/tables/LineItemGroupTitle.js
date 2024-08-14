@@ -50,6 +50,29 @@ export default ({uam, group}) => {
       }
     })
   }
+
+  function handleToggleAllApplicable(value) {
+    setGptBill(prevState => {
+      const newCharges = [...prevState.charges]
+      const newUsages = [...prevState.usages]
+    
+      newUsages.forEach(li => {
+        if (li.utility_account_meter_id == uam.id) {
+          li["applicable"] = value
+        }
+      })
+      newCharges.forEach(li => {
+        if (li.utility_account_meter_id == uam.id) {
+          li["applicable"] = value
+        }
+      })
+      return {
+        ...prevState,
+        charges: newCharges,
+        usages: newUsages
+      }
+    })
+  }
   
   return (
     <Paper key={initialDates.start || "key-placeholder-dates"} elevation={5} style={{padding: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
@@ -103,6 +126,8 @@ export default ({uam, group}) => {
             </Select>
           </FormControl>
         </div>
+        <Button onClick={_ => handleToggleAllApplicable(true)}>Apply All</Button>
+        <Button onClick={_ => handleToggleAllApplicable(false)}>Unapply All</Button>
       </InvoyageTooltip>
     </Paper>  
   )
