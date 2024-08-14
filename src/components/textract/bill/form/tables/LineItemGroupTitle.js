@@ -134,6 +134,8 @@ export default ({uam, group}) => {
         <IconButton onClick={_ => handleToggleAllApplicable(false)} variant="outlined">
           <CheckBoxOutlineBlank />
         </IconButton>
+        </div>
+      </InvoyageTooltip>
     </Paper>  
   )
 }
