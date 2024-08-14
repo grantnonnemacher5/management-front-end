@@ -86,12 +86,12 @@ export default ({uam, group}) => {
       <div style={{display: 'flex'}}>
         <div style={{display: "flex", flexDirection: 'column', justifyContent: "center"}}>
           <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Select All"} placement="left">
-            <IconButton onClick={_ => handleToggleAllApplicable(true)}>
+            <IconButton color='primary' disabled={selectedTextractBill.processed} onClick={_ => handleToggleAllApplicable(true)}>
               <CheckBox />
             </IconButton>
           </InvoyageTooltip>
           <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Deselect All"} placement="left">
-            <IconButton onClick={_ => handleToggleAllApplicable(false)}>
+            <IconButton color='primary' disabled={selectedTextractBill.processed} onClick={_ => handleToggleAllApplicable(false)}>
               <CheckBoxOutlineBlank />
             </IconButton>
           </InvoyageTooltip>
