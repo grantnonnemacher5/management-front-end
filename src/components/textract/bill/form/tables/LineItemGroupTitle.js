@@ -84,58 +84,60 @@ export default ({uam, group}) => {
       </Typography> 
       &nbsp;
       <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Change these to update all charges and usages on this meter."} placement="top">
-        <div style={{display: "flex", flexDirection: 'column'}}>
-          <IconButton onClick={_ => handleToggleAllApplicable(true)}>
-            <CheckBox />
-          </IconButton>
-          <IconButton onClick={_ => handleToggleAllApplicable(false)}>
-            <CheckBoxOutlineBlank />
-          </IconButton>
-        </div>
-        <div style={{display: 'flex', flexDirection: 'column', width: 335}}>
-          <div style={{display: 'flex'}}>
-            <TextField 
-              onChange={handleChange}
-              type="date"
-              name="start_date"
-              label='Start Date'
-              defaultValue={initialDates.start || null}
-              disabled={selectedTextractBill.processed}
-              InputLabelProps={{
-                shrink: true,
-              }}
-            />
-            &nbsp;
-            <TextField 
-              onChange={handleChange}
-              type="date"
-              name="end_date"
-              label='End Date'
-              defaultValue={initialDates.end || null}
-              disabled={selectedTextractBill.processed}
-              InputLabelProps={{
-                shrink: true,
-              }}
-            />
+        <div style={{display: 'flex'}}>
+          <div style={{display: "flex", flexDirection: 'column'}}>
+            <IconButton onClick={_ => handleToggleAllApplicable(true)}>
+              <CheckBox />
+            </IconButton>
+            <IconButton onClick={_ => handleToggleAllApplicable(false)}>
+              <CheckBoxOutlineBlank />
+            </IconButton>
           </div>
-          <FormControl variant="outlined">
-            <Select
-              fullWidth
-              style={{width: '100%'}}
-              variant='outlined'
-              onChange={handleChange}
-              name='utility_account_meter_id'
-              value={uam.id}
-              disabled={selectedTextractBill.processed}
-              inputProps={{
-                id: `utility_account_meter_id_${uam.id}`,
-              }}
-              >
-              {uams.map(uam => <MenuItem value={uam.id}>
-                {uam.meter_num || uam.um_meter_num} - {uam.display_name} {!!(uam.association_type == "STANDARD") && `(${uam.association_type})`} {!(uam.status == "Active") && `(${uam.status.toUpperCase()})`}
-              </MenuItem>)}
-            </Select>
-          </FormControl>
+          <div style={{display: 'flex', flexDirection: 'column', width: 335}}>
+            <div style={{display: 'flex'}}>
+              <TextField 
+                onChange={handleChange}
+                type="date"
+                name="start_date"
+                label='Start Date'
+                defaultValue={initialDates.start || null}
+                disabled={selectedTextractBill.processed}
+                InputLabelProps={{
+                  shrink: true,
+                }}
+              />
+              &nbsp;
+              <TextField 
+                onChange={handleChange}
+                type="date"
+                name="end_date"
+                label='End Date'
+                defaultValue={initialDates.end || null}
+                disabled={selectedTextractBill.processed}
+                InputLabelProps={{
+                  shrink: true,
+                }}
+              />
+            </div>
+            <FormControl variant="outlined">
+              <Select
+                fullWidth
+                style={{width: '100%'}}
+                variant='outlined'
+                onChange={handleChange}
+                name='utility_account_meter_id'
+                value={uam.id}
+                disabled={selectedTextractBill.processed}
+                inputProps={{
+                  id: `utility_account_meter_id_${uam.id}`,
+                }}
+                >
+                {uams.map(uam => <MenuItem value={uam.id}>
+                  {uam.meter_num || uam.um_meter_num} - {uam.display_name} {!!(uam.association_type == "STANDARD") && `(${uam.association_type})`} {!(uam.status == "Active") && `(${uam.status.toUpperCase()})`}
+                </MenuItem>)}
+              </Select>
+            </FormControl>
+          </div>
         </div>
       </InvoyageTooltip>
     </Paper>  
