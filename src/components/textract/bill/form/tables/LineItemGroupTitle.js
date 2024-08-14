@@ -83,16 +83,20 @@ export default ({uam, group}) => {
         {uam.utility_company_name} - {uam.acct_num} - {uam.meter_num || uam.um_meter_num || "No Meter #"} - {uam.display_name} - {uam.association_type}
       </Typography> 
       &nbsp;
-      <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Change these to update all charges and usages on this meter."} placement="top">
-        <div style={{display: 'flex'}}>
-          <div style={{display: "flex", flexDirection: 'column'}}>
+      <div style={{display: 'flex'}}>
+        <div style={{display: "flex", flexDirection: 'column', justifyContent: "center"}}>
+          <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Select All"} placement="left">
             <IconButton onClick={_ => handleToggleAllApplicable(true)}>
               <CheckBox />
             </IconButton>
+          </InvoyageTooltip>
+          <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Deselect All"} placement="left">
             <IconButton onClick={_ => handleToggleAllApplicable(false)}>
               <CheckBoxOutlineBlank />
             </IconButton>
-          </div>
+          </InvoyageTooltip>
+        </div>
+        <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Change these to update all charges and usages on this meter."} placement="top">
           <div style={{display: 'flex', flexDirection: 'column', width: 335}}>
             <div style={{display: 'flex'}}>
               <TextField 
@@ -138,8 +142,8 @@ export default ({uam, group}) => {
               </Select>
             </FormControl>
           </div>
-        </div>
-      </InvoyageTooltip>
+        </InvoyageTooltip>
+      </div>
     </Paper>  
   )
 }
