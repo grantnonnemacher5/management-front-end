@@ -25,6 +25,9 @@ import TextractContainer from "./components/textract/TextractContainer";
 
 import Widgets from "./components/widgets/Widgets"
 
+import BillingPortfolios from "./components/billing-portfolios/BillingPortfolios";
+import BillableCompaniesList from "./components/billing-portfolios/BillableCompaniesList"
+
 function App() {
   const [user, setUser] = useState({loggedIn: !!localStorage.getItem("jwt")})
   const [properties, setProperties] = useState([])
@@ -53,6 +56,8 @@ function App() {
                   <PrivateRoute exact path="/quickbooks" component={Quickbooks} />
                   <PrivateRoute path="/invoyage" component={TextractContainer} />
                   <Route exact path="/confirm" component={ConfirmEmail} />
+                  <Route exact path="/billing_portfolios" render={props => <BillableCompaniesList {...props} />} />
+                  <Route exact path="/billing_portfolios/:id" render={props => <BillingPortfolios {...props} />} />
                   <Route path="/login" component={SignIn} />
                   <Route path="/signup" component={SignUp} />
                   <Route exact path="/checkout" component={StripeContainer} />

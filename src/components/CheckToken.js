@@ -47,13 +47,14 @@ export default function CheckToken() {
             } else if (url.includes("invoyage")) {
                 history.push(`/invoyage/${tbId}`)
             } 
-            else if (url.includes("quickbooks")) {
-                
+            else if (url.includes("quickbooks")) {    
                 qboId ? history.push("/quickbooks?qbo_id=" + qboId) : history.push("/quickbooks")
             } else if (url.includes("widgets")) {
                 const newUrl = new URL(url);
                 newUrl.searchParams.delete('jwt');
                 history.push(newUrl.pathname + newUrl.search);
+            } else if (url.includes("billing_portfolios")) {
+                companyId ? history.push("/billing_portfolios/" + companyId) : history.push("/billing_portfolios")
             }
             else {
                 redirectToRails();
