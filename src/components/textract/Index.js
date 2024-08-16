@@ -6,10 +6,12 @@ import Loader from "react-loader-spinner";
 import SnackbarLoader from "./snackbar/SnackbarLoader"
 import TextractIndexTable from "./TextractIndexTable"
 import CompanySelector from "./CompanySelector";
+import { useUser } from "../../contexts/UserContext";
 
 const NULL_COMPANY_SELECTOR = {id: null, name: "No Company Selected"}
 export default function Index() {
   const [loading, setLoading] = useState(false)
+  const {user} = useUser()
   const {setFetchNew, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, setSelectedTextractBillId, setSnackbar, utilityCompanies} = useContext(TextractContext)
 
   const [selectedUploaderUtility, setSelectedUploaderUtility] = useState(NULL_COMPANY_SELECTOR)
@@ -58,7 +60,7 @@ export default function Index() {
 
   return (
     <div>            
-      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', margin: 10}}>
+      {!user.os && <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', margin: 10}}>
         <Typography variant="p">Upload Files:&nbsp;</Typography>
         <CompanySelector 
           utilityCompanies={utilityCompanies}
@@ -82,7 +84,7 @@ export default function Index() {
           color = 'orange'
           width={40} /> 
         <Button onClick={handleImportS3Directory}>Import S3 Directory</Button>
-      </div>
+      </div>}
 
       <TextractIndexTable
         setTextractBills={setTextractBills}

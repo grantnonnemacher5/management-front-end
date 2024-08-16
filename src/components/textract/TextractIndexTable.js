@@ -16,7 +16,7 @@ import TextractContext from '../../contexts/TextractContext';
 import IndexLink from './IndexLink';
 import { PictureAsPdf } from '@material-ui/icons';
 import { makeStyles } from '@material-ui/core/styles';
-import UserContext from '../../contexts/UserContext';
+import UserContext, { useUser } from '../../contexts/UserContext';
 import {parseYYYYMMDDToLocaleString} from "../helpers/date-helpers"
 import PrimaryColorLoader from '../PrimaryColorLoader';
 import FilterCompanySelect from './FilterCompanySelect';
@@ -24,6 +24,7 @@ import FilterCompanySelect from './FilterCompanySelect';
 
 function PaginatedTable({setSelectedTextractBillId}) {
   const {activeTheme} = useContext(UserContext)
+  const {user} = useUser();
   const useStyles = makeStyles({
     tableCell: {
       padding: "6px 16px",
@@ -176,31 +177,31 @@ function PaginatedTable({setSelectedTextractBillId}) {
 
               </Select>
             </FormControl>
-            
-            
             <FormControl variant="outlined" style={{marginLeft: 10, textAlign: 'left'}}>
-              {/* <InputLabel id="utility-label" htmlFor="utility-select">Utility</InputLabel> */}
+              <InputLabel id="processed-by-label" htmlFor="processed-by-select">Processed By</InputLabel>
+              <Select
+                label="Processed By"
+                labelId="processed-by-label"
+                id="processed-by-select"
+                variant="outlined"
+                value={filters.processed_by_user_id}
+                onChange={handleFilterChange}
+                style={{ width: 250, height: 56}}
+                name="processed_by_user_id"
+              >
+                <MenuItem key={"all-option-created-by"} value={"all"}>All</MenuItem>
+                <MenuItem key={"amanda.spice@energyprint.com"} value={221}>amanda.spice@energyprint.com</MenuItem>
+                <MenuItem key={"karrie.ferrier@energyprint.com"} value={964}>karrie.ferrier@energyprint.com</MenuItem>
+                <MenuItem key={"michael.harms@energyprint.com"} value={5690}>michael.harms@energyprint.com</MenuItem>
+                <MenuItem key={"muneebcovers"} value={6688}>muneebcovers@gmail.com</MenuItem>
+              </Select>
+            </FormControl>
+            <FormControl variant="outlined" style={{marginLeft: 10, textAlign: 'left'}}>
               <FilterCompanySelect
                 filters={filters} 
                 handleFilterChange={handleFilterChange} 
                 utilities={utilities}
               />
-              {/* <Select
-                label="Utility"
-                labelId="utility-label"
-                id="utility-select"
-                variant="outlined"
-                value={filters.utility_company_id}
-                onChange={handleFilterChange}
-                style={{ width: 250, height: 56}}
-                name="utility_company_id"
-              >
-                <MenuItem key={"all"} value={"all"}>All Utilities</MenuItem>
-                <MenuItem key={"unmapped"} value={"unmapped"}>Unmapped</MenuItem>
-                {utilities.map(uc => 
-                  <MenuItem key={uc.id} value={uc.id}>{uc.name}</MenuItem>
-                )}
-              </Select> */}
             </FormControl>
             <FormControl variant="outlined" style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}>
               <InputLabel id="status-label" htmlFor="status-select">Status</InputLabel>
@@ -344,7 +345,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
             </TableHead>
             <TableBody>
               {bills.map(bill => (
-                <TableRow key={bill.id} className={classes.row}>
+                <TableRow key={bill.id-JSON.stringify(filters)} className={classes.row}>
                   <TableCell className={classes.tableCell}>
                     <Link 
                     component={RouterLink}
@@ -352,6 +353,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                     onClick={onClick}
                     to={`/invoyage/${bill.id}`}>
                       {bill.id}
+                      {bill.os_can_process ? <b>&nbsp;T1</b> : ""}
                     </Link>
                   </TableCell>
                   {/* <TableCell className={classes.tableCell}>
@@ -370,7 +372,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                       resourceText={bill.utility_company_name}
                       resourceId={bill.utility_company_id}
                     />
-                    {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && 
+                    {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && !user.os && bill.auto_process_in_invoyage &&
                     <InvoyageTooltip title={`Auto-Process ${bill.ep_utility_company_name}`} arrow>
                       <Button onClick={_ => handleAutoProcess({utility_company_id: bill.utility_company_id})}>🤖</Button>
                     </InvoyageTooltip>
@@ -383,7 +385,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                       resourceText={bill.acct_num}
                       resourceId={bill.utility_account_id}
                     />
-                    {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && 
+                    {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && !user.os && bill.auto_process_in_invoyage &&
                     <InvoyageTooltip title={`Auto-Process ${bill.ep_acct_num}`} arrow>
                       <Button onClick={_ => handleAutoProcess({utility_account_id: bill.utility_account_id})}>🤖</Button>
                     </InvoyageTooltip>

@@ -19,7 +19,7 @@ function DateInput({gptBill, role, disabled}) {
         name={role}
         type='date'
         onChange={handleChange}
-        value={gptBill[role] && gptBill[role].split("T")[0]}
+        value={gptBill && gptBill[role] && gptBill[role].split("T")[0]}
         InputLabelProps={{
           shrink: true,
         }}

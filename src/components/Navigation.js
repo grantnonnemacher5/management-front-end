@@ -51,11 +51,11 @@ export default function Navigation() {
               style={{color: "white"}}
               centered>
                     {user.os 
-                        ? invoyageTab()
+                        ? invoyageTab
                         : user.admin 
                             ? [
                                     <Tab style={{color: 'white'}} onClick={_ => pushTo("/request")} className="nav-tab" label="Utility Requests" />,
-                                    invoyageTab(),            
+                                    invoyageTab,            
                             ]
                             : null
                     }
