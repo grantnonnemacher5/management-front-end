@@ -36,7 +36,9 @@ export function findMatchingUtility(li, uams, textractBill) {
     }
   }
   chosenUam = uams.find(uam => meterNumberMatches(li, uam, textractBill))
+
   chosenUam = chosenUam || uams.find(uam => uam.utility_company_id == textractBill.utility_company_id)
   chosenUam = chosenUam || uams[0]
   return chosenUam;
+
 }

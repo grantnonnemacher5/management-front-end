@@ -20,6 +20,8 @@ import RequestEmail from "./components/request-emails/RequestEmail";
 import useMediaQuery from '@material-ui/core/useMediaQuery';
 import SourceBillFiles from "./components/SourceBillFiles"
 import TextractContainer from "./components/textract/TextractContainer";
+import BillingPortfolios from "./components/billing-portfolios/BillingPortfolios";
+import BillableCompaniesList from "./components/billing-portfolios/BillableCompaniesList"
 // TODOS:
 // LOGIN x
 // SIGNUP x
@@ -54,6 +56,8 @@ function App() {
                 <PrivateRoute exact path="/source_bill_files" component={SourceBillFiles} />
                 <PrivateRoute path="/invoyage" component={TextractContainer} />
                 <Route exact path="/confirm" component={ConfirmEmail} />
+                <Route exact path="/billing_portfolios" render={props => <BillableCompaniesList {...props} />} />
+                <Route exact path="/billing_portfolios/:id" render={props => <BillingPortfolios {...props} />} />
                 <Route path="/login" component={SignIn} />
                 <Route path="/signup" component={SignUp} />
                 <Route exact path="/checkout" component={StripeContainer} />

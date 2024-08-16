@@ -16,6 +16,7 @@ export default function CheckToken() {
         const urlJwt = new URLSearchParams(location.search).get('jwt');
         const qboId = new URLSearchParams(location.search).get('qbo_id');
         const tbId = new URLSearchParams(location.search).get('tb_id') || "";
+        const companyId = new URLSearchParams(location.search).get('company_id');
 
         if (urlJwt) {
             const decodedJwt = decodeJwt(urlJwt)
@@ -31,6 +32,9 @@ export default function CheckToken() {
             else if (url.includes("quickbooks")) {
                 
                 qboId ? history.push("/quickbooks?qbo_id=" + qboId) : history.push("/quickbooks")
+            } else if (url.includes("billing_portfolios")) {
+                
+                companyId ? history.push("/billing_portfolios/" + companyId) : history.push("/billing_portfolios")
             }
             else {
                 redirectToRails();
