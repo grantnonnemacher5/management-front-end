@@ -3,25 +3,43 @@ import {useHistory, useLocation} from "react-router-dom";
 import UserContext from "../contexts/UserContext";
 import decodeJwt from 'jwt-decode';
 import {redirectToRails} from "./helpers/rails-helpers";
-import { theme, adminTheme, buildTheme } from "../themes/eptheme";
+import axiosAuth from "../utils/axiosWithAuth";
+
+const DEFAULT_WIDGET_OPTIONS = {
+    includeCosts: true,
+    includeUsage: true,
+    propertySelect: true,
+
+}
 
 export default function CheckToken() {
-    const {user, setUser, setActiveTheme} = useContext(UserContext)
+    const {user, setUser, setActiveTheme, setWidgetOptions} = useContext(UserContext)
     const url = window.location.href
     const history = useHistory()
     const location = useLocation()
     const storedJwt = localStorage.getItem("jwt")
 
     useEffect(_ => {
-        const urlJwt = new URLSearchParams(location.search).get('jwt');
-        const qboId = new URLSearchParams(location.search).get('qbo_id');
-        const tbId = new URLSearchParams(location.search).get('tb_id') || "";
-        const companyId = new URLSearchParams(location.search).get('company_id');
+        const searchParams = new URLSearchParams(location.search)
+        const urlJwt = searchParams.get('jwt');
+        const widgetUrlJwt = searchParams.get('widgetToken');
+        const qboId = searchParams.get('qbo_id');
+        const tbId = searchParams.get('tb_id') || "";
 
-        if (urlJwt) {
+        if (widgetUrlJwt) {
+            let decodedJwt = decodeJwt(widgetUrlJwt)
+            localStorage.setItem('widgetJwt', widgetUrlJwt)
+            // potentially set theme-color and darkMode here
+            setUser({...user, loggedIn: true, admin: false, os: false})
+            const newUrl = new URL(url);
+            newUrl.searchParams.delete('widgetToken');
+            setWidgetOptions(decodedJwt)
+        } else if (urlJwt) {
+            localStorage.removeItem('widgetJwt', widgetUrlJwt)
             const decodedJwt = decodeJwt(urlJwt)
             localStorage.setItem('jwt', urlJwt)   
             setUser({...user, loggedIn: true, admin: decodedJwt.admin, os: decodedJwt.os})
+            setWidgetOptions(DEFAULT_WIDGET_OPTIONS)
             if (url.includes("request")) {
                 history.push("/request")
             } else if (url.includes("source_bill_files")) {
@@ -29,11 +47,13 @@ export default function CheckToken() {
             } else if (url.includes("invoyage")) {
                 history.push(`/invoyage/${tbId}`)
             } 
-            else if (url.includes("quickbooks")) {
-                
+            else if (url.includes("quickbooks")) {    
                 qboId ? history.push("/quickbooks?qbo_id=" + qboId) : history.push("/quickbooks")
+            } else if (url.includes("widgets")) {
+                const newUrl = new URL(url);
+                newUrl.searchParams.delete('jwt');
+                history.push(newUrl.pathname + newUrl.search);
             } else if (url.includes("billing_portfolios")) {
-                
                 companyId ? history.push("/billing_portfolios/" + companyId) : history.push("/billing_portfolios")
             }
             else {
@@ -41,7 +61,9 @@ export default function CheckToken() {
             }
             // right now just always redirect rails traffic to checkout
         } else if (storedJwt) {
+            localStorage.removeItem('widgetJwt', widgetUrlJwt)
           const decodedJwt = decodeJwt(storedJwt)
+          setWidgetOptions(DEFAULT_WIDGET_OPTIONS)
           if (decodedJwt.admin) {
               setUser({...user, admin: true, os: decodedJwt.os})
           }
@@ -50,9 +72,23 @@ export default function CheckToken() {
               setUser({...user, loggedIn: false})
               history.push('/login?expired=true')
           }
-      }
+        } 
+
+        if (storedJwt || urlJwt || widgetUrlJwt) {
+            axiosAuth().get("/auth/checkToken")
+            .then(r => console.log("Token is valid"))
+            .catch(err => {
+                if (err.response && err.response.status === 401) {
+                    localStorage.removeItem('jwt')
+                    localStorage.removeItem('widgetToken')
+                    setUser({...user, loggedIn: false})
+                    history.push('/login?expired=true')
+                }
+            })
+        }
+
       
-  },[])
+    },[])
 
     return(
         <div className="token-checker-component"></div>

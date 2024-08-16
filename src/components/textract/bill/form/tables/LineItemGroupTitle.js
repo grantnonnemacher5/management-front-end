@@ -1,8 +1,11 @@
-import { Paper,MenuItem, Select, TextField, Typography, FormControl, InputLabel } from "@material-ui/core";
+import { Paper,MenuItem, Select, TextField, Typography, FormControl, InputLabel, IconButton } from "@material-ui/core";
 import InvoyageTooltip from "../../InvoyageTooltip";
 import { useContext, useState, useEffect } from "react";
 import TextractContext from "../../../../../contexts/TextractContext";
 import GPTBillContext from "../../../../../contexts/GPTBillContext";
+import CheckBox from '@material-ui/icons/CheckBox';
+import CheckBoxOutlineBlank from '@material-ui/icons/CheckBoxOutlineBlank';
+
 
 
 export default ({uam, group}) => {
@@ -50,6 +53,29 @@ export default ({uam, group}) => {
       }
     })
   }
+
+  function handleToggleAllApplicable(value) {
+    setGptBill(prevState => {
+      const newCharges = [...prevState.charges]
+      const newUsages = [...prevState.usages]
+    
+      newUsages.forEach(li => {
+        if (li.utility_account_meter_id == uam.id) {
+          li["applicable"] = value
+        }
+      })
+      newCharges.forEach(li => {
+        if (li.utility_account_meter_id == uam.id) {
+          li["applicable"] = value
+        }
+      })
+      return {
+        ...prevState,
+        charges: newCharges,
+        usages: newUsages
+      }
+    })
+  }
   
   return (
     <Paper key={initialDates.start || "key-placeholder-dates"} elevation={5} style={{padding: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
@@ -57,53 +83,67 @@ export default ({uam, group}) => {
         {uam.utility_company_name} - {uam.acct_num} - {uam.meter_num || uam.um_meter_num || "No Meter #"} - {uam.display_name} - {uam.association_type}
       </Typography> 
       &nbsp;
-      <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Change these to update all charges and usages on this meter."} placement="top">
-        <div style={{display: 'flex', flexDirection: 'column', width: 335}}>
-          <div style={{display: 'flex'}}>
-            <TextField 
-              onChange={handleChange}
-              type="date"
-              name="start_date"
-              label='Start Date'
-              defaultValue={initialDates.start || null}
-              disabled={selectedTextractBill.processed}
-              InputLabelProps={{
-                shrink: true,
-              }}
-            />
-            &nbsp;
-            <TextField 
-              onChange={handleChange}
-              type="date"
-              name="end_date"
-              label='End Date'
-              defaultValue={initialDates.end || null}
-              disabled={selectedTextractBill.processed}
-              InputLabelProps={{
-                shrink: true,
-              }}
-            />
-          </div>
-          <FormControl variant="outlined">
-            <Select
-              fullWidth
-              style={{width: '100%'}}
-              variant='outlined'
-              onChange={handleChange}
-              name='utility_account_meter_id'
-              value={uam.id}
-              disabled={selectedTextractBill.processed}
-              inputProps={{
-                id: `utility_account_meter_id_${uam.id}`,
-              }}
-              >
-              {uams.map(uam => <MenuItem value={uam.id}>
-                {uam.meter_num || uam.um_meter_num} - {uam.display_name} {!!(uam.association_type == "STANDARD") && `(${uam.association_type})`} {!(uam.status == "Active") && `(${uam.status.toUpperCase()})`}
-              </MenuItem>)}
-            </Select>
-          </FormControl>
+      <div style={{display: 'flex'}}>
+        <div style={{display: "flex", flexDirection: 'column', justifyContent: "center"}}>
+          <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Select All"} placement="left">
+            <IconButton color='primary' disabled={selectedTextractBill.processed} onClick={_ => handleToggleAllApplicable(true)}>
+              <CheckBox />
+            </IconButton>
+          </InvoyageTooltip>
+          <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Deselect All"} placement="left">
+            <IconButton color='primary' disabled={selectedTextractBill.processed} onClick={_ => handleToggleAllApplicable(false)}>
+              <CheckBoxOutlineBlank />
+            </IconButton>
+          </InvoyageTooltip>
         </div>
-      </InvoyageTooltip>
+        <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Change these to update all charges and usages on this meter."} placement="top">
+          <div style={{display: 'flex', flexDirection: 'column', width: 335}}>
+            <div style={{display: 'flex'}}>
+              <TextField 
+                onChange={handleChange}
+                type="date"
+                name="start_date"
+                label='Start Date'
+                defaultValue={initialDates.start || null}
+                disabled={selectedTextractBill.processed}
+                InputLabelProps={{
+                  shrink: true,
+                }}
+              />
+              &nbsp;
+              <TextField 
+                onChange={handleChange}
+                type="date"
+                name="end_date"
+                label='End Date'
+                defaultValue={initialDates.end || null}
+                disabled={selectedTextractBill.processed}
+                InputLabelProps={{
+                  shrink: true,
+                }}
+              />
+            </div>
+            <FormControl variant="outlined">
+              <Select
+                fullWidth
+                style={{width: '100%'}}
+                variant='outlined'
+                onChange={handleChange}
+                name='utility_account_meter_id'
+                value={uam.id}
+                disabled={selectedTextractBill.processed}
+                inputProps={{
+                  id: `utility_account_meter_id_${uam.id}`,
+                }}
+                >
+                {uams.map(uam => <MenuItem value={uam.id}>
+                  {uam.meter_num || uam.um_meter_num} - {uam.display_name} {!!(uam.association_type == "STANDARD") && `(${uam.association_type})`} {!(uam.status == "Active") && `(${uam.status.toUpperCase()})`}
+                </MenuItem>)}
+              </Select>
+            </FormControl>
+          </div>
+        </InvoyageTooltip>
+      </div>
     </Paper>  
   )
 }
