@@ -4,7 +4,7 @@ export const utilityMappings = [
   { keywords: [/electric/i], utilityType: "Electric" },
   { keywords: [/Gas/], utilityType: "Gas" },
   { keywords: [/lighting/i], utilityType: ["Lighting", "Electric"] },
-  { keywords: [/sprinkler|irriga/i], utilityType: "Irrigation" },
+  { keywords: [/sprinkler|irriga|sprinkl/i], utilityType: "Irrigation" },
   { keywords: [/fireservice|fireline/i], utilityType: "Fireline" },
   { keywords: [/water|potable/i, /^[1-2]$/], utilityType: ["Potable", "Irrigation"] },
   { keywords: [/recycling|recy/i], utilityType: "Recycling" },
