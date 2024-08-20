@@ -193,7 +193,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 <MenuItem key={"amanda.spice@energyprint.com"} value={221}>amanda.spice@energyprint.com</MenuItem>
                 <MenuItem key={"karrie.ferrier@energyprint.com"} value={964}>karrie.ferrier@energyprint.com</MenuItem>
                 <MenuItem key={"michael.harms@energyprint.com"} value={5690}>michael.harms@energyprint.com</MenuItem>
-                <MenuItem key={"muneebcovers"} value={6688}>muneebcovers@gmail.com</MenuItem>
+                <MenuItem key={"jasonanthony"} value={6721}>Jason Anthony</MenuItem>
               </Select>
             </FormControl>
             <FormControl variant="outlined" style={{marginLeft: 10, textAlign: 'left'}}>
