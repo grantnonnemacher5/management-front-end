@@ -353,7 +353,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                     onClick={onClick}
                     to={`/invoyage/${bill.id}`}>
                       {bill.id}
-                      {bill.os_can_process ? <b>&nbsp;T1</b> : ""}
+                      {bill.os_can_process && !bill.exclude_from_t1_processing ? <b>&nbsp;T1</b> : ""}
                     </Link>
                   </TableCell>
                   {/* <TableCell className={classes.tableCell}>
