@@ -54,8 +54,21 @@ export default function GPTBill({bill, setBill}) {
   const [savedBillLineItemGroups, setSavedBillLineItemGroups] = useState([])
   const [savedBillAsGptBill, setSavedBillAsGptBill] = useState(null)
   const [showSavedBill, setShowSavedBill] = useState(false)
+  const [processingNotes, setProcessingNotes] = useState([])
 
   const previousGptBillId = useRef();
+
+  useEffect(_ =>  {
+    if (uams && uams.length) {
+      setProcessingNotes(
+        uams.flatMap(uam => uam.notes).filter(
+          note => /\[processing\]/i.test(note.content)
+        ) 
+      )
+    } else {
+      setProcessingNotes([])
+    }
+  }, [uams])
 
   useEffect(_ => {
     if (bill.gpt_bill) {
@@ -253,9 +266,19 @@ export default function GPTBill({bill, setBill}) {
               : `You must extract tables to parse with GPT`
             }
           </Typography>}
-          { bill.status == "ERROR" && <Alert severity="error">
-              Last Automation Error: {selectedTextractBill.last_error_cause}
-          </Alert>}
+          { !!processingNotes.length && 
+            processingNotes.map(note => 
+            <Alert severity="warning">
+              {note.content}
+            </Alert>)
+          }
+
+          { bill.status == "ERROR" && 
+            <Alert severity="error">
+                Last Automation Error: {selectedTextractBill.last_error_cause}
+            </Alert>
+          }
+          
           <GPTBillData isDisabled={bill.status.includes("PROCESSED_")} textractBill={bill} gptBill={gptBill} setGptBill={setGptBill} />
           <div style={{opacity: timeoutDone ? 1 : 0, transition: '.3s', transform: `translateX(${timeoutDone ? 0 : '-20px'})`}}>
 
