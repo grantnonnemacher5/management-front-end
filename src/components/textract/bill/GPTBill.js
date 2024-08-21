@@ -268,7 +268,7 @@ export default function GPTBill({bill, setBill}) {
           </Typography>}
           { !!processingNotes.length && 
             processingNotes.map(note => 
-            <Alert severity="warning">
+            <Alert severity="info">
               {note.content}
             </Alert>)
           }
