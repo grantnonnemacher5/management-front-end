@@ -252,7 +252,7 @@ export default function GPTBill({bill, setBill}) {
     !!gptBill
       ? 
       <div>
-        <GPTBillContext.Provider value={{showSavedBill, savedBillLineItemGroups, gptBill, setGptBill, serverErrors, setServerErrors, setSelectedUam, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
+        <GPTBillContext.Provider value={{processingNotes, showSavedBill, savedBillLineItemGroups, gptBill, setGptBill, serverErrors, setServerErrors, setSelectedUam, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
           {
           !!bill.ep_bill &&     
             <ViewBillSwitch 
@@ -266,7 +266,7 @@ export default function GPTBill({bill, setBill}) {
               : `You must extract tables to parse with GPT`
             }
           </Typography>}
-          { !!processingNotes.length && 
+          { false && !!processingNotes.length && 
             processingNotes.map(note => 
             <Alert severity="info">
               {note.content}

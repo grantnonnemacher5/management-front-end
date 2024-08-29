@@ -1,12 +1,12 @@
-import { Typography, Paper, makeStyles, Divider} from "@material-ui/core"
+import { Typography, Paper, makeStyles, Divider, Alert} from "@material-ui/core"
 import LineItemTable from "./LineItemTable"
-import { useState } from "react"
+import { useState, useContext } from "react"
 import MeterInfo from "../MeterInfo"
 import { IANAZone } from "luxon"
 import LineItemGroupTitle from "./LineItemGroupTitle"
+import GPTBillContext from "../../../../../contexts/GPTBillContext"
 
 const useStyles= makeStyles(theme => ({
-
   billEntryPaper: {
       width: '80%',
       padding: theme.spacing(2,2,2),
@@ -21,13 +21,20 @@ const useStyles= makeStyles(theme => ({
 }))
 
 export default function LineItemGroup({uam, idx, group, bill, handleChargeChange, handleUsageChange, handleNewLineItem, uams, gptBill, setGptBill}) {
-  const styles=useStyles()
+  const styles = useStyles()
+  const {processingNotes} = useContext(GPTBillContext)
+
   return (
     <>
       {idx != 0 && <Divider style={{margin: 12}} />}
       <div className="line-item-group" style={{display: uam ? 'flex' : 'none'}}>
 
         <div className={styles.billEntryPaper}>
+          {processingNotes.filter(pn => pn.utility_account_meter_id == uam.id).map(note => 
+              <Alert severity="info">
+                {note.content}
+              </Alert>
+          )}
 
           {uam && <LineItemGroupTitle uam={uam} group={group} />}
           <br/>
