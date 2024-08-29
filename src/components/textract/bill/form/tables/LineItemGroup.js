@@ -30,7 +30,7 @@ export default function LineItemGroup({uam, idx, group, bill, handleChargeChange
       <div className="line-item-group" style={{display: uam ? 'flex' : 'none'}}>
 
         <div className={styles.billEntryPaper}>
-          {processingNotes.filter(pn => pn.utility_account_meter_id == uam.id).map(note => 
+          {uam && processingNotes.filter(pn => pn.utility_account_meter_id == uam.id).map(note => 
               <Alert severity="info">
                 {note.content}
               </Alert>
