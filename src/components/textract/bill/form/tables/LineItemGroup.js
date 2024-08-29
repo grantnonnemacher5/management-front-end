@@ -31,9 +31,12 @@ export default function LineItemGroup({uam, idx, group, bill, handleChargeChange
 
         <div className={styles.billEntryPaper}>
           {uam && processingNotes.filter(pn => pn.utility_account_meter_id == uam.id).map(note => 
-              <Alert severity="info">
-                {note.content}
-              </Alert>
+              <>
+                <Alert severity="info">
+                  {note.content}
+                </Alert>
+                <br/>
+              </>
           )}
 
           {uam && <LineItemGroupTitle uam={uam} group={group} />}
