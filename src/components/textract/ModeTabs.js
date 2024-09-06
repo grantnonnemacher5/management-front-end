@@ -7,7 +7,7 @@ export default function ModeTabs({index, setIndex}) {
   const {user} = useUser()
   const borderColor = theme.palette.mode === 'light' ? '#d6d6d6' : '#424242';
   return(
-    !user.os && <AppBar position="static" color="default">
+    <AppBar position="static" color="default">
       <Tabs   
         centered 
         indicatorColor="primary" 
