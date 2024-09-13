@@ -6,9 +6,18 @@ import LineItemDateInput from "./form/LineItemDateInput"
 import ClearButton from './ClearButton';
 import TextractContext from '../../../contexts/TextractContext';
 import InvoyageTooltip from './InvoyageTooltip';
+import GPTBillContext from '../../../contexts/GPTBillContext';
 
 const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
   const {currentScaffold} = useContext(TextractContext)
+  const {showSavedBill} = useContext(GPTBillContext)
+
+
+  const [totalCharges, setTotalCharges] = useState({
+    total: 0,
+    unapplied: 0,
+    applied : 0
+  })
   const sortConfidence = (a, b) => (b.confidence || 0) - (a.confidence || 0)
   const sortCharges = (a, b) => {
     if (a.response.includes('.') && !b.response.includes('.')) {
@@ -33,9 +42,44 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
 
     setTotal({gpt, textract})
   }, [textractBill])
+
+  useEffect(_ => {
+    if (gptBill) {
+      let applied = 0;
+      let unapplied = 0;
+
+      if (!showSavedBill) {
+        gptBill.charges.forEach(c => {
+          if (c.utility_charge_type_id != 4) {
+            applied += (c.applicable ? +c.amount : 0);
+          } else {
+            unapplied += (c.applicable ? +c.amount : 0);
+          }
+        });
+      } else if (textractBill.ep_bill) {
+        textractBill.ep_bill.charges.forEach(c => {
+          if (c.utility_charge_type_id != 4) {
+            applied += +c.amount;
+          } else {
+            unapplied += +c.amount;
+          }
+        });
+      }
+
+      setTotalCharges({
+        applied,
+        unapplied,
+        total: unapplied + applied
+      });
+    }
+    
+  }, [gptBill, showSavedBill])
+
+
+  
   const fields = [
-    { name: 'Start Date', formatter: _ => <LineItemDateInput disabled={isDisabled} role="start_date" gptBill={gptBill} /> },
-    { name: 'End Date', formatter: _ => <LineItemDateInput disabled={isDisabled} role="end_date" gptBill={gptBill} />},
+    { name: 'Start Date', formatter: _ => <LineItemDateInput disabled={isDisabled} role="start_date" gptBill={showSavedBill ? textractBill.ep_bill : gptBill} /> },
+    { name: 'End Date', formatter: _ => <LineItemDateInput disabled={isDisabled} role="end_date" gptBill={showSavedBill ? textractBill.ep_bill : gptBill} />},
     { name: 'Invoice Date', formatter: _ => <DateInput disabled={isDisabled} name="invoice_date" gptBill={gptBill} textractBill={textractBill} /> },
   ];
 
@@ -104,20 +148,20 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
               {total.textract || ""}
           </TableCell>
           <TableCell>
-              ${gptBill.charges.filter(c => c.utility_charge_type_id != 4).reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2)}&nbsp;
+              ${totalCharges.applied.toFixed(2)}&nbsp;
           </TableCell>
           <TableCell>
-            {possibleStringsDifferenceSpan(gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2), total.textract)}
+            {possibleStringsDifferenceSpan(totalCharges.total.toFixed(2), total.textract)}
           </TableCell>
           <TableCell>
-              ${gptBill.charges.filter(c => c.utility_charge_type_id == 4).reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2)}&nbsp;
-              {gptBill.charges.filter(c => c.utility_charge_type_id == 4).reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0) != 0 
+              ${totalCharges.unapplied.toFixed(2)}&nbsp;
+              {totalCharges.unapplied != 0 
                 && <InvoyageTooltip title="'Other unapplied cost' cannot be reliably validated. Please ensure charges of this type are complete and accurate.">
                   <span>⚠️</span>
                 </InvoyageTooltip> }
           </TableCell>
           <TableCell>
-              ${gptBill.charges.reduce((a,v) => a + (v.applicable ? +v.amount : 0), 0).toFixed(2)}&nbsp;
+              ${totalCharges.total.toFixed(2)}&nbsp;
           </TableCell>
         </TableBody>
       </Table>

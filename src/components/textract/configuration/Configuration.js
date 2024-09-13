@@ -1,4 +1,4 @@
-import {Tooltip, Button, FormControlLabel, FormGroup, Switch, Typography, TextField, IconButton, Select, MenuItem} from "@material-ui/core"
+import {Tooltip, Button, FormControlLabel, FormGroup, Switch, Typography, TextField, IconButton, Select, MenuItem, Grid} from "@material-ui/core"
 import {useState, useContext} from "react";
 import axiosAuth from "../../../utils/axiosWithAuth";
 import TextractContext from "../../../contexts/TextractContext"
@@ -150,28 +150,44 @@ export default function Configuration() {
        storm_water_always_one_esu: false, 
        no_lighting_usage: false */}
       {selectedConfiguration && !(selectedConfiguration.name == "Invoice Metadata") &&
-       <FormGroup row style={{justifyContent: "center"}}>
-          <FormControlLabel control={<Switch
-            name="no_lighting_usage"
-            checked={selectedConfiguration.no_lighting_usage}
-            onChange={handleSwitchToggle}
-            />} label="No Lighting Usage" />
-          <FormControlLabel control={<Switch 
-            name="storm_water_always_one_esu"
-            checked={selectedConfiguration.storm_water_always_one_esu}
-            onChange={handleSwitchToggle}
-            />} label="Default Storm Water to one ESU" />
-          <FormControlLabel control={<Switch 
-            name="provides_sewer_usage"
-            checked={selectedConfiguration.provides_sewer_usage}
-            onChange={handleSwitchToggle}
-          />} label="Provides Sewer Usage" />
-          <FormControlLabel control={<Switch
-            name="gets_usage_from_queries"
-            checked={selectedConfiguration.gets_usage_from_queries}
-            onChange={handleSwitchToggle}
-            />} label="Gets Usage From Queries" />
-        </FormGroup>
+       // Start of  Selection
+       <Grid container justify="center" spacing={1}>
+          <Grid item xs={2}>
+            <FormControlLabel control={<Switch
+              name="no_lighting_usage"
+              checked={selectedConfiguration.no_lighting_usage}
+              onChange={handleSwitchToggle}
+              />} label="No Lighting Usage" />
+          </Grid>
+          <Grid item xs={2}>
+            <FormControlLabel control={<Switch 
+              name="storm_water_always_one_esu"
+              checked={selectedConfiguration.storm_water_always_one_esu}
+              onChange={handleSwitchToggle}
+              />} label="Default Storm Water to one ESU" />
+          </Grid>
+          <Grid item xs={2}>
+            <FormControlLabel control={<Switch 
+              name="provides_sewer_usage"
+              checked={selectedConfiguration.provides_sewer_usage}
+              onChange={handleSwitchToggle}
+            />} label="Provides Sewer Usage" />
+          </Grid>
+          <Grid item xs={2}>
+            <FormControlLabel control={<Switch
+              name="gets_usage_from_queries"
+              checked={selectedConfiguration.gets_usage_from_queries}
+              onChange={handleSwitchToggle}
+              />} label="Gets Usage From Queries" />
+          </Grid>
+          <Grid item xs={2}>
+            <FormControlLabel control={<Switch
+              name="force_single_date_range"
+              checked={selectedConfiguration.force_single_date_range}
+              onChange={handleSwitchToggle}
+              />} label="Force Single Date Range" />
+          </Grid>
+        </Grid>
       }
       <Queries handleNewQuery={handleNewQuery} handleQueryChange={handleQueryChange} queries={selectedConfiguration.queries} />
       {/* basic config form */}
