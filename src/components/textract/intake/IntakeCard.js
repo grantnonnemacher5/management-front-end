@@ -48,7 +48,7 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
             <div className="intake-card-title-bar">
               <div style={{textAlign: "left"}}>
                 <Typography variant='h3' style={{marginTop: 0}}>
-                  {cardData.Utility} - #{cardData.acct_num}{cardData.invoice_requires_manual_processing && " 🛠️"}
+                  {cardData.Utility} - #{cardData.acct_num}{cardData.invoice_requires_manual_processing && <span title="This invoice requires manual processing. See the most recent bill for reference.">&nbsp;🛠️</span>}
                 </Typography>
                 <Typography variant='h4' style={{marginTop: 20}}>
                   <Link href={cardData.online_access_url} target="_blank">
@@ -70,10 +70,6 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
                       </a>  
                     </div>
                   }
-                  <div style={{display: 'flex', flexDirection: 'row'}}>
-                    <Button>Corner Button Two</Button>   
-                  </div>
-
 
                   <Button onClick={_ => setAccount(null)}>Close X</Button>
                 </div>
