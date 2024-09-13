@@ -48,7 +48,7 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
             <div className="intake-card-title-bar">
               <div style={{textAlign: "left"}}>
                 <Typography variant='h3' style={{marginTop: 0}}>
-                  {cardData.Utility} - #{cardData.acct_num}
+                  {cardData.Utility} - #{cardData.acct_num}{cardData.invoice_requires_manual_processing && " 🛠️"}
                 </Typography>
                 <Typography variant='h4' style={{marginTop: 20}}>
                   <Link href={cardData.online_access_url} target="_blank">
@@ -63,9 +63,9 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
             
               <div style={{marginTop: -7}}>
                 <div style={{display:'flex', justifyContent: 'flex-end', alignItems: 'flex-start'}}>
-                  {account.latest_utility_bill_id && 
+                  {cardData.latest_utility_bill_id && 
                     <div style={{display: 'flex', flexDirection: 'row'}}>  
-                      <a target="_blank" href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_accounts/${account.utility_account_id}/utility_bills/${account.latest_utility_bill_id}/source`}>
+                      <a target="_blank" href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_accounts/${cardData.utility_account_id}/utility_bills/${cardData.latest_utility_bill_id}/source`}>
                         <Button variant="contained">View Most Recent Invoice&nbsp;<Launch/></Button>   
                       </a>  
                     </div>
