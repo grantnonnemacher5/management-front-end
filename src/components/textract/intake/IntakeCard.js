@@ -6,6 +6,7 @@ import TextractContext from "../../../contexts/TextractContext";
 import { useIntakeAccounts } from '../../../contexts/AccountContext';
 import usePrevious from "../../../hooks/usePrevious"
 import { getFormattedDateUTC } from "../../helpers/date-helpers";
+import { Launch } from "@material-ui/icons";
 
 export default function IntakeCard({account, setAccount, getNextRowId, selectRow, open, fetchParams}) {
   const [visible, setVisible] = useState(true);
@@ -62,9 +63,13 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
             
               <div style={{marginTop: -7}}>
                 <div style={{display:'flex', justifyContent: 'flex-end', alignItems: 'flex-start'}}>
-                  <div style={{display: 'flex', flexDirection: 'row'}}>    
-                    <Button>Corner Button One</Button>   
-                  </div>
+                  {account.latest_utility_bill_id && 
+                    <div style={{display: 'flex', flexDirection: 'row'}}>  
+                      <a target="_blank" href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_accounts/${account.utility_account_id}/utility_bills/${account.latest_utility_bill_id}/source`}>
+                        <Button variant="contained">View Most Recent Invoice&nbsp;<Launch/></Button>   
+                      </a>  
+                    </div>
+                  }
                   <div style={{display: 'flex', flexDirection: 'row'}}>
                     <Button>Corner Button Two</Button>   
                   </div>
