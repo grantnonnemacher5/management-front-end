@@ -5,16 +5,11 @@ import TextractContext from "../../../../contexts/TextractContext";
 
 function DateInput(props) {
     const theme = useTheme()
+
     const {setSelectedTextractBill} = useContext(TextractContext)
     const {setGptBill, showSavedBill} = useContext(GPTBillContext)
     const [inputStyle, setInputStyle] = useState({});
-    const [dateValue, setDateValue] = useState((showSavedBill && props.textractBill.ep_bill) 
-                      ? props.textractBill.ep_bill.invoice_date.split("T")[0]
-                      : props.textractBill.invoice_date 
-                        ? props.textractBill.invoice_date.split("T")[0] 
-                        : props.gptBill.invoice_date 
-                          ?  props.gptBill.invoice_date.split("T")[0] 
-                          : "")
+    const [dateValue, setDateValue] = useState("")
     const handleChange = e => {
       console.log(props.gptBill)
       const changes = {[e.target.name]: e.target.value}
@@ -25,6 +20,19 @@ function DateInput(props) {
       }))
       setDateValue(e.target.value)
     }
+
+    useEffect(() => {
+      const newDateValue =
+        showSavedBill && props.textractBill.ep_bill
+          ? props.textractBill.ep_bill.invoice_date.split("T")[0]
+          : props.textractBill.invoice_date
+          ? props.textractBill.invoice_date.split("T")[0]
+          : props.gptBill.invoice_date
+          ? props.gptBill.invoice_date.split("T")[0]
+          : "";
+  
+      setDateValue(newDateValue);
+    }, [showSavedBill, props.textractBill, props.gptBill]);
 
     useEffect(_ => {
       console.log("validating date")
