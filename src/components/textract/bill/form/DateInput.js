@@ -32,7 +32,7 @@ function DateInput(props) {
           : "";
   
       setDateValue(newDateValue);
-    }, [showSavedBill, props.textractBill, props.gptBill]);
+    }, [showSavedBill, props.textractBill]);
 
     useEffect(_ => {
       console.log("validating date")
