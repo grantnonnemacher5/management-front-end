@@ -187,6 +187,13 @@ export default function Configuration() {
               onChange={handleSwitchToggle}
               />} label="Force Single Date Range" />
           </Grid>
+          <Grid item xs={2}>
+            <FormControlLabel control={<Switch
+              name="get_invoice_date_from_ai"
+              checked={selectedConfiguration.get_invoice_date_from_ai}
+              onChange={handleSwitchToggle}
+              />} label="Get Invoice Date from AI" />
+          </Grid>
         </Grid>
       }
       <Queries handleNewQuery={handleNewQuery} handleQueryChange={handleQueryChange} queries={selectedConfiguration.queries} />
