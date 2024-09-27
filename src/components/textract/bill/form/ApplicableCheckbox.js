@@ -29,6 +29,7 @@ export default function UamSelect({li, liIndex, liType, setGptBill, disabled}) {
             checked={!!li.applicable}
             onChange={handleApplicableChange}
             color="primary"
+            tabIndex="-1"
         />
     )
 }

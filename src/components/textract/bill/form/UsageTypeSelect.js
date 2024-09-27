@@ -20,6 +20,7 @@ export default function UsageTypeSelect({usage, liIndex, setGptBill, disabled}) 
             value={usage.utility_usage_type_id || 'blank'}
             onChange={handleUsageTypeChange}
             disabled={disabled}
+            tabIndex="-1"
         >
             <MenuItem key={'none'} value={'blank'}>Select Usage Type</MenuItem>
             {UTILITY_USAGE_TYPES.map(ct => <MenuItem key={ct.id} value={ct.id}>{titleize(ct.name)}</MenuItem>)}
