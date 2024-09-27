@@ -7,7 +7,7 @@ export default function Copyright() {
             <Typography variant="body2" color="textSecondary" align="center">
                 {'Copyright © '}
                 <Link rel="noopener noreferrer" target="_blank" color="inherit" href="https://energyprint.com/">
-                Energyprint
+                EnergyPrint
                 </Link>{' '}
                 {new Date().getFullYear()}
                 {''}
