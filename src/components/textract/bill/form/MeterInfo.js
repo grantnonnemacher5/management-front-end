@@ -18,7 +18,7 @@ const DeliveryDetails = ({uam}) => uam.delivery_email
 : 
 <>
   <Typography variant="h6">
-    Website: <Link target="_blank" href={uam.online_access_url}>{uam.online_access_url}</Link>
+    Website: <Link tabIndex="-1" target="_blank" href={uam.online_access_url}>{uam.online_access_url}</Link>
   </Typography>
   <Typography variant="h6">Username: {uam.online_access_username}</Typography>
   <Typography variant="h6">Password: {uam.online_access_password}</Typography>
