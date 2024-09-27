@@ -37,3 +37,9 @@ export const BILL_STATUS_OPTIONS = {
   ALL: "All Statuses",
 
 }
+
+export const UNFOCUSABLE_PROPS = {
+  inputProps: {
+    tabIndex: -1
+  }
+}

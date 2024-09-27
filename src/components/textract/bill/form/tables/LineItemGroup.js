@@ -42,6 +42,7 @@ export default function LineItemGroup({uam, idx, group, bill, handleChargeChange
           {uam && <LineItemGroupTitle uam={uam} group={group} />}
           <br/>
           <LineItemTable
+            groupIndex={idx}
             isDisabled={!!bill.processed}
             role="usages"
             lineItems={group.usages}
@@ -53,6 +54,7 @@ export default function LineItemGroup({uam, idx, group, bill, handleChargeChange
             handleNewLineItem={handleNewLineItem}
           />
           <LineItemTable
+            groupIndex={idx}
             isDisabled={!!bill.processed}
             role="charges"
             lineItems={group.charges}
