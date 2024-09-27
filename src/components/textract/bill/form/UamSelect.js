@@ -48,7 +48,7 @@ export default function UamSelect({li, liType, setGptBill, disabled, uams}) {
                 onChange={handleUamChange}
                 disabled={disabled}
                 style={{width: 180}}
-                InputProps={UNFOCUSABLE_PROPS}
+                {...UNFOCUSABLE_PROPS}
             >
                 {uams.map(uam => <MenuItem key={uam.id} value={uam.id}>{uam.meter_num ||
                 uam.um_meter_num} - {uam.display_name} {!!(uam.association_type == "STANDARD") && `(${uam.association_type})`} {!(uam.status == "Active") && `(${uam.status.toUpperCase()})`}</MenuItem>)}
