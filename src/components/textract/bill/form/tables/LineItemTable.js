@@ -10,7 +10,7 @@ import UserContext from "../../../../../contexts/UserContext"
 import AmountInput from "./AmountInput";
 import { UNFOCUSABLE_PROPS } from "../../../../helpers/constants"
 
-export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handleNewLineItem, isDisabled, uam }) => {
+export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handleNewLineItem, isDisabled, uam, groupIndex }) => {
   const {lineItemIsValid } = useContext(GPTBillContext)
   const {activeTheme} = useContext(UserContext)
   
@@ -61,7 +61,7 @@ export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handle
                       isDisabled={isDisabled}
                       handleChange={handleChange}
                       li={li}
-                      tabIndex={(groupIndex * 100) + (role == "charges" ? gptBill.usages.length : 0) + idx}
+                      // tabIndex={(groupIndex * 100) + (role == "charges" ? gptBill.usages.length : 0) + idx}
                     />
                     <span style={{width: 50, textAlign: 'left'}}>&nbsp;&nbsp;
                       { role == "usages" && li.measurement_unit}
