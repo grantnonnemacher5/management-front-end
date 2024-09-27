@@ -5,6 +5,7 @@ import TextractContext from "../../../../../contexts/TextractContext";
 import GPTBillContext from "../../../../../contexts/GPTBillContext";
 import CheckBox from '@material-ui/icons/CheckBox';
 import CheckBoxOutlineBlank from '@material-ui/icons/CheckBoxOutlineBlank';
+import { UNFOCUSABLE_PROPS } from "../../../../helpers/constants";
 
 
 
@@ -86,12 +87,12 @@ export default ({uam, group}) => {
       <div style={{display: 'flex'}}>
         <div style={{display: "flex", flexDirection: 'column', justifyContent: "center"}}>
           <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Select All"} placement="left">
-            <IconButton color='primary' disabled={selectedTextractBill.processed} onClick={_ => handleToggleAllApplicable(true)}>
+            <IconButton tabIndex={-1} color='primary' disabled={selectedTextractBill.processed} onClick={_ => handleToggleAllApplicable(true)}>
               <CheckBox />
             </IconButton>
           </InvoyageTooltip>
           <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Deselect All"} placement="left">
-            <IconButton color='primary' disabled={selectedTextractBill.processed} onClick={_ => handleToggleAllApplicable(false)}>
+            <IconButton tabIndex={-1} color='primary' disabled={selectedTextractBill.processed} onClick={_ => handleToggleAllApplicable(false)}>
               <CheckBoxOutlineBlank />
             </IconButton>
           </InvoyageTooltip>
@@ -109,6 +110,7 @@ export default ({uam, group}) => {
                 InputLabelProps={{
                   shrink: true,
                 }}
+                InputProps={UNFOCUSABLE_PROPS}
               />
               &nbsp;
               <TextField 
@@ -121,6 +123,7 @@ export default ({uam, group}) => {
                 InputLabelProps={{
                   shrink: true,
                 }}
+                InputProps={UNFOCUSABLE_PROPS}
               />
             </div>
             <FormControl variant="outlined">
@@ -134,6 +137,7 @@ export default ({uam, group}) => {
                 disabled={selectedTextractBill.processed}
                 inputProps={{
                   id: `utility_account_meter_id_${uam.id}`,
+                  tabIndex: -1
                 }}
                 >
                 {uams.map(uam => <MenuItem value={uam.id}>

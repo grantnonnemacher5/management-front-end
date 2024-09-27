@@ -7,7 +7,7 @@ import MeterCalendar from "./MeterCalendar";
 import { useUser } from "../../../../contexts/UserContext";
 import InvoyageTooltip from "../InvoyageTooltip";
 
-const linkTo = (url, text) => <Link target="_blank" href={`${process.env.REACT_APP_EP_BASE_URL}/admin/${url}`}>{text}</Link>
+const linkTo = (url, text) => <Link tabIndex="-1" target="_blank" href={`${process.env.REACT_APP_EP_BASE_URL}/admin/${url}`}>{text}</Link>
 
 const DeliveryDetails = ({uam}) => uam.delivery_email 
 ? 
@@ -34,7 +34,7 @@ export default function MeterInfo({uam, group}) {
         <div style={{display: 'flex', justifyContent: 'space-between'}}>
           <Typography variant="h5">{uam.display_name}</Typography>
           <div>
-            <Button onClick={e => setSelectedUam({utility_account_meter_id: uam.id})}>Notes</Button> 
+            <Button tabIndex={-1} onClick={e => setSelectedUam({utility_account_meter_id: uam.id})}>Notes</Button> 
           </div> 
         </div>
         <Typography variant="h6">Status: <MeterStatus uam={uam} /></Typography>
