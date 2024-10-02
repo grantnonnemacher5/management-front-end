@@ -60,7 +60,7 @@ export default function Index() {
 
   return (
     <div>            
-      {!user.os && <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', margin: 10}}>
+      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', margin: 10}}>
         <Typography variant="p">Upload Files:&nbsp;</Typography>
         <CompanySelector 
           utilityCompanies={utilityCompanies}
@@ -84,7 +84,7 @@ export default function Index() {
           color = 'orange'
           width={40} /> 
         <Button onClick={handleImportS3Directory}>Import S3 Directory</Button>
-      </div>}
+      </div>
 
       <TextractIndexTable
         setTextractBills={setTextractBills}
