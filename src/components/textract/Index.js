@@ -83,7 +83,7 @@ export default function Index() {
           height={40}
           color = 'orange'
           width={40} /> 
-        <Button onClick={handleImportS3Directory}>Import S3 Directory</Button>
+        {!user.os && <Button onClick={handleImportS3Directory}>Import S3 Directory</Button>}
       </div>
 
       <TextractIndexTable
