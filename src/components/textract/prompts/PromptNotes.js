@@ -4,6 +4,8 @@ import axiosAuth from "../../../utils/axiosWithAuth";
 import TextractContext from "../../../contexts/TextractContext";
 import {HelpOutline} from '@material-ui/icons';
 import InvoyageTooltip from "../bill/InvoyageTooltip";
+import TemplateStringsList from "./TemplateStringsList";
+
 export default ({}) => {
   const [promptNotes, setPromptNotes] = useState([])
   const {utilityCompanies, setSnackbar} = useContext(TextractContext)
@@ -34,6 +36,10 @@ export default ({}) => {
   }
 
   const handleNoteChange = e => setSelectedNote(promptNotes.find(pn => pn.id == e.target.value))
+
+  useEffect(_ => {
+    console.log(selectedNote)
+  }, [selectedNote])
 
   const handleNewNote = _ => {
     axiosAuth().post("/admin/textract_bills/prompts/new")
@@ -101,14 +107,28 @@ export default ({}) => {
             onChange={handleChange}
             name="name"
           />
-          <TextField
-            value={selectedNote.prompt_notes}
-            label="Edit Notes"
-            onChange={handleChange}
-            name="prompt_notes"
-            multiline
-            rows={15}
-          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <div style={{display: 'flex', flexDirection: 'column', width: '70%'}}>
+              <TextField
+                value={selectedNote.prompt_notes}
+                label="Edit Notes"
+                onChange={handleChange}
+                name="prompt_notes"
+                multiline
+                rows={15}
+                style={{ marginBottom: '10px',  }}
+              />
+              <TextField
+                value={selectedNote.second_pass_notes}
+                label="Second Pass Notes"
+                onChange={handleChange}
+                name="second_pass_notes"
+                multiline
+                rows={15}
+              />
+            </div>
+            <TemplateStringsList />
+          </div>
           <Autocomplete
             options={utilityCompanies}
             value={selectedCompany}
