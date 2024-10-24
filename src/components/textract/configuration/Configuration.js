@@ -1,4 +1,4 @@
-import {Tooltip, Button, FormControlLabel, FormGroup, Switch, Typography, TextField, IconButton, Select, MenuItem, Grid} from "@material-ui/core"
+import {Tooltip, Button, FormControlLabel, FormGroup, Switch, Typography, TextField, IconButton, Select, MenuItem, Grid, Divider,FormControl, InputLabel} from "@material-ui/core"
 import {useState, useContext} from "react";
 import axiosAuth from "../../../utils/axiosWithAuth";
 import TextractContext from "../../../contexts/TextractContext"
@@ -151,50 +151,72 @@ export default function Configuration() {
        no_lighting_usage: false */}
       {selectedConfiguration && !(selectedConfiguration.name == "Invoice Metadata") &&
        // Start of  Selection
-       <Grid container justify="center" spacing={1}>
-          <Grid item xs={2}>
-            <FormControlLabel control={<Switch
-              name="no_lighting_usage"
-              checked={selectedConfiguration.no_lighting_usage}
-              onChange={handleSwitchToggle}
-              />} label="No Lighting Usage" />
+       <>
+          <Grid container justifyContent="center" spacing={1}>
+            <Grid item xs={12} md={2} style={{ display: 'flex', justifyContent: 'center' }}>
+              <FormControl variant="outlined" fullWidth margin="normal">
+                <InputLabel id="gpt-bill-data-source-label">GPT Data Source</InputLabel>
+                <Select
+                  labelId="gpt-bill-data-source-label"
+                  id="gpt-bill-data-source"
+                  value={selectedConfiguration.gpt_bill_data_source || ""}
+                  onChange={handleConfigChange}
+                  name="gpt_bill_data_source"
+                  label="GPT Data Source"
+                >
+                  <MenuItem value="tables">Tables</MenuItem>
+                  <MenuItem value="html">HTML</MenuItem>
+                  <MenuItem value="both">Both (Experimental)</MenuItem>
+                </Select>
+              </FormControl>
+            </Grid>
           </Grid>
-          <Grid item xs={2}>
-            <FormControlLabel control={<Switch 
-              name="storm_water_always_one_esu"
-              checked={selectedConfiguration.storm_water_always_one_esu}
-              onChange={handleSwitchToggle}
-              />} label="Default Storm Water to one ESU" />
+          <Divider style={{margin: 20}} />
+          <Grid container justify="center" spacing={1}>
+            <Grid item xs={2}>
+              <FormControlLabel control={<Switch
+                name="no_lighting_usage"
+                checked={selectedConfiguration.no_lighting_usage}
+                onChange={handleSwitchToggle}
+                />} label="No Lighting Usage" />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel control={<Switch 
+                name="storm_water_always_one_esu"
+                checked={selectedConfiguration.storm_water_always_one_esu}
+                onChange={handleSwitchToggle}
+                />} label="Default Storm Water to one ESU" />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel control={<Switch 
+                name="provides_sewer_usage"
+                checked={selectedConfiguration.provides_sewer_usage}
+                onChange={handleSwitchToggle}
+              />} label="Provides Sewer Usage" />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel control={<Switch
+                name="gets_usage_from_queries"
+                checked={selectedConfiguration.gets_usage_from_queries}
+                onChange={handleSwitchToggle}
+                />} label="Gets Usage From Queries" />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel control={<Switch
+                name="force_single_date_range"
+                checked={selectedConfiguration.force_single_date_range}
+                onChange={handleSwitchToggle}
+                />} label="Force Single Date Range" />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel control={<Switch
+                name="get_invoice_date_from_ai"
+                checked={selectedConfiguration.get_invoice_date_from_ai}
+                onChange={handleSwitchToggle}
+                />} label="Get Invoice Date from AI" />
+            </Grid>
           </Grid>
-          <Grid item xs={2}>
-            <FormControlLabel control={<Switch 
-              name="provides_sewer_usage"
-              checked={selectedConfiguration.provides_sewer_usage}
-              onChange={handleSwitchToggle}
-            />} label="Provides Sewer Usage" />
-          </Grid>
-          <Grid item xs={2}>
-            <FormControlLabel control={<Switch
-              name="gets_usage_from_queries"
-              checked={selectedConfiguration.gets_usage_from_queries}
-              onChange={handleSwitchToggle}
-              />} label="Gets Usage From Queries" />
-          </Grid>
-          <Grid item xs={2}>
-            <FormControlLabel control={<Switch
-              name="force_single_date_range"
-              checked={selectedConfiguration.force_single_date_range}
-              onChange={handleSwitchToggle}
-              />} label="Force Single Date Range" />
-          </Grid>
-          <Grid item xs={2}>
-            <FormControlLabel control={<Switch
-              name="get_invoice_date_from_ai"
-              checked={selectedConfiguration.get_invoice_date_from_ai}
-              onChange={handleSwitchToggle}
-              />} label="Get Invoice Date from AI" />
-          </Grid>
-        </Grid>
+        </>
       }
       <Queries handleNewQuery={handleNewQuery} handleQueryChange={handleQueryChange} queries={selectedConfiguration.queries} />
       {/* basic config form */}
