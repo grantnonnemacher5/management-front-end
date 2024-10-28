@@ -215,6 +215,13 @@ export default function Configuration() {
                 onChange={handleSwitchToggle}
                 />} label="Get Invoice Date from AI" />
             </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel control={<Switch
+                name="get_total_charges_from_ai"
+                checked={selectedConfiguration.get_total_charges_from_ai}
+                onChange={handleSwitchToggle}
+                />} label="Get Total Charges from AI" />
+            </Grid>
           </Grid>
         </>
       }
