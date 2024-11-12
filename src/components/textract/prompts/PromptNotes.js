@@ -115,6 +115,7 @@ export default ({}) => {
                 <Tab label="Table Parsing Notes" />
                 <Tab label="Corrective Pass Notes" />
                 <Tab label="HTML Parsing Notes" />
+                <Tab label="Supplementary OCR Instructions" />
               </Tabs>
               <TabPanel value={selectedTab} index={0} boxPadding={0}>
                 <TextField
@@ -141,6 +142,16 @@ export default ({}) => {
                   value={selectedNote.html_notes}
                   onChange={handleChange}
                   name="html_notes"
+                  multiline
+                  rows={15}
+                  style={{ width: '100%', padding: 0 }}
+                />
+              </TabPanel>
+              <TabPanel value={selectedTab} index={3} boxPadding={0}>
+                <TextField
+                  value={selectedNote.supplementary_ocr_instructions}
+                  onChange={handleChange}
+                  name="supplementary_ocr_instructions"
                   multiline
                   rows={15}
                   style={{ width: '100%', padding: 0 }}

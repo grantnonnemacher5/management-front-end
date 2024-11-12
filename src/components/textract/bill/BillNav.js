@@ -141,6 +141,9 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
                     Do Second Pass ⚛ 
                   </Button>}
                   &nbsp;
+                  {selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message == "Doing Supplementary Pass..."} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill, "do_supplementary_pass")}>
+                    Do Supplemental Pass ⚛ 
+                  </Button>}
                   {selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => reparseAccount(selectedTextractBill.utility_account_id)}>
                     Redo Account Parsing ⚛ 
                   </Button>}
