@@ -5,6 +5,7 @@ import TextractContext from "../../../contexts/TextractContext"
 import Queries from "./Queries"
 import {HelpOutline} from '@material-ui/icons';
 import InvoyageTooltip from "../bill/InvoyageTooltip";
+import SplitRules from "./SplitRules";
 
 export default function Configuration() {
   const {CONFIGURATION_BASE, snackbar, setSnackbar, selectedConfiguration, setSelectedConfiguration, configurations, setConfigurations, groupedConfigurations, utilityCompanies} = useContext(TextractContext)
@@ -25,6 +26,25 @@ export default function Configuration() {
           ...changedQuery,
           [changedProperty]: value,
           changed: true
+        }].sort((a,b) => a.id - b.id)
+      }
+    })
+  }
+
+  const handleSplitRuleChange = e => {
+    const { name, value } = e.target;
+    const [changedProperty, changedSplitRuleId] = name.split("-")
+
+
+
+    setSelectedConfiguration(prevState => {
+      const changedRule = prevState.splitRules.find(q => `${q.id}` === changedSplitRuleId)
+      
+      return {
+        ...prevState,
+        splitRules: [...prevState.splitRules.filter(q => `${q.id}` != changedRule.id), {
+          ...changedRule,
+          [changedProperty]: value
         }].sort((a,b) => a.id - b.id)
       }
     })
@@ -58,6 +78,41 @@ export default function Configuration() {
         }))
       }).catch(err => console.log(err))
   }
+
+  const handleDeleteQuery = (query) => {
+    axiosAuth().delete(`/admin/textract_configurations/queries/${query.id}`)
+      .then(r => {
+        setSelectedConfiguration(prevState => ({
+          ...prevState,
+          queries: prevState.queries.filter(q => +q.id != +query.id)
+        }))
+      }).catch(err => console.log(err))
+  }
+
+  const handleDeleteSplitRule = (rule) => {
+    axiosAuth().delete(`/admin/textract_configurations/split_rules/${rule.id}`)
+      .then(r => {
+        setSelectedConfiguration(prevState => ({
+          ...prevState,
+          splitRules: prevState.splitRules.filter(sr => sr.id != rule.id)
+        }))
+      }).catch(err => console.log(err))
+  }
+
+  const handleNewSplitRule = config => {
+    const newRule = {
+      id: Date.now(), // Temporary ID
+      rule_type: "start_end",
+      start_condition: "",
+      end_condition: "",
+      line_count: null,
+      textract_configuration_id: config.id
+    };
+    setSelectedConfiguration(prevState => ({
+      ...prevState,
+      splitRules: [...prevState.splitRules, newRule]
+    }))
+  }
   
   const handleConfigChange = e => {
     setSelectedConfiguration(prevState => ({
@@ -75,7 +130,7 @@ export default function Configuration() {
     axiosAuth().post(`/admin/textract_configurations/new`, CONFIGURATION_BASE)
       .then(r => {
         setConfigurations(prevState => [...prevState, r.data.configuration])
-        setSelectedConfiguration({...r.data.configuration, queries: [] } )
+        setSelectedConfiguration({...r.data.configuration, queries: [], splitRules: [] } )
       })
       .catch(console.error)
   }
@@ -225,7 +280,8 @@ export default function Configuration() {
           </Grid>
         </>
       }
-      <Queries handleNewQuery={handleNewQuery} handleQueryChange={handleQueryChange} queries={selectedConfiguration.queries} />
+      <Queries handleNewQuery={handleNewQuery} handleQueryChange={handleQueryChange} handleDeleteQuery={handleDeleteQuery} queries={selectedConfiguration.queries} />
+      <SplitRules handleNewSplitRule={handleNewSplitRule} handleSplitRuleChange={handleSplitRuleChange}  handleDeleteSplitRule={handleDeleteSplitRule} splitRules={selectedConfiguration.splitRules} />
       {/* basic config form */}
 
       <Button variant="contained" onClick={_ => handleSave(selectedConfiguration)}>Save Configuration</Button>

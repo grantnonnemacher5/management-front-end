@@ -1,14 +1,15 @@
 import {useState, useContext} from "react";
-import {TextField, Typography, Button} from "@material-ui/core"
+import {TextField, Typography, Button, IconButton} from "@material-ui/core"
+import DeleteIcon from "@material-ui/icons/Delete"; // Import Delete Icon
 import TextractContext from "../../../contexts/TextractContext";
-export default function Queries({queries, handleQueryChange, handleNewQuery}) {
+export default function Queries({queries, handleQueryChange, handleNewQuery, handleDeleteQuery}) {
   const {selectedConfiguration} = useContext(TextractContext)
   return (
     <>
       {!!queries.length && 
         <>
           <Typography variant="h5">Queries</Typography>
-          {queries.map((q, idx) => <div>
+          {queries.map((q, idx) => <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
             <TextField
               InputLabelProps={{ shrink: true }}
               margin="normal"
@@ -29,6 +30,13 @@ export default function Queries({queries, handleQueryChange, handleNewQuery}) {
               value={q.ep_field_name || ""}
               onChange={handleQueryChange}
             />
+            <IconButton
+                color="secondary"
+                onClick={() => handleDeleteQuery(q)} // Call delete function
+                aria-label={`Delete query ${idx + 1}`}
+              >
+              <DeleteIcon />
+            </IconButton>
             </div>  
           )}
         </>
