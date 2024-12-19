@@ -5,7 +5,7 @@ export const utilityMappings = [
   { keywords: [/fogsurcharge|^sw\s|sewer|sewage|wastewater|w\/w|(?<!RPZ)backflow|grease|GRP|basedonwater|foodserviceest/i], utilityType: "Sewer" },
   { keywords: [/foodserviceest/i], utilityType: "Storm" },
   { keywords: [/electric/i], utilityType: "Electric" },
-  { keywords: [/Gas/i], utilityType: "Gas" },
+  { keywords: [/Gas|statecarbonreductioncredit/i], utilityType: "Gas" },
   { keywords: [/Solar/i], utilityType: "Solar" },
   { keywords: [/lighting/i], utilityType: ["Lighting", "Electric"] },
   { keywords: [/sprinkler|irriga|sprinkl/i], utilityType: "Irrigation" },
