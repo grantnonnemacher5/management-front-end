@@ -7,6 +7,7 @@ import Navigation from "./components/Navigation";
 import Copyright from "./components/Copyright";
 import PropertiesList from "./components/properties/PropertiesList";
 import {theme, darkTheme, buildTheme} from "./themes/eptheme";
+import Confetti from "./utils/Confetti"
 import { Route, BrowserRouter, useHistory, Switch } from "react-router-dom";
 
 import UserContext from "./contexts/UserContext";
@@ -41,6 +42,7 @@ function App() {
     <ThemeProvider theme={activeTheme}>
       <UserContext.Provider value={{widgetOptions, setWidgetOptions, activeTheme, setActiveTheme, user, setUser, properties, setProperties, selectedTemplate, setSelectedTemplate }}>
         <div key={`${activeTheme.palette.mode}-mode`} className={`${activeTheme.palette.mode}-mode`}>
+          <Confetti />
           <BrowserRouter>
             <CheckToken />
             <Switch>
