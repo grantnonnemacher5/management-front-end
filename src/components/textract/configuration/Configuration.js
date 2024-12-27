@@ -278,6 +278,168 @@ export default function Configuration() {
                 />} label="Get Total Charges from AI" />
             </Grid>
           </Grid>
+
+          <Divider style={{ margin: 16 }} />
+          <Typography variant="h6">Validations</Typography>
+
+          <Grid container style={{textAlign: 'left'}} spacing={1}>
+            <Grid item xs={2} justifyContent='flex-start'>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_nonzero_charge_validation"
+                    checked={selectedConfiguration.skip_nonzero_charge_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Nonzero Charge Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_usage_validation"
+                    checked={selectedConfiguration.skip_usage_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Usage Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_demand_validation"
+                    checked={selectedConfiguration.skip_demand_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Demand Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_demand_history_validation"
+                    checked={selectedConfiguration.skip_demand_history_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Demand History Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_duplicate_usage_validation"
+                    checked={selectedConfiguration.skip_duplicate_usage_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Duplicate Usage Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_total_charge_validation"
+                    checked={selectedConfiguration.skip_total_charge_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Total Charge Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_invoice_date_validation"
+                    checked={selectedConfiguration.skip_invoice_date_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Invoice Date Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_inactive_uam_validation"
+                    checked={selectedConfiguration.skip_inactive_uam_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Inactive UAM Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_neighboring_bill_validation"
+                    checked={selectedConfiguration.skip_neighboring_bill_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Neighboring Bill Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_usage_threshold_validation"
+                    checked={selectedConfiguration.skip_usage_threshold_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Usage Threshold Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_demand_threshold_validation"
+                    checked={selectedConfiguration.skip_demand_threshold_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Demand Threshold Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_one_day_period_validation"
+                    checked={selectedConfiguration.skip_one_day_period_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip One Day Period Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_delivery_cadence_validation"
+                    checked={selectedConfiguration.skip_delivery_cadence_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Delivery Cadence Validation"
+              />
+            </Grid>
+          </Grid>
         </>
       }
       <Queries handleNewQuery={handleNewQuery} handleQueryChange={handleQueryChange} handleDeleteQuery={handleDeleteQuery} queries={selectedConfiguration.queries} />
