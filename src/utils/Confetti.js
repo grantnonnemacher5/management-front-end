@@ -14,7 +14,7 @@ function ConfettiOnClick() {
         check: (today) => {
           const year = today.getFullYear();
           const christmas = new Date(year, 11, 25); // Dec 25
-          const newYears = new Date(year + 1, 0, 1); // Jan 1 next year
+          const newYears = new Date(year + 1, 0, 2); // Jan 1 next year
           return today >= christmas && today < newYears;
         },
         colors: ['#165B33', '#146B3A', '#F8B229', '#EA4630', '#BB2528']
@@ -23,11 +23,9 @@ function ConfettiOnClick() {
         name: "4th of July",
         check: (today) => {
           const year = today.getFullYear();
-          const july4th = new Date(year, 6, 4);
-          return (
-            today.getDate() === july4th.getDate() && 
-            today.getMonth() === july4th.getMonth()
-          );
+          const start = new Date(year, 6, 3); // Dec 25
+          const end = new Date(year, 6, 5); // Jan 1 next year
+          return today >= start && today < end;
         },
         colors: ['#FF0000', '#FFFFFF', '#0000FF']
       },
