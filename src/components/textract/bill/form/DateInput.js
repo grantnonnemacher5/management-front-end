@@ -80,6 +80,9 @@ function DateInput(props) {
         InputLabelProps={{
           shrink: true,
         }}
+        inputProps={{
+          style: { padding: '8px' },
+        }}
       />
     );
   }

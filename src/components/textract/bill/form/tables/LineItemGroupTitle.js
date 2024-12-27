@@ -1,4 +1,4 @@
-import { Paper,MenuItem, Select, TextField, Typography, FormControl, InputLabel, IconButton } from "@material-ui/core";
+import { Paper,MenuItem, Select, TextField, Typography, FormControl, InputLabel, IconButton, makeStyles  } from "@material-ui/core";
 import InvoyageTooltip from "../../InvoyageTooltip";
 import { useContext, useState, useEffect } from "react";
 import TextractContext from "../../../../../contexts/TextractContext";
@@ -7,11 +7,31 @@ import CheckBox from '@material-ui/icons/CheckBox';
 import CheckBoxOutlineBlank from '@material-ui/icons/CheckBoxOutlineBlank';
 import { UNFOCUSABLE_PROPS } from "../../../../helpers/constants";
 
+const useStyles = makeStyles((theme) => ({
+  select: {
+    padding: "4px 8px",
+    fontSize: "0.875rem",
+  },
+  menu: {
+    maxHeight: 200, // Optional: Restrict dropdown height
+    fontSize: "0.875rem",
+  },
+  headerPaper: {
+    boxShadow: 'none',
+    border: 'none',
+    paddingLeft: 0,
+    marginBottom: 8
+  },
+  }
+));
+
 
 
 export default ({uam, group}) => {
   const {uams,selectedTextractBill} = useContext(TextractContext)
   const {gptBill, setGptBill} = useContext(GPTBillContext)
+  const classes = useStyles();
+
   const [initialDates, setInitialDates] = useState({
     start: null,
     end: null
@@ -79,75 +99,96 @@ export default ({uam, group}) => {
   }
   
   return (
-    <Paper key={initialDates.start || "key-placeholder-dates"} elevation={5} style={{padding: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
-      <Typography style={{fontWeight: 'bold', marginLeft: 20}} align='left' variant='h5'>
-        {uam.utility_company_name} - {uam.acct_num} - {uam.meter_num || uam.um_meter_num || "No Meter #"} - {uam.display_name} - {uam.association_type}
-      </Typography> 
-      &nbsp;
-      <div style={{display: 'flex'}}>
-        <div style={{display: "flex", flexDirection: 'column', justifyContent: "center"}}>
-          <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Select All"} placement="left">
-            <IconButton tabIndex={-1} color='primary' disabled={selectedTextractBill.processed} onClick={_ => handleToggleAllApplicable(true)}>
-              <CheckBox />
-            </IconButton>
-          </InvoyageTooltip>
-          <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Deselect All"} placement="left">
-            <IconButton tabIndex={-1} color='primary' disabled={selectedTextractBill.processed} onClick={_ => handleToggleAllApplicable(false)}>
-              <CheckBoxOutlineBlank />
-            </IconButton>
-          </InvoyageTooltip>
-        </div>
-        <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Change these to update all charges and usages on this meter."} placement="top">
-          <div style={{display: 'flex', flexDirection: 'column', width: 335}}>
-            <div style={{display: 'flex'}}>
-              <TextField 
-                onChange={handleChange}
-                type="date"
-                name="start_date"
-                label='Start Date'
-                defaultValue={initialDates.start || null}
-                disabled={selectedTextractBill.processed}
-                InputLabelProps={{
-                  shrink: true,
-                }}
-                InputProps={UNFOCUSABLE_PROPS}
-              />
-              &nbsp;
-              <TextField 
-                onChange={handleChange}
-                type="date"
-                name="end_date"
-                label='End Date'
-                defaultValue={initialDates.end || null}
-                disabled={selectedTextractBill.processed}
-                InputLabelProps={{
-                  shrink: true,
-                }}
-                InputProps={UNFOCUSABLE_PROPS}
-              />
-            </div>
-            <FormControl variant="outlined">
-              <Select
-                fullWidth
-                style={{width: '100%'}}
-                variant='outlined'
-                onChange={handleChange}
-                name='utility_account_meter_id'
-                value={uam.id}
-                disabled={selectedTextractBill.processed}
-                inputProps={{
-                  id: `utility_account_meter_id_${uam.id}`,
-                  tabIndex: -1
-                }}
-                >
-                {uams.map(uam => <MenuItem value={uam.id}>
-                  {uam.meter_num || uam.um_meter_num} - {uam.display_name} {!!(uam.association_type == "STANDARD") && `(${uam.association_type})`} {!(uam.status == "Active") && `(${uam.status.toUpperCase()})`}
-                </MenuItem>)}
-              </Select>
-            </FormControl>
-          </div>
-        </InvoyageTooltip>
-      </div>
-    </Paper>  
+<Paper 
+  key={initialDates.start || "key-placeholder-dates"} 
+  elevation={5} 
+  style={{ padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
+  className={classes.headerPaper}
+>
+  <Typography 
+    style={{ fontWeight: 'bold', marginLeft: 8, flexGrow: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} 
+    align='left' 
+    variant='h5'
+  >
+    {uam.utility_company_name} - {uam.acct_num} - {uam.meter_num || uam.um_meter_num || "No Meter #"} - {uam.display_name} - {uam.association_type}
+  </Typography>
+  <div style={{ display: 'flex', alignItems: 'center' }}>
+    <div style={{ display: 'flex', marginRight: 8 }}>
+      <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Deselect All"} placement="left">
+        <IconButton 
+          tabIndex={-1} 
+          color='primary' 
+          disabled={selectedTextractBill.processed} 
+          onClick={() => handleToggleAllApplicable(false)}
+        >
+          <CheckBoxOutlineBlank />
+        </IconButton>
+      </InvoyageTooltip>
+      <InvoyageTooltip title={selectedTextractBill.processed ? "" : "Select All"} placement="left">
+        <IconButton 
+          tabIndex={-1} 
+          color='primary' 
+          disabled={selectedTextractBill.processed} 
+          onClick={() => handleToggleAllApplicable(true)}
+        >
+          <CheckBox />
+        </IconButton>
+      </InvoyageTooltip>
+    </div>
+    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <TextField 
+        onChange={handleChange}
+        type="date"
+        name="start_date"
+        label='Start Date'
+        defaultValue={initialDates.start || null}
+        disabled={selectedTextractBill.processed}
+        InputLabelProps={{ shrink: true }}
+        inputProps={{
+          style: { padding: '8px', fontSize: '0.875rem' },
+        }}
+      />
+      <TextField 
+        onChange={handleChange}
+        type="date"
+        name="end_date"
+        label='End Date'
+        defaultValue={initialDates.end || null}
+        disabled={selectedTextractBill.processed}
+        InputLabelProps={{ shrink: true }}
+        inputProps={{
+          style: { padding: '8px', fontSize: '0.875rem' },
+        }}
+      />
+      <FormControl variant="outlined" style={{ minWidth: '180px' }}>
+        <Select
+          fullWidth
+          variant='outlined'
+          onChange={handleChange}
+          name='utility_account_meter_id'
+          value={uam.id}
+          disabled={selectedTextractBill.processed}
+          classes={{
+            root: classes.select, // Applies to the root of the Select component
+          }}
+          MenuProps={{
+            classes: { paper: classes.menu }, // Applies styles to the dropdown menu
+          }}
+          inputProps={{
+            id: `utility_account_meter_id_${uam.id}`,
+            tabIndex: -1,
+          }}
+          style={{ padding: '4px 8px', fontSize: '0.875rem' }}
+        >
+          {uams.map(uam => (
+            <MenuItem key={uam.id} value={uam.id}>
+              {uam.meter_num || uam.um_meter_num} - {uam.display_name} {!!(uam.association_type === "STANDARD") && `(${uam.association_type})`} {!(uam.status === "Active") && `(${uam.status.toUpperCase()})`}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+    </div>
+  </div>
+</Paper>
   )
 }

@@ -1,4 +1,4 @@
-import {Paper, TableContainer, TableRow, TextField, TableCell, TableBody, Table, Divider} from "@material-ui/core"
+import {Paper, TableContainer, TableRow, TextField, TableCell, TableBody, Table, Divider, makeStyles} from "@material-ui/core"
 import ApplicableCheckbox from "../ApplicableCheckbox"
 import ChargeTypeSelect from "../ChargeTypeSelect"
 import UsageTypeSelect from "../UsageTypeSelect"
@@ -10,13 +10,30 @@ import UserContext from "../../../../../contexts/UserContext"
 import AmountInput from "./AmountInput";
 import { UNFOCUSABLE_PROPS } from "../../../../helpers/constants"
 
+const useStyles = makeStyles({
+  dateInput: {
+    "& .MuiInputBase-input": {
+      padding: "8px", // Applies to the inner input element
+    },
+  },
+});
+
 export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handleNewLineItem, isDisabled, uam, groupIndex }) => {
   const {lineItemIsValid } = useContext(GPTBillContext)
   const {activeTheme} = useContext(UserContext)
+
+  const classes = useStyles()
   
   return ( 
     <>
-      <TableContainer style={{marginTop: 5}} component={Paper} elevation={5}>
+      <TableContainer style={{marginTop: 2, 
+        borderBottomLeftRadius: role === "usages" ? 0 : undefined, 
+        borderBottomRightRadius: role === "usages" ? 0 : undefined,
+        borderTopLeftRadius: role === "charges" ? 0 : undefined, 
+        borderTopRightRadius: role === "charges" ? 0 : undefined
+      
+      }} 
+        component={Paper} elevation={4}>
         <Table sx={{ minWidth: 800 }} aria-label="Tables Data">
           <TableHeader isProcessed={isDisabled} handleNewLineItem={handleNewLineItem} charges={lineItems} uam={uam} role={role} />
           <TableBody>
@@ -34,6 +51,7 @@ export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handle
                     value={li.start_date && li.start_date.split("T")[0]}
                     onChange={e => handleChange(li, e)}
                     InputProps={UNFOCUSABLE_PROPS}
+                    // className={classes.dateInput}
                     />
                   {/* {getFormattedDateTZ(li.start_date)} */}
                 </TableCell>
@@ -46,6 +64,10 @@ export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handle
                     value={li.end_date && li.end_date.split("T")[0]}
                     onChange={e => handleChange(li, e)}
                     InputProps={UNFOCUSABLE_PROPS}
+                    inputProps={{
+                      style: { padding: '8px' },
+                    }}
+                    // className={classes.dateInput}
                   />
                 </TableCell>
                 <TableCell align="left">{li.description}</TableCell>

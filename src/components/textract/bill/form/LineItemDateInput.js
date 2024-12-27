@@ -23,6 +23,9 @@ function DateInput({gptBill, role, disabled}) {
         InputLabelProps={{
           shrink: true,
         }}
+        inputProps={{
+          style: { padding: '8px' },
+        }}
       />
     );
   }

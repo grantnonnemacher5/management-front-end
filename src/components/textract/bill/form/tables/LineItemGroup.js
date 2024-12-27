@@ -10,7 +10,8 @@ const useStyles= makeStyles(theme => ({
   billEntryPaper: {
       width: '80%',
       padding: theme.spacing(2,2,2),
-      margin: "5px 0"
+      margin: "5px 0",
+      paddingLeft: 0,
   },
   configSelect: {
       width: 400, 
@@ -40,7 +41,6 @@ export default function LineItemGroup({uam, idx, group, bill, handleChargeChange
           )}
 
           {uam && <LineItemGroupTitle uam={uam} group={group} />}
-          <br/>
           <LineItemTable
             groupIndex={idx}
             isDisabled={!!bill.processed}
