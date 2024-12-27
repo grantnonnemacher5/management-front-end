@@ -29,7 +29,7 @@ export default function MeterInfo({uam, group}) {
   const {user} = useUser()
   
   return (
-    !!uam && <Paper style={{alignSelf: 'flex-start', margin: "21px 8px 21px", width: "25%"}} elevation={3} className="lig-meter-info">
+    !!uam && <Paper style={{alignSelf: 'flex-start', margin: "21px 0px", width: "25%"}} elevation={3} className="lig-meter-info">
       <Box p={3} style={{textAlign: 'left'}}>
         <div style={{display: 'flex', justifyContent: 'space-between'}}>
           <Typography variant="h5">{uam.display_name}</Typography>

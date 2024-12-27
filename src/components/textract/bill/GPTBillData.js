@@ -163,6 +163,7 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
           <TableCell>
               ${totalCharges.total.toFixed(2)}&nbsp;
           </TableCell>
+          <TableCell />
         </TableBody>
       </Table>
     </TableContainer>

@@ -16,11 +16,11 @@ const useStyles = makeStyles((theme) => ({
     maxHeight: 200, // Optional: Restrict dropdown height
     fontSize: "0.875rem",
   },
-  headerPaper: {
+  headerDiv: {
     boxShadow: 'none',
     border: 'none',
     paddingLeft: 0,
-    marginBottom: 8
+    marginBottom: 16
   },
   }
 ));
@@ -99,10 +99,10 @@ export default ({uam, group}) => {
   }
   
   return (
-<Paper 
+<div 
   key={initialDates.start || "key-placeholder-dates"} 
   elevation={5} 
-  style={{ padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
+  style={{ marginBottom: 8, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
   className={classes.headerPaper}
 >
   <Typography 
@@ -189,6 +189,6 @@ export default ({uam, group}) => {
       </FormControl>
     </div>
   </div>
-</Paper>
+</div>
   )
 }
