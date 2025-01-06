@@ -8,7 +8,7 @@ export default function SplitRules({ splitRules, handleSplitRuleChange, handleNe
 
   return (
     <>
-      {!!splitRules.length && (
+      {splitRules && !!splitRules.length && (
         <>
           <Typography variant="h5">Split Rules</Typography>
           {splitRules.map((rule, idx) => (
@@ -24,6 +24,7 @@ export default function SplitRules({ splitRules, handleSplitRuleChange, handleNe
                   name={`rule_type-${rule.id}`}
                 >
                   <MenuItem value="start_end">Start to End</MenuItem>
+                  <MenuItem value="cut_after">Cut After</MenuItem>
                   <MenuItem value="n_lines_after">N Lines After</MenuItem>
                 </Select>
               </FormControl>
