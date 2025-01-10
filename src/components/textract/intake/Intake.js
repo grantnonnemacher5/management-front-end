@@ -6,6 +6,7 @@ import IntakeContext from "../../../contexts/IntakeContext"
 import ScraperMonitor from "./scrapers/ScraperMonitor"
 import "./Intake.scss"
 import { IntakeAccountProvider, useIntakeAccounts } from "../../../contexts/AccountContext"
+import Leaderboard from "./Leaderboard"
 
 export default function Intake(props) {
   const {accounts, setAccounts} = useIntakeAccounts();
@@ -43,6 +44,9 @@ export default function Intake(props) {
         </TabPanel>
         <TabPanel value={queueTabIndex} index={5} >
           <ScraperMonitor />
+        </TabPanel>
+        <TabPanel value={queueTabIndex} index={6} >
+          <Leaderboard />
         </TabPanel>
       </div>
     </IntakeContext.Provider>
