@@ -173,9 +173,11 @@ function LeaderboardChart() {
             <MenuItem value="">
               <em>All Years</em>
             </MenuItem>
-            <MenuItem value="2023">2023</MenuItem>
-            <MenuItem value="2024">2024</MenuItem>
-            <MenuItem value="2025">2025</MenuItem>
+            {[...Array(new Date().getFullYear() - 2022)].map((_, index) => (
+              <MenuItem key={index} value={2023 + index}>
+                {2023 + index}
+              </MenuItem>
+            ))}
             {/* Add more or dynamically generate */}
           </Select>
         </FormControl>
