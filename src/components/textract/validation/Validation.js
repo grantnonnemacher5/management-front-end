@@ -73,9 +73,17 @@ export default function Validation() {
         style={{ marginBottom: 20, marginLeft: 20 }}
       />
 
-      {/* Only show slider if we have UAMs and a valid currentIndex */}
-      {totalUams > 0 && currentIndex >= 0 && (
-        <div style={{ width: 400, margin: "0 auto", textAlign: "center" }}>
+
+
+      <ValidationSelector
+        uams={uams}
+        selectedUamId={selectedUamId}
+        setSelectedUamId={setSelectedUamId}
+      />
+
+        {/* Only show slider if we have UAMs and a valid currentIndex */}
+        {totalUams > 0 && currentIndex >= 0 && (
+        <div style={{ width: 600, margin: "0 auto", textAlign: "center", marginTop: 10 }}>
           <Typography variant="body1" gutterBottom>
             Viewing UAM {currentIndex + 1} of {totalUams}
           </Typography>
@@ -90,12 +98,6 @@ export default function Validation() {
           />
         </div>
       )}
-
-      <ValidationSelector
-        uams={uams}
-        selectedUamId={selectedUamId}
-        setSelectedUamId={setSelectedUamId}
-      />
 
       <div style={{ display: "flex", justifyContent: "center" }}>
         <div>
