@@ -88,11 +88,11 @@ export default function Validation() {
             Viewing UAM {currentIndex + 1} of {totalUams}
           </Typography>
           <Slider
-            value={currentIndex}
-            onChange={handleSliderChange}
+            value={currentIndex + 1}
+            onChange={(event, value) => handleSliderChange(event, value - 1)}
             step={1}
-            min={0}
-            max={totalUams - 1}
+            min={1}
+            max={totalUams}
             valueLabelDisplay="auto"
             style={{ marginBottom: 20 }}
           />
