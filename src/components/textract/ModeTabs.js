@@ -16,6 +16,7 @@ export default function ModeTabs({index, setIndex}) {
         onChange={(e, val) => setIndex(val)}>
         <Tab label="Intake" {...a11yProps(0)} />
         <Tab label="Processing" {...a11yProps(1)} />
+        <Tab label="Validation" {...a11yProps(2)} />
       </Tabs>
     </AppBar>
   )

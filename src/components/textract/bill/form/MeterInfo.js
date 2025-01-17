@@ -24,17 +24,19 @@ const DeliveryDetails = ({uam}) => uam.delivery_email
   <Typography variant="h6">Password: {uam.online_access_password}</Typography>
 </> 
 
-export default function MeterInfo({uam, group}) {
-  const {setSelectedUam} = useContext(GPTBillContext)
+export default function MeterInfo({uam, width}) {
+  // const {setSelectedUam} = useContext(GPTBillContext)
+  const context = useContext(GPTBillContext);
+  const setSelectedUam = context ? context.setSelectedUam : null
   const {user} = useUser()
   
   return (
-    !!uam && <Paper style={{alignSelf: 'flex-start', margin: "21px 0px", width: "25%"}} elevation={3} className="lig-meter-info">
+    !!uam && <Paper style={{alignSelf: 'flex-start', margin: "21px 8px 21px", width: width || "25%"}} elevation={3} className="lig-meter-info">
       <Box p={3} style={{textAlign: 'left'}}>
         <div style={{display: 'flex', justifyContent: 'space-between'}}>
           <Typography variant="h5">{uam.display_name}</Typography>
           <div>
-            <Button tabIndex={-1} onClick={e => setSelectedUam({utility_account_meter_id: uam.id})}>Notes</Button> 
+            {setSelectedUam && <Button tabIndex={-1} onClick={e => setSelectedUam({utility_account_meter_id: uam.id})}>Notes</Button> }
           </div> 
         </div>
         <Typography variant="h6">Status: <MeterStatus uam={uam} /></Typography>
@@ -53,7 +55,7 @@ export default function MeterInfo({uam, group}) {
         <Typography variant="h6">Delivery Method: {uam.delivery_method}</Typography>
         {!user.os && <DeliveryDetails uam={uam} />}
       </Box>
-      <MeterCalendar uam={uam} />
+      {setSelectedUam && <MeterCalendar uam={uam} />}
     </Paper>
   )
 }

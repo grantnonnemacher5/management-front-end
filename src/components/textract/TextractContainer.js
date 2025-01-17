@@ -20,6 +20,8 @@ import ModeTabs from "./ModeTabs";
 import Intake from "./intake/Intake";
 import { IntakeAccountProvider } from "../../contexts/AccountContext";
 import UserContext from "../../contexts/UserContext";
+import Validation from "./validation/Validation"
+
 
 export default function TextractContainer() {
   const history = useHistory()
@@ -157,6 +159,9 @@ export default function TextractContainer() {
           <TabPanel value={tabIndex} index={3}>
             <PromptNotes />
           </TabPanel>
+        </TabPanel>
+        <TabPanel boxPadding={0} value={modeTabIndex} index={2} >
+          <Validation />
         </TabPanel>
         <TextractSnackbar 
           snackbar={snackbar}
