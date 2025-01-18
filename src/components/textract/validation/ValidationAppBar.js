@@ -9,9 +9,7 @@ export default function ValidationAppBar({validationTabIndex, setValidationTabIn
 
   return (
     <AppBar position="static" color="default" style={{boxShadow}}>
-    <Typography variant="h2">Invoyage <DirectionsBoat style={{fontSize: 40}} /> Validation</Typography>
-
+      <Typography variant="h2">Invoyage <DirectionsBoat style={{fontSize: 40}} /> Review</Typography>
     </AppBar>
-  
   )
 }

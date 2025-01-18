@@ -35,21 +35,27 @@ export default function ValidationChart({ dataRows = [], uam }) {
     'total_invoice_cost',
     'usage_amount',
     'demand_amount',
-  ];
+  ].filter(col => dataRows.some(dr => dr[col] ));
+
+  const dataIncludesDemand = columns.includes("demand_amount")
 
   // These gon be our x-axis labels (one label per row).
   const labels = dataRows.map(getDateRange);
 
-  // Now we build each dataset. 
-  // We'll do a lil color rotation so each dataset stand out.
+  const yaxisMap = {
+    "usage_amount": "y1",
+    "demand_amount": "y2"
+  }
+
+
   const datasets = columns.map((col, idx) => ({
     label: col,
     data: dataRows.map((row) => row[col] ?? 0),
     backgroundColor: `hsl(${(idx * 30) % 360}, 70%, 50%)`,
     borderColor:  `hsl(${(idx * 30) % 360}, 70%, 50%)`,
-    // if you want border or other styling, throw it here
     borderWidth: 1,
-    yAxisID: idx === 8 ? 'y1' : idx === 9 ? "y2" : 'y'  // Use 'y1' for datasets[8], 'y' for all others
+    yAxisID: yaxisMap[columns[idx]] || 'y',  
+    hidden: "total_invoice_cost" == columns[idx]
   }));
 
   const chartData = {
@@ -113,12 +119,13 @@ export default function ValidationChart({ dataRows = [], uam }) {
     // Loop through all datasets for this point
     tooltip.dataPoints.forEach((dataPoint, index) => {
       const dataset = chart.data.datasets[dataPoint.datasetIndex];
-      let labelStr = dataset.label ? ` ${dataset.label}: ` : '';
+      let labelStr = dataset.label ? ` ${dataset.label.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}: ` : '';
   
       if (dataset.label === 'usage_amount') {
-        labelStr += `${parseFloat(dataPoint.parsed.y).toFixed(4).toLocaleString()} ${row["Measurement Unit"] ?? 'kBtus'}`;
+        tooltipContent += `<hr>`;
+        labelStr += `${parseFloat(dataPoint.parsed.y).toLocaleString()} ${row["Measurement Unit"] ?? 'kBtus'}`;
       } else if (dataset.label === 'demand_amount' && dataPoint.parsed.y) {
-        labelStr += `${parseFloat(dataPoint.parsed.y).toFixed(4).toLocaleString()} kW`;
+        labelStr += `${parseFloat(dataPoint.parsed.y).toLocaleString()} kW`;
       } else {
         labelStr += `$${parseFloat(dataPoint.parsed.y).toFixed(2).toLocaleString()}`;
       }
@@ -175,24 +182,47 @@ const chartOptions = {
   scales: {
     y: {
       beginAtZero: true,
-      position: 'left', // This will be the primary y-axis
+      position: 'left',
+      title: { 
+        display: true,
+        text: 'Cost',
+        font: {
+          size: 12,
+        },
+      },
     },
     y1: {
       beginAtZero: true,
-      type: 'linear', // or 'logarithmic' if you need a different scale type
-      position: 'right', // This will be the secondary y-axis
+      type: 'linear',
+      position: 'right',
       grid: {
-        drawOnChartArea: false, // hide grid lines on the chart area for this axis
-      }
+        drawOnChartArea: false,
+      },
+      title: { 
+        display: true,
+        text: 'Usage',
+        font: {
+          size: 12,
+        },
+      },
     },
-    y2: {
-      beginAtZero: true,
-      type: 'linear', // or 'logarithmic' if you need a different scale type
-      position: 'right', // This will be the secondary y-axis
-      grid: {
-        drawOnChartArea: false, // hide grid lines on the chart area for this axis
+    ...(dataIncludesDemand ? {
+      y2: {
+        beginAtZero: true,
+        type: 'linear',
+        position: 'right',
+        grid: {
+          drawOnChartArea: false,
+        },
+        title: { 
+          display: true,
+          text: 'Demand',
+          font: {
+            size: 12,
+          },
+        },
       }
-    }
+    } : {})
   }
 };
   
@@ -200,9 +230,6 @@ const chartOptions = {
   return (
     <Card className={classes.root}>
       <CardContent style={{ height: 600 }}>
-        <Typography variant="h5" gutterBottom>
-          Data Validation Chart
-        </Typography>
         <Line data={chartData} options={chartOptions} />
       </CardContent>
     </Card>

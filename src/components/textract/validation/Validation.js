@@ -4,7 +4,7 @@ import ValidationAppBar from "./ValidationAppBar";
 import axiosAuth from "../../../utils/axiosWithAuth";
 import MeterInfo from "../bill/form/MeterInfo";
 import ValidationSelector from "./ValidationSelector";
-import { TextField, Slider, Typography } from "@material-ui/core";
+import { TextField, Slider, Typography, Grid} from "@material-ui/core";
 
 export default function Validation() {
   const [chartData, setChartData] = useState([]);
@@ -61,29 +61,27 @@ export default function Validation() {
     <div className="validation-container">
       <ValidationAppBar />
       <br />
-      <TextField
-        id="date-picker"
-        label="Select Date"
-        type="date"
-        defaultValue={date}
-        onChange={(e) => setDate(e.target.value)}
-        InputLabelProps={{
-          shrink: true,
-        }}
-        style={{ marginBottom: 20, marginLeft: 20 }}
-      />
-
-
-
-      <ValidationSelector
-        uams={uams}
-        selectedUamId={selectedUamId}
-        setSelectedUamId={setSelectedUamId}
-      />
-
-        {/* Only show slider if we have UAMs and a valid currentIndex */}
-        {totalUams > 0 && currentIndex >= 0 && (
-        <div style={{ width: 600, margin: "0 auto", textAlign: "center", marginTop: 10 }}>
+      <Grid container spacing={2} alignItems="center" justifyContent='space-around' style={{ marginBottom: 20, marginLeft: 20 }}>
+        <Grid item>
+          <TextField
+            id="date-picker"
+            label="Date Processed"
+            type="date"
+            defaultValue={date}
+            onChange={(e) => setDate(e.target.value)}
+            InputLabelProps={{
+              shrink: true,
+            }}
+          />
+        </Grid>
+        <Grid item>
+          <ValidationSelector
+            uams={uams}
+            selectedUamId={selectedUamId}
+            setSelectedUamId={setSelectedUamId}
+          />
+        </Grid>
+        <Grid item xs={3} style={{ textAlign: "center", opacity: totalUams > 0 && currentIndex >= 0 ? 1 : 0}}>
           <Typography variant="body1" gutterBottom>
             Viewing UAM {currentIndex + 1} of {totalUams}
           </Typography>
@@ -94,10 +92,9 @@ export default function Validation() {
             min={1}
             max={totalUams}
             valueLabelDisplay="auto"
-            style={{ marginBottom: 20 }}
           />
-        </div>
-      )}
+        </Grid>
+      </Grid>
 
       <div style={{ display: "flex", justifyContent: "center" }}>
         <div>

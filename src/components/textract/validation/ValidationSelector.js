@@ -27,7 +27,7 @@ const ValidationSelector = ({ uams, selectedUamId, setSelectedUamId }) => {
   };
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
       <Tooltip title="Previous">
         {/* Wrap IconButton in a <span> so you can properly disable it */}
         <span>
@@ -40,7 +40,7 @@ const ValidationSelector = ({ uams, selectedUamId, setSelectedUamId }) => {
       <Autocomplete
         id="uam-selector"
         options={uams}
-        getOptionLabel={(option) => `${option.utility_company_name} - ${option.acct_num} - ${option.meter_num} - ${option.id}`}
+        getOptionLabel={(option) => `(${option.status}) - ${option.utility_company_name} - ${option.acct_num} - ${option.meter_num || "No Meter #"} - ${option.display_name} - ${option.association_type !== "STANDARD -" ? option.association_type : ""}${option.id}`}
         style={{ width: 800, margin: "0 16px" }}
         onChange={handleChange}
         value={uams.find(uam => uam.id === selectedUamId) || null}
