@@ -1,5 +1,7 @@
 export const utilityMappings = [
   { keywords: [/tower/i], utilityType: "Tower" },
+  { keywords: [/recycling|recy/i], utilityType: "Recycling" },
+  { keywords: [/waste|garbage|dumpster|landfill|sharedcontainer/i], utilityType: "Waste" },
   { keywords: [/StormWater|surfacewater|drainage|storm|cleanriversiac|riversmart|Parcel|^STRM/i], utilityType: "Storm" },
   { keywords: [/fireservice|fireline/i], utilityType: "Fireline" },
   { keywords: [/fogsurcharge|^sw\s|sewer|sewage|wastewater|w\/w|(?<!RPZ)backflow|grease|GRP|basedonwater|foodserviceest|^SWR|evaporation/i], utilityType: "Sewer" },
@@ -10,8 +12,6 @@ export const utilityMappings = [
   { keywords: [/lighting/i], utilityType: ["Lighting", "Electric"] },
   { keywords: [/sprinkler|irriga|sprinkl|fireline/i], utilityType: "Irrigation" },
   { keywords: [/water|potable|hydrant|fireline/i, /^[1-2]$/], utilityType: ["Potable", "Irrigation"] },
-  { keywords: [/recycling|recy/i], utilityType: "Recycling" },
-  { keywords: [/waste|garbage|dumpster|landfill|sharedcontainer/i], utilityType: "Waste" },
 ];
 
 const meterNumberMatches = (li, uam, textractBill) => {
