@@ -84,7 +84,7 @@ export default function ValidationChart({ dataRows = [], uam }) {
       tooltipEl.style.position = 'absolute';
       tooltipEl.style.pointerEvents = 'auto';  // allow clicking
       tooltipEl.style.zIndex = '9999';
-      tooltipEl.style.minWidth = "500px"
+      tooltipEl.style.minWidth = "300px"
       document.body.appendChild(tooltipEl);
     }  
   
