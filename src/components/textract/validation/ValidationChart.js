@@ -113,9 +113,8 @@ export default function ValidationChart({ dataRows = [], uam }) {
   
     // 4. Gather the relevant info to show (invoice date at the top)
     const invoiceDate = row.bill_invoice_date 
-      ? new Date(row.bill_invoice_date).toLocaleDateString('en-US') 
+      ? new Date(row.bill_invoice_date + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC' }) 
       : '(No invoice date)';
-  
     // 5. Generate markup for all datasets
     let tooltipContent = `<div style="font-weight: bold; margin-bottom: 4px;">Utility Bill #${row.utility_bill_id}</div>`;
     tooltipContent += `<div style="font-weight: bold; margin-bottom: 4px;">Invoiced ${invoiceDate}</div>`;
