@@ -14,7 +14,7 @@ import axiosAuth from '../../../utils/axiosWithAuth';
 
 const useStyles = makeStyles((theme) => ({
   root: {
-    maxWidth: 800,
+    maxWidth: 1400,
     margin: '0 auto',
   },
   formGroup: {
@@ -160,7 +160,6 @@ function LeaderboardChart() {
             })}
           </Select>
         </FormControl>
-
         {/* Year Selector */}
         <FormControl className={classes.formControl}>
           <InputLabel id="year-label">Year</InputLabel>

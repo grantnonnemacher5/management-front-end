@@ -10,6 +10,14 @@ export default function ValidationAppBar({validationTabIndex, setValidationTabIn
   return (
     <AppBar position="static" color="default" style={{boxShadow}}>
       <Typography variant="h2">Invoyage <DirectionsBoat style={{fontSize: 40}} /> Review</Typography>
+      <Tabs   
+          centered 
+          indicatorColor="primary" 
+          value={validationTabIndex} 
+          onChange={(e, val) => setValidationTabIndex(val)}>
+          <Tab label="Daily" {...a11yProps(0)} />
+          <Tab label="Browse All" {...a11yProps(1)} />
+      </Tabs>
     </AppBar>
   )
 }

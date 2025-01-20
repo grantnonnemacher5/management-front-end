@@ -2,8 +2,10 @@ import React from 'react';
 import { Autocomplete, TextField, Tooltip, IconButton } from '@material-ui/core';
 import ArrowBackIcon from '@material-ui/icons/ArrowBack';
 import ArrowForwardIcon from '@material-ui/icons/ArrowForward';
+import PrimaryColorLoader from "../../PrimaryColorLoader";
 
-const ValidationSelector = ({ uams, selectedUamId, setSelectedUamId }) => {
+
+const ValidationSelector = ({ uams, selectedUamId, setSelectedUamId, loading}) => {
   const currentIndex = uams.findIndex(uam => uam.id === selectedUamId);
 
   const handleChange = (event, newValue) => {
@@ -40,7 +42,7 @@ const ValidationSelector = ({ uams, selectedUamId, setSelectedUamId }) => {
       <Autocomplete
         id="uam-selector"
         options={uams}
-        getOptionLabel={(option) => `(${option.status}) - ${option.utility_company_name} - ${option.acct_num} - ${option.meter_num || "No Meter #"} - ${option.display_name} - ${option.association_type !== "STANDARD -" ? option.association_type : ""}${option.id}`}
+        getOptionLabel={(option) => `(${option.status}) - ${option.utility_company_name} - ${option.acct_num} - ${option.meter_num || "No Meter #"} - ${option.display_name} - ${option.association_type !== "STANDARD" ? `${option.association_type} -` : ""}${option.id}`}
         style={{ width: 800, margin: "0 16px" }}
         onChange={handleChange}
         value={uams.find(uam => uam.id === selectedUamId) || null}
@@ -53,6 +55,7 @@ const ValidationSelector = ({ uams, selectedUamId, setSelectedUamId }) => {
         )}
       />
 
+
       <Tooltip title="Next">
         <span>
           <IconButton
@@ -63,6 +66,9 @@ const ValidationSelector = ({ uams, selectedUamId, setSelectedUamId }) => {
           </IconButton>
         </span>
       </Tooltip>
+      <PrimaryColorLoader
+        style={{opacity: loading ? 1 : 0}}
+      /> 
     </div>
   );
 };

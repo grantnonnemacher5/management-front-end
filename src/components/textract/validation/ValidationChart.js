@@ -2,6 +2,7 @@ import React from 'react';
 import { makeStyles } from '@material-ui/core/styles';
 import { Card, CardContent, Typography } from '@material-ui/core';
 import { Line } from 'react-chartjs-2';
+import { epColors } from '../../helpers/color-helpers';
 
 // MUI v4 makeStyles
 const useStyles = makeStyles((theme) => ({
@@ -24,7 +25,7 @@ export default function ValidationChart({ dataRows = [], uam }) {
 
   // We gon pick out all the relevant cost columns (plus usage_amount + demand_amount).
   // You can adjust or add more columns if you want to chart them too.
-  const columns = [
+  const INITIAL_COLUMNS = [
     'usage_cost',
     'demand_cost',
     'tax_cost',
@@ -35,7 +36,8 @@ export default function ValidationChart({ dataRows = [], uam }) {
     'total_invoice_cost',
     'usage_amount',
     'demand_amount',
-  ].filter(col => dataRows.some(dr => dr[col] ));
+  ]
+  const columns = INITIAL_COLUMNS.filter(col => dataRows.some(dr => dr[col] ));
 
   const dataIncludesDemand = columns.includes("demand_amount")
 
@@ -51,8 +53,10 @@ export default function ValidationChart({ dataRows = [], uam }) {
   const datasets = columns.map((col, idx) => ({
     label: col,
     data: dataRows.map((row) => row[col] ?? 0),
-    backgroundColor: `hsl(${(idx * 30) % 360}, 70%, 50%)`,
-    borderColor:  `hsl(${(idx * 30) % 360}, 70%, 50%)`,
+    // backgroundColor: `hsl(${(idx * 30) % 360}, 70%, 50%)`,
+    // borderColor:  `hsl(${(idx * 30) % 360}, 70%, 50%)`,
+    backgroundColor: epColors[INITIAL_COLUMNS.findIndex(c => c == columns[idx])],
+    borderColor:  epColors[INITIAL_COLUMNS.findIndex(c => c == columns[idx])],
     borderWidth: 1,
     yAxisID: yaxisMap[columns[idx]] || 'y',  
     hidden: "total_invoice_cost" == columns[idx]
@@ -80,6 +84,7 @@ export default function ValidationChart({ dataRows = [], uam }) {
       tooltipEl.style.position = 'absolute';
       tooltipEl.style.pointerEvents = 'auto';  // allow clicking
       tooltipEl.style.zIndex = '9999';
+      tooltipEl.style.minWidth = "500px"
       document.body.appendChild(tooltipEl);
     }  
   
@@ -87,6 +92,7 @@ export default function ValidationChart({ dataRows = [], uam }) {
     if (tooltip.opacity === 0 || !tooltip.dataPoints || !tooltip.dataPoints.length) {
       tooltipEl.style.opacity = 0;
       console.log("No dataPoints");
+      tooltipEl.style.display="none";
       return;
     }
   
@@ -99,6 +105,8 @@ export default function ValidationChart({ dataRows = [], uam }) {
     }
     const row = dataRows[dataIndex];
     if (!row) return; // safety check
+
+    tooltipEl.style.display="block";
   
     // 3. Build the same URL as your onClick
     const url = `${process.env.REACT_APP_EP_BASE_URL}/admin/utility_accounts/${row.utility_account_id}/utility_bills/new?edit_bill_id=${row.utility_bill_id}`;
@@ -116,21 +124,22 @@ export default function ValidationChart({ dataRows = [], uam }) {
 
     tooltipContent += `<div style="margin-bottom: 4px;">${dateRange}</div>`;
   
-    // Loop through all datasets for this point
+    // Loop through all datasets for this point and format label-value pairs with space-between
     tooltip.dataPoints.forEach((dataPoint, index) => {
       const dataset = chart.data.datasets[dataPoint.datasetIndex];
-      let labelStr = dataset.label ? ` ${dataset.label.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}: ` : '';
-  
+      let label = dataset.label ? `${dataset.label.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ').replace(/\s*cost|\s*amount/ig, "")}` : '';
+      let value = '';
+
       if (dataset.label === 'usage_amount') {
         tooltipContent += `<hr>`;
-        labelStr += `${parseFloat(dataPoint.parsed.y).toLocaleString()} ${row["Measurement Unit"] ?? 'kBtus'}`;
+        value = `${parseFloat(dataPoint.parsed.y).toLocaleString()} ${row["Measurement Unit"] ?? 'kBtus'}`;
       } else if (dataset.label === 'demand_amount' && dataPoint.parsed.y) {
-        labelStr += `${parseFloat(dataPoint.parsed.y).toLocaleString()} kW`;
+        value = `${parseFloat(dataPoint.parsed.y).toLocaleString()} kW`;
       } else {
-        labelStr += `$${parseFloat(dataPoint.parsed.y).toFixed(2).toLocaleString()}`;
+        value = `$${parseFloat(dataPoint.parsed.y).toFixed(2).toLocaleString()}`;
       }
-  
-      tooltipContent += `<div>${labelStr}</div>`;
+
+      tooltipContent += `<div style="display: flex; justify-content: space-between;"><span>${label}:</span><span>${value}</span></div>`;
     });
   
     // Add link to open bill
