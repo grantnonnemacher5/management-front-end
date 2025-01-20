@@ -15,8 +15,8 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const getDateRange= row => {
-  const startDate = new Date(row.start_date).toLocaleDateString('en-US');
-  const endDate = new Date(row.end_date).toLocaleDateString('en-US');
+  const startDate = new Date(row.start_date).toLocaleDateString('en-US', { timeZone: 'UTC' });
+  const endDate = new Date(row.end_date).toLocaleDateString('en-US', { timeZone: 'UTC' });
   return `${startDate}-${endDate}`;
 }
 
@@ -113,7 +113,7 @@ export default function ValidationChart({ dataRows = [], uam }) {
   
     // 4. Gather the relevant info to show (invoice date at the top)
     const invoiceDate = row.bill_invoice_date 
-      ? new Date(row.bill_invoice_date + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC' }) 
+      ? new Date(row.bill_invoice_date).toLocaleDateString('en-US', { timeZone: 'UTC' }) 
       : '(No invoice date)';
     // 5. Generate markup for all datasets
     let tooltipContent = `<div style="font-weight: bold; margin-bottom: 4px;">Utility Bill #${row.utility_bill_id}</div>`;
