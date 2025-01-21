@@ -107,7 +107,7 @@ export default function Validation() {
           </Grid>
           <Grid item xs={3} style={{ textAlign: "center", opacity: totalUams > 0 && currentIndex >= 0 ? 1 : 0}}>
             <Typography variant="body1" gutterBottom>
-              Viewing UAM {currentIndex + 1} of {totalUams}
+              Viewing UAM {currentIndex + 1} of {totalUams} {currentIndex + 1 == totalUams && <Typography variant="span">🎉</Typography> }
             </Typography>
             <Slider
               value={currentIndex + 1}
