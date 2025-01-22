@@ -33,6 +33,8 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
     }
   }, [account]);
 
+  const setSnackbarCopyMessage = assetName => setSnackbar({message: `Copied ${assetName}`, severity: "success",  loader: null })
+
   return (
     <Paper style={{width: '98.5%', minHeight: 400, margin: '10px auto', padding: 15 }} elevation={5}>
       <Fade in={visible} timeout={200}>
@@ -41,7 +43,7 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
             <div className="intake-card-title-bar">
               <div style={{textAlign: "left"}}>
                 <Typography variant='h3' style={{marginTop: 0}}>
-                  {cardData.Utility} - #{cardData.acct_num}<IconButton color='primary' onClick={() => copyToClipboard(cardData.acct_num || "")}>
+                  {cardData.Utility} - #{cardData.acct_num}<IconButton color='primary' onClick={() => {setSnackbarCopyMessage("Account #") ; copyToClipboard(cardData.acct_num || "")}}>
                     <FileCopyIcon color='primary' />
                   </IconButton>
                   {cardData.invoice_requires_manual_processing && <span title="This invoice requires manual processing. See the most recent bill for reference.">&nbsp;🛠️</span>}
@@ -51,17 +53,16 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
                     {cardData.online_access_url || ""}
                   </Link>
                 </Typography>
-                // Start of Selection
                 <Typography variant='h4' style={{marginTop: 20, display: 'flex', alignItems: 'center'}}>
                   Username: {cardData.online_access_username}
-                  <IconButton color='primary' onClick={() => copyToClipboard(cardData.online_access_username || "")}>
+                  <IconButton color='primary' onClick={() => {setSnackbarCopyMessage("username") ; copyToClipboard(cardData.online_access_username || "")}}>
                     <FileCopyIcon color='primary' />
                   </IconButton>
                 </Typography>
                 {cardData.online_access_password && (
                   <Typography variant='h4' style={{marginTop: 20, display: 'flex', alignItems: 'center'}}>
                     Password: {cardData.online_access_password}
-                    <IconButton color='primary' onClick={() => copyToClipboard(cardData.online_access_password)}>
+                    <IconButton color='primary' onClick={() => {setSnackbarCopyMessage("password") ; copyToClipboard(cardData.online_access_password)}}>
                       <FileCopyIcon color='primary' />
                     </IconButton>
                   </Typography>
