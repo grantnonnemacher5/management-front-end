@@ -103,7 +103,7 @@ export default function GPTBill({bill, setBill}) {
 
   const debouncedFetchValidations = useCallback(debounce((gptBill) => {
     fetchValidations(gptBill)
-  }, 300), []);
+  }, 600), []);
 
   useEffect(_ => {
     if (gptBill && !bill.processed) {
