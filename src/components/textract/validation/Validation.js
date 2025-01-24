@@ -23,10 +23,10 @@ export default function Validation() {
     INITIAL_DATE
   );
 
-  const fetchData = (date, createdBy) => {
+  const fetchData = (date, createdBy, source) => {
     setLoading(true)
     axiosAuth()
-    .post(`/admin/textract_bills/validation/uams/`, {date, createdBy})
+    .post(`/admin/textract_bills/validation/uams/`, {date, createdBy, source})
     .then((res) => {
       console.log("Res from /admin/textract_bills/validation/billdata/uams", res);
       setUams(res.data.uams);
@@ -44,8 +44,9 @@ export default function Validation() {
   useEffect(() => {
     const effectiveDate = validationTabIndex === 1 ? "all" : date;
     const effectiveCreatedBy = validationTabIndex === 1 ? "all" : createdBy;
-    fetchData(effectiveDate, effectiveCreatedBy);
-  }, [date, validationTabIndex, createdBy]);
+    const effectiveSource = validationTabIndex === 1 ? null : source == "all" ? null : source;
+    fetchData(effectiveDate, effectiveCreatedBy, effectiveSource);
+  }, [date, validationTabIndex, createdBy, source]);
 
   // Fetch chart data & selected UAM details
   useEffect(() => {
@@ -89,6 +90,12 @@ export default function Validation() {
               InputLabelProps={{
                 shrink: true,
               }}
+            />
+          </Grid>
+          <Grid item>
+            <ValidationSourceSelector
+              source={source}
+              setSource={setSource}
             />
           </Grid>
           <Grid item>

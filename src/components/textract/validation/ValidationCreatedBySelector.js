@@ -15,7 +15,6 @@ const ValidationSelector = ({ createdBy, setCreatedBy }) => {
         <MenuItem value="all">All</MenuItem>
         <MenuItem value="Auto">System</MenuItem>
         <MenuItem value="Manual">Manual</MenuItem>
-
       </Select>
     </FormControl>
   );
