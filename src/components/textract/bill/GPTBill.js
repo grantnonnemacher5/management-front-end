@@ -89,27 +89,38 @@ export default function GPTBill({bill, setBill}) {
     setTimeout(_ => setLoadDelayOn(false), 300)
   },[bill])
 
-  const fetchValidations = gptBill  => {
-    const lineItems = [...gptBill.charges, ...gptBill.usages]
-    if (gptBill && lineItems.length && lineItems.every(li => li.utility_account_meter_id)) {
-      axiosAuth().post("/admin/openai/get_validation_errors", {bill: gptBill})
+  // Wrap fetchValidations in useCallback so it doesn't change every render
+  const fetchValidations = useCallback((gptBill) => {
+    const lineItems = [...gptBill.charges, ...gptBill.usages];
+    if (
+      gptBill &&
+      lineItems.length &&
+      lineItems.every(li => li.utility_account_meter_id)
+    ) {
+      axiosAuth()
+        .post("/admin/openai/get_validation_errors", { bill: gptBill })
         .then(r => setServerErrors(r.data))
         .catch(r => {
-          setServerErrors(null)
-          console.log("validation errors error", r)
-        })
+          setServerErrors(null);
+          console.log("validation errors error", r);
+        });
     }
-  }
+  }, [setServerErrors]);
 
-  const debouncedFetchValidations = useCallback(debounce((gptBill) => {
-    fetchValidations(gptBill)
-  }, 600), []);
+  // Now create a single debounced instance
+  const debouncedFetchValidations = useMemo(
+    () => debounce((gptBill) => {
+      fetchValidations(gptBill);
+    }, 600),
+    [fetchValidations]
+  );
 
-  useEffect(_ => {
+  // Then in your effect
+  useEffect(() => {
     if (gptBill && !bill.processed) {
-      debouncedFetchValidations(gptBill)
+      debouncedFetchValidations(gptBill);
     }
-  }, [gptBill, debouncedFetchValidations, bill])
+  }, [gptBill, bill, debouncedFetchValidations]);
 
   useEffect(_ => {
     if (!gptBill) {
