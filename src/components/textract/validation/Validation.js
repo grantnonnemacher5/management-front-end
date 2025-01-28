@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import ValidationChart from "./ValidationChart";
 import ValidationAppBar from "./ValidationAppBar";
 import axiosAuth from "../../../utils/axiosWithAuth";
@@ -8,6 +8,7 @@ import TabPanel from "../../request-emails/TabPanel";
 import ValidationSourceSelector from "./ValidationSourceSelector";
 import ValidationCreatedBySelector from "./ValidationCreatedBySelector";
 import { TextField, Slider, Typography, Grid} from "@material-ui/core";
+import { debounce } from 'lodash';
 
 export default function Validation() {
   const INITIAL_DATE = new Date(Date.now() - 86400000).toISOString().split("T")[0]
@@ -49,21 +50,40 @@ export default function Validation() {
   }, [date, validationTabIndex, createdBy, source]);
 
   // Fetch chart data & selected UAM details
+  const fetchBillData = useCallback(
+    (id) => {
+      if (!id) {
+        setChartData([]);
+        setSelectedUam(null);
+        return;
+      }
+
+      axiosAuth()
+        .get(`/admin/textract_bills/validation/billdata/${id}`)
+        .then((res) => {
+          console.log(
+            `Res from /admin/textract_bills/validation/billdata/${id}`,
+            res
+          );
+          setChartData(res.data.billData);
+          setSelectedUam(res.data.uam);
+        })
+        .catch((err) => console.log(err));
+    },
+    [setChartData, setSelectedUam]
+  );
+
+  const debouncedFetchBillData = useMemo(() => {
+    return debounce((id) => fetchBillData(id), 300);
+  }, [fetchBillData]);
+
   useEffect(() => {
-    if (!selectedUamId) {
-      setChartData([]);
-      setSelectedUam(null);
-      return;
-    }
-    axiosAuth()
-      .get(`/admin/textract_bills/validation/billdata/${selectedUamId}`)
-      .then((res) => {
-        console.log(`Res from /admin/textract_bills/validation/billdata/${selectedUamId}`, res);
-        setChartData(res.data.billData);
-        setSelectedUam(res.data.uam);
-      })
-      .catch((err) => console.log(err));
-  }, [selectedUamId]);
+    debouncedFetchBillData(selectedUamId);
+
+    return () => {
+      debouncedFetchBillData.cancel();
+    };
+  }, [selectedUamId, debouncedFetchBillData]);
 
   // Current index in the uams array
   const currentIndex = uams.findIndex((uam) => uam.id === selectedUamId);
