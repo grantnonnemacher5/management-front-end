@@ -111,7 +111,7 @@ export default function GPTBill({bill, setBill}) {
   const debouncedFetchValidations = useMemo(
     () => debounce((gptBill) => {
       fetchValidations(gptBill);
-    }, 1000),
+    }, 500),
     [fetchValidations]
   );
 
