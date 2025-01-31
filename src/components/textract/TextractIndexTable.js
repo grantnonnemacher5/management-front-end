@@ -20,7 +20,6 @@ import UserContext, { useUser } from '../../contexts/UserContext';
 import {parseYYYYMMDDToLocaleString} from "../helpers/date-helpers"
 import PrimaryColorLoader from '../PrimaryColorLoader';
 import FilterCompanySelect from './FilterCompanySelect';
-import BulkDeliveryIcon from "./BulkDeliveryIcon"
 import epDataUsers from './epDataUsers';
 
 
@@ -388,7 +387,6 @@ function PaginatedTable({setSelectedTextractBillId}) {
                       resourceText={bill.acct_num}
                       resourceId={bill.utility_account_id}
                     />
-                    {bill.bulk_delivery && <BulkDeliveryIcon />}
                     {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && !user.os && bill.auto_process_in_invoyage &&
                     <InvoyageTooltip title={`Auto-Process ${bill.ep_acct_num}`} arrow>
                       <Button onClick={_ => handleAutoProcess({utility_account_id: bill.utility_account_id})}>🤖</Button>
