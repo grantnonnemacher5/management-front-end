@@ -20,6 +20,8 @@ import UserContext, { useUser } from '../../contexts/UserContext';
 import {parseYYYYMMDDToLocaleString} from "../helpers/date-helpers"
 import PrimaryColorLoader from '../PrimaryColorLoader';
 import FilterCompanySelect from './FilterCompanySelect';
+import BulkDeliveryIcon from "./BulkDeliveryIcon"
+import epDataUsers from './epDataUsers';
 
 
 function PaginatedTable({setSelectedTextractBillId}) {
@@ -190,10 +192,11 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 name="processed_by_user_id"
               >
                 <MenuItem key={"all-option-created-by"} value={"all"}>All</MenuItem>
-                <MenuItem key={"amanda.spice@energyprint.com"} value={221}>amanda.spice@energyprint.com</MenuItem>
-                <MenuItem key={"karrie.ferrier@energyprint.com"} value={964}>karrie.ferrier@energyprint.com</MenuItem>
-                <MenuItem key={"michael.harms@energyprint.com"} value={5690}>michael.harms@energyprint.com</MenuItem>
-                <MenuItem key={"muneebcovers"} value={6688}>muneebcovers@gmail.com</MenuItem>
+                {epDataUsers.map(user => (
+                  <MenuItem key={user.key} value={user.value}>
+                    {user.label}
+                  </MenuItem>
+                ))}
               </Select>
             </FormControl>
             <FormControl variant="outlined" style={{marginLeft: 10, textAlign: 'left'}}>
@@ -385,6 +388,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                       resourceText={bill.acct_num}
                       resourceId={bill.utility_account_id}
                     />
+                    {bill.bulk_delivery && <BulkDeliveryIcon />}
                     {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && !user.os && bill.auto_process_in_invoyage &&
                     <InvoyageTooltip title={`Auto-Process ${bill.ep_acct_num}`} arrow>
                       <Button onClick={_ => handleAutoProcess({utility_account_id: bill.utility_account_id})}>🤖</Button>
