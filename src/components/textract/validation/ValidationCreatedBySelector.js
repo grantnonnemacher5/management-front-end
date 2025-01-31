@@ -1,5 +1,5 @@
 import React from 'react';
-import { FormControl, InputLabel, Select, MenuItem } from '@material-ui/core';
+import { FormControl, InputLabel, Select, MenuItem, Divider } from '@material-ui/core';
 import epDataUsers from '../epDataUsers';
 
 const ValidationSelector = ({ createdBy, setCreatedBy }) => {
@@ -15,6 +15,8 @@ const ValidationSelector = ({ createdBy, setCreatedBy }) => {
       >
         <MenuItem value="all">All</MenuItem>
         <MenuItem value="Auto">System</MenuItem>
+        <MenuItem value="Manual">Manual</MenuItem>
+        <Divider />
         {epDataUsers.map(user => (
           <MenuItem key={user.key} value={user.value}>
             {user.label}
