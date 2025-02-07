@@ -77,6 +77,14 @@ export default function TextractContainer() {
     history.push("/invoyage")
   }
 
+
+  const fetchConfigurationById = (configId) => {
+    axiosAuth().get(`/admin/textract_configurations/${configId}`).then(response => {
+      setSelectedConfiguration(response.data.configuration)
+    })
+  }
+
+
   useEffect(_ => {
     seo({
       title: "Invoyage"
@@ -86,9 +94,8 @@ export default function TextractContainer() {
     axiosAuth().get("/admin/textract_configurations")
     .then(r => {
       setConfigurations(r.data.configurations)
-      axiosAuth().get("/admin/textract_configurations/" + r.data.configurations[0].id).then(r => {
-        setSelectedConfiguration(r.data.configuration)
-      })
+
+      fetchConfigurationById(r.data.configurations[0].id);
     }).catch(console.error)
 
     axiosAuth().get(`/admin/utility_companies`)
@@ -128,6 +135,16 @@ export default function TextractContainer() {
     }
 
   }, [selectedTextractBillId])
+
+  useEffect(_ => {
+    if (selectedTextractBill && selectedTextractBill.utility_company_id) {
+      const foundConfig = configurations.find(config => config.utility_company_id == selectedTextractBill.utility_company_id)
+      if (foundConfig) {
+        fetchConfigurationById(foundConfig.id)
+      }
+    }
+
+  }, [selectedTextractBill])
 
   
   return (

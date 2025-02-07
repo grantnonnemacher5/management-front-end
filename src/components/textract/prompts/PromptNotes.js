@@ -9,7 +9,7 @@ import TemplateStringsList from "./TemplateStringsList";
 
 export default ({}) => {
   const [promptNotes, setPromptNotes] = useState([])
-  const {utilityCompanies, setSnackbar} = useContext(TextractContext)
+  const {utilityCompanies, setSnackbar, selectedTextractBill} = useContext(TextractContext)
   const [selectedNote, setSelectedNote] = useState(null)
   const [selectedCompany, setSelectedCompany] = useState(null)
   const [selectedTab, setSelectedTab] = useState(0)
@@ -23,7 +23,8 @@ export default ({}) => {
     axiosAuth().get("/admin/textract_bills/prompts")
       .then(r => {
         setPromptNotes(r.data)
-        setSelectedNote(r.data[0] || null)
+        const foundNote = r.data.find(note => note.attachable_type == "utility_company" && note.attachable_id == selectedTextractBill.utility_company_id)
+        setSelectedNote(foundNote || r.data[0] || null)
       })
       .catch(err => console.log(err.response))
   }, [])
