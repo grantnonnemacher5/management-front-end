@@ -24,7 +24,7 @@ export default function ChargeTypeSelect({charge, liIndex, setGptBill, disabled,
             {...UNFOCUSABLE_PROPS}
         >
             <MenuItem key={'none'} value={'blank'}>Select Charge Type</MenuItem>
-            {UTILITY_CHARGE_TYPES.map(ct => <MenuItem key={ct.id} value={ct.id}>{titleize(ct.name)}</MenuItem>)}
+            {UTILITY_CHARGE_TYPES.filter(ct => ct.id != 8).map(ct => <MenuItem key={ct.id} value={ct.id}>{titleize(ct.name)}</MenuItem>)}
         </Select>
     )
 }
