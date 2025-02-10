@@ -142,24 +142,24 @@ export default function MappingsEditor({ mappings, setMappings }) {
               </TableCell>
 
               <TableCell
-                sortDirection={chargeSortBy === "type" ? chargeSortDirection : false}
+                sortDirection={chargeSortBy === "utility_charge_type_id" ? chargeSortDirection : false}
               >
                 <TableSortLabel
-                  active={chargeSortBy === "type"}
+                  active={chargeSortBy === "utility_charge_type_id"}
                   direction={chargeSortDirection}
-                  onClick={() => handleChargeSort("type")}
+                  onClick={() => handleChargeSort("utility_charge_type_id")}
                 >
                   Charge Type
                 </TableSortLabel>
               </TableCell>
 
               <TableCell
-                sortDirection={chargeSortBy === "include" ? chargeSortDirection : false}
+                sortDirection={chargeSortBy === "applicable" ? chargeSortDirection : false}
               >
                 <TableSortLabel
-                  active={chargeSortBy === "include"}
+                  active={chargeSortBy === "applicable"}
                   direction={chargeSortDirection}
-                  onClick={() => handleChargeSort("include")}
+                  onClick={() => handleChargeSort("applicable")}
                 >
                   Include
                 </TableSortLabel>
@@ -236,23 +236,23 @@ export default function MappingsEditor({ mappings, setMappings }) {
                 </TableSortLabel>
               </TableCell>
 
-              <TableCell sortDirection={usageSortBy === "type" ? usageSortDirection : false}>
+              <TableCell sortDirection={usageSortBy === "utility_usage_type_id" ? usageSortDirection : false}>
                 <TableSortLabel
-                  active={usageSortBy === "type"}
+                  active={usageSortBy === "utility_usage_type_id"}
                   direction={usageSortDirection}
-                  onClick={() => handleUsageSort("type")}
+                  onClick={() => handleUsageSort("utility_usage_type_id")}
                 >
                   Usage Type
                 </TableSortLabel>
               </TableCell>
 
               <TableCell
-                sortDirection={usageSortBy === "include" ? usageSortDirection : false}
+                sortDirection={usageSortBy === "applicable" ? usageSortDirection : false}
               >
                 <TableSortLabel
-                  active={usageSortBy === "include"}
+                  active={usageSortBy === "applicable"}
                   direction={usageSortDirection}
-                  onClick={() => handleUsageSort("include")}
+                  onClick={() => handleUsageSort("applicable")}
                 >
                   Include
                 </TableSortLabel>
