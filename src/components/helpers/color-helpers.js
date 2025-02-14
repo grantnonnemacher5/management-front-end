@@ -39,7 +39,7 @@ export const epColors = [
   "#006d6f", // salmon pink
   "#e2758f", // muted pink
   "#F2C45A", // mustard yellow // 2024
-  "#FFA500", // deep purple
+  "#FF4500", // red orange
   "#4d1618", // maroon
   "#243238", // dark slate gray
   "#54B2D2", // sky blue
