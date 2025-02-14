@@ -31,7 +31,7 @@ console.log(darkenedColor);  // Outputs the darkened color
 
 export const epColors = [ 
   "#de3163", // vibrant yellow
-  "#d0ddb7", // cerise
+  "#8E44AD", // orange
   "#0077FF", // azure
   "#00a693",  // persian green
   "#c2b280", // ecru
@@ -39,7 +39,7 @@ export const epColors = [
   "#006d6f", // salmon pink
   "#e2758f", // muted pink
   "#F2C45A", // mustard yellow // 2024
-  "#7A7F5B", // deep purple
+  "#FFA500", // deep purple
   "#4d1618", // maroon
   "#243238", // dark slate gray
   "#54B2D2", // sky blue
