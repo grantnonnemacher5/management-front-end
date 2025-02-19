@@ -159,12 +159,14 @@ function PaginatedTable({setSelectedTextractBillId}) {
     {error && <Alert severity="error">Something went wrong. Please refresh your browser.</Alert>}
       <Paper>
         <div style={{display: 'flex', justifyContent: "space-between", alignItems: 'center', padding: 10, border: `1px solid ${activeTheme.palette.mode == "dark" ? "#555" : "#ccc"}`, borderWidth: "1px 1px 0px 1px", borderRadius: "15px 15px 0px 0px"}}>
-          <Typography variant='h3' style={{marginLeft: 16, paddingLeft: 50}}>
-            Invoyage Bills
-          </Typography>
-          <IconButton onClick={fetchTextractBills}>
-            <RefreshIcon />
-          </IconButton>
+          <div>
+            <Typography variant='h3' style={{marginLeft: 16, paddingLeft: 50}}>
+              Invoyage Bills
+            </Typography>
+            <IconButton onClick={fetchTextractBills}>
+              <RefreshIcon />
+            </IconButton>
+          </div>
           <div className="index-filters" style={{display: "flex", justifyContent: "flex-end", alignItems: "center"}}>
             <FormControl variant="outlined" style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}>
               <InputLabel id="delivery-id-label" htmlFor="delivery-id-select">Delivery</InputLabel>
