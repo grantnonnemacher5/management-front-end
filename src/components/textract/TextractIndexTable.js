@@ -2,7 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import axiosAuth from '../../utils/axiosWithAuth';
 import { 
   Tooltip, FormControl, InputLabel, Select, MenuItem, Table, TableBody, TableCell, TableHead, TableRow, 
-    Paper, TablePagination, TableSortLabel, TextField, Link, Button, Typography, Alert
+    Paper, TablePagination, TableSortLabel, TextField, Link, Button, Typography, Alert, IconButton
 } from '@material-ui/core';
 import { BILL_STATUS_OPTIONS
  } from '../helpers/constants';
@@ -21,7 +21,7 @@ import {parseYYYYMMDDToLocaleString} from "../helpers/date-helpers"
 import PrimaryColorLoader from '../PrimaryColorLoader';
 import FilterCompanySelect from './FilterCompanySelect';
 import epDataUsers from './epDataUsers';
-
+import RefreshIcon from '@material-ui/icons/Refresh';
 
 function PaginatedTable({setSelectedTextractBillId}) {
   const {activeTheme} = useContext(UserContext)
@@ -59,29 +59,33 @@ function PaginatedTable({setSelectedTextractBillId}) {
   const [billsLoading, setBillsLoading] = useState(true)
 
   useEffect(() => {
-    if (fetchNew) setFetchNew(false)
+    fetchTextractBills();
+  }, [filters, fetchNew]);
+
+  const fetchTextractBills = () => {
+    if (fetchNew) setFetchNew(false);
     axiosAuth().post(`/admin/textract_bills/search`, filters)
       .then(response => {
-        const {textractBills, totalCount, delivery_ids} = response.data
-        setDeliveryIds(delivery_ids)
+        const {textractBills, totalCount, delivery_ids} = response.data;
+        setDeliveryIds(delivery_ids);
         if (textractBills) {
-          if (!textractBills.length && filters.page != 0) {
-            setFilters({...filters, page: 0})
+          if (!textractBills.length && filters.page !== 0) {
+            setFilters({...filters, page: 0});
           }
           setBills(textractBills);
           setTotalCount(totalCount);
         } else {
-          setBills([])
-          localStorage.removeItem("invoyageFilters")
-          setTotalCount(0)
-          setError(true)
+          setBills([]);
+          localStorage.removeItem("invoyageFilters");
+          setTotalCount(0);
+          setError(true);
         }
-        setBillsLoading(false)
+        setBillsLoading(false);
       })
       .catch(error => {
         console.error('Error fetching users:', error);
       });
-  }, [filters, fetchNew]);
+  };
 
   useEffect(_ => {
     axiosAuth().get("/admin/textract_bills/mappings/utilities")
@@ -158,6 +162,9 @@ function PaginatedTable({setSelectedTextractBillId}) {
           <Typography variant='h3' style={{marginLeft: 16, paddingLeft: 50}}>
             Invoyage Bills
           </Typography>
+          <IconButton onClick={fetchTextractBills}>
+            <RefreshIcon />
+          </IconButton>
           <div className="index-filters" style={{display: "flex", justifyContent: "flex-end", alignItems: "center"}}>
             <FormControl variant="outlined" style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}>
               <InputLabel id="delivery-id-label" htmlFor="delivery-id-select">Delivery</InputLabel>
