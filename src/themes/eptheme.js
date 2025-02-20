@@ -13,6 +13,16 @@ export const theme = createMuiTheme({
   },
 });
 
+const overrides = {
+  invoyage: {
+    MuiTableCell: {
+      root: {
+        fontSize: '1rem', // Set font size for all table cells
+      },
+    },
+  },
+}
+
 export const buildTheme = (params={}) => {
   const darkMode = params.dark || localStorage.getItem("dark-mode") || (params.prefersDarkMode ? "dark" : "light");
   const themeColor = params.color || localStorage.getItem("theme-color") || "#2f4050";
@@ -30,7 +40,8 @@ export const buildTheme = (params={}) => {
       secondary: {
         main:  themeColor,
       },
-    }
+    },
+    overrides: overrides.invoyage
   })
 }
 

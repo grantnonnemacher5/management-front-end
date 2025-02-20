@@ -27,7 +27,7 @@
 
 .note-form {
   display: flex;
-  width: 800px;
+  width: 1200px;
   flex-direction: column;
   margin: 0 auto;
   gap: 10px;
@@ -82,4 +82,36 @@ svg.react-calendar-heatmap {
   position: fixed;
   left: 30px;
   bottom: 30px;
+}
+
+.gpt-html {
+  h1, h2, h3 {
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+  }
+  table, th, td {
+    border: 1px solid #ccc;
+  }
+  th, td {
+    padding: 10px;
+    text-align: left;
+  }
+  th {
+  }
+  p.note, span.note {
+    display: inline-block;
+    border: 1px solid #ffc265;
+    background-color: #ffc265cc;
+    color: #333;
+    padding: 5px 10px;
+    margin: 5px 0;
+    border-radius: 5px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  p.note::before {
+    content: "🤖 ";
+  }
 }

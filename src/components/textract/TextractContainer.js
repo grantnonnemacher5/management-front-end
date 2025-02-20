@@ -20,6 +20,8 @@ import ModeTabs from "./ModeTabs";
 import Intake from "./intake/Intake";
 import { IntakeAccountProvider } from "../../contexts/AccountContext";
 import UserContext from "../../contexts/UserContext";
+import Validation from "./validation/Validation"
+
 
 export default function TextractContainer() {
   const history = useHistory()
@@ -75,6 +77,14 @@ export default function TextractContainer() {
     history.push("/invoyage")
   }
 
+
+  const fetchConfigurationById = (configId) => {
+    axiosAuth().get(`/admin/textract_configurations/${configId}`).then(response => {
+      setSelectedConfiguration(response.data.configuration)
+    })
+  }
+
+
   useEffect(_ => {
     seo({
       title: "Invoyage"
@@ -84,9 +94,8 @@ export default function TextractContainer() {
     axiosAuth().get("/admin/textract_configurations")
     .then(r => {
       setConfigurations(r.data.configurations)
-      axiosAuth().get("/admin/textract_configurations/" + r.data.configurations[0].id).then(r => {
-        setSelectedConfiguration(r.data.configuration)
-      })
+
+      fetchConfigurationById(r.data.configurations[0].id);
     }).catch(console.error)
 
     axiosAuth().get(`/admin/utility_companies`)
@@ -127,6 +136,16 @@ export default function TextractContainer() {
 
   }, [selectedTextractBillId])
 
+  useEffect(_ => {
+    if (selectedTextractBill && selectedTextractBill.utility_company_id) {
+      const foundConfig = configurations.find(config => config.utility_company_id == selectedTextractBill.utility_company_id)
+      if (foundConfig) {
+        fetchConfigurationById(foundConfig.id)
+      }
+    }
+
+  }, [selectedTextractBill])
+
   
   return (
     <TextractContext.Provider value={{dateRange, setDateRange, currentScaffold, setCurrentScaffold, loadingQueue, setLoadingQueue, groupedConfigurations, fetchNew, setFetchNew, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany, filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
@@ -157,6 +176,9 @@ export default function TextractContainer() {
           <TabPanel value={tabIndex} index={3}>
             <PromptNotes />
           </TabPanel>
+        </TabPanel>
+        <TabPanel boxPadding={0} value={modeTabIndex} index={2} >
+          <Validation />
         </TabPanel>
         <TextractSnackbar 
           snackbar={snackbar}

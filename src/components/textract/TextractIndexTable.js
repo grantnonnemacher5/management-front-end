@@ -2,7 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import axiosAuth from '../../utils/axiosWithAuth';
 import { 
   Tooltip, FormControl, InputLabel, Select, MenuItem, Table, TableBody, TableCell, TableHead, TableRow, 
-    Paper, TablePagination, TableSortLabel, TextField, Link, Button, Typography, Alert
+    Paper, TablePagination, TableSortLabel, TextField, Link, Button, Typography, Alert, IconButton
 } from '@material-ui/core';
 import { BILL_STATUS_OPTIONS
  } from '../helpers/constants';
@@ -20,7 +20,8 @@ import UserContext, { useUser } from '../../contexts/UserContext';
 import {parseYYYYMMDDToLocaleString} from "../helpers/date-helpers"
 import PrimaryColorLoader from '../PrimaryColorLoader';
 import FilterCompanySelect from './FilterCompanySelect';
-
+import epDataUsers from './epDataUsers';
+import RefreshIcon from '@material-ui/icons/Refresh';
 
 function PaginatedTable({setSelectedTextractBillId}) {
   const {activeTheme} = useContext(UserContext)
@@ -58,29 +59,33 @@ function PaginatedTable({setSelectedTextractBillId}) {
   const [billsLoading, setBillsLoading] = useState(true)
 
   useEffect(() => {
-    if (fetchNew) setFetchNew(false)
+    fetchTextractBills();
+  }, [filters, fetchNew]);
+
+  const fetchTextractBills = () => {
+    if (fetchNew) setFetchNew(false);
     axiosAuth().post(`/admin/textract_bills/search`, filters)
       .then(response => {
-        const {textractBills, totalCount, delivery_ids} = response.data
-        setDeliveryIds(delivery_ids)
+        const {textractBills, totalCount, delivery_ids} = response.data;
+        setDeliveryIds(delivery_ids);
         if (textractBills) {
-          if (!textractBills.length && filters.page != 0) {
-            setFilters({...filters, page: 0})
+          if (!textractBills.length && filters.page !== 0) {
+            setFilters({...filters, page: 0});
           }
           setBills(textractBills);
           setTotalCount(totalCount);
         } else {
-          setBills([])
-          localStorage.removeItem("invoyageFilters")
-          setTotalCount(0)
-          setError(true)
+          setBills([]);
+          localStorage.removeItem("invoyageFilters");
+          setTotalCount(0);
+          setError(true);
         }
-        setBillsLoading(false)
+        setBillsLoading(false);
       })
       .catch(error => {
         console.error('Error fetching users:', error);
       });
-  }, [filters, fetchNew]);
+  };
 
   useEffect(_ => {
     axiosAuth().get("/admin/textract_bills/mappings/utilities")
@@ -154,9 +159,14 @@ function PaginatedTable({setSelectedTextractBillId}) {
     {error && <Alert severity="error">Something went wrong. Please refresh your browser.</Alert>}
       <Paper>
         <div style={{display: 'flex', justifyContent: "space-between", alignItems: 'center', padding: 10, border: `1px solid ${activeTheme.palette.mode == "dark" ? "#555" : "#ccc"}`, borderWidth: "1px 1px 0px 1px", borderRadius: "15px 15px 0px 0px"}}>
-          <Typography variant='h3' style={{marginLeft: 16, paddingLeft: 50}}>
-            Invoyage Bills
-          </Typography>
+          <div style={{display: 'flex'}}>
+            <Typography variant='h3' style={{marginLeft: 16, paddingLeft: 50}}>
+              Invoyage Bills
+            </Typography>
+            <IconButton onClick={fetchTextractBills}>
+              <RefreshIcon />
+            </IconButton>
+          </div>
           <div className="index-filters" style={{display: "flex", justifyContent: "flex-end", alignItems: "center"}}>
             <FormControl variant="outlined" style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}>
               <InputLabel id="delivery-id-label" htmlFor="delivery-id-select">Delivery</InputLabel>
@@ -190,10 +200,11 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 name="processed_by_user_id"
               >
                 <MenuItem key={"all-option-created-by"} value={"all"}>All</MenuItem>
-                <MenuItem key={"amanda.spice@energyprint.com"} value={221}>amanda.spice@energyprint.com</MenuItem>
-                <MenuItem key={"karrie.ferrier@energyprint.com"} value={964}>karrie.ferrier@energyprint.com</MenuItem>
-                <MenuItem key={"michael.harms@energyprint.com"} value={5690}>michael.harms@energyprint.com</MenuItem>
-                <MenuItem key={"jasonanthony"} value={6721}>Jason Anthony</MenuItem>
+                {epDataUsers.map(user => (
+                  <MenuItem key={user.key} value={user.value}>
+                    {user.label}
+                  </MenuItem>
+                ))}
               </Select>
             </FormControl>
             <FormControl variant="outlined" style={{marginLeft: 10, textAlign: 'left'}}>

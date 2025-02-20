@@ -158,6 +158,16 @@ const INITIAL_COLUMNS = [
     }
   },
   { 
+    field: 'invoice_requires_manual_processing', 
+    headerName: '🛠️', 
+    width: 60,
+    valueFormatter: function(v) { 
+      return v.row.invoice_requires_manual_processing  
+      ? "🛠️"
+      : " "
+    }
+  },
+  { 
     field: 'utility_company_id', 
     headerName: 'Utility Company ID', 
     width: 200,

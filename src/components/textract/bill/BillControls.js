@@ -1,7 +1,9 @@
+// Start of Selection
 import { useContext } from 'react';
-import { Button } from "@material-ui/core"
+import { Button, Link, IconButton, Tooltip } from "@material-ui/core"
 import Loader from "react-loader-spinner"
 import GPTBillContext from "../../../contexts/GPTBillContext"
+import hiveLogo from "../../../images/hive.png"
 export default ({handleSave, gptBill, textractBill, handleReprocess, handleSkip, loading, billIsValid}) => {
 
   return (
@@ -31,6 +33,13 @@ export default ({handleSave, gptBill, textractBill, handleReprocess, handleSkip,
           onClick={_ => handleReprocess(textractBill)} 
           className="control-button reprocess-button" 
           variant="outlined">Reprocess</Button>}
+      <Tooltip title="Report a data parsing issue">
+        <Link href="https://forms.hive.com/?formId=q48dyQNLhYQSdvzSy" target="_blank" rel="noopener noreferrer">
+          <IconButton>
+            <img src={hiveLogo} alt="Hive Logo" style={{ height: '36px' }} />
+          </IconButton>
+        </Link>
+      </Tooltip>
     </div>
   )
 }

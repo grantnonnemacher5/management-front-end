@@ -7,7 +7,7 @@ export default function ModeTabs({index, setIndex}) {
   const {user} = useUser()
   const borderColor = theme.palette.mode === 'light' ? '#d6d6d6' : '#424242';
   return(
-    !user.os && <AppBar position="static" color="default">
+    <AppBar position="static" color="default">
       <Tabs   
         centered 
         indicatorColor="primary" 
@@ -16,6 +16,7 @@ export default function ModeTabs({index, setIndex}) {
         onChange={(e, val) => setIndex(val)}>
         <Tab label="Intake" {...a11yProps(0)} />
         <Tab label="Processing" {...a11yProps(1)} />
+        <Tab label="Review" {...a11yProps(2)} />
       </Tabs>
     </AppBar>
   )

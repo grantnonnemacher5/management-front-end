@@ -1,6 +1,6 @@
 import {Typography, Alert, Switch, FormControlLabel, Box} from "@material-ui/core"
 import axiosAuth from "../../../utils/axiosWithAuth"
-import {useEffect, useState, useContext, useRef, useCallback } from "react"
+import {useEffect, useState, useContext, useRef, useCallback, useMemo } from "react"
 import {useHistory} from 'react-router-dom'
 import GPTBillData from "./GPTBillData"
 import GPTBillContext from "../../../contexts/GPTBillContext"
@@ -54,8 +54,21 @@ export default function GPTBill({bill, setBill}) {
   const [savedBillLineItemGroups, setSavedBillLineItemGroups] = useState([])
   const [savedBillAsGptBill, setSavedBillAsGptBill] = useState(null)
   const [showSavedBill, setShowSavedBill] = useState(false)
+  const [processingNotes, setProcessingNotes] = useState([])
 
   const previousGptBillId = useRef();
+
+  useEffect(_ =>  {
+    if (uams && uams.length) {
+      setProcessingNotes(
+        uams.flatMap(uam => uam.notes).filter(
+          note => /\[processing\]/i.test(note.content)
+        ) 
+      )
+    } else {
+      setProcessingNotes([])
+    }
+  }, [uams])
 
   useEffect(_ => {
     if (bill.gpt_bill) {
@@ -76,27 +89,38 @@ export default function GPTBill({bill, setBill}) {
     setTimeout(_ => setLoadDelayOn(false), 300)
   },[bill])
 
-  const fetchValidations = gptBill  => {
-    const lineItems = [...gptBill.charges, ...gptBill.usages]
-    if (gptBill && lineItems.length && lineItems.every(li => li.utility_account_meter_id)) {
-      axiosAuth().post("/admin/openai/get_validation_errors", {bill: gptBill})
+  // Wrap fetchValidations in useCallback so it doesn't change every render
+  const fetchValidations = useCallback((gptBill) => {
+    const lineItems = [...gptBill.charges, ...gptBill.usages];
+    if (
+      gptBill &&
+      lineItems.length &&
+      lineItems.every(li => li.utility_account_meter_id)
+    ) {
+      axiosAuth()
+        .post("/admin/openai/get_validation_errors", { bill: gptBill })
         .then(r => setServerErrors(r.data))
         .catch(r => {
-          setServerErrors(null)
-          console.log("validation errors error", r)
-        })
+          setServerErrors(null);
+          console.log("validation errors error", r);
+        });
     }
-  }
+  }, [setServerErrors]);
 
-  const debouncedFetchValidations = useCallback(debounce((gptBill) => {
-    fetchValidations(gptBill)
-  }, 300), []);
+  // Now create a single debounced instance
+  const debouncedFetchValidations = useMemo(
+    () => debounce((gptBill) => {
+      fetchValidations(gptBill);
+    }, 500),
+    [fetchValidations]
+  );
 
-  useEffect(_ => {
+  // Then in your effect
+  useEffect(() => {
     if (gptBill && !bill.processed) {
-      debouncedFetchValidations(gptBill)
+      debouncedFetchValidations(gptBill);
     }
-  }, [gptBill, debouncedFetchValidations, bill])
+  }, [gptBill, bill, debouncedFetchValidations]);
 
   useEffect(_ => {
     if (!gptBill) {
@@ -239,7 +263,7 @@ export default function GPTBill({bill, setBill}) {
     !!gptBill
       ? 
       <div>
-        <GPTBillContext.Provider value={{showSavedBill, savedBillLineItemGroups, gptBill, setGptBill, serverErrors, setServerErrors, setSelectedUam, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
+        <GPTBillContext.Provider value={{processingNotes, showSavedBill, savedBillLineItemGroups, gptBill, setGptBill, serverErrors, setServerErrors, setSelectedUam, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
           {
           !!bill.ep_bill &&     
             <ViewBillSwitch 
@@ -253,9 +277,19 @@ export default function GPTBill({bill, setBill}) {
               : `You must extract tables to parse with GPT`
             }
           </Typography>}
-          { bill.status == "ERROR" && <Alert severity="error">
-              Last Automation Error: {selectedTextractBill.last_error_cause}
-          </Alert>}
+          { false && !!processingNotes.length && 
+            processingNotes.map(note => 
+            <Alert severity="info">
+              {note.content}
+            </Alert>)
+          }
+
+          { bill.status == "ERROR" && 
+            <Alert severity="error">
+                Last Automation Error: {selectedTextractBill.last_error_cause}
+            </Alert>
+          }
+          
           <GPTBillData isDisabled={bill.status.includes("PROCESSED_")} textractBill={bill} gptBill={gptBill} setGptBill={setGptBill} />
           <div style={{opacity: timeoutDone ? 1 : 0, transition: '.3s', transform: `translateX(${timeoutDone ? 0 : '-20px'})`}}>
 

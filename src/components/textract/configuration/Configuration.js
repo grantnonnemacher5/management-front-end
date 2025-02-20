@@ -1,10 +1,11 @@
-import {Tooltip, Button, FormControlLabel, FormGroup, Switch, Typography, TextField, IconButton, Select, MenuItem, Grid} from "@material-ui/core"
+import {Tooltip, Button, FormControlLabel, FormGroup, Switch, Typography, TextField, IconButton, Select, MenuItem, Grid, Divider,FormControl, InputLabel} from "@material-ui/core"
 import {useState, useContext} from "react";
 import axiosAuth from "../../../utils/axiosWithAuth";
 import TextractContext from "../../../contexts/TextractContext"
 import Queries from "./Queries"
 import {HelpOutline} from '@material-ui/icons';
 import InvoyageTooltip from "../bill/InvoyageTooltip";
+import SplitRules from "./SplitRules";
 
 export default function Configuration() {
   const {CONFIGURATION_BASE, snackbar, setSnackbar, selectedConfiguration, setSelectedConfiguration, configurations, setConfigurations, groupedConfigurations, utilityCompanies} = useContext(TextractContext)
@@ -25,6 +26,25 @@ export default function Configuration() {
           ...changedQuery,
           [changedProperty]: value,
           changed: true
+        }].sort((a,b) => a.id - b.id)
+      }
+    })
+  }
+
+  const handleSplitRuleChange = e => {
+    const { name, value } = e.target;
+    const [changedProperty, changedSplitRuleId] = name.split("-")
+
+
+
+    setSelectedConfiguration(prevState => {
+      const changedRule = prevState.splitRules.find(q => `${q.id}` === changedSplitRuleId)
+      
+      return {
+        ...prevState,
+        splitRules: [...prevState.splitRules.filter(q => `${q.id}` != changedRule.id), {
+          ...changedRule,
+          [changedProperty]: value
         }].sort((a,b) => a.id - b.id)
       }
     })
@@ -58,6 +78,41 @@ export default function Configuration() {
         }))
       }).catch(err => console.log(err))
   }
+
+  const handleDeleteQuery = (query) => {
+    axiosAuth().delete(`/admin/textract_configurations/queries/${query.id}`)
+      .then(r => {
+        setSelectedConfiguration(prevState => ({
+          ...prevState,
+          queries: prevState.queries.filter(q => +q.id != +query.id)
+        }))
+      }).catch(err => console.log(err))
+  }
+
+  const handleDeleteSplitRule = (rule) => {
+    axiosAuth().delete(`/admin/textract_configurations/split_rules/${rule.id}`)
+      .then(r => {
+        setSelectedConfiguration(prevState => ({
+          ...prevState,
+          splitRules: prevState.splitRules.filter(sr => sr.id != rule.id)
+        }))
+      }).catch(err => console.log(err))
+  }
+
+  const handleNewSplitRule = config => {
+    const newRule = {
+      id: Date.now(), // Temporary ID
+      rule_type: "start_end",
+      start_condition: "",
+      end_condition: "",
+      line_count: null,
+      textract_configuration_id: config.id
+    };
+    setSelectedConfiguration(prevState => ({
+      ...prevState,
+      splitRules: [...prevState.splitRules, newRule]
+    }))
+  }
   
   const handleConfigChange = e => {
     setSelectedConfiguration(prevState => ({
@@ -75,7 +130,7 @@ export default function Configuration() {
     axiosAuth().post(`/admin/textract_configurations/new`, CONFIGURATION_BASE)
       .then(r => {
         setConfigurations(prevState => [...prevState, r.data.configuration])
-        setSelectedConfiguration({...r.data.configuration, queries: [] } )
+        setSelectedConfiguration({...r.data.configuration, queries: [], splitRules: [] } )
       })
       .catch(console.error)
   }
@@ -151,45 +206,244 @@ export default function Configuration() {
        no_lighting_usage: false */}
       {selectedConfiguration && !(selectedConfiguration.name == "Invoice Metadata") &&
        // Start of  Selection
-       <Grid container justify="center" spacing={1}>
-          <Grid item xs={2}>
-            <FormControlLabel control={<Switch
-              name="no_lighting_usage"
-              checked={selectedConfiguration.no_lighting_usage}
-              onChange={handleSwitchToggle}
-              />} label="No Lighting Usage" />
+       <>
+          <Grid container justifyContent="center" spacing={1}>
+            <Grid item xs={12} md={2} style={{ display: 'flex', justifyContent: 'center' }}>
+              <FormControl variant="outlined" fullWidth margin="normal">
+                <InputLabel id="gpt-bill-data-source-label">GPT Data Source</InputLabel>
+                <Select
+                  labelId="gpt-bill-data-source-label"
+                  id="gpt-bill-data-source"
+                  value={selectedConfiguration.gpt_bill_data_source || ""}
+                  onChange={handleConfigChange}
+                  name="gpt_bill_data_source"
+                  label="GPT Data Source"
+                >
+                  <MenuItem value="tables">Tables</MenuItem>
+                  <MenuItem value="html">HTML</MenuItem>
+                  <MenuItem value="both">Both (Experimental)</MenuItem>
+                </Select>
+              </FormControl>
+            </Grid>
           </Grid>
-          <Grid item xs={2}>
-            <FormControlLabel control={<Switch 
-              name="storm_water_always_one_esu"
-              checked={selectedConfiguration.storm_water_always_one_esu}
-              onChange={handleSwitchToggle}
-              />} label="Default Storm Water to one ESU" />
+          <Divider style={{margin: 20}} />
+          <Grid container justify="center" spacing={1}>
+            <Grid item xs={2}>
+              <FormControlLabel control={<Switch
+                name="no_lighting_usage"
+                checked={selectedConfiguration.no_lighting_usage}
+                onChange={handleSwitchToggle}
+                />} label="No Lighting Usage" />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel control={<Switch 
+                name="storm_water_always_one_esu"
+                checked={selectedConfiguration.storm_water_always_one_esu}
+                onChange={handleSwitchToggle}
+                />} label="Default Storm Water to one ESU" />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel control={<Switch 
+                name="provides_sewer_usage"
+                checked={selectedConfiguration.provides_sewer_usage}
+                onChange={handleSwitchToggle}
+              />} label="Provides Sewer Usage" />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel control={<Switch
+                name="gets_usage_from_queries"
+                checked={selectedConfiguration.gets_usage_from_queries}
+                onChange={handleSwitchToggle}
+                />} label="Gets Usage From Queries" />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel control={<Switch
+                name="force_single_date_range"
+                checked={selectedConfiguration.force_single_date_range}
+                onChange={handleSwitchToggle}
+                />} label="Force Single Date Range" />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel control={<Switch
+                name="get_invoice_date_from_ai"
+                checked={selectedConfiguration.get_invoice_date_from_ai}
+                onChange={handleSwitchToggle}
+                />} label="Get Invoice Date from AI" />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel control={<Switch
+                name="get_total_charges_from_ai"
+                checked={selectedConfiguration.get_total_charges_from_ai}
+                onChange={handleSwitchToggle}
+                />} label="Get Total Charges from AI" />
+            </Grid>
           </Grid>
-          <Grid item xs={2}>
-            <FormControlLabel control={<Switch 
-              name="provides_sewer_usage"
-              checked={selectedConfiguration.provides_sewer_usage}
-              onChange={handleSwitchToggle}
-            />} label="Provides Sewer Usage" />
+
+          <Divider style={{ margin: 16 }} />
+          <Typography variant="h6">Validations</Typography>
+
+          <Grid container style={{textAlign: 'left'}} spacing={1}>
+            <Grid item xs={2} justifyContent='flex-start'>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_nonzero_charge_validation"
+                    checked={selectedConfiguration.skip_nonzero_charge_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Nonzero Charge Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_usage_validation"
+                    checked={selectedConfiguration.skip_usage_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Usage Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_demand_validation"
+                    checked={selectedConfiguration.skip_demand_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Demand Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_demand_history_validation"
+                    checked={selectedConfiguration.skip_demand_history_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Demand History Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_duplicate_usage_validation"
+                    checked={selectedConfiguration.skip_duplicate_usage_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Duplicate Usage Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_total_charge_validation"
+                    checked={selectedConfiguration.skip_total_charge_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Total Charge Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_invoice_date_validation"
+                    checked={selectedConfiguration.skip_invoice_date_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Invoice Date Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_inactive_uam_validation"
+                    checked={selectedConfiguration.skip_inactive_uam_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Inactive UAM Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_neighboring_bill_validation"
+                    checked={selectedConfiguration.skip_neighboring_bill_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Neighboring Bill Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_usage_threshold_validation"
+                    checked={selectedConfiguration.skip_usage_threshold_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Usage Threshold Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_demand_threshold_validation"
+                    checked={selectedConfiguration.skip_demand_threshold_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Demand Threshold Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_one_day_period_validation"
+                    checked={selectedConfiguration.skip_one_day_period_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip One Day Period Validation"
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    name="skip_delivery_cadence_validation"
+                    checked={selectedConfiguration.skip_delivery_cadence_validation}
+                    onChange={handleSwitchToggle}
+                  />
+                }
+                label="Skip Delivery Cadence Validation"
+              />
+            </Grid>
           </Grid>
-          <Grid item xs={2}>
-            <FormControlLabel control={<Switch
-              name="gets_usage_from_queries"
-              checked={selectedConfiguration.gets_usage_from_queries}
-              onChange={handleSwitchToggle}
-              />} label="Gets Usage From Queries" />
-          </Grid>
-          <Grid item xs={2}>
-            <FormControlLabel control={<Switch
-              name="force_single_date_range"
-              checked={selectedConfiguration.force_single_date_range}
-              onChange={handleSwitchToggle}
-              />} label="Force Single Date Range" />
-          </Grid>
-        </Grid>
+        </>
       }
-      <Queries handleNewQuery={handleNewQuery} handleQueryChange={handleQueryChange} queries={selectedConfiguration.queries} />
+      <Queries handleNewQuery={handleNewQuery} handleQueryChange={handleQueryChange} handleDeleteQuery={handleDeleteQuery} queries={selectedConfiguration.queries} />
+      <SplitRules handleNewSplitRule={handleNewSplitRule} handleSplitRuleChange={handleSplitRuleChange}  handleDeleteSplitRule={handleDeleteSplitRule} splitRules={selectedConfiguration.splitRules} />
       {/* basic config form */}
 
       <Button variant="contained" onClick={_ => handleSave(selectedConfiguration)}>Save Configuration</Button>

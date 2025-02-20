@@ -1,11 +1,19 @@
-import {useState, useEffect} from "react"
+import {useState, useEffect, useContext} from "react"
 import { Autocomplete } from '@material-ui/lab';
 import { TextField } from '@material-ui/core';
+import TextractContext from "../../../contexts/TextractContext"
+
 
 export default ({utilities, selectedUtility, setSelectedUtility}) => {
-
+  const {selectedTextractBill} = useContext(TextractContext)
   useEffect(_ => {
-    if (utilities[0] && !selectedUtility) setSelectedUtility(utilities[0])
+    if (utilities[0] && !selectedUtility) {
+      let utilityIdx = 0
+      if (selectedTextractBill && selectedTextractBill.utility_company_id) {
+        utilityIdx = utilities.findIndex(u => u.id == selectedTextractBill.utility_company_id)
+      }
+      setSelectedUtility(utilities[utilityIdx != -1 ? utilityIdx : 0])
+    }
   }, [utilities])
 
   useEffect(_ => {

@@ -1,14 +1,17 @@
 export const utilityMappings = [
-  { keywords: [/fogsurcharge|^sw\s|sewer|sewage|wastewater|w\/w|(?<!RPZ)backflow|grease/i], utilityType: "Sewer" },
-  { keywords: [/StormWater|surfacewater|drainage|storm|cleanriversiac|riversmart|Parcel/i], utilityType: "Storm" },
-  { keywords: [/electric/i], utilityType: "Electric" },
-  { keywords: [/Gas/], utilityType: "Gas" },
-  { keywords: [/lighting/i], utilityType: ["Lighting", "Electric"] },
-  { keywords: [/sprinkler|irriga/i], utilityType: "Irrigation" },
-  { keywords: [/fireservice|fireline/i], utilityType: "Fireline" },
-  { keywords: [/water|potable/i, /^[1-2]$/], utilityType: ["Potable", "Irrigation"] },
+  { keywords: [/tower/i], utilityType: "Tower" },
   { keywords: [/recycling|recy/i], utilityType: "Recycling" },
-  { keywords: [/waste|garbage|dumpster|landfill|sharedcontainer/i], utilityType: "Waste" },
+  { keywords: [/waste\s|garbage|dumpster|landfill|sharedcontainer/i], utilityType: "Waste" },
+  { keywords: [/StormWater|surfacewater|drainage|storm|cleanriversiac|riversmart|Parcel|^STRM/i], utilityType: "Storm" },
+  { keywords: [/fireservice|fireline/i], utilityType: "Fireline" },
+  { keywords: [/fogsurcharge|^sw\s|sewer|sewage|wastewater|w\/w|(?<!RPZ)backflow|grease|GRP|basedonwater|foodserviceest|^SWR|evaporation/i], utilityType: "Sewer" },
+  { keywords: [/foodserviceest/i], utilityType: "Storm" },
+  { keywords: [/electric/i], utilityType: "Electric" },
+  { keywords: [/Gas|statecarbonreductioncredit/i], utilityType: "Gas" },
+  { keywords: [/Solar/i], utilityType: "Solar" },
+  { keywords: [/lighting/i], utilityType: ["Lighting", "Electric"] },
+  { keywords: [/sprinkler|irriga|sprinkl|fireline/i], utilityType: "Irrigation" },
+  { keywords: [/water|potable|hydrant|fireline/i, /^[1-2]$/], utilityType: ["Potable", "Irrigation"] },
 ];
 
 const meterNumberMatches = (li, uam, textractBill) => {

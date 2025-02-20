@@ -12,6 +12,7 @@ import EmailTemplateForm from "./EmailTemplates"
 import {getFormattedDate, requestHasAlarm} from "../helpers/date-helpers"
 import moment from 'moment'
 import {seo} from "../helpers/seo"
+import { copyToClipboard } from "../helpers/string-helpers"
 
 import {emailRegex} from "../helpers/regex-helpers"
 
@@ -259,15 +260,6 @@ export default function RequestEmail() {
             setOnboardings([...onboardings.filter(i =>  !equalRequests(r, i)), {...r, follow_up_date: date}])
         }
     }
-      
-      function copyToClipboard(str) {
-        let el = document.createElement('textarea');
-        el.value = str;
-        document.body.appendChild(el);
-        el.select();
-        document.execCommand('copy');
-        document.body.removeChild(el);
-      };
 
     const handleMailToClick = (e, request, template, isIssue, useTemplateLogic, forModal) => {
         e.preventDefault()

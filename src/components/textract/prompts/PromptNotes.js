@@ -1,14 +1,18 @@
 import {useState, useContext, useEffect, useMemo} from "react";
-import { Tooltip, IconButton, TextField, Select, MenuItem, Typography, Button, Autocomplete } from "@material-ui/core";
+import TabPanel from "../../request-emails/TabPanel"
+import { Tooltip, IconButton, TextField, Select, MenuItem, Typography, Button, Autocomplete, Tab, Tabs } from "@material-ui/core";
 import axiosAuth from "../../../utils/axiosWithAuth";
 import TextractContext from "../../../contexts/TextractContext";
 import {HelpOutline} from '@material-ui/icons';
 import InvoyageTooltip from "../bill/InvoyageTooltip";
+import TemplateStringsList from "./TemplateStringsList";
+
 export default ({}) => {
   const [promptNotes, setPromptNotes] = useState([])
-  const {utilityCompanies, setSnackbar} = useContext(TextractContext)
+  const {utilityCompanies, setSnackbar, selectedTextractBill} = useContext(TextractContext)
   const [selectedNote, setSelectedNote] = useState(null)
   const [selectedCompany, setSelectedCompany] = useState(null)
+  const [selectedTab, setSelectedTab] = useState(0)
   const handleChange = e => setSelectedNote({...selectedNote, [e.target.name]: e.target.value})
   useEffect(_ => {
     if (!selectedNote) return
@@ -19,7 +23,8 @@ export default ({}) => {
     axiosAuth().get("/admin/textract_bills/prompts")
       .then(r => {
         setPromptNotes(r.data)
-        setSelectedNote(r.data[0] || null)
+        const foundNote = r.data.find(note => note.attachable_type == "utility_company" && note.attachable_id == selectedTextractBill.utility_company_id)
+        setSelectedNote(foundNote || r.data[0] || null)
       })
       .catch(err => console.log(err.response))
   }, [])
@@ -34,6 +39,10 @@ export default ({}) => {
   }
 
   const handleNoteChange = e => setSelectedNote(promptNotes.find(pn => pn.id == e.target.value))
+
+  useEffect(_ => {
+    console.log(selectedNote)
+  }, [selectedNote])
 
   const handleNewNote = _ => {
     axiosAuth().post("/admin/textract_bills/prompts/new")
@@ -101,14 +110,57 @@ export default ({}) => {
             onChange={handleChange}
             name="name"
           />
-          <TextField
-            value={selectedNote.prompt_notes}
-            label="Edit Notes"
-            onChange={handleChange}
-            name="prompt_notes"
-            multiline
-            rows={15}
-          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', width: '70%' }}>
+              <Tabs value={selectedTab} onChange={(event, newValue) => setSelectedTab(newValue)} aria-label="note tabs">
+                <Tab label="Table Parsing Notes" />
+                <Tab label="Corrective Pass Notes" />
+                <Tab label="HTML Parsing Notes" />
+                <Tab label="Supplementary OCR Instructions" />
+              </Tabs>
+              <TabPanel value={selectedTab} index={0} boxPadding={0}>
+                <TextField
+                  value={selectedNote.prompt_notes}
+                  onChange={handleChange}
+                  name="prompt_notes"
+                  multiline
+                  rows={15}
+                  style={{ width: '100%', padding: 0 }}
+                />
+              </TabPanel>
+              <TabPanel value={selectedTab} index={1} boxPadding={0}>
+                <TextField
+                  value={selectedNote.second_pass_notes}
+                  onChange={handleChange}
+                  name="second_pass_notes"
+                  multiline
+                  rows={15}
+                  style={{ width: '100%', padding: 0 }}
+                />
+              </TabPanel>
+              <TabPanel value={selectedTab} index={2} boxPadding={0}>
+                <TextField
+                  value={selectedNote.html_notes}
+                  onChange={handleChange}
+                  name="html_notes"
+                  multiline
+                  rows={15}
+                  style={{ width: '100%', padding: 0 }}
+                />
+              </TabPanel>
+              <TabPanel value={selectedTab} index={3} boxPadding={0}>
+                <TextField
+                  value={selectedNote.supplementary_ocr_instructions}
+                  onChange={handleChange}
+                  name="supplementary_ocr_instructions"
+                  multiline
+                  rows={15}
+                  style={{ width: '100%', padding: 0 }}
+                />
+              </TabPanel>
+            </div>
+            <TemplateStringsList />
+          </div>
           <Autocomplete
             options={utilityCompanies}
             value={selectedCompany}

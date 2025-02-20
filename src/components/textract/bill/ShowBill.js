@@ -14,6 +14,7 @@ import SnackbarLoader from "../snackbar/SnackbarLoader";
 import BillNav from "./BillNav";
 import Onboard from "./onboarding/Onboard";
 import TemplateList from "./TemplateList";
+import GPTHtml from "./GPTHtml";
 import { useUser } from "../../../contexts/UserContext";
 
 export default function ShowBill(props) {
@@ -22,13 +23,13 @@ export default function ShowBill(props) {
   const [subTabIndex, setSubTabIndex] = useState(0)
   const {user} = useUser()
   let { id } = useParams();
-  const parseWithGPT = (selectedTextractBill) => {
+  const parseWithGPT = (selectedTextractBill, url="parse_tables") => {
     if (selectedTextractBill.gpt_bill && !window.confirm("This bill has already been parsed by GPT. If you continue, the previous data will be archived before parsing again. Are you sure you wish to continue?")) {
       return
     }
     const body = {textract_bill_id: selectedTextractBill.id}
     setSnackbar({message: "Parsing with GPT...", severity: "info", loader: <SnackbarLoader />, timeout: 120000})
-    axiosAuth().post(`/admin/openai/parse_tables`, body)
+    axiosAuth().post(`/admin/openai/${url}`, body)
       .then(r => {
         setSnackbar({message: "Parsing complete!", severity: "success" })
         setSelectedTextractBill(r.data.bill)
@@ -104,6 +105,7 @@ export default function ShowBill(props) {
               {/* <Tab label="Expenses" {...a11yProps(3)} /> */}
               <Tab label="Process" {...a11yProps(2)} />
               {!user.os && <Tab label="Onboard" {...a11yProps(3)} />}
+              <Tab label="HTML" {...a11yProps(4)} />
           </Tabs>
           <TemplateList />
         </div>
@@ -126,6 +128,9 @@ export default function ShowBill(props) {
         </TabPanel>
         <TabPanel style={{width: "100%"}} value={subTabIndex} index={3}>
           <Onboard bill={selectedTextractBill} setBill={setSelectedTextractBill} />
+        </TabPanel>
+        <TabPanel style={{width: "100%"}} value={subTabIndex} index={4}>
+          <GPTHtml bill={selectedTextractBill} />
         </TabPanel>
       </div>
 

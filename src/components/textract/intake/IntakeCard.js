@@ -1,4 +1,4 @@
-import { Paper, Typography, Button, TextField, Link, Fade } from "@material-ui/core";
+import { Paper, Typography, Button, TextField, Link, Fade, IconButton } from "@material-ui/core";
 import { useContext, useState, useEffect, useRef } from "react";
 import IntakeContext from "../../../contexts/IntakeContext";
 import TextractUploader from "../TextractUploader";
@@ -6,6 +6,10 @@ import TextractContext from "../../../contexts/TextractContext";
 import { useIntakeAccounts } from '../../../contexts/AccountContext';
 import usePrevious from "../../../hooks/usePrevious"
 import { getFormattedDateUTC } from "../../helpers/date-helpers";
+import { Launch } from "@material-ui/icons";
+import { copyToClipboard } from "../../helpers/string-helpers"
+import FileCopyIcon from '@material-ui/icons/FileCopy';
+
 
 export default function IntakeCard({account, setAccount, getNextRowId, selectRow, open, fetchParams}) {
   const [visible, setVisible] = useState(true);
@@ -28,17 +32,9 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
       setCardData(account)
     }
   }, [account]);
-  // useEffect(() => {
 
-  //   setVisible(false);
+  const setSnackbarCopyMessage = assetName => setSnackbar({message: `Copied ${assetName}`, severity: "success",  loader: null })
 
-  //   const timeoutId = setTimeout(() => {
-  //     setCardData(account);
-  //     setVisible(true);
-  //   }, 200);
-
-  //   return () => clearTimeout(timeoutId);
-  // }, [account]);
   return (
     <Paper style={{width: '98.5%', minHeight: 400, margin: '10px auto', padding: 15 }} elevation={5}>
       <Fade in={visible} timeout={200}>
@@ -47,28 +43,43 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
             <div className="intake-card-title-bar">
               <div style={{textAlign: "left"}}>
                 <Typography variant='h3' style={{marginTop: 0}}>
-                  {cardData.Utility} - #{cardData.acct_num}
+                  {cardData.Utility} - #{cardData.acct_num}<IconButton color='primary' onClick={() => {setSnackbarCopyMessage("Account #") ; copyToClipboard(cardData.acct_num || "")}}>
+                    <FileCopyIcon color='primary' />
+                  </IconButton>
+                  {cardData.invoice_requires_manual_processing && <span title="This invoice requires manual processing. See the most recent bill for reference.">&nbsp;🛠️</span>}
                 </Typography>
                 <Typography variant='h4' style={{marginTop: 20}}>
                   <Link href={cardData.online_access_url} target="_blank">
                     {cardData.online_access_url || ""}
                   </Link>
                 </Typography>
-                <Typography variant='h4' style={{marginTop: 20}}>Username: {cardData.online_access_username}</Typography>
-                {cardData.online_access_password && <Typography variant='h4' style={{marginTop: 20}}>Password: {cardData.online_access_password}</Typography>}
+                <Typography variant='h4' style={{marginTop: 20, display: 'flex', alignItems: 'center'}}>
+                  Username: {cardData.online_access_username}
+                  <IconButton color='primary' onClick={() => {setSnackbarCopyMessage("username") ; copyToClipboard(cardData.online_access_username || "")}}>
+                    <FileCopyIcon color='primary' />
+                  </IconButton>
+                </Typography>
+                {cardData.online_access_password && (
+                  <Typography variant='h4' style={{marginTop: 20, display: 'flex', alignItems: 'center'}}>
+                    Password: {cardData.online_access_password}
+                    <IconButton color='primary' onClick={() => {setSnackbarCopyMessage("password") ; copyToClipboard(cardData.online_access_password)}}>
+                      <FileCopyIcon color='primary' />
+                    </IconButton>
+                  </Typography>
+                )}
                 {cardData["Locating Instructions"] && <Typography variant='h6' style={{marginTop: 20}}>Locating Instructions: {cardData["Locating Instructions"]}</Typography>}
                 {cardData["2-Factor Notes"] && <Typography variant='h6' style={{marginTop: 20}}>2-Factor Notes: {cardData["2-Factor Notes"]}</Typography>}
               </div>
             
               <div style={{marginTop: -7}}>
                 <div style={{display:'flex', justifyContent: 'flex-end', alignItems: 'flex-start'}}>
-                  <div style={{display: 'flex', flexDirection: 'row'}}>    
-                    <Button>Corner Button One</Button>   
-                  </div>
-                  <div style={{display: 'flex', flexDirection: 'row'}}>
-                    <Button>Corner Button Two</Button>   
-                  </div>
-
+                  {cardData.latest_utility_bill_id && 
+                    <div style={{display: 'flex', flexDirection: 'row'}}>  
+                      <a target="_blank" href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_accounts/${cardData.utility_account_id}/utility_bills/${cardData.latest_utility_bill_id}/source`}>
+                        <Button variant="contained">View Most Recent Invoice&nbsp;<Launch/></Button>   
+                      </a>  
+                    </div>
+                  }
 
                   <Button onClick={_ => setAccount(null)}>Close X</Button>
                 </div>

@@ -108,8 +108,8 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
   }
 
   return (
-    <TableContainer style={{marginTop: 10}} component={Paper} elevation={5}>
-      <Table sx={{ minWidth: 800 }} aria-label="Tables Data">
+    <TableContainer style={{marginTop: 10}} component={Paper} elevation={3}>
+      <Table sx={{ minWidth: 800, '& .MuiTableCell-root': { fontSize: '1rem', padding: "8px 16px" } }} aria-label="Tables Data">
         <TableHead>
           {fields.map((field, index) => (
             <TableCell style={{width: '100px'}}>
@@ -163,6 +163,7 @@ const GriddedCard = ({gptBill, textractBill, isDisabled, setGptBill}) => {
           <TableCell>
               ${totalCharges.total.toFixed(2)}&nbsp;
           </TableCell>
+          <TableCell />
         </TableBody>
       </Table>
     </TableContainer>

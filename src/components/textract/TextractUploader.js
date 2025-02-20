@@ -23,6 +23,8 @@ export default function TextractUploader({utility_company_id, account, selectNex
         formData.append('fileData[]', files[i]);
       }
       formData.append("utility_company_id", utility_company_id == "null" ? null : utility_company_id)
+
+      if (account) formData.append("utility_account_id", account.id == "null" ? null : account.id)
       
        
       setSnackbar({message: "Uploading...", severity: "info",  loader: <SnackbarLoader /> })

@@ -28,3 +28,35 @@ export function darkenHexColor(hex, percent) {
 const originalColor = "#3498db"; // Some blue color
 const darkenedColor = darkenHexColor(originalColor, 20);
 console.log(darkenedColor);  // Outputs the darkened color
+
+export const epColors = [ 
+  "#de3163", // vibrant yellow
+  "#8E44AD", // orange
+  "#0077FF", // azure
+  "#00a693",  // persian green
+  "#c2b280", // ecru
+  "#cc83cd", // soft purple
+  "#006d6f", // salmon pink
+  "#e2758f", // muted pink
+  "#F2C45A", // mustard yellow // 2024
+  "#FF4500", // red orange
+  "#4d1618", // maroon
+  "#243238", // dark slate gray
+  "#54B2D2", // sky blue
+  "#8B3F9F", // olive green // 2024
+  "#8E44AD", // indigo
+  "#FF99CC", // pastel pink
+  "#33B5E5", // bright blue
+  "#FF69B4", // hot pink
+  "#0099CC", // teal blue
+  "#66CC00", // lime green
+  "#FFA07A", // light salmon
+  "#8B0A1A", // dark red
+  "#45B3FA", // cerulean
+  "#F8E231", // lemon yellow
+  "#C0392B", // crimson red
+  "#d0ddb7", // pale olive
+  "#FFC107", // amber
+  "#483c32", // taupe
+  "#9B59B6"  // amethyst
+]
