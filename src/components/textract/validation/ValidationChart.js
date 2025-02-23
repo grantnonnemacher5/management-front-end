@@ -112,8 +112,8 @@ export default function ValidationChart({ dataRows = [], uam }) {
     const url = `${process.env.REACT_APP_EP_BASE_URL}/admin/utility_accounts/${row.utility_account_id}/utility_bills/new?edit_bill_id=${row.utility_bill_id}`;
   
     // 4. Gather the relevant info to show (invoice date at the top)
-    const invoiceDate = row.bill_invoice_date 
-      ? new Date(row.bill_invoice_date).toLocaleDateString('en-US', { timeZone: 'UTC' }) 
+    const invoiceDate = row.invoice_date 
+      ? new Date(row.invoice_date).toLocaleDateString('en-US', { timeZone: 'UTC' }) 
       : '(No invoice date)';
     // 5. Generate markup for all datasets
     let tooltipContent = `<div style="font-weight: bold; margin-bottom: 4px;">Utility Bill #${row.utility_bill_id}</div>`;
