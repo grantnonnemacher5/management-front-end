@@ -36,6 +36,8 @@ export default function ValidationChart({ dataRows = [], uam }) {
     'total_invoice_cost',
     'usage_amount',
     'demand_amount',
+    "usage_rate", 
+    "demand_rate"
   ]
   const columns = INITIAL_COLUMNS.filter(col => dataRows.some(dr => dr[col] ));
 
@@ -49,6 +51,7 @@ export default function ValidationChart({ dataRows = [], uam }) {
     "demand_amount": "y2"
   }
 
+  const HIDDEN_COLUMNS = ["total_invoice_cost", "usage_rate", "demand_rate"]
 
   const datasets = columns.map((col, idx) => ({
     label: col,
@@ -59,7 +62,7 @@ export default function ValidationChart({ dataRows = [], uam }) {
     borderColor:  epColors[INITIAL_COLUMNS.findIndex(c => c == columns[idx])],
     borderWidth: 1,
     yAxisID: yaxisMap[columns[idx]] || 'y',  
-    hidden: "total_invoice_cost" == columns[idx]
+    hidden: HIDDEN_COLUMNS.includes(columns[idx])
   }));
 
   const chartData = {
