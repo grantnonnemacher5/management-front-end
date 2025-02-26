@@ -224,6 +224,21 @@ export default function Configuration() {
                   <MenuItem value="both">Both (Experimental)</MenuItem>
                 </Select>
               </FormControl>
+              <FormControl variant="outlined" fullWidth margin="normal">
+                <InputLabel id="ai-model-label">AI Model</InputLabel>
+                <Select
+                  labelId="ai-model-label"
+                  id="ai-model"
+                  value={selectedConfiguration.ai_model || ""}
+                  onChange={handleConfigChange}
+                  name="ai_model"
+                  label="AI Model"
+                >
+                  <MenuItem value="grok-2-latest">Grok</MenuItem>
+                  <MenuItem value="gpt-4-turbo">GPT-4 Turbo (most used)</MenuItem>
+                  <MenuItem value="gpt-4o">GPT-4o (low cost)</MenuItem>
+                </Select>
+              </FormControl>
             </Grid>
           </Grid>
           <Divider style={{margin: 20}} />
