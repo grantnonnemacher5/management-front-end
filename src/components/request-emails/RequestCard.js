@@ -1,5 +1,5 @@
 import {useEffect, useContext, useState} from "react";
-import {Typography, Button, Snackbar, Alert, TextField, Select, MenuItem, InputLabel, FormControl} from "@material-ui/core"
+import {Typography, Button, Snackbar, Alert, TextField, Select, MenuItem, InputLabel, FormControl, IconButton} from "@material-ui/core"
 import RequestListContext from "../../contexts/RequestListContext"
 import UserContext from "../../contexts/UserContext"
 import StarIcon from '@material-ui/icons/Grade';
@@ -16,6 +16,8 @@ import TextractUploader from "../textract/TextractUploader";
 import TextractSnackbar from "../textract/snackbar/TextractSnackbar";
 import moment from 'moment'
 import HiveLink from "./HiveLink"
+import { copyToClipboard } from "../helpers/string-helpers";
+import FileCopyIcon from '@material-ui/icons/FileCopy';
 
 export default function RequestCard({r, setSelectedRequest, issue}) {
     const {selectedTemplate} = useContext(UserContext)
@@ -85,7 +87,14 @@ export default function RequestCard({r, setSelectedRequest, issue}) {
                     <div className="request-title-bar">
                         <div style={{textAlign: "left"}}>
                             <h3 style={{marginTop: 0}}>
-                                Acct: {r.acct_num} - {r.utility_company_name}
+                              {r.utility_company_name} - #{r.acct_num}
+                              <IconButton color='primary' onClick={() => {
+                                setSnackbar({message: "Copied Account #", severity: "success"})
+                                copyToClipboard(r.acct_num);
+                                }
+                            }>
+                                <FileCopyIcon />
+                              </IconButton>
                             </h3>
                             <h3>{r.delivery_method || ""}</h3>
                             <h3 style={{margin: 0}}>Property: {r.property_name}</h3>
