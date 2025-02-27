@@ -236,6 +236,7 @@ export default function Configuration() {
                 >
                   <MenuItem value="grok-2-latest">Grok</MenuItem>
                   <MenuItem value="gpt-4-turbo">GPT-4 Turbo (most used)</MenuItem>
+                  <MenuItem value="o3-mini-2025-01-31">GPT-o3-mini (reasoning)</MenuItem>
                   <MenuItem value="gpt-4o">GPT-4o (low cost)</MenuItem>
                 </Select>
               </FormControl>
