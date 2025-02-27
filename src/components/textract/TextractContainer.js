@@ -28,7 +28,7 @@ export default function TextractContainer() {
   const CONFIGURATION_BASE = {
     name: "Loading...",
     queries: [],
-    ai_model: "grok-2-latest",
+    ai_model: "o3-mini-2025-01-31",
     use_forms: false,
     use_tables: false,
     use_queries: true,
