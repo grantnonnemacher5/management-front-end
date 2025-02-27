@@ -133,25 +133,25 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
               <Button variant="contained" onClick={_ => extractBill(selectedTextractBill, selectedConfiguration)}>Extract Bill</Button>&nbsp;
               {!!selectedTextractBill.tables && selectedTextractBill.utility_company_id && !selectedTextractBill.status.includes("PROCESSED_") && 
                 <>
-                  <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>
+                  <Button disabled={snackbar && snackbar.message && snackbar.message.includes("Parsing with")} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>
                     {!selectedTextractBill.gpt_bill ? "Parse bill with GPT" : "Redo Bill Parsing"} ⚛ 
                   </Button>
                   &nbsp;
-                  {selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill, "do_second_pass")}>
+                  {selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message  && snackbar.message.includes("Parsing with")} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill, "do_second_pass")}>
                     Do Second Pass ⚛ 
                   </Button>}
                   &nbsp;
-                  {selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message == "Doing Supplementary Pass..."} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill, "do_supplementary_pass")}>
+                  {selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message && snackbar.message == "Doing Supplementary Pass..."} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill, "do_supplementary_pass")}>
                     Do Supplemental Pass ⚛ 
                   </Button>}
-                  {selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => reparseAccount(selectedTextractBill.utility_account_id)}>
+                  {selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message && snackbar.message.includes("Parsing with")} variant="contained"  onClick={_ => reparseAccount(selectedTextractBill.utility_account_id)}>
                     Redo Account Parsing ⚛ 
                   </Button>}
                 </>
               }
               &nbsp;
             </>
-            : <Button disabled={snackbar && snackbar.message == "Parsing with GPT..."} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>
+            : <Button disabled={snackbar && snackbar.message && snackbar.message.includes("Parsing with")} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>
             {!selectedTextractBill.gpt_bill ? "Parse bill with GPT" : "Redo Bill Parsing"} ⚛ 
           </Button>
           }
