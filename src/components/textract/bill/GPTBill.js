@@ -14,7 +14,7 @@ import UamNotesModal from "../../request-emails/UamNotesModal"
 import { buildLineItemGroups, buildGptBillFromUtilityBill } from "./form/formatters/bill-formatters"
 import LineItemGroup from "./form/tables/LineItemGroup"
 import ServerErrors from "./ServerErrors"
-import { debounce } from 'lodash';
+import { throttle } from 'lodash';
 import ViewBillSwitch from "./ViewBillSwitch"
 
 const getBaseGptBill = tb => ({
@@ -106,21 +106,20 @@ export default function GPTBill({bill, setBill}) {
         });
     }
   }, [setServerErrors]);
-
-  // Now create a single debounced instance
-  const debouncedFetchValidations = useMemo(
-    () => debounce((gptBill) => {
+  
+  // Create a single throttled instance with useMemo
+  const throttledFetchValidations = useMemo(
+    () => throttle((gptBill) => {
       fetchValidations(gptBill);
-    }, 500),
+    }, 500), // Throttle to one call every 500ms
     [fetchValidations]
   );
-
-  // Then in your effect
+  
   useEffect(() => {
     if (gptBill && !bill.processed) {
-      debouncedFetchValidations(gptBill);
+      throttledFetchValidations(gptBill);
     }
-  }, [gptBill, bill, debouncedFetchValidations]);
+  }, [gptBill, bill, throttledFetchValidations]);
 
   useEffect(_ => {
     if (!gptBill) {
