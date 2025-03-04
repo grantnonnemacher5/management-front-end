@@ -89,59 +89,55 @@ export default function GPTBill({bill, setBill}) {
     setTimeout(_ => setLoadDelayOn(false), 300)
   },[bill])
 
-  // Wrap fetchValidations in useCallback so it doesn't change every render
-  let activeRequest = null;
-
-  const fetchValidations = async (gptBill, setServerErrors) => {
+  const fetchValidations = useCallback(async (gptBill) => {
     const lineItems = [...gptBill.charges, ...gptBill.usages];
     if (!gptBill || !lineItems.length || !lineItems.every(li => li.utility_account_meter_id)) {
-      return; // Skip if conditions aren’t met
+      return;
     }
-  
+
     console.log('Fetching validations at', Date.now(), 'gptBill:', JSON.stringify(gptBill));
     try {
-      // Cancel any ongoing request
-      if (activeRequest) {
-        activeRequest.cancel('Canceled due to new request');
+      // Cancel any ongoing request for this component
+      if (activeRequest.current) {
+        activeRequest.current.cancel('Canceled due to new request');
       }
-  
-      // Create a new cancel token for this request
-      const source = axiosAuth.CancelToken.source();
-      activeRequest = axiosAuth.post(
+
+      const source = axios.CancelToken.source();
+      const axiosInstance = axiosAuth();
+      activeRequest.current = axiosInstance.post(
         "/admin/openai/get_validation_errors",
         { bill: gptBill },
         { cancelToken: source.token }
       );
-  
-      const response = await activeRequest;
-      activeRequest = null; // Clear on success
+
+      const response = await activeRequest.current;
+      activeRequest.current = null;
       setServerErrors(response.data);
     } catch (error) {
-      activeRequest = null; // Clear on error
-      if (!axiosAuth.isCancel(error)) {
+      activeRequest.current = null;
+      if (!axios.isCancel(error)) {
         setServerErrors(null);
         console.log("validation errors error", error);
       } else {
         console.log("Request canceled:", error.message);
       }
     }
-  };
-  // Now create a single debounced instance
-  const debouncedFetchValidations = debounce(
-    (gptBill, setServerErrors) => fetchValidations(gptBill, setServerErrors),
-    1500,
-    { leading: false, trailing: true } // Only fire after pause, use last gptBill
+  }, []); 
+
+  const debouncedFetchValidations = useMemo(
+    () => debounce(fetchValidations, 1500, { leading: false, trailing: true }),
+    [fetchValidations]
   );
 
   useEffect(() => {
     console.log('Effect triggered at', Date.now(), 'gptBill:', JSON.stringify(gptBill));
     if (gptBill && !bill.processed) {
-      debouncedFetchValidations(gptBill, setServerErrors);
+      debouncedFetchValidations(gptBill);
     }
     return () => {
-      debouncedFetchValidations.cancel(); // Cancel pending debounce timer on unmount
+      debouncedFetchValidations.cancel(); // Cancel debounce timer on unmount
     };
-  }, [gptBill, bill]);
+  }, [gptBill, bill, debouncedFetchValidations]);
 
   useEffect(_ => {
     if (!gptBill) {
