@@ -15,4 +15,7 @@ const axiosAuth = () => {
     })
 }
 
+axiosAuth.CancelToken = axios.CancelToken;
+axiosAuth.isCancel = axios.isCancel;
+
 export default axiosAuth;
