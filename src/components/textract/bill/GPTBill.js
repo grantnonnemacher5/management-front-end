@@ -115,11 +115,13 @@ export default function GPTBill({bill, setBill}) {
     [fetchValidations]
   );
 
-  // Then in your effect
   useEffect(() => {
     if (gptBill && !bill.processed) {
       debouncedFetchValidations(gptBill);
     }
+    return () => {
+      debouncedFetchValidations.cancel(); // Cancel pending debounce (Lodash/compatible)
+    };
   }, [gptBill, bill, debouncedFetchValidations]);
 
   useEffect(_ => {
