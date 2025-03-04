@@ -16,6 +16,7 @@ import LineItemGroup from "./form/tables/LineItemGroup"
 import ServerErrors from "./ServerErrors"
 import { debounce } from 'lodash';
 import ViewBillSwitch from "./ViewBillSwitch"
+import axios from 'axios'; 
 
 const getBaseGptBill = tb => ({
   start_date: null,
@@ -55,6 +56,7 @@ export default function GPTBill({bill, setBill}) {
   const [savedBillAsGptBill, setSavedBillAsGptBill] = useState(null)
   const [showSavedBill, setShowSavedBill] = useState(false)
   const [processingNotes, setProcessingNotes] = useState([])
+  const activeRequest = useRef(null); // Per-component request tracker
 
   const previousGptBillId = useRef();
 
