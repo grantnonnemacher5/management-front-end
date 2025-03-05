@@ -26,7 +26,7 @@ const meterNumberMatches = (li, uam, textractBill) => {
     && uam.utility_company_id === textractBill.utility_company_id;
   if (exactMatch) return true;
 
-  const MIN_SIGNIFICANT_LENGTH = 4;
+  const MIN_SIGNIFICANT_LENGTH = 7;
   
   const cleanMeterNum = (num) => (num || '').toString().replace(/[\s-\/]/g, '');
   const liMeter = cleanMeterNum(li.meter_num);

@@ -1,10 +1,8 @@
 import CalendarHeatmap from 'react-calendar-heatmap';
 import ReactTooltip from 'react-tooltip';
-import { useMemo, useContext } from 'react';
+import { useMemo, useContext, useState } from 'react';
 import { Select, MenuItem, useTheme } from '@material-ui/core';
 import GPTBillContext from '../../../../contexts/GPTBillContext';
-import ArrowBackIosIcon from '@material-ui/icons/ArrowBackIos';
-import ArrowForwardIosIcon from '@material-ui/icons/ArrowForwardIos';
 import TextractContext from '../../../../contexts/TextractContext';
 
 const { getDaysArray } = require("../../../helpers/date-helpers");
@@ -19,7 +17,6 @@ export default function MeterCalendar({ uam }) {
     endDate: new Date(`${year}-12-31`),
   }), [year]);
 
-  // Memoize gptCalendarData to compute only when gptBill or uam changes
   const gptCalendarData = useMemo(() => {
     if (!gptBill) return [];
     const lineItems = [...gptBill.charges, ...gptBill.usages].filter(li => li.utility_account_meter_id === uam.id);
@@ -49,7 +46,6 @@ export default function MeterCalendar({ uam }) {
     }));
   }, [gptBill, uam]);
 
-  // Memoize calendarData to compute only when inputs change
   const calendarData = useMemo(() => {
     const uamData = uam.calendar_data || [];
     const eventsByDate = {};
