@@ -19,9 +19,31 @@ export const utilityMappings = [
 ];
 
 const meterNumberMatches = (li, uam, textractBill) => {
-  if(!li.meter_num) return false
-  return [uam.meter_num, uam.um_meter_num].includes(li.meter_num) && uam.utility_company_id == textractBill.utility_company_id
-}
+  if (!li.meter_num) return false;
+
+  const exactMatch = [uam.meter_num, uam.um_meter_num].includes(li.meter_num) 
+    && uam.utility_company_id === textractBill.utility_company_id;
+  if (exactMatch) return true;
+
+  const MIN_SIGNIFICANT_LENGTH = 4;
+  
+  const cleanMeterNum = (num) => (num || '').toString().replace(/\s/g, '');
+  const liMeter = cleanMeterNum(li.meter_num);
+  
+  if (liMeter.length < MIN_SIGNIFICANT_LENGTH) return false;
+
+  const uamMeters = [
+    cleanMeterNum(uam.meter_num),
+    cleanMeterNum(uam.um_meter_num)
+  ];
+
+  const partialMatch = uamMeters.some(meter => 
+    meter.length >= MIN_SIGNIFICANT_LENGTH && 
+    meter.includes(liMeter)
+  );
+
+  return partialMatch && uam.utility_company_id === textractBill.utility_company_id;
+};
 
 export function findMatchingUtility(li, uams, textractBill) {
   let chosenUam;
