@@ -95,10 +95,8 @@ export function getDaysArray(startDate, endDate) {
     let currentDate = new Date(startDate);
 
     while (currentDate <= endDate) {
-        // Push a copy of currentDate converted to UTC
         dateArray.push(new Date(Date.UTC(currentDate.getUTCFullYear(), currentDate.getUTCMonth(), currentDate.getUTCDate())));
-        
-        // Increment the date by adding 1 day
+
         currentDate.setUTCDate(currentDate.getUTCDate() + 1);
     }
 

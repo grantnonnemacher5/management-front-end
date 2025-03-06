@@ -17,6 +17,7 @@ const ValidationSelector = ({ source, setSource }) => {
         <MenuItem value="manual">EP Legacy</MenuItem>
         <MenuItem value="ConsumptionDataUpload">CSV Upload</MenuItem>
         <MenuItem value="ARDEM">ARDEM</MenuItem>
+        <MenuItem value="Eneration Onboarding ETL 20250306">Eneration Onboarding ETL 20250306</MenuItem>
         <MenuItem value="Urjanet">Urjanet</MenuItem>
       </Select>
     </FormControl>
