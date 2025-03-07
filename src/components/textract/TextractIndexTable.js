@@ -22,6 +22,7 @@ import PrimaryColorLoader from '../PrimaryColorLoader';
 import FilterCompanySelect from './FilterCompanySelect';
 import epDataUsers from './epDataUsers';
 import RefreshIcon from '@material-ui/icons/Refresh';
+import {debounce} from "lodash;"
 
 function PaginatedTable({setSelectedTextractBillId}) {
   const {activeTheme} = useContext(UserContext)
@@ -59,7 +60,10 @@ function PaginatedTable({setSelectedTextractBillId}) {
   const [billsLoading, setBillsLoading] = useState(true)
 
   useEffect(() => {
-    fetchTextractBills();
+    const debouncedFetch = debounce(() => {
+      fetchTextractBills();
+    }, 200);
+    debouncedFetch();
   }, [filters, fetchNew]);
 
   const fetchTextractBills = () => {
