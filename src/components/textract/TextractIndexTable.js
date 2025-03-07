@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useCallback } from 'react';
 import axiosAuth from '../../utils/axiosWithAuth';
 import { 
   Tooltip, FormControl, InputLabel, Select, MenuItem, Table, TableBody, TableCell, TableHead, TableRow, 
@@ -59,12 +59,20 @@ function PaginatedTable({setSelectedTextractBillId}) {
   const [error, setError] = useState(false)
   const [billsLoading, setBillsLoading] = useState(true)
 
-  useEffect(() => {
-    const debouncedFetch = debounce(() => {
+  const debouncedFetch = useCallback(
+    debounce(() => {
       fetchTextractBills();
-    }, 200);
+    }, 200),
+    [] 
+  );
+
+  useEffect(() => {
     debouncedFetch();
-  }, [filters, fetchNew]);
+   
+    return () => {
+      debouncedFetch.cancel();
+    };
+  }, [filters, fetchNew, debouncedFetch]);
 
   const fetchTextractBills = () => {
     if (fetchNew) setFetchNew(false);
