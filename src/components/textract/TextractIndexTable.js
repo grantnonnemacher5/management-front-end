@@ -59,12 +59,9 @@ function PaginatedTable({setSelectedTextractBillId}) {
   const [error, setError] = useState(false)
   const [billsLoading, setBillsLoading] = useState(true)
 
-  const debouncedFetch = useCallback(
-    debounce(() => {
-      fetchTextractBills();
-    }, 200),
-    [] 
-  );
+  const debouncedFetch = debounce(() => {
+    fetchTextractBills();
+  }, 200)
 
   useEffect(() => {
     debouncedFetch();
