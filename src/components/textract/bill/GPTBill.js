@@ -141,51 +141,72 @@ export default function GPTBill({bill, setBill}) {
     };
   }, [gptBill, bill, debouncedFetchValidations]);
 
-  useEffect(_ => {
+  useEffect(() => {
+    console.time("useEffect - lineItemGroups");
     if (!gptBill) {
-      setLineItemGroups([])
-      return
+      setLineItemGroups([]);
+      console.timeEnd("useEffect - lineItemGroups");
+      return;
     }
     if (!loadDelayOn) {
-      setLineItemGroups(
-        buildLineItemGroups(gptBill, uams || []), 
-      )
+      console.time("buildLineItemGroups");
+      const newLineItemGroups = buildLineItemGroups(gptBill, uams || []);
+      console.timeEnd("buildLineItemGroups");
+      setLineItemGroups(newLineItemGroups);
     }
-  }, [gptBill, uams, loadDelayOn])
-
-  useEffect(_ => {
-    const newSavedBillAsGptBill = buildGptBillFromUtilityBill(selectedTextractBill)
+    console.timeEnd("useEffect - lineItemGroups");
+  }, [gptBill, uams, loadDelayOn]);
+  
+  useEffect(() => {
+    console.time("useEffect - savedBill");
+    console.time("buildGptBillFromUtilityBill");
+    const newSavedBillAsGptBill = buildGptBillFromUtilityBill(selectedTextractBill);
+    console.timeEnd("buildGptBillFromUtilityBill");
+  
     if (selectedTextractBill.ep_bill) {
-      setShowSavedBill(true)
+      setShowSavedBill(true);
     } else {
-      setShowSavedBill(false)
+      setShowSavedBill(false);
     }
+  
     if (newSavedBillAsGptBill) {
-      setSavedBillAsGptBill(newSavedBillAsGptBill)
-
-      setSavedBillLineItemGroups(
-        buildLineItemGroups(newSavedBillAsGptBill, uams || [])
-      )
+      setSavedBillAsGptBill(newSavedBillAsGptBill);
+      console.time("buildLineItemGroups - savedBill");
+      const newSavedLineItemGroups = buildLineItemGroups(newSavedBillAsGptBill, uams || []);
+      console.timeEnd("buildLineItemGroups - savedBill");
+      setSavedBillLineItemGroups(newSavedLineItemGroups);
     }
-  }, [selectedTextractBill, uams])
-
+    console.timeEnd("useEffect - savedBill");
+  }, [selectedTextractBill, uams]);
+  
   const handleChargeChange = (li, event) => {
+    console.time("handleChargeChange");
     const { name, value } = event.target;
     setGptBill(prevState => {
+      console.time("setGptBill - charges");
       const newCharges = [...prevState.charges];
-      const index = newCharges.findIndex(u => u.id == li.id)
+      const index = newCharges.findIndex(u => u.id === li.id);
       newCharges[index][name] = value;
-      return { ...prevState, charges: newCharges };
+      const newState = { ...prevState, charges: newCharges };
+      console.timeEnd("setGptBill - charges");
+      return newState;
     });
+    console.timeEnd("handleChargeChange");
   };
+  
   const handleUsageChange = (li, event) => {
+    console.time("handleUsageChange");
     const { name, value } = event.target;
     setGptBill(prevState => {
+      console.time("setGptBill - usages");
       const newUsages = [...prevState.usages];
-      const index = newUsages.findIndex(u => u.id == li.id)
+      const index = newUsages.findIndex(u => u.id === li.id);
       newUsages[index][name] = value;
-      return { ...prevState, usages: newUsages };
+      const newState = { ...prevState, usages: newUsages };
+      console.timeEnd("setGptBill - usages");
+      return newState;
     });
+    console.timeEnd("handleUsageChange");
   };
 
   const handleReprocess = tb => {
