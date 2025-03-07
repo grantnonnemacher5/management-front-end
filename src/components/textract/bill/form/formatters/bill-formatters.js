@@ -25,7 +25,7 @@ const buildUamLookup = (uams) => {
 };
 
 export const buildLineItemGroups = function (gptBill, uams) {
-  console.time("buildLineItemGroups");
+
 
   const gptBillSignature = getGptBillSignature(gptBill);
   const uamsSignature = getUamsSignature(uams);
@@ -35,7 +35,6 @@ export const buildLineItemGroups = function (gptBill, uams) {
     gptBillSignature === lastGptBillSignature &&
     uamsSignature === lastUamsSignature
   ) {
-    console.timeEnd("buildLineItemGroups");
     console.log("Returning cached groups");
     return cachedGroups;
   }
@@ -44,30 +43,19 @@ export const buildLineItemGroups = function (gptBill, uams) {
     cachedGroups = [];
     lastGptBillSignature = gptBillSignature;
     lastUamsSignature = uamsSignature;
-    console.timeEnd("buildLineItemGroups");
     return cachedGroups;
   }
 
   const uamLookup = buildUamLookup(uams);
 
-  console.time("groupBy - charges");
   const groupedCharges = groupBy(gptBill.charges, (c) => c.utility_account_meter_id);
-  console.timeEnd("groupBy - charges");
-
-  console.time("groupBy - usages");
   const groupedUsages = groupBy(gptBill.usages, (u) => u.utility_account_meter_id);
-  console.timeEnd("groupBy - usages");
 
-  // Merge unique UAM IDs
-  console.time("mergeUamIds");
   const uamIdsMap = new Map();
   for (const uamId in groupedCharges) uamIdsMap.set(+uamId, true);
   for (const uamId in groupedUsages) uamIdsMap.set(+uamId, true);
   const chargeUsageUamIds = Array.from(uamIdsMap.keys()).sort((a, b) => a - b);
-  console.timeEnd("mergeUamIds");
 
-  // Build groups
-  console.time("mapGroups");
   const groups = chargeUsageUamIds.map((uamId) => {
     const uam = uamLookup.get(uamId) || null;
     const name = !uam
@@ -83,40 +71,27 @@ export const buildLineItemGroups = function (gptBill, uams) {
       usages: groupedUsages[uamId] || [],
     };
   });
-  console.timeEnd("mapGroups");
 
-  // Sort groups
-  console.time("sortGroups");
   const sortedGroups = groups.sort((a, b) => (a.energy_type_id || 0) - (b.energy_type_id || 0));
-  console.timeEnd("sortGroups");
 
-  // Update cache
   cachedGroups = sortedGroups;
   lastGptBillSignature = gptBillSignature;
   lastUamsSignature = uamsSignature;
 
-  console.timeEnd("buildLineItemGroups");
   return sortedGroups;
 };
 
 
 
 export const buildGptBillFromUtilityBill = function (textractBill) {
-  console.time("buildGptBillFromUtilityBill");
   const { ep_bill, gpt_bill } = textractBill;
   if (!ep_bill || !gpt_bill) {
-    console.timeEnd("buildGptBillFromUtilityBill");
     return null;
   }
 
-  // Precompute lookup maps for charges and usages
-  console.time("buildLookups");
   const gptChargeMap = new Map(gpt_bill.charges.map((c) => [c.id, { ...c }]));
   const gptUsageMap = new Map(gpt_bill.usages.map((u) => [u.id, { ...u }]));
-  console.timeEnd("buildLookups");
 
-  // Mark applicable flags efficiently
-  console.time("markApplicable");
   ep_bill.charges.forEach((c) => {
     const gptCharge = gptChargeMap.get(c.gpt_charge_id);
     if (gptCharge) gptCharge.applicable = true;
@@ -125,16 +100,10 @@ export const buildGptBillFromUtilityBill = function (textractBill) {
     const gptUsage = gptUsageMap.get(u.gpt_usage_id);
     if (gptUsage) gptUsage.applicable = true;
   });
-  console.timeEnd("markApplicable");
 
-  // Filter unapplied items once
-  console.time("filterUnapplied");
   const unappliedCharges = Array.from(gptChargeMap.values()).filter((c) => !c.applicable);
   const unappliedUsages = Array.from(gptUsageMap.values()).filter((u) => !u.applicable);
-  console.timeEnd("filterUnapplied");
 
-  // Build new bill with precomputed data
-  console.time("buildNewBill");
   const newBill = {
     ...ep_bill,
     charges: ep_bill.charges.map((charge) => {
@@ -160,8 +129,6 @@ export const buildGptBillFromUtilityBill = function (textractBill) {
   };
   newBill.charges.push(...unappliedCharges);
   newBill.usages.push(...unappliedUsages);
-  console.timeEnd("buildNewBill");
 
-  console.timeEnd("buildGptBillFromUtilityBill");
   return newBill;
 };

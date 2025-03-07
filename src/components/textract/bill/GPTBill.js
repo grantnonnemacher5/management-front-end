@@ -55,22 +55,14 @@ export default function GPTBill({bill, setBill}) {
   const [savedBillLineItemGroups, setSavedBillLineItemGroups] = useState([])
   const [savedBillAsGptBill, setSavedBillAsGptBill] = useState(null)
   const [showSavedBill, setShowSavedBill] = useState(false)
-  const [processingNotes, setProcessingNotes] = useState([])
   const activeRequest = useRef(null); // Per-component request tracker
 
   const previousGptBillId = useRef();
 
-  useEffect(_ =>  {
-    if (uams && uams.length) {
-      setProcessingNotes(
-        uams.flatMap(uam => uam.notes).filter(
-          note => /\[processing\]/i.test(note.content)
-        ) 
-      )
-    } else {
-      setProcessingNotes([])
-    }
-  }, [uams])
+  const processingNotes = useMemo(() => {
+    if (!uams?.length) return [];
+    return uams.flatMap(uam => uam.notes).filter(note => /\[processing\]/i.test(note.content));
+  }, [uams]);
 
   useEffect(_ => {
     if (bill.gpt_bill) {
@@ -142,26 +134,18 @@ export default function GPTBill({bill, setBill}) {
   }, [gptBill, bill, debouncedFetchValidations]);
 
   useEffect(() => {
-    console.time("useEffect - lineItemGroups");
     if (!gptBill) {
       setLineItemGroups([]);
-      console.timeEnd("useEffect - lineItemGroups");
       return;
     }
     if (!loadDelayOn) {
-      console.time("buildLineItemGroups");
       const newLineItemGroups = buildLineItemGroups(gptBill, uams || []);
-      console.timeEnd("buildLineItemGroups");
       setLineItemGroups(newLineItemGroups);
     }
-    console.timeEnd("useEffect - lineItemGroups");
   }, [gptBill, uams, loadDelayOn]);
   
   useEffect(() => {
-    console.time("useEffect - savedBill");
-    console.time("buildGptBillFromUtilityBill");
     const newSavedBillAsGptBill = buildGptBillFromUtilityBill(selectedTextractBill);
-    console.timeEnd("buildGptBillFromUtilityBill");
   
     if (selectedTextractBill.ep_bill) {
       setShowSavedBill(true);
@@ -171,43 +155,33 @@ export default function GPTBill({bill, setBill}) {
   
     if (newSavedBillAsGptBill) {
       setSavedBillAsGptBill(newSavedBillAsGptBill);
-      console.time("buildLineItemGroups - savedBill");
       const newSavedLineItemGroups = buildLineItemGroups(newSavedBillAsGptBill, uams || []);
-      console.timeEnd("buildLineItemGroups - savedBill");
       setSavedBillLineItemGroups(newSavedLineItemGroups);
     }
-    console.timeEnd("useEffect - savedBill");
   }, [selectedTextractBill, uams]);
   
-  const handleChargeChange = (li, event) => {
-    console.time("handleChargeChange");
+
+  const handleChargeChange = useCallback((li, event) => {
     const { name, value } = event.target;
     setGptBill(prevState => {
-      console.time("setGptBill - charges");
       const newCharges = [...prevState.charges];
       const index = newCharges.findIndex(u => u.id === li.id);
       newCharges[index][name] = value;
       const newState = { ...prevState, charges: newCharges };
-      console.timeEnd("setGptBill - charges");
       return newState;
     });
-    console.timeEnd("handleChargeChange");
-  };
-  
-  const handleUsageChange = (li, event) => {
-    console.time("handleUsageChange");
+  }, []); // No dependencies since setGptBill is stable
+
+  const handleUsageChange = useCallback((li, event) => {
     const { name, value } = event.target;
     setGptBill(prevState => {
-      console.time("setGptBill - usages");
       const newUsages = [...prevState.usages];
       const index = newUsages.findIndex(u => u.id === li.id);
       newUsages[index][name] = value;
       const newState = { ...prevState, usages: newUsages };
-      console.timeEnd("setGptBill - usages");
       return newState;
     });
-    console.timeEnd("handleUsageChange");
-  };
+  }, []); // No dependencies since setGptBill is stable
 
   const handleReprocess = tb => {
     setLoading(true)
