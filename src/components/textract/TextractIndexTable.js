@@ -22,7 +22,7 @@ import PrimaryColorLoader from '../PrimaryColorLoader';
 import FilterCompanySelect from './FilterCompanySelect';
 import epDataUsers from './epDataUsers';
 import RefreshIcon from '@material-ui/icons/Refresh';
-import {debounce} from "lodash;"
+import {debounce} from "lodash";
 
 function PaginatedTable({setSelectedTextractBillId}) {
   const {activeTheme} = useContext(UserContext)
