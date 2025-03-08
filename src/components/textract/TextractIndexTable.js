@@ -61,7 +61,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
 
   useEffect(() => {
     fetchTextractBills();
-  }, [filters, fetchNew, debouncedFetch]);
+  }, [filters, fetchNew]);
 
   const fetchTextractBills = () => {
     if (fetchNew) setFetchNew(false);
