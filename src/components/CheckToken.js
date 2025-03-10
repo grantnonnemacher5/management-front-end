@@ -25,6 +25,7 @@ export default function CheckToken() {
         const widgetUrlJwt = searchParams.get('widgetToken');
         const qboId = searchParams.get('qbo_id');
         const tbId = searchParams.get('tb_id') || "";
+        const companyId = searchParams.get('company_id') || "";
 
         if (widgetUrlJwt) {
             let decodedJwt = decodeJwt(widgetUrlJwt)
@@ -38,7 +39,7 @@ export default function CheckToken() {
             localStorage.removeItem('widgetJwt', widgetUrlJwt)
             const decodedJwt = decodeJwt(urlJwt)
             localStorage.setItem('jwt', urlJwt)   
-            setUser({...user, loggedIn: true, admin: decodedJwt.admin, os: decodedJwt.os})
+            setUser({...user, loggedIn: true, admin: decodedJwt.admin, os: decodedJwt.os, id: decodedJwt.user_id})
             setWidgetOptions(DEFAULT_WIDGET_OPTIONS)
             if (url.includes("request")) {
                 history.push("/request")
@@ -65,7 +66,7 @@ export default function CheckToken() {
           const decodedJwt = decodeJwt(storedJwt)
           setWidgetOptions(DEFAULT_WIDGET_OPTIONS)
           if (decodedJwt.admin) {
-              setUser({...user, admin: true, os: decodedJwt.os})
+              setUser({...user, admin: true, os: decodedJwt.os, id: decodedJwt.user_id})
           }
           if (decodedJwt.exp < (Date.now() / 1000)) {
               localStorage.removeItem('jwt')
