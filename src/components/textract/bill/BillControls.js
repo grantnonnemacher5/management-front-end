@@ -1,11 +1,12 @@
 // Start of Selection
 import { useContext } from 'react';
+import UserContext from "../../../contexts/UserContext"
 import { Button, Link, IconButton, Tooltip } from "@material-ui/core"
 import Loader from "react-loader-spinner"
 import GPTBillContext from "../../../contexts/GPTBillContext"
 import hiveLogo from "../../../images/hive.png"
-export default ({handleSave, gptBill, textractBill, handleReprocess, handleSkip, loading, billIsValid}) => {
-
+export default ({handleSave, gptBill, textractBill, handleReprocess, handleSkip, handleUpdate, loading, billIsValid}) => {
+  const {user} = useContext(UserContext)
   return (
     
     <div className='bill-creation-controls'>
@@ -17,6 +18,7 @@ export default ({handleSave, gptBill, textractBill, handleReprocess, handleSkip,
         width={36} /> 
       {!!textractBill.status && !textractBill.status.includes("PROCESSED_")
       ? <>
+          {user.id == 5690 && <><Button variant="contained" onClick={handleUpdate}>Update Extraction</Button>&nbsp;</>}
           <Button 
               disabled={loading}
               onClick={_ => handleSkip(textractBill)} 

@@ -1,4 +1,4 @@
-import {Typography, Alert, Switch, FormControlLabel, Box} from "@material-ui/core"
+import {Typography, Alert, Button} from "@material-ui/core"
 import axiosAuth from "../../../utils/axiosWithAuth"
 import {useEffect, useState, useContext, useRef, useCallback, useMemo } from "react"
 import {useHistory} from 'react-router-dom'
@@ -257,6 +257,20 @@ export default function GPTBill({bill, setBill}) {
     })
   }
 
+  const handleUpdate = b => {
+    axiosAuth().put(`/admin/extracted_bills/${gptBill.id}`, {gptBill})
+    .then(r =>{
+        console.log(r)
+        if (r.data.success) {
+          setGptBill(prevState => ({
+            ...prevState,
+            id: r.data.savedBill.id
+          }))
+        }
+      })
+    .catch(err => console.log(err))
+  }
+
   const handleNewLineItem = (lineItemType, uamId=null) => {
     const typeKey = `utility_${lineItemType.replace(/s$/,"")}_type_id` 
     setGptBill(prevState => ({
@@ -276,7 +290,6 @@ export default function GPTBill({bill, setBill}) {
     gptBill.invoice_date)
     return isValid 
   }
-  
 
   return (
     !!gptBill
@@ -386,6 +399,7 @@ export default function GPTBill({bill, setBill}) {
               textractBill={bill}
               handleSave={handleSave}
               handleSkip={handleSkip}
+              handleUpdate={handleUpdate}
             />
           </div>
           <ErrorMessages errors={errors} />
