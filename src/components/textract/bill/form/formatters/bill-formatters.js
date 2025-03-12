@@ -6,8 +6,8 @@ let lastUamsSignature = null;
 
 const getGptBillSignature = (gptBill) => {
   if (!gptBill) return "null";
-  const chargeIds = gptBill.charges.map(c => `${c.id}-${c.utility_account_meter_id}-${c.utility_charge_type_id}`).join("|");
-  const usageIds = gptBill.usages.map(u => `${u.id}-${u.utility_account_meter_id}-${u.utility_usage_type_id}`).join("|");
+  const chargeIds = gptBill.charges.map(c => `${c.id}-${c.utility_account_meter_id}-${c.utility_charge_type_id}-${c.start_date}-${c.end_date}-${c.amount}`).join("|");
+  const usageIds = gptBill.usages.map(u => `${u.id}-${u.utility_account_meter_id}-${u.utility_usage_type_id}-${u.start_date}-${u.end_date}-${u.amount}`).join("|");
   return `${gptBill.id || "0"}-${chargeIds}-${usageIds}`;
 };
 
