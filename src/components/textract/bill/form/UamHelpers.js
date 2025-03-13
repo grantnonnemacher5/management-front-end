@@ -48,29 +48,74 @@ const meterNumberMatches = (li, uam, textractBill) => {
   return partialMatch && uam.utility_company_id === textractBill.utility_company_id;
 };
 
+
 export function findMatchingUtility(li, uams, textractBill) {
-  let chosenUam;
-  if (!li.description) return uams[0]
-  for (const mapping of utilityMappings) {
-    const { keywords, utilityType } = mapping;
-    if (keywords.some(keyword => keyword.test(li.description.replace(/\s/g, "")))) {
-      let chosenUam;
+  if (!li.description) return uams[0];
 
-      const utilityTypes = Array.isArray(utilityType) ? utilityType : [utilityType];
+  const isSupplyDescription = /supply/i.test(li.description.replace(/\s/g, ""));
+  
+  // Helper function to find UAMs with priority for SUPPLY association
+  const findUamWithType = (utilityTypes) => {
+    let chosenUam;
 
+    // First priority: exact meter match with SUPPLY association if description has "Supply"
+    if (isSupplyDescription) {
       for (const type of utilityTypes) {
-        chosenUam = uams.find(uam => uam.display_name.includes(type) && meterNumberMatches(li, uam, textractBill));
-        if (chosenUam) return chosenUam;
-
-        chosenUam = uams.find(uam => uam.display_name.includes(type));
+        chosenUam = uams.find(uam => 
+          uam.display_name.includes(type) && 
+          uam.association_type === "SUPPLY" && 
+          meterNumberMatches(li, uam, textractBill)
+        );
         if (chosenUam) return chosenUam;
       }
     }
+
+    // Second priority: exact meter match regardless of association
+    for (const type of utilityTypes) {
+      chosenUam = uams.find(uam => 
+        uam.display_name.includes(type) && 
+        meterNumberMatches(li, uam, textractBill)
+      );
+      if (chosenUam) return chosenUam;
+    }
+
+    // Third priority: type match with SUPPLY association if description has "Supply"
+    if (isSupplyDescription) {
+      for (const type of utilityTypes) {
+        chosenUam = uams.find(uam => 
+          uam.display_name.includes(type) && 
+          uam.association_type === "SUPPLY"
+        );
+        if (chosenUam) return chosenUam;
+      }
+    }
+
+    // Fourth priority: any type match
+    for (const type of utilityTypes) {
+      chosenUam = uams.find(uam => uam.display_name.includes(type));
+      if (chosenUam) return chosenUam;
+    }
+
+    return null;
+  };
+
+  // Check utility mappings
+  for (const mapping of utilityMappings) {
+    const { keywords, utilityType } = mapping;
+    if (keywords.some(keyword => keyword.test(li.description.replace(/\s/g, "")))) {
+      const utilityTypes = Array.isArray(utilityType) ? utilityType : [utilityType];
+      const matchedUam = findUamWithType(utilityTypes);
+      if (matchedUam) return matchedUam;
+    }
   }
-  chosenUam = uams.find(uam => meterNumberMatches(li, uam, textractBill))
 
-  chosenUam = chosenUam || uams.find(uam => uam.utility_company_id == textractBill.utility_company_id)
-  chosenUam = chosenUam || uams[0]
-  return chosenUam;
-
+  // Fallbacks
+  let chosenUam = uams.find(uam => meterNumberMatches(li, uam, textractBill));
+  if (!chosenUam && isSupplyDescription) {
+    chosenUam = uams.find(uam => uam.association_type === "SUPPLY");
+  }
+  if (!chosenUam) {
+    chosenUam = uams.find(uam => uam.utility_company_id === textractBill.utility_company_id);
+  }
+  return chosenUam || uams[0];
 }
