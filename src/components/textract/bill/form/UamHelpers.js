@@ -97,6 +97,7 @@ export function findMatchingUtility(li, uams, textractBill) {
     if (isSupplyDescription) {
       for (const type of utilityTypes) {
         chosenUam = uams.find(uam => 
+          isActive(uam) && 
           uam.display_name.includes(type) && 
           uam.association_type === "SUPPLY"
         );
@@ -106,6 +107,7 @@ export function findMatchingUtility(li, uams, textractBill) {
     if (isDistributionDescription) {
       for (const type of utilityTypes) {
         chosenUam = uams.find(uam => 
+          isActive(uam) && 
           uam.display_name.includes(type) && 
           uam.association_type === "DISTRIBUTION"
         );
