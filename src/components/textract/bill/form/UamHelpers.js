@@ -49,7 +49,7 @@ const meterNumberMatches = (li, uam, textractBill) => {
 };
 
 
-export function findMatchingUtility(li, uams, textractBill) {
+export function findMatchingUtility(li, uams, textractBill, isSupplyDistroBill) {
   if (!li.description) return uams[0];
 
   const isSupplyDescription = /supply/i.test(li.description.replace(/\s/g, ""));
@@ -117,11 +117,13 @@ export function findMatchingUtility(li, uams, textractBill) {
 
     // Fourth priority: any type match
     for (const type of utilityTypes) {
-      chosenUam = uams.find(uam => uam.display_name.includes(type));
+      chosenUam = uams.find(uam => isActive(uam) && uam.display_name.includes(type));
       if (chosenUam) return chosenUam;
     }
 
-    return null;
+    chosenUam = uams.find(uam => isActive(uam))
+
+    return chosenUam || uams[0];
   };
 
   // Check utility mappings
