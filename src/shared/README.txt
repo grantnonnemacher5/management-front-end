@@ -1,0 +1,1 @@
+you need to symlink in the uam selection logic from the node backend - in ep-api-v1/textract/shared/uamMatching.js. Symlink it to this directory as uamMatching.js

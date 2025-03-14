@@ -1,6 +1,7 @@
 import { Select, MenuItem } from "@material-ui/core"
 import { useContext, useState, useEffect } from "react"
-import { findMatchingUtility } from "./UamHelpers";
+import { findMatchingUam } from "../../../../shared/uamMatching";
+
 import { UNFOCUSABLE_PROPS } from "../../../helpers/constants";
 import TextractContext from "../../../../contexts/TextractContext"
 
@@ -33,7 +34,7 @@ export default function UamSelect({li, liType, setGptBill, disabled, uams}) {
             console.log("uams", li)
             console.log("selectedTextractBill", selectedTextractBill.utility_company_id)
 
-            const newSelection = findMatchingUtility(li, uams, selectedTextractBill)
+            const newSelection = findMatchingUam(li, uams, selectedTextractBill)
             console.log("Pairing to", newSelection)
             setSelectedUam(newSelection && newSelection.id)
             handleUamChange({target: {value: newSelection.id}})
