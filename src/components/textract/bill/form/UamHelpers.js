@@ -55,6 +55,7 @@ export function findMatchingUtility(li, uams, textractBill) {
   const isSupplyDescription = /supply/i.test(li.description.replace(/\s/g, ""));
   const isDistributionDescription = /distribution/i.test(li.description.replace(/\s/g, ""));
   
+  const isActive = uam => ["Active", "Onboarding"].includes(uam.status)
   // Helper function to find UAMs with priority for SUPPLY or DISTRIBUTION association
   const findUamWithType = (utilityTypes) => {
     let chosenUam;
@@ -63,6 +64,7 @@ export function findMatchingUtility(li, uams, textractBill) {
     if (isSupplyDescription) {
       for (const type of utilityTypes) {
         chosenUam = uams.find(uam => 
+          isActive(uam) && 
           uam.display_name.includes(type) && 
           uam.association_type === "SUPPLY" && 
           meterNumberMatches(li, uam, textractBill)
@@ -73,6 +75,7 @@ export function findMatchingUtility(li, uams, textractBill) {
     if (isDistributionDescription) {
       for (const type of utilityTypes) {
         chosenUam = uams.find(uam => 
+          isActive(uam) && 
           uam.display_name.includes(type) && 
           uam.association_type === "DISTRIBUTION" && 
           meterNumberMatches(li, uam, textractBill)
