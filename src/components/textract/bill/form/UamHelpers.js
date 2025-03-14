@@ -50,12 +50,13 @@ const meterNumberMatches = (li, uam, textractBill) => {
 
 
 export function findMatchingUtility(li, uams, textractBill, isSupplyDistroBill) {
-  if (!li.description) return uams[0];
+  if (!li.description || !uams || uams.length === 0) return uams[0];
 
   const isSupplyDescription = /supply/i.test(li.description.replace(/\s/g, ""));
   const isDistributionDescription = /distribution/i.test(li.description.replace(/\s/g, ""));
   
-  const isActive = uam => ["Active", "Onboarding"].includes(uam.status)
+  const isActive = uam => ["Active", "Onboarding"].includes(uam.status);
+
   // Helper function to find UAMs with priority for SUPPLY or DISTRIBUTION association
   const findUamWithType = (utilityTypes) => {
     let chosenUam;
@@ -87,6 +88,7 @@ export function findMatchingUtility(li, uams, textractBill, isSupplyDistroBill) 
     // Second priority: exact meter match regardless of association
     for (const type of utilityTypes) {
       chosenUam = uams.find(uam => 
+        isActive(uam) && // Added isActive here
         uam.display_name.includes(type) && 
         meterNumberMatches(li, uam, textractBill)
       );
@@ -117,13 +119,14 @@ export function findMatchingUtility(li, uams, textractBill, isSupplyDistroBill) 
 
     // Fourth priority: any type match
     for (const type of utilityTypes) {
-      chosenUam = uams.find(uam => isActive(uam) && uam.display_name.includes(type));
+      chosenUam = uams.find(uam => 
+        isActive(uam) && 
+        uam.display_name.includes(type)
+      );
       if (chosenUam) return chosenUam;
     }
 
-    chosenUam = uams.find(uam => isActive(uam))
-
-    return chosenUam || uams[0];
+    return uams.find(uam => isActive(uam)); // Return any active UAM, no fallback to inactive
   };
 
   // Check utility mappings
@@ -137,16 +140,28 @@ export function findMatchingUtility(li, uams, textractBill, isSupplyDistroBill) 
   }
 
   // Fallbacks
-  let chosenUam = uams.find(uam => meterNumberMatches(li, uam, textractBill));
+  let chosenUam = uams.find(uam => 
+    isActive(uam) && // Added isActive
+    meterNumberMatches(li, uam, textractBill)
+  );
   if (!chosenUam) {
     if (isSupplyDescription) {
-      chosenUam = uams.find(uam => uam.association_type === "SUPPLY");
+      chosenUam = uams.find(uam => 
+        isActive(uam) && // Added isActive
+        uam.association_type === "SUPPLY"
+      );
     } else if (isDistributionDescription) {
-      chosenUam = uams.find(uam => uam.association_type === "DISTRIBUTION");
+      chosenUam = uams.find(uam => 
+        isActive(uam) && // Added isActive
+        uam.association_type === "DISTRIBUTION"
+      );
     }
   }
   if (!chosenUam) {
-    chosenUam = uams.find(uam => uam.utility_company_id === textractBill.utility_company_id);
+    chosenUam = uams.find(uam => 
+      isActive(uam) && // Added isActive
+      uam.utility_company_id === textractBill.utility_company_id
+    );
   }
-  return chosenUam || uams[0];
+  return chosenUam || uams.find(uam => isActive(uam)) || uams[0];
 }
