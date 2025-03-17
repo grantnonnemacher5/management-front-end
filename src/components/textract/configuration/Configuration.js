@@ -221,6 +221,7 @@ export default function Configuration() {
                 >
                   <MenuItem value="tables">Tables</MenuItem>
                   <MenuItem value="html">HTML</MenuItem>
+                  <MenuItem value="pdf">PDF</MenuItem>
                   <MenuItem value="both">Both (Experimental)</MenuItem>
                 </Select>
               </FormControl>
