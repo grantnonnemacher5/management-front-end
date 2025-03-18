@@ -1,6 +1,6 @@
-import {Typography, Paper} from "@material-ui/core"
+import { Typography, Paper } from "@material-ui/core";
 
-export default function BillDetails({ bill }) {
+export default function PDFText({ bill }) {
   return (
     <div>
       {!!bill.pdf_text && (
@@ -17,12 +17,16 @@ export default function BillDetails({ bill }) {
               borderRadius: "4px",
             }}
           >
-            <Typography component="pre" variant="body1">
+            <Typography
+              component="pre"
+              variant="body1"
+              style={{ fontFamily: "monospace" }} // Use monospaced font to preserve layout
+            >
               {bill.pdf_text}
             </Typography>
           </div>
         </Paper>
       )}
     </div>
-  )
+  );
 }
