@@ -10,7 +10,6 @@ export default function PDFText({ bill }) {
           </Typography>
           <div
             style={{
-              maxHeight: "300px",
               overflow: "auto",
               padding: "10px",
               borderRadius: "4px",
