@@ -13,7 +13,6 @@ export default function PDFText({ bill }) {
               maxHeight: "300px",
               overflow: "auto",
               padding: "10px",
-              backgroundColor: "#f5f5f5",
               borderRadius: "4px",
             }}
           >
