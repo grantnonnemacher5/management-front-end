@@ -15,6 +15,7 @@ import BillNav from "./BillNav";
 import Onboard from "./onboarding/Onboard";
 import TemplateList from "./TemplateList";
 import GPTHtml from "./GPTHtml";
+import PDFText from "./PDFText";
 import { useUser } from "../../../contexts/UserContext";
 
 export default function ShowBill(props) {
