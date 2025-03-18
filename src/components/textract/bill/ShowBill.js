@@ -106,6 +106,7 @@ export default function ShowBill(props) {
               <Tab label="Process" {...a11yProps(2)} />
               {!user.os && <Tab label="Onboard" {...a11yProps(3)} />}
               <Tab label="HTML" {...a11yProps(4)} />
+              <Tab label="Decoded PDF" {...a11yProps(5)} />
           </Tabs>
           <TemplateList />
         </div>
@@ -131,6 +132,9 @@ export default function ShowBill(props) {
         </TabPanel>
         <TabPanel style={{width: "100%"}} value={subTabIndex} index={4}>
           <GPTHtml bill={selectedTextractBill} />
+        </TabPanel>
+        <TabPanel style={{width: "100%"}} value={subTabIndex} index={5}>
+          <PDFText bill={selectedTextractBill} />
         </TabPanel>
       </div>
 
