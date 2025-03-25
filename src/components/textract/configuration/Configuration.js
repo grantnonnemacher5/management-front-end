@@ -237,7 +237,9 @@ export default function Configuration() {
                 >
                   <MenuItem value="grok-2-latest">Grok 2</MenuItem>
                   <MenuItem value="gpt-4-turbo">GPT-4 Turbo (most used)</MenuItem>
-                  <MenuItem value="o3-mini-2025-01-31">GPT-o3-mini (reasoning)</MenuItem>
+                  <MenuItem value="o3-mini-high">o3-mini-high</MenuItem>
+                  <MenuItem value="o3-mini-medium">o3-mini-medium</MenuItem>
+                  <MenuItem value="o3-mini-low">o3-mini-low</MenuItem>
                 </Select>
               </FormControl>
             </Grid>
@@ -292,6 +294,13 @@ export default function Configuration() {
                 checked={selectedConfiguration.get_total_charges_from_ai}
                 onChange={handleSwitchToggle}
                 />} label="Get Total Charges from AI" />
+            </Grid>
+            <Grid item xs={2}>
+              <FormControlLabel control={<Switch
+                name="skip_ocr"
+                checked={selectedConfiguration.skip_ocr}
+                onChange={handleSwitchToggle}
+                />} label="Skip OCR" />
             </Grid>
           </Grid>
 
