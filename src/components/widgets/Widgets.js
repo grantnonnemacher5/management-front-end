@@ -10,10 +10,15 @@ import Chat from "./chat/Chat"
 import { callFunctionAtInterval } from '../helpers/interval-helpers';
 import CostAvoidanceChartContainer from '../../utils/ep-components/CostAvoidance/CostAvoidanceContainer'
 import ChartTester from './ChartTester';
+import CredentialForm from "../../utils/ep-components/CredentialCapture/CredentialCaptureForm"
+import { darkenHexColor } from '../../components/helpers/color-helpers';
+import { createMuiTheme } from '@material-ui/core'
 
 export default function Widgets() {
     const { search } = useLocation();
     const queryParams = Object.fromEntries(new URLSearchParams(search).entries());
+
+    console.log(queryParams)
 
     const [properties, setProperties] = useState([])
     const [selectedProperty, setSelectedProperty] = useState(null)
@@ -48,15 +53,27 @@ export default function Widgets() {
             localStorage.setItem("dark-mode", darkMode)
         }
         if (primaryColor && /^[0-9a-f]{3}|[0-9a-f]{6}$/i.test(primaryColor)) {
+            console.log("Hi in primary color", primaryColor)
             const primaryColorHex = `#${primaryColor.replace("#", "")}`
             newTheme.palette.primary.main = primaryColorHex
             localStorage.setItem("theme-color", primaryColorHex)
             newTheme.palette.secondary.main = primaryColorHex
+            newTheme.palette.primary.dark = darkenHexColor(primaryColorHex, 0.2);
+            console.log("activeTheme", activeTheme.palette.primary.main)
+            console.log("newTheme", newTheme.palette.primary.main)
+            
+            
         }
         if (themesAreDifferent(newTheme, activeTheme)) {
-            setActiveTheme(newTheme)
+            console.log("settting theme")
+            setActiveTheme(createMuiTheme(newTheme))
         }
     }, [queryParams, widgetOptions, activeTheme])
+
+    useEffect(_ => {
+        console.log(activeTheme.palette.primary.dark)
+        setActiveTheme({...activeTheme})
+    },[])
     
     const sendHeight = () => {
         const height = document.body.scrollHeight;
@@ -88,6 +105,9 @@ export default function Widgets() {
                 <Route path='/widgets/:id/cost_avoidance' render={_ => <CostAvoidanceChartContainer widgetOptions={widgetOptions} sendHeight={sendHeight} />} />
                 <Route path='/widgets/chat' render={_ => <Chat widgetOptions={widgetOptions} sendHeight={sendHeight} />} />
                 <Route path='/widgets/testchart' render={_ => <ChartTester widgetOptions={widgetOptions} sendHeight={sendHeight} />} />
+                <Route path='/widgets/credentialstransfer/:userId' render={ 
+                   _ => <CredentialForm />
+                } />
             </div>
         </WidgetContext.Provider>
     )
