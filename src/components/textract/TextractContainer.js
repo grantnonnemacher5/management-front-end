@@ -75,7 +75,7 @@ export default function TextractContainer() {
   const deselectBill = _ => {
     setSelectedTextractBillId(null)
     setSelectedTextractBill(null)
-    history.push("/invoyage")
+    history.push("/Invoiage")
   }
 
 
@@ -88,7 +88,7 @@ export default function TextractContainer() {
 
   useEffect(_ => {
     seo({
-      title: "Invoyage"
+      title: "Invoiage"
     })
 
 
@@ -163,8 +163,8 @@ export default function TextractContainer() {
             <Configuration />
           </TabPanel>
           <TabPanel value={tabIndex} index={1}>
-            <Route exact path="/invoyage" component={Index} />
-            <Route path="/invoyage/:id" component={ShowBill} />
+            <Route exact path="/Invoiage" component={Index} />
+            <Route path="/Invoiage/:id" component={ShowBill} />
             {/* {
               !!selectedTextractBill 
               ? <ShowBill />

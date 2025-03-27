@@ -195,7 +195,7 @@ export default function GPTBill({bill, setBill}) {
       setLoading(false)
       console.log(r);
       if (r.data.success) {
-        setSnackbar({message: `Reverted Invoyage #${bill.id}`, severity: "info",  loader: null })
+        setSnackbar({message: `Reverted Invoiage #${bill.id}`, severity: "info",  loader: null })
         setBill(prevState => ({...prevState, status: "GPT_PARSED"}))
         axiosAuth().get(`/admin/textract_bills/${ tb.id}`)
         .then(r => {
@@ -204,7 +204,7 @@ export default function GPTBill({bill, setBill}) {
       }
     })
     .catch(e => {
-      setSnackbar({message: `Failed to revert Invoyage #${bill.id}`, severity: "error",  loader: null })
+      setSnackbar({message: `Failed to revert Invoiage #${bill.id}`, severity: "error",  loader: null })
       setLoading(false)
     })
   }
@@ -216,11 +216,11 @@ export default function GPTBill({bill, setBill}) {
       setLoading(false)
       console.log(r);
       r.data.success && setBill(prevState => ({...prevState, status: "PROCESSED_FORCE"}))
-      setSnackbar({message: `Skipped Invoyage #${bill.id}`, severity: "info",  loader: null })
-      history.push(`/invoyage/${tb.queue.next || tb.queue.prev || ""}`)
+      setSnackbar({message: `Skipped Invoiage #${bill.id}`, severity: "info",  loader: null })
+      history.push(`/Invoiage/${tb.queue.next || tb.queue.prev || ""}`)
     })
     .catch(e => {
-      setSnackbar({message: `Could not skip Invoyage #${bill.id}`, severity: "error",  loader: null })
+      setSnackbar({message: `Could not skip Invoiage #${bill.id}`, severity: "error",  loader: null })
       setLoading(false)
     })
   }
@@ -236,21 +236,21 @@ export default function GPTBill({bill, setBill}) {
       setLoading(false)
       if (r.data.errors) {
         setErrors(r.data.errors)
-        setSnackbar({message: `Could not save Invoyage #${bill.id}`, severity: "error",  loader: null })
+        setSnackbar({message: `Could not save Invoiage #${bill.id}`, severity: "error",  loader: null })
       } else if (r.data.success) {
         setBill(prevState => ({...prevState, status: "PROCESSED_MANUAL"}))
         axiosAuth().get(`/admin/textract_bills/${b.textract_bill_id}`)
         .then(r => {
-          setSnackbar({message: `Saved Invoyage #${bill.id}`, severity: "success",  loader: null })
+          setSnackbar({message: `Saved Invoiage #${bill.id}`, severity: "success",  loader: null })
           setSelectedTextractBill(r.data)
-          history.push(`/invoyage/${tb.queue.next || tb.queue.prev || ""}`)
+          history.push(`/Invoiage/${tb.queue.next || tb.queue.prev || ""}`)
           
         })
           
       }
     })
     .catch(e => {
-      setSnackbar({message: `Could not save Invoyage #${bill.id}`, severity: "error",  loader: null })
+      setSnackbar({message: `Could not save Invoiage #${bill.id}`, severity: "error",  loader: null })
       setLoading(false)
       console.log("ERROR")
       console.log(e.response)

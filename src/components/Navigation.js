@@ -38,7 +38,7 @@ export default function Navigation() {
     }
     const pushTo = path => history.push(path)
 
-    const invoyageTab = <Tab style={{color: 'white'}} onClick={_ => pushTo("/invoyage")} className="nav-tab" label="Invoyage" />
+    const invoyageTab = <Tab style={{color: 'white'}} onClick={_ => pushTo("/Invoiage")} className="nav-tab" label="Invoiage" />
 
     
     return(

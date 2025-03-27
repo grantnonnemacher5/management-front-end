@@ -149,7 +149,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
     <Paper>
       <div style={{display: 'flex', justifyContent: "space-between", alignItems: 'center', padding: 10, border: `1px solid ${activeTheme.palette.mode == "dark" ? "#555" : "#ccc"}`, borderWidth: "1px 1px 0px 1px", borderRadius: "15px 15px 0px 0px"}}>
         <Typography variant='h3' style={{marginLeft: 16, paddingLeft: 50}}>
-          Invoyage Bills
+          Invoiage Bills
         </Typography>
         <div className="index-filters" style={{display: "flex", justifyContent: "flex-end", alignItems: "center"}}>
           <FormControl variant="outlined" style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}>
@@ -335,7 +335,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 component={RouterLink}
                 style={{cursor: "pointer"}} 
                 onClick={onClick}
-                to={`/invoyage/${bill.id}`}>
+                to={`/Invoiage/${bill.id}`}>
                   {bill.id}
                 </Link>
               </TableCell>
@@ -393,7 +393,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
               <TableCell className={classes.tableCell}>
                 <Link style={{cursor: "pointer"}} onClick={onClick}>
                   
-                  <RouterLink to={`/invoyage/${bill.id}`} >
+                  <RouterLink to={`/Invoiage/${bill.id}`} >
                     <Button variant='outlined'>
                       Edit <EditIcon />
                     </Button>

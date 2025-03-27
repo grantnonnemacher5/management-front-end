@@ -9,7 +9,7 @@ export default function IntakeAppBar({queueTabIndex, setQueueTabIndex}) {
 
   return (
     <AppBar position="static" color="default" style={{boxShadow}}>
-    <Typography variant="h2">Invoyage <DirectionsBoat style={{fontSize: 40}} /> Intake</Typography>
+    <Typography variant="h2">Invoiage <DirectionsBoat style={{fontSize: 40}} /> Intake</Typography>
         <Tabs   
             centered 
             indicatorColor="primary" 

@@ -13,7 +13,7 @@ const ValidationSelector = ({ source, setSource }) => {
         displayEmpty
       >
         <MenuItem value="all">All</MenuItem>
-        <MenuItem value="textract">Invoyage</MenuItem>
+        <MenuItem value="textract">Invoiage</MenuItem>
         <MenuItem value="manual">EP Legacy</MenuItem>
         <MenuItem value="ConsumptionDataUpload">CSV Upload</MenuItem>
         <MenuItem value="ARDEM">ARDEM</MenuItem>

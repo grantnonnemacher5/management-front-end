@@ -107,12 +107,12 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
     
     <div className="bill-nav">
       <div className='nav-controls'>
-        {<RouterLink className='nav-link' to={!!selectedTextractBill.queue.prev ? `/invoyage/${selectedTextractBill.queue.prev}` : "#"}><Button disabled={!selectedTextractBill.queue.prev}><ArrowBackOutlined />&nbsp;Prev</Button></RouterLink>}
-        {<RouterLink className='nav-link'to={!!selectedTextractBill.queue.next ? `/invoyage/${selectedTextractBill.queue.next}` : "#"}><Button disabled={!selectedTextractBill.queue.next}>Next <ArrowForwardOutlined /></Button></RouterLink>}
+        {<RouterLink className='nav-link' to={!!selectedTextractBill.queue.prev ? `/Invoiage/${selectedTextractBill.queue.prev}` : "#"}><Button disabled={!selectedTextractBill.queue.prev}><ArrowBackOutlined />&nbsp;Prev</Button></RouterLink>}
+        {<RouterLink className='nav-link'to={!!selectedTextractBill.queue.next ? `/Invoiage/${selectedTextractBill.queue.next}` : "#"}><Button disabled={!selectedTextractBill.queue.next}>Next <ArrowForwardOutlined /></Button></RouterLink>}
         {loadingQueue && <BillNavLoader /> }
       </div>
       <div className='textract-bill-header'>
-        <Typography style={{display: 'inline-block'}} variant="h4"> Invoyage #{selectedTextractBill.id} </Typography>
+        <Typography style={{display: 'inline-block'}} variant="h4"> Invoiage #{selectedTextractBill.id} </Typography>
         {selectedTextractBill.ep_bill && 
          <InvoyageTooltip title="View bill in EP">
           <Link href={`${process.env.REACT_APP_EP_BASE_URL}/admin/utility_accounts/${selectedTextractBill.ep_bill.utility_account_id}/utility_bills/new?edit_bill_id=${selectedTextractBill.ep_bill.id}`} target="_blank"><Description/></Link>
