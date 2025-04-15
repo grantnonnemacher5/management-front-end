@@ -101,6 +101,7 @@ export default function SignIn() {
       <div className={classes.paper}>
         {expired && <Alert variant='outlined' className="expired-token-alert" severity="warning">Your session has expired. Please log in again.</Alert> }
         <Avatar src={logo} className={classes.avatar} />
+        <br/>
         <Typography component="h1" variant="h5">
           Log in
         </Typography>
