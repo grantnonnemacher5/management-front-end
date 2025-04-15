@@ -2,11 +2,14 @@ import React from 'react';
 import ReactDOM from 'react-dom';
 import './index.scss';
 import App from './App';
+import InvoiageApp from "./InvoiageApp"
 import reportWebVitals from './reportWebVitals';
+
+const Component = process.env.REACT_APP_MODE === 'invoiage' ? InvoiageApp : App;
 
 ReactDOM.render(
   <React.StrictMode>
-    <App />
+    <Component />
   </React.StrictMode>,
   document.getElementById('root')
 );

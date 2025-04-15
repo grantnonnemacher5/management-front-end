@@ -48,7 +48,7 @@
     "start": "react-scripts start",
     "start-invoiage": "REACT_APP_ENTRY=index-invoiage.js react-scripts start",
     "build": "BUILD_PATH='in_process' react-scripts build && rsync -a --delete in_process/ build/",
-    "build-invoiage": "BUILD_PATH='in_process' REACT_APP_ENTRY=index-invoiage.js react-scripts build && rsync -a --delete in_process/ build/",
+    "build-invoiage": "BUILD_PATH='in_process' REACT_APP_MODE=invoiage react-scripts build && rsync -a --delete in_process/ build/",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },
