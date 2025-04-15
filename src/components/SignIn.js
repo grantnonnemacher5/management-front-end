@@ -26,7 +26,9 @@ const useStyles = makeStyles((theme) => ({
   },
   avatar: {
     margin: theme.spacing(1),
-    backgroundColor: theme.palette.secondary.main,
+    borderRadius: 0,
+    width: theme.spacing(12),
+    height: theme.spacing(12),
   },
   form: {
     width: '100%', // Fix IE 11 issue.
