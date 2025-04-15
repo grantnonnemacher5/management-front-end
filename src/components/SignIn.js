@@ -10,7 +10,6 @@ import {redirectToRails} from "./helpers/rails-helpers";
 import axios from "axios";
 import UserContext from "../contexts/UserContext";
 import LoggedIn from "./LoggedIn";
-import logo from "../images/branding/invoiage/invoiage_logo_only.png"
 import "./AuthForm.scss"
 
 const baseUrl = process.env.REACT_APP_EP_API_URL;
@@ -26,9 +25,7 @@ const useStyles = makeStyles((theme) => ({
   },
   avatar: {
     margin: theme.spacing(1),
-    borderRadius: 0,
-    width: theme.spacing(12),
-    height: theme.spacing(12),
+    backgroundColor: theme.palette.secondary.main,
   },
   form: {
     width: '100%', // Fix IE 11 issue.
@@ -101,7 +98,9 @@ export default function SignIn() {
       <CssBaseline />
       <div className={classes.paper}>
         {expired && <Alert variant='outlined' className="expired-token-alert" severity="warning">Your session has expired. Please log in again.</Alert> }
-        <Avatar src={logo} className={classes.avatar} />
+        <Avatar className={classes.avatar}>
+          <LockOutlinedIcon />
+        </Avatar>
         <Typography component="h1" variant="h5">
           Log in
         </Typography>
