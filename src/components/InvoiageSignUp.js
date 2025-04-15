@@ -42,6 +42,7 @@ export default function SignUp({history}) {
     password: "",
     password_confirmation: "",
     company_name: "",
+    phone: ""
   })
   const {user, setUser} = React.useContext(UserContext);
 
@@ -93,7 +94,6 @@ export default function SignUp({history}) {
       <CssBaseline />
       <div className={classes.paper}>
         <Avatar src={logo} className={classes.avatar} />
-        <br/>
         <Typography component="h1" variant="h5">
           Create an account
         </Typography>
@@ -125,7 +125,6 @@ export default function SignUp({history}) {
           <TextField
             variant="outlined"
             margin="normal"
-            required
             fullWidth
             id="phone"
             label="Phone Number"
@@ -179,11 +178,6 @@ export default function SignUp({history}) {
                 display: creds.password_confirmation && creds.password !== creds.password_confirmation ? "inline-block" : "none"
               }
             }}
-          />
-
-          <AttachUsers
-            attachedUsers={attachedUsers}
-            setAttachedUsers={setAttachedUsers}
           />
           
           {!!errors.length && errors.map(e => <Alert variant='outlined' className="form-validation-error" severity="error">{e}</Alert>)}
