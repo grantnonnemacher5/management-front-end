@@ -5,7 +5,6 @@ import {useHistory, useLocation} from "react-router-dom";
 import {Avatar, Button, Alert, CssBaseline, TextField, FormControlLabel, Checkbox, Link, Grid, Typography, Container} from "@material-ui/core"
 import {Link as RouterLink } from "react-router-dom";
 import { makeStyles } from '@material-ui/core/styles';
-import {redirectToRails} from "./helpers/rails-helpers";
 import axios from "axios";
 import UserContext from "../contexts/UserContext";
 import LoggedIn from "./LoggedIn";
@@ -69,8 +68,8 @@ export default function SignIn() {
         localStorage.setItem("jwt", r.data.token)
         setUser({...user, loggedIn: true})
         // will this need a confirmatoin message?
-        redirectToRails();
-        // history.push("/properties")
+        // redirectToRails();
+        history.push("/index")
       })
       .catch(err => {
         console.log(err)
