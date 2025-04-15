@@ -163,8 +163,13 @@ export default function TextractContainer() {
             <Configuration />
           </TabPanel>
           <TabPanel value={tabIndex} index={1}>
-            <Route exact path="/" component={Index} />
-            <Route path="/:id" component={ShowBill} />
+            <Switch>
+
+              <Route exact path="/invoiage" component={Index} />
+              <Route exact path="/invoiage/:id" component={ShowBill} />
+              <Route exact path="/documents" component={Index} />
+              <Route exact path="/documents/:id" component={ShowBill} />
+            </Switch>
             {/* {
               !!selectedTextractBill 
               ? <ShowBill />
