@@ -13,7 +13,7 @@ export default function InvoiageCopyright() {
                 {''}
             </Typography>
             <a href="https://invoiage.ai" target="_blank" rel="noopener noreferrer">
-                <img style={{marginTop: 20, height: 24, width: 102}}src={logo} />
+                <img style={{marginTop: 20, height: 26, width: 102}}src={logo} />
             </a>
         </Box>
     );

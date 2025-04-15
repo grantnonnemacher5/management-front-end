@@ -10,7 +10,7 @@ import {redirectToRails} from "./helpers/rails-helpers";
 import axios from "axios";
 import UserContext from "../contexts/UserContext";
 import LoggedIn from "./LoggedIn";
-import logo from "../images/branding/invoiage/Invoiage Square Logo (Color).png"
+import logo from "../images/branding/invoiage/invoiage_logo_only.png"
 import "./AuthForm.scss"
 
 const baseUrl = process.env.REACT_APP_EP_API_URL;
