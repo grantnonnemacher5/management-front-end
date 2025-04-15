@@ -1,8 +1,8 @@
 import {useState, useEffect} from "react";
 import './App.scss';
 import { ThemeProvider } from '@material-ui/core';
-import SignIn from "./components/SignIn";
-import SignUp from "./components/SignUp";
+import SignIn from "./components/InvoiageSignIn";
+import SignUp from "./components/InvoiageSignUp";
 import InvoiageNavigation from "./components/InvoiageNavigation";
 import InvoiageCopyright from "./components/InvoiageCopyright";
 import {theme, darkTheme, invoiageTheme, buildTheme} from "./themes/eptheme";
