@@ -72,7 +72,7 @@ export default function SignUp({history}) {
     }
 
 
-    axios.post(`${baseUrl}/auth/signup`, {...creds, attached_users: attachedUsers} )
+    axios.post(`${baseUrl}/auth/signup`, {...creds, attached_users: attachedUsers, isFromInvoiage: true} )
       .then(r => {
         localStorage.setItem("jwt", r.data.token)
         setUser({...user, loggedIn: true})
