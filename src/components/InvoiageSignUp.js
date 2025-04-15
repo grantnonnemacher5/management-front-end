@@ -202,7 +202,7 @@ export default function SignUp({history}) {
                   {"Already have an account? Log in"}
                 </Link>
               </RouterLink>  */}
-              <RouterLink className="login-link" to={`/login`} >
+              <RouterLink className="login-link" style={{color: "#001357"}} to={`/login`} >
                 {"Already have an account? Log in"}
               </RouterLink>
             </Grid>
