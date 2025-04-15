@@ -48,10 +48,8 @@ export default function SignIn() {
   const [errors, setErrors] = useState([])
   const [creds, setCreds] = useState({
     email: "",
-    password: "",
-    remember: false
+    password: ""
   })
-  const toggleRemember = _ => setCreds({...creds, remember: !creds.remember })
   const handleChange = e => setCreds({...creds, [e.target.name] : e.target.value })
   const history = useHistory();
   const location = useLocation();
@@ -132,14 +130,6 @@ export default function SignIn() {
             value={creds.password}
             onChange={handleChange}
             autoComplete="current-password"
-          />
-          <FormControlLabel
-            control={<Checkbox  name="remember" 
-                                onChange={toggleRemember} 
-                                value={creds.remember} 
-                                color="primary" 
-                    />}
-            label="Remember me"
           />
           {!!errors.length && <Alert variant='outlined' className="form-validation-error" severity="error">{errors.join(" \n")}</Alert>}
           <Button
