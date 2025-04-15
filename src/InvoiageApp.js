@@ -50,7 +50,7 @@ function App() {
                 <div className="App">
                   <InvoiageNavigation />
                   
-                  <PrivateRoute path="/invoiage" component={TextractContainer} />
+                  <PrivateRoute path="/index" component={TextractContainer} />
                   <Route exact path="/confirm" component={ConfirmEmail} />
                   <Route path="/login" component={SignIn} />
                   <Route path="/signup" component={SignUp} />
