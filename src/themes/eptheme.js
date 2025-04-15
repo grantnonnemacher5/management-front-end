@@ -13,6 +13,18 @@ export const theme = createMuiTheme({
   },
 });
 
+export const invoiageTheme = createMuiTheme({
+  palette: {
+    primary: {
+      main: "#001357",
+      contrastText: '#efefef',
+    },
+    secondary: {
+      main: "#001357",
+    },
+  },
+});
+
 const overrides = {
   invoyage: {
     MuiTableCell: {
