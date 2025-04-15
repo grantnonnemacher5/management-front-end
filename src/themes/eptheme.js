@@ -20,7 +20,7 @@ export const invoiageTheme = createMuiTheme({
       contrastText: '#efefef',
     },
     secondary: {
-      main: "#001357",
+      main: "#15bef0",
     },
   },
 });

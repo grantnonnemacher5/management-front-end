@@ -3,7 +3,7 @@ import './App.scss';
 import { ThemeProvider } from '@material-ui/core';
 import SignIn from "./components/SignIn";
 import SignUp from "./components/SignUp";
-import Navigation from "./components/Navigation";
+import InvoiageNavigation from "./components/InvoiageNavigation";
 import InvoiageCopyright from "./components/InvoiageCopyright";
 import {theme, darkTheme, invoiageTheme, buildTheme} from "./themes/eptheme";
 import Confetti from "./utils/Confetti"
@@ -29,7 +29,7 @@ function App() {
   const prefersDarkMode = useMediaQuery('(prefers-color-scheme: dark)');
   const darkMode = false;
   useEffect(_ => {
-    setActiveTheme(user && user.loggedIn && (true || user.admin) ? buildTheme({prefersDarkMode}) : invoiageTheme);
+    setActiveTheme(invoiageTheme);
     seo({
       title: "Invoiage"
     })
@@ -48,7 +48,7 @@ function App() {
               </Route>
               <Route>
                 <div className="App">
-                  <Navigation />
+                  <InvoiageNavigation />
                   
                   <PrivateRoute path="/invoiage" component={TextractContainer} />
                   <Route exact path="/confirm" component={ConfirmEmail} />
