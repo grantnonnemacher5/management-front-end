@@ -8,7 +8,7 @@ import TextractAppBar from "./TextractAppBar";
 import TextractSnackbar from "./snackbar/TextractSnackbar";
 import Configuration from "./configuration/Configuration"
 import {Route} from "react-router-dom"
-import {useHistory, useParams} from 'react-router-dom'
+import {useHistory, useParams, Switch} from 'react-router-dom'
 import Mappings from "./mappings/Mappings"
 import { seo } from "../helpers/seo";
 import PromptNotes from "./prompts/PromptNotes"
@@ -166,9 +166,9 @@ export default function TextractContainer() {
             <Switch>
 
               <Route exact path="/invoiage" component={Index} />
-              <Route exact path="/invoiage/:id" component={ShowBill} />
+              <Route path="/invoiage/:id" component={ShowBill} />
               <Route exact path="/documents" component={Index} />
-              <Route exact path="/documents/:id" component={ShowBill} />
+              <Route path="/documents/:id" component={ShowBill} />
             </Switch>
             {/* {
               !!selectedTextractBill 
