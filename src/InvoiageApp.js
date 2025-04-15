@@ -38,7 +38,6 @@ function App() {
   return (
     <ThemeProvider theme={activeTheme}>
       <UserContext.Provider value={{widgetOptions, setWidgetOptions, activeTheme, setActiveTheme, user, setUser, properties, setProperties, selectedTemplate, setSelectedTemplate }}>
-        <h1>HI FROM INVOIAGE APP DOT JS</h1>
         <div key={`${activeTheme.palette.mode}-mode`} className={`${activeTheme.palette.mode}-mode`}>
           <Confetti />
           <BrowserRouter>
