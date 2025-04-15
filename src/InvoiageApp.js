@@ -54,6 +54,7 @@ function App() {
                   <Route exact path="/confirm" component={ConfirmEmail} />
                   <Route path="/login" component={SignIn} />
                   <Route path="/signup" component={SignUp} />
+                  <Route path="/" component={SignIn} />
                   <InvoiageCopyright />
                 </div>
               </Route>

@@ -10,6 +10,7 @@ import {redirectToRails} from "./helpers/rails-helpers";
 import axios from "axios";
 import UserContext from "../contexts/UserContext";
 import LoggedIn from "./LoggedIn";
+import logo from "../images/branding/invoiage/Invoiage Square Logo (Color).png"
 import "./AuthForm.scss"
 
 const baseUrl = process.env.REACT_APP_EP_API_URL;
@@ -98,9 +99,7 @@ export default function SignIn() {
       <CssBaseline />
       <div className={classes.paper}>
         {expired && <Alert variant='outlined' className="expired-token-alert" severity="warning">Your session has expired. Please log in again.</Alert> }
-        <Avatar className={classes.avatar}>
-          <LockOutlinedIcon />
-        </Avatar>
+        <Avatar src={logo} className={classes.avatar} />
         <Typography component="h1" variant="h5">
           Log in
         </Typography>
