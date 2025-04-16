@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   TextField,
   Button,
@@ -49,6 +49,7 @@ const CredentialForm = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
+  const [valid, setValid] = useState(false)
 
   const resetForm = _ => {
     setOnlineAccessUrl("")
@@ -61,6 +62,25 @@ const CredentialForm = () => {
     setSuccess(false)
   }
 
+  const urlIsValid = onlineAccessUrl => /^(https?:\/\/)?([\w.-]+)\.([a-z]{2,})(\/[\w\/.-]*)?$/i.test(onlineAccessUrl)
+
+  useEffect(_ => {
+    setValid(
+      username &&
+      password &&
+      onlineAccessUrl &&
+      urlIsValid(onlineAccessUrl)
+    );
+
+  }, [onlineAccessUrl, password, username])
+
+  const validateUrl = _ => {
+    if (onlineAccessUrl && !urlIsValid(onlineAccessUrl)) {
+      setError("Please enter a valid URL")
+    } else {
+      setError("")
+    }
+  }
   // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -125,6 +145,7 @@ const CredentialForm = () => {
                 label="Utility Website URL"
                 value={onlineAccessUrl}
                 onChange={(e) => setOnlineAccessUrl(e.target.value)}
+                onBlur={validateUrl}
                 fullWidth
                 autoComplete="nope"
                 name="online_access_123_url"
@@ -132,7 +153,7 @@ const CredentialForm = () => {
                 InputProps={{
                   endAdornment: (
                     <Tooltip title="The website address where you log in to your utility account.">
-                      <IconButton>
+                      <IconButton tabIndex={-1}>
                         <InfoIcon />
                       </IconButton>
                     </Tooltip>
@@ -154,7 +175,7 @@ const CredentialForm = () => {
                 InputProps={{
                   endAdornment: (
                     <Tooltip title="The username or email you use to log in to your utility account.">
-                      <IconButton>
+                      <IconButton tabIndex={-1}>
                         <InfoIcon />
                       </IconButton>
                     </Tooltip>
@@ -177,7 +198,7 @@ const CredentialForm = () => {
                 InputProps={{
                   endAdornment: (
                     <Tooltip title="Your utility account password. It’s masked and encrypted for your security.">
-                      <IconButton>
+                      <IconButton tabIndex={-1}>
                         <InfoIcon />
                       </IconButton>
                     </Tooltip>
@@ -198,7 +219,7 @@ const CredentialForm = () => {
                 InputProps={{
                   endAdornment: (
                     <Tooltip title="Provide any 2FA details, like security question answers or app instructions.">
-                      <IconButton>
+                      <IconButton tabIndex={-1}>
                         <InfoIcon />
                       </IconButton>
                     </Tooltip>
@@ -219,7 +240,7 @@ const CredentialForm = () => {
                 InputProps={{
                   endAdornment: (
                     <Tooltip title="Any extra info to help us access your account successfully.">
-                      <IconButton>
+                      <IconButton tabIndex={-1}>
                         <InfoIcon />
                       </IconButton>
                     </Tooltip>
@@ -234,7 +255,7 @@ const CredentialForm = () => {
                 type="submit"
                 variant="contained"
                 color="primary"
-                disabled={loading || success}
+                disabled={!valid || loading || success}
                 fullWidth
               >
                 {loading ? 'Submitting...' : success ? "Submitted" : 'Submit Credentials'}
