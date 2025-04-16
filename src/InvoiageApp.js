@@ -18,7 +18,7 @@ import useMediaQuery from '@material-ui/core/useMediaQuery';
 import TextractContainer from "./components/textract/TextractContainer";
 import { seo } from "./components/helpers/seo";
 
-import Widgets from "./components/widgets/Widgets";
+import InvoiageWidgets from "./components/widgets/InvoiageWidgets";
 
 function App() {
   const [user, setUser] = useState({loggedIn: !!localStorage.getItem("jwt")})
@@ -44,7 +44,7 @@ function App() {
             <CheckToken />
             <Switch>
               <Route path="/credentials-transfer">
-                <Widgets />
+                <InvoiageWidgets />
               </Route>
               <Route>
                 <div className="App">

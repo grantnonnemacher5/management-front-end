@@ -88,6 +88,9 @@ export default function SignIn() {
       setExpired(true);
       history.push('/login')
     }
+    if (user.loggedIn) {
+      history.push('/documents')
+    }
   },[location])
   
 
