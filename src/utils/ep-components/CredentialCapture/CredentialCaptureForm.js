@@ -76,7 +76,7 @@ const CredentialForm = () => {
 
   const validateUrl = _ => {
     if (onlineAccessUrl && !urlIsValid(onlineAccessUrl)) {
-      setError("Please enter a valid URL")
+      setError("Please enter a valid Website URL")
     } else {
       setError("")
     }
