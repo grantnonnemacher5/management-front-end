@@ -87,8 +87,7 @@ export default function SignIn() {
     if (new URLSearchParams(location.search).get('expired')) {
       setExpired(true);
       history.push('/login')
-    }
-    if (user.loggedIn) {
+    } else if (user && user.loggedIn) {
       history.push('/documents')
     }
   },[location])

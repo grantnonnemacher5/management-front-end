@@ -11,6 +11,8 @@ import {
   Divider
 } from '@material-ui/core';
 
+import RefreshIcon from '@material-ui/icons/Refresh';
+
 import { Info as InfoIcon, Lock as LockIcon } from '@material-ui/icons';
 import { useParams } from 'react-router-dom';
 import { makeStyles } from '@material-ui/core/styles';
@@ -47,6 +49,17 @@ const CredentialForm = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
+
+  const resetForm = _ => {
+    setOnlineAccessUrl("")
+    setUsername("")
+    setPassword("")
+    setTwoFaInstructions("")
+    setOtherDetails("")
+    setLoading(false)
+    setError(null)
+    setSuccess(false)
+  }
 
   // Handle form submission
   const handleSubmit = async (e) => {
@@ -238,16 +251,18 @@ const CredentialForm = () => {
             )}
             {success && (
               <Grid item xs={12}>
-                <Typography color="primary" variant="body2">
+                <Typography color="primary" variant="body2" style={{display: 'flex', justifyContent: "space-around", alignItems: 'center'}}>
                   Success! Your credentials have been submitted.
+                  <Button variant='contained' onClick={resetForm}>Reset Form <RefreshIcon /></Button>
                 </Typography>
+                
               </Grid>
             )}
           </Grid>
           <div style={{display: 'flex', justifyContent: 'flex-end'}}>
           <Tooltip title="Learn how Invoiage keeps your data secure">
             <a
-              href="https://www.invoiage.com/security" // Replace with your actual URL
+              href="https://www.invoiage.ai/security"
               target="_blank"
               rel="noopener noreferrer"
               className={classes.lockIcon}
