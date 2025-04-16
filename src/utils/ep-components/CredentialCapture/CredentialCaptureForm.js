@@ -14,7 +14,7 @@ import {
 import { Info as InfoIcon, Lock as LockIcon } from '@material-ui/icons';
 import { useParams } from 'react-router-dom';
 import { makeStyles } from '@material-ui/core/styles';
-import axiosAuth from '../../../utils/axiosWithAuth'; // Adjust the import path as needed
+import axiosAuth from '../../../utils/axiosWithAuth';
 import invoiageLogo from "../../../images/branding/invoiage/invoiage-transparent-logo-small.png";
 
 // Define custom styles using makeStyles
@@ -34,7 +34,9 @@ const useStyles = makeStyles((theme) => ({
 
 const CredentialForm = () => {
   const classes = useStyles();
-  const { code } = useParams(); // Retrieve personalized code from URL params
+  const { uuid } = useParams();
+
+  console.log(uuid)
 
   // State for form fields and submission status
   const [onlineAccessUrl, setOnlineAccessUrl] = useState('');
@@ -62,7 +64,7 @@ const CredentialForm = () => {
 
     // Prepare JSON object for submission
     const formData = {
-      personalizedCode: code, // Use code from URL params
+      personalizedCode: uuid, // Use code from URL params
       online_access_url: onlineAccessUrl,
       online_access_username: username,
       online_access_password: password,
@@ -71,7 +73,7 @@ const CredentialForm = () => {
     };
 
     try {
-      await axiosAuth().post('/api/credentials', formData);
+      await axiosAuth().post('/credentials-transfer', formData);
       setSuccess(true);
     } catch (err) {
       setError('An error occurred while submitting your credentials. Please try again.');
@@ -219,9 +221,10 @@ const CredentialForm = () => {
                 type="submit"
                 variant="contained"
                 color="primary"
+                disabled={loading || success}
                 fullWidth
               >
-                {loading ? 'Submitting...' : 'Submit Credentials'}
+                {loading ? 'Submitting...' : success ? "Submitted" : 'Submit Credentials'}
               </Button>
             </Grid>
 
@@ -236,7 +239,7 @@ const CredentialForm = () => {
             {success && (
               <Grid item xs={12}>
                 <Typography color="primary" variant="body2">
-                  Success! Your credentials have been submitted securely.
+                  Success! Your credentials have been submitted.
                 </Typography>
               </Grid>
             )}

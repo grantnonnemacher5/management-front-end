@@ -43,7 +43,7 @@ function App() {
           <BrowserRouter>
             <CheckToken />
             <Switch>
-              <Route path="/widgets">
+              <Route path="/credentials-transfer">
                 <Widgets />
               </Route>
               <Route>

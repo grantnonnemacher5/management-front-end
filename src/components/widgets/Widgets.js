@@ -105,7 +105,7 @@ export default function Widgets() {
                 <Route path='/widgets/:id/cost_avoidance' render={_ => <CostAvoidanceChartContainer widgetOptions={widgetOptions} sendHeight={sendHeight} />} />
                 <Route path='/widgets/chat' render={_ => <Chat widgetOptions={widgetOptions} sendHeight={sendHeight} />} />
                 <Route path='/widgets/testchart' render={_ => <ChartTester widgetOptions={widgetOptions} sendHeight={sendHeight} />} />
-                <Route path='/widgets/credentialstransfer/:userId' render={ 
+                <Route path='/widgets/credentialstransfer/:uuid' render={ 
                    _ => <CredentialForm />
                 } />
             </div>
