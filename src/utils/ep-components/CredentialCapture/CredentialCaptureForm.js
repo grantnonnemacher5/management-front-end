@@ -135,7 +135,7 @@ const CredentialForm = () => {
               <br/>
               <Typography variant="body2" align='center' color="textSecondary">
                 Help us retrieve your utility bills by providing your account credentials below. 
-                Your information is encrypted and stored securely—your trust is our priority.
+                Your information is encrypted and stored securely.
               </Typography>
             </Grid>
 
