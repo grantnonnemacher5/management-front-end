@@ -69,7 +69,8 @@ export default function TextractContainer() {
     query: "",
     utility_company_id: "all",
     delivery_id: "All",
-    processed_by_user_id: "all"
+    processed_by_user_id: "all",
+    company_id: user.company_id
   }, parseQueryString())
 
   const deselectBill = _ => {

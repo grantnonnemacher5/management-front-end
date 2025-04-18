@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {a11yProps} from "../../helpers/a11y"
 import { Typography, AppBar, Tabs, Tab } from "@material-ui/core"
-import DirectionsBoat from "@material-ui/icons/DirectionsBoat"
+import InvoiageLogo from '../InvoiageLogo';
 
 export default function ValidationAppBar({validationTabIndex, setValidationTabIndex}) {
 
@@ -9,7 +9,7 @@ export default function ValidationAppBar({validationTabIndex, setValidationTabIn
 
   return (
     <AppBar position="static" color="default" style={{boxShadow}}>
-      <Typography variant="h2">Invoiage <DirectionsBoat style={{fontSize: 40}} /> Review</Typography>
+      <Typography variant="h2">Invoiage <InvoiageLogo /> Review</Typography>
       <Tabs   
           centered 
           indicatorColor="primary" 

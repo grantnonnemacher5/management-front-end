@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {a11yProps} from "../../helpers/a11y"
 import { Typography, AppBar, Tabs, Tab } from "@material-ui/core"
 import DirectionsBoat from "@material-ui/icons/DirectionsBoat"
+import InvoiageLogo from '../InvoiageLogo';
 
 export default function IntakeAppBar({queueTabIndex, setQueueTabIndex}) {
 
@@ -9,7 +10,7 @@ export default function IntakeAppBar({queueTabIndex, setQueueTabIndex}) {
 
   return (
     <AppBar position="static" color="default" style={{boxShadow}}>
-    <Typography variant="h2">Invoiage <DirectionsBoat style={{fontSize: 40}} /> Intake</Typography>
+    <Typography variant="h2">Invoiage <InvoiageLogo /> Intake</Typography>
         <Tabs   
             centered 
             indicatorColor="primary" 

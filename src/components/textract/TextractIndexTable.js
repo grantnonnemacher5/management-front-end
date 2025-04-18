@@ -170,6 +170,24 @@ function PaginatedTable({setSelectedTextractBillId}) {
           </div>
           <div className="index-filters" style={{display: "flex", justifyContent: "flex-end", alignItems: "center"}}>
             <FormControl variant="outlined" style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}>
+              <InputLabel id="company-id-label" htmlFor="company-id-select">Client</InputLabel>
+              <Select
+                label="Client"
+                labelId="company-label"
+                id="company-id-select"
+                variant="outlined"
+                value={filters.company_id}
+                onChange={handleFilterChange}
+                
+                name="company_id"
+                >
+                  <MenuItem key="11" value="11">Energyprint, Inc.</MenuItem>
+                  <MenuItem key="2781" value="2781">Highland Fleets</MenuItem>
+
+
+              </Select>
+            </FormControl>
+            <FormControl variant="outlined" style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}>
               <InputLabel id="delivery-id-label" htmlFor="delivery-id-select">Delivery</InputLabel>
               <Select
                 label="Delivery"
@@ -188,6 +206,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
 
               </Select>
             </FormControl>
+
             <FormControl variant="outlined" style={{marginLeft: 10, textAlign: 'left'}}>
               <InputLabel id="processed-by-label" htmlFor="processed-by-select">Processed By</InputLabel>
               <Select

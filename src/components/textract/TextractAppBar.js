@@ -5,6 +5,8 @@ import axiosAuth from "../../utils/axiosWithAuth";
 import TextractContext from "../../contexts/TextractContext"
 import DirectionsBoat from "@material-ui/icons/DirectionsBoat"
 import { useUser } from "../../contexts/UserContext";
+import InvoiageLogo from "./InvoiageLogo";
+
 
 export default function TextractAppBar() {
   const {user} = useUser()
@@ -32,12 +34,16 @@ export default function TextractAppBar() {
         marginLeft: 5, 
         textAlign: 'left', 
         padding: 5
+    },
+    logo: {
+      height: 48,
+      width: 48
     }
   }))
   const styles=useStyles()
   return (
     <AppBar position="static" color="default" style={{boxShadow}}>
-    <Typography variant="h2">Invoiage <DirectionsBoat style={{fontSize: 40}} /> Processing</Typography>
+    <Typography variant="h2">Invoiage <InvoiageLogo /> Processing</Typography>
     {!user.os && <div className="select-container">
 
         <InputLabel style={{marginLeft: 20}}  htmlFor="request-list-select">Selected Configuration:</InputLabel>
