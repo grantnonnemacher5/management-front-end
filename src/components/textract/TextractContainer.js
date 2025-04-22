@@ -8,7 +8,7 @@ import TextractAppBar from "./TextractAppBar";
 import TextractSnackbar from "./snackbar/TextractSnackbar";
 import Configuration from "./configuration/Configuration"
 import {Route} from "react-router-dom"
-import {useHistory, useParams, Switch} from 'react-router-dom'
+import {useHistory, useLocation, useParams, Switch} from 'react-router-dom'
 import Mappings from "./mappings/Mappings"
 import { seo } from "../helpers/seo";
 import PromptNotes from "./prompts/PromptNotes"
@@ -21,10 +21,13 @@ import Intake from "./intake/Intake";
 import { IntakeAccountProvider } from "../../contexts/AccountContext";
 import UserContext from "../../contexts/UserContext";
 import Validation from "./validation/Validation"
+import AuthorizationIndex from "./authorizations/AuthorizationIndex";
+import Authorization from "./authorizations/Authorization";
 
 
 export default function TextractContainer() {
   const history = useHistory()
+  const location = useLocation();
   const CONFIGURATION_BASE = {
     name: "Loading...",
     queries: [],
@@ -60,6 +63,8 @@ export default function TextractContainer() {
     message: "",
     severity: "success"
   })
+
+
   const [filters, setFilters] = useLocalStorage('invoyageFilters',{
     status: "ALL",
     page: 0,
@@ -78,6 +83,22 @@ export default function TextractContainer() {
     setSelectedTextractBill(null)
     history.push("/Invoiage")
   }
+  
+  useEffect(() => {
+    const basePath = location.pathname.split("/authorizations")[0]; // Get the base path (e.g., /invoiage or /documents)
+
+    if (modeTabIndex === 3) {
+      // If modeTabIndex is 3, append /authorizations to the current path
+      if (!location.pathname.includes("/authorizations")) {
+        history.push(`${basePath}/authorizations`);
+      }
+    } else {
+      // If modeTabIndex is not 3, remove /authorizations from the path
+      if (location.pathname.includes("/authorizations")) {
+        history.push(basePath);
+      }
+    }
+  }, [modeTabIndex, location.pathname, history]);
 
 
   const fetchConfigurationById = (configId) => {
@@ -88,6 +109,7 @@ export default function TextractContainer() {
 
 
   useEffect(_ => {
+    console.log("Hello from TextractContainer.js")
     seo({
       title: "Invoiage"
     })
@@ -99,8 +121,8 @@ export default function TextractContainer() {
 
       fetchConfigurationById(r.data.configurations[0].id);
     }).catch(console.error)
-
-    axiosAuth().get(`/admin/utility_companies`)
+    console.log("Fetching Utility companies....")
+    axiosAuth().get(`/utility_companies`)
     .then(r => {
       setUtilityCompanies(r.data)
     })
@@ -160,6 +182,7 @@ export default function TextractContainer() {
         </TabPanel>
         <TabPanel boxPadding={0} value={modeTabIndex} index={1}>
           <TextractAppBar />
+
           <TabPanel value={tabIndex} index={0}>
             <Configuration />
           </TabPanel>
@@ -186,6 +209,14 @@ export default function TextractContainer() {
         </TabPanel>
         <TabPanel boxPadding={0} value={modeTabIndex} index={2} >
           <Validation />
+        </TabPanel>
+        <TabPanel value={modeTabIndex} index={3}>
+          <Switch>
+            <Route exact path="/invoiage/authorizations" component={AuthorizationIndex} />
+            <Route path="/invoiage/authorizations/:id" component={Authorization} />
+            <Route exact path="/documents/authorizations" component={AuthorizationIndex} />
+            <Route path="/documents/authorizations/:id" component={Authorization} />
+          </Switch>
         </TabPanel>
         <TextractSnackbar 
           snackbar={snackbar}

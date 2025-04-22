@@ -17,6 +17,7 @@ export default function ModeTabs({index, setIndex}) {
         <Tab label="Intake" {...a11yProps(0)} />
         <Tab label="Processing" {...a11yProps(1)} />
         <Tab label="Review" {...a11yProps(2)} />
+        <Tab label="Authorizations" {...a11yProps(3)} />
       </Tabs>
     </AppBar>
   )

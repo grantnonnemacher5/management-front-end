@@ -39,14 +39,14 @@ export default function CheckToken() {
             localStorage.removeItem('widgetJwt', widgetUrlJwt)
             const decodedJwt = decodeJwt(urlJwt)
             localStorage.setItem('jwt', urlJwt)   
-            setUser({...user, loggedIn: true, admin: decodedJwt.admin, os: decodedJwt.os, id: decodedJwt.user_id})
+            setUser({...user, loggedIn: true, admin: decodedJwt.admin, os: decodedJwt.os, id: decodedJwt.user_id, company_id: decodedJwt.company_id})
             setWidgetOptions(DEFAULT_WIDGET_OPTIONS)
             if (url.includes("request")) {
                 history.push("/request")
             } else if (url.includes("source_bill_files")) {
                 history.push("/source_bill_files")
             } else if (url.includes("invoyage")) {
-                history.push(`/invoyage/${tbId}`)
+                history.push(`/invoiage/${tbId}`)
             } 
             else if (url.includes("quickbooks")) {    
                 qboId ? history.push("/quickbooks?qbo_id=" + qboId) : history.push("/quickbooks")
@@ -66,7 +66,7 @@ export default function CheckToken() {
           const decodedJwt = decodeJwt(storedJwt)
           setWidgetOptions(DEFAULT_WIDGET_OPTIONS)
           if (decodedJwt.admin) {
-              setUser({...user, admin: true, os: decodedJwt.os, id: decodedJwt.user_id})
+              setUser({...user, admin: true, os: decodedJwt.os, id: decodedJwt.user_id, company_id: decodedJwt.company_id})
           }
           if (decodedJwt.exp < (Date.now() / 1000)) {
               localStorage.removeItem('jwt')

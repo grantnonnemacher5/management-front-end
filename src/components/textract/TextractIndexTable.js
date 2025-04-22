@@ -181,7 +181,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 
                 name="company_id"
                 >
-                  <MenuItem key="11" value="11">Energyprint, Inc.</MenuItem>
+                  <MenuItem key="11" value="11">EnergyPrint, Inc.</MenuItem>
                   <MenuItem key="2781" value="2781">Highland Fleets</MenuItem>
 
 

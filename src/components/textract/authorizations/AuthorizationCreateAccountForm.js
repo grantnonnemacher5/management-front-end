@@ -2,11 +2,12 @@ import axiosAuth from "../../../utils/axiosWithAuth";
 import { IconButton, Typography, TextField, FormControl, InputLabel, Select, MenuItem } from "@material-ui/core";
 import { Add } from "@material-ui/icons";
 import { useState, useContext } from "react";
+import Autocomplete from "@material-ui/core";
+import UtilityCompanySelector from "./UtilityCompanySelector";
 
-export default function AuthorizationCreateAccountForm({ authorization, setAuthorization }) {
+export default function AuthorizationCreateAccountForm({ authorization, setAuthorization, fetchAuthorization, utilityCompanies}) {
   const [accountNumber, setAccountNumber] = useState("")
   const [utilityCompanyId, setUtilityCompanyId] = useState(null)
-  const [utilityCompanies, setUtilityCompanies] = useState([{id: 4, name: "Xcel Energy"}])
   const handleAdd = () => {
     const newAccount = {
       account_number: accountNumber,
@@ -18,7 +19,8 @@ export default function AuthorizationCreateAccountForm({ authorization, setAutho
         newAccount,
       })
       .then((createResponse) => {
-        
+        setAccountNumber("")
+        fetchAuthorization()
       })
       .catch((err) => console.log(err.response));
   };
@@ -27,30 +29,26 @@ export default function AuthorizationCreateAccountForm({ authorization, setAutho
   const handleUtilityCompanyChange = e => setUtilityCompanyId(e.target.value)
 
   return (
-    <div>
-      <Typography variant="h3">Create account</Typography>
+    <div 
+    style={{
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center", // Vertically align items
+      padding: "16px", // Optional: Add padding for better spacing
+      gap: "10px"
+    }}>
+      <Typography variant="h4">Create account:</Typography>
       <TextField
         style={{ width: 500 }}
         value={accountNumber}
         onChange={handleChange}
         placeholder="Enter account number"
       />
-      <FormControl style={{ width: 200 }}>
-        <InputLabel>Utility Company</InputLabel>
-        <Select
-          value={utilityCompanyId}
-          onChange={handleUtilityCompanyChange}
-        >
-          <MenuItem value="">
-            <em>Select Utility Company</em>
-          </MenuItem>
-          {utilityCompanies.map((company) => (
-            <MenuItem key={company.id} value={company.id}>
-              {company.name}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
+      <UtilityCompanySelector 
+        utilityCompanyId={utilityCompanyId}
+        utilityCompanies={utilityCompanies}
+        handleUtilityCompanyChange={handleUtilityCompanyChange }
+      />
       <IconButton disabled={!accountNumber || !utilityCompanyId} color="primary">
         <Add onClick={handleAdd} />
       </IconButton>

@@ -22,31 +22,32 @@ import {
 import ArrowBackIcon from '@material-ui/icons/ArrowBack';
 import UserContext from '../../../contexts/UserContext';
 import AuthorizationCreateAccountForm from "./AuthorizationCreateAccountForm"
+import TextractContext from '../../../contexts/TextractContext';
 
 export default function Authorization() {
   const {user} = useContext(UserContext)
+  const {utilityCompanies} = useContext(TextractContext)
   const { id } = useParams(); // Get the authorization ID from the URL
   const [authorization, setAuthorization] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
   // Fetch authorization data when the component mounts or ID changes
+  const fetchAuthorization = async () => {
+    try {
+      const response = await axiosAuth().get(`/authorizations/${id}`);
+      setAuthorization(response.data);
+    } catch (err) {
+      if (err.response && err.response.status === 404) {
+        setError('Authorization not found');
+      } else {
+        setError('Failed to load authorization');
+      }
+    } 
+  };
+
   useEffect(() => {
-    setIsLoading(true);
-    axiosAuth()
-      .get(`/authorizations/${id}`)
-      .then((response) => {
-        setAuthorization(response.data);
-        setIsLoading(false);
-      })
-      .catch((err) => {
-        if (err.response && err.response.status === 404) {
-          setError('Authorization not found');
-        } else {
-          setError('Failed to load authorization');
-        }
-        setIsLoading(false);
-      });
+
+    fetchAuthorization();
   }, [id]);
 
   // Handle status change for an account
@@ -61,7 +62,7 @@ export default function Authorization() {
 
     // Send PUT request as specified (noting potential discrepancy)
     axiosAuth()
-      .put(`/authorizations/${id}`, { status: newStatus })
+      .put(`/authorizations/${id}/update_account_status`, { utility_account_id: accountId, status: newStatus })
       .then(() => {
         console.log('Status updated successfully');
       })
@@ -70,6 +71,8 @@ export default function Authorization() {
         // In production, consider reverting the UI or showing an error
       });
   };
+
+  useEffect(_ => console.log('authorization', authorization), [authorization])
 
   // Render the component
   return (
@@ -89,7 +92,7 @@ export default function Authorization() {
         </Typography>
       </div>
 
-      {isLoading ? (
+      {false ? (
         <CircularProgress />
       ) : error ? (
         <Typography color="error" variant="h6">
@@ -138,7 +141,7 @@ export default function Authorization() {
           <Typography variant="h6" gutterBottom>
             Accounts
           </Typography>
-          {user.admin && <AuthorizationCreateAccountForm authorization={authorization} />}
+          {user.admin && <AuthorizationCreateAccountForm utilityCompanies={utilityCompanies} fetchAuthorization={fetchAuthorization} authorization={authorization} />}
           {authorization.accounts.length === 0 ? (
             <Typography variant="body1">
               No accounts found for this authorization.

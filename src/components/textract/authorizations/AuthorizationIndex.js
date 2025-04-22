@@ -11,19 +11,24 @@ import {
   Typography,
   CircularProgress,
   Chip,
-  Button
+  Button,
+  Link,
+  Tooltip
 } from "@material-ui/core";
 import {Link as RouterLink} from 'react-router-dom'
 
 export default function AuthorizationIndex() {
   const [authorizations, setAuthorizations] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [companyUuid, setCompanyUuid] = useState(null);
 
   useEffect(() => {
     axiosAuth()
       .get("/authorizations")
       .then((r) => {
-        setAuthorizations(r.data);
+        console.log("response from /authorizations", r)
+        setAuthorizations(r.data.authorizations);
+        setCompanyUuid(r.data.companyUuid)
         setIsLoading(false);
       })
       .catch((err) => {
@@ -34,9 +39,22 @@ export default function AuthorizationIndex() {
 
   return (
     <div>
+      <div>
+
       <Typography variant="h6" gutterBottom>
         Authorizations
       </Typography>
+      {companyUuid ? 
+      <Tooltip title="Share and complete this form to create authorizations and activate your utility accounts for intake and tracking.">
+        <div style={{display: 'flex'}}>
+          <Typography>Create New Authorization:</Typography>
+          <Link href={`https://app.invoiage.ai/credentials-transfer/${companyUuid}`} target="_blank" rel="noopener noreferrer">
+            {`https://app.invoiage.ai/credentials-transfer/${companyUuid}`}
+          </Link>
+        </div>
+      </Tooltip>
+      : <span>Loading...</span>}
+      </div>
       {isLoading ? (
         <CircularProgress />
       ) : authorizations.length === 0 ? (
@@ -71,7 +89,7 @@ export default function AuthorizationIndex() {
                     <Chip label={auth.status} size="small" />
                   </TableCell>
                   <TableCell>
-                    <RouterLink to={`/authorizations/${auth.id}`}>
+                    <RouterLink to={`/${process.env.REACT_APP_MODE == "invoiage" ? "documents" : "invoiage"}/authorizations/${auth.id}`}>
                       <Button variant='outlined'>Manage</Button>
                     </RouterLink>
                   </TableCell>

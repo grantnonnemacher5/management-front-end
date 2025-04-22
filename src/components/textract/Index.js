@@ -11,7 +11,7 @@ import { useUser } from "../../contexts/UserContext";
 import ClientSelector from "./ClientSelector";
 
 const CLIENTS = [{
-  name: "Energyprint, Inc.",
+  name: "EnergyPrint, Inc.",
   id: 11
 },{
   name: "Highland Fleets",
