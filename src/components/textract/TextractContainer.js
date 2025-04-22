@@ -58,7 +58,7 @@ export default function TextractContainer() {
   const [groupedConfigurations, setGroupedConfigurations] = useState([<ListSubheader>Loading...</ListSubheader>])
   const [currentScaffold, setCurrentScaffold] = useState(null)
   const [dateRange, setDateRange] = useState({})
-  const [modeTabIndex, setModeTabIndex] = useState(1)
+  const [modeTabIndex, setModeTabIndex] = useState(user.admin ? 0 : 1)
   const [snackbar, setSnackbar] = useState({
     message: "",
     severity: "success"
@@ -87,7 +87,7 @@ export default function TextractContainer() {
   useEffect(() => {
     const basePath = location.pathname.split("/authorizations")[0]; // Get the base path (e.g., /invoiage or /documents)
 
-    if (modeTabIndex === 3) {
+    if (modeTabIndex === 0) {
       // If modeTabIndex is 3, append /authorizations to the current path
       if (!location.pathname.includes("/authorizations")) {
         history.push(`${basePath}/authorizations`);
@@ -102,7 +102,7 @@ export default function TextractContainer() {
 
 
   const fetchConfigurationById = (configId) => {
-    axiosAuth().get(`/admin/textract_configurations/${configId}`).then(response => {
+    axiosAuth().get(`${user.admin ? "admin/" : ""}/textract_configurations/${configId}`).then(response => {
       setSelectedConfiguration(response.data.configuration)
     })
   }
@@ -115,7 +115,7 @@ export default function TextractContainer() {
     })
 
 
-    axiosAuth().get("/admin/textract_configurations")
+    axiosAuth().get(`${user.admin ? "admin/" : ""}/textract_configurations`)
     .then(r => {
       setConfigurations(r.data.configurations)
 
@@ -128,7 +128,7 @@ export default function TextractContainer() {
     })
     .catch(err => console.error(err.response))
 
-    axiosAuth().get("/admin/textract_bills")
+    axiosAuth().get(user.admin ? "/admin/textract_bills" : "/documents")
     .then(r => {
       setTextractBills(r.data.textractBills)
     })
@@ -170,35 +170,59 @@ export default function TextractContainer() {
 
   }, [selectedTextractBill])
 
-  
-  return (
-    <TextractContext.Provider value={{dateRange, setDateRange, currentScaffold, setCurrentScaffold, loadingQueue, setLoadingQueue, groupedConfigurations, fetchNew, setFetchNew, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany, filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
-      <>
-        <ModeTabs index={modeTabIndex} setIndex={setModeTabIndex} />
-        <TabPanel boxPadding={0} value={modeTabIndex} index={0} >
-          <IntakeAccountProvider>
-            <Intake />
-          </IntakeAccountProvider>
-        </TabPanel>
-        <TabPanel boxPadding={0} value={modeTabIndex} index={1}>
+  const tabContent = [
+    {
+      index: 0,
+      component: (
+        <Switch>
+          <Route
+            exact
+            path="/invoiage/authorizations"
+            component={AuthorizationIndex}
+          />
+          <Route
+            path="/invoiage/authorizations/:id"
+            component={Authorization}
+          />
+          <Route
+            exact
+            path="/documents/authorizations"
+            component={AuthorizationIndex}
+          />
+          <Route
+            path="/documents/authorizations/:id"
+            component={Authorization}
+          />
+        </Switch>
+      ),
+    },
+    ...(user.admin
+      ? [
+          {
+            index: 1,
+            component: (
+              <IntakeAccountProvider>
+                <Intake />
+              </IntakeAccountProvider>
+            ),
+          },
+        ]
+      : []),
+    {
+      index: user.admin ? 2 : 1,
+      component: (
+        <>
           <TextractAppBar />
-
           <TabPanel value={tabIndex} index={0}>
             <Configuration />
           </TabPanel>
           <TabPanel value={tabIndex} index={1}>
             <Switch>
-
               <Route exact path="/invoiage" component={Index} />
               <Route path="/invoiage/:id" component={ShowBill} />
               <Route exact path="/documents" component={Index} />
               <Route path="/documents/:id" component={ShowBill} />
             </Switch>
-            {/* {
-              !!selectedTextractBill 
-              ? <ShowBill />
-              : <Index />
-            } */}
           </TabPanel>
           <TabPanel value={tabIndex} index={2}>
             <Mappings />
@@ -206,18 +230,38 @@ export default function TextractContainer() {
           <TabPanel value={tabIndex} index={3}>
             <PromptNotes />
           </TabPanel>
-        </TabPanel>
-        <TabPanel boxPadding={0} value={modeTabIndex} index={2} >
-          <Validation />
-        </TabPanel>
-        <TabPanel value={modeTabIndex} index={3}>
-          <Switch>
-            <Route exact path="/invoiage/authorizations" component={AuthorizationIndex} />
-            <Route path="/invoiage/authorizations/:id" component={Authorization} />
-            <Route exact path="/documents/authorizations" component={AuthorizationIndex} />
-            <Route path="/documents/authorizations/:id" component={Authorization} />
-          </Switch>
-        </TabPanel>
+        </>
+      ),
+    },
+    {
+      index: user.admin ? 3 : 2,
+      component: <Validation />,
+    },
+  ];
+
+  // Reset modeTabIndex when user.admin changes to avoid invalid indices
+  useEffect(() => {
+    const maxIndex = user.admin ? 3 : 2; // Max index based on number of tabs
+    if (modeTabIndex > maxIndex) {
+      setModeTabIndex(0); // Reset to "Authorizations" if index is out of bounds
+    }
+  }, [user.admin, modeTabIndex, setModeTabIndex]);
+
+  
+  return (
+    <TextractContext.Provider value={{dateRange, setDateRange, currentScaffold, setCurrentScaffold, loadingQueue, setLoadingQueue, groupedConfigurations, fetchNew, setFetchNew, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany, filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
+      <>
+        <ModeTabs index={modeTabIndex} setIndex={setModeTabIndex} />
+        {tabContent.map((tab) => (
+          <TabPanel
+            key={tab.index}
+            boxPadding={0}
+            value={modeTabIndex}
+            index={tab.index}
+          >
+            {tab.component}
+          </TabPanel>
+        ))}
         <TextractSnackbar 
           snackbar={snackbar}
           setSnackbar={setSnackbar}

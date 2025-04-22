@@ -6,6 +6,14 @@ export default function ModeTabs({index, setIndex}) {
   const theme = useTheme();
   const {user} = useUser()
   const borderColor = theme.palette.mode === 'light' ? '#d6d6d6' : '#424242';
+
+  const tabs = [
+    { label: "Authorizations", index: 0 },
+    ...(user.admin ? [{ label: "Intake", index: 1 }] : []),
+    { label: "Processing", index: user.admin ? 2 : 1 },
+    { label: "Review", index: user.admin ? 3 : 2 },
+  ];
+
   return(
     <AppBar position="static" color="default">
       <Tabs   
@@ -14,10 +22,13 @@ export default function ModeTabs({index, setIndex}) {
         value={index} 
         style={{borderBottom: `1px solid ${borderColor}`}}
         onChange={(e, val) => setIndex(val)}>
-        <Tab label="Intake" {...a11yProps(0)} />
-        <Tab label="Processing" {...a11yProps(1)} />
-        <Tab label="Review" {...a11yProps(2)} />
-        <Tab label="Authorizations" {...a11yProps(3)} />
+        {tabs.map((tab) => (
+          <Tab
+            key={tab.index}
+            label={tab.label}
+            {...a11yProps(tab.index)}
+          />
+        ))}
       </Tabs>
     </AppBar>
   )

@@ -69,7 +69,7 @@ export default function SignIn() {
         setUser({...user, loggedIn: true})
         // will this need a confirmatoin message?
         // redirectToRails();
-        history.push("/index")
+        history.push("/documents")
       })
       .catch(err => {
         console.log(err)

@@ -18,175 +18,310 @@ import {
   Paper,
   Alert,
   Button,
+  TextField,
 } from '@material-ui/core';
 import ArrowBackIcon from '@material-ui/icons/ArrowBack';
 import UserContext from '../../../contexts/UserContext';
-import AuthorizationCreateAccountForm from "./AuthorizationCreateAccountForm"
+import AuthorizationCreateAccountForm from './AuthorizationCreateAccountForm';
 import TextractContext from '../../../contexts/TextractContext';
+import AuthorizationAppBar from "./AuthorizationAppBar"
+import AuthorizationStatusChip from './AuthorizationStatusChip';
+import { formatUrl } from '../../helpers/string-helpers';
 
 export default function Authorization() {
-  const {user} = useContext(UserContext)
-  const {utilityCompanies} = useContext(TextractContext)
-  const { id } = useParams(); // Get the authorization ID from the URL
+  const { user } = useContext(UserContext);
+  const { utilityCompanies } = useContext(TextractContext);
+  const { id } = useParams();
   const [authorization, setAuthorization] = useState(null);
+  const [formData, setFormData] = useState({});
   const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [dataStartDate, setDataStartDate] = useState(null)
 
-  // Fetch authorization data when the component mounts or ID changes
+  // Fetch authorization data
   const fetchAuthorization = async () => {
+    setLoading(true);
     try {
       const response = await axiosAuth().get(`/authorizations/${id}`);
       setAuthorization(response.data);
+      setError(null);
     } catch (err) {
       if (err.response && err.response.status === 404) {
         setError('Authorization not found');
       } else {
         setError('Failed to load authorization');
       }
-    } 
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
-
     fetchAuthorization();
   }, [id]);
 
-  // Handle status change for an account
+  // Initialize formData when authorization data is loaded
+  useEffect(() => {
+    if (authorization) {
+      setFormData({
+        online_access_url: authorization.online_access_url,
+        online_access_username: authorization.online_access_username,
+        online_access_password: authorization.online_access_password,
+        status: authorization.status,
+        errors: authorization.errors
+      });
+    }
+  }, [authorization]);
+
+  // Handle save action for admins
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      await axiosAuth().put(`/authorizations/${id}`, formData);
+      await fetchAuthorization(); // Refresh data after save
+    } catch (err) {
+      console.error('Failed to update authorization:', err);
+      setError('Failed to update authorization');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Handle status change for accounts (unchanged from original)
   const handleStatusChange = (accountId, newStatus) => {
-    // Optimistically update the UI
     setAuthorization((prev) => ({
       ...prev,
       accounts: prev.accounts.map((acc) =>
         acc.id === accountId ? { ...acc, status: newStatus } : acc
       ),
     }));
-
-    // Send PUT request as specified (noting potential discrepancy)
     axiosAuth()
-      .put(`/authorizations/${id}/update_account_status`, { utility_account_id: accountId, status: newStatus })
+      .put(`/authorizations/${id}/update_account_status`, {
+        utility_account_id: accountId,
+        status: newStatus,
+        data_start_date: dataStartDate
+      })
       .then(() => {
         console.log('Status updated successfully');
       })
       .catch((err) => {
         console.error('Failed to update status:', err);
-        // In production, consider reverting the UI or showing an error
       });
   };
 
-  useEffect(_ => console.log('authorization', authorization), [authorization])
+  // Update handleDataStartDateChange to mirror handleStatusChange
+  const handleDataStartDateChange = (accountId, newStartDate) => {
+    setAuthorization((prev) => ({
+      ...prev,
+      accounts: prev.accounts.map((acc) =>
+        acc.id === accountId ? { ...acc, data_start_date: newStartDate } : acc
+      ),
+    }));
+    axiosAuth()
+      .put(`/authorizations/${id}/update_account_status`, {
+        utility_account_id: accountId,
+        data_start_date: newStartDate, // Use the new value directly
+      })
+      .then(() => {
+        console.log('Data start date updated successfully');
+      })
+      .catch((err) => {
+        console.error('Failed to update data start date:', err);
+      });
+  };
 
-  // Render the component
   return (
-    <div style={{ padding: '20px' }}>
-      {/* Header with Back Button and Title */}
-      <div style={{ display: 'flex', alignItems: 'center', marginBottom: '20px' }}>
-        <Button
-          component={Link}
-          to="/authorizations"
-          variant="outlined"
-          startIcon={<ArrowBackIcon />}
-        >
-          Back
-        </Button>
-        <Typography variant="h5" style={{ marginLeft: '20px' }}>
-          Authorization Details
-        </Typography>
-      </div>
-
-      {false ? (
-        <CircularProgress />
-      ) : error ? (
-        <Typography color="error" variant="h6">
-          {error}
-        </Typography>
-      ) : authorization ? (
-        <>
-          {/* Authorization Details */}
-          <Card elevation={3} style={{ marginBottom: '20px' }}>
-            <CardContent>
-              {/* Title removed from here as it's now in the header */}
-              <Typography variant="body1">
-                <strong>ID:</strong> {authorization.id}
-              </Typography>
-              <Typography variant="body1">
-                <strong>Online Access URL:</strong>{' '}
-                <a
-                  href={authorization.online_access_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {authorization.online_access_url}
-                </a>
-              </Typography>
-              <Typography variant="body1">
-                <strong>Username:</strong> {authorization.online_access_username}
-              </Typography>
-              <Typography variant="body1">
-                <strong>Status:</strong>{' '}
-                <Chip
-                  label={authorization.status}
-                  size="small"
-                  color={authorization.status === 'Active' ? 'primary' : 'default'}
-                />
-              </Typography>
-              {authorization.errors && (
-                <Typography variant="body1">
-                  <strong>Errors:</strong>
-                  <Alert severity="error">{authorization.errors}</Alert>
-                </Typography>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Accounts Table */}
-          <Typography variant="h6" gutterBottom>
-            Accounts
+    <>
+    
+      <AuthorizationAppBar />
+      <div style={{ padding: '20px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', marginBottom: '20px' }}>
+          <Button component={Link} to="/documents/authorizations" variant="outlined" startIcon={<ArrowBackIcon />}>
+            Back
+          </Button>
+          <Typography variant="h5" style={{ marginLeft: '20px' }}>
+            Authorization Details
           </Typography>
-          {user.admin && <AuthorizationCreateAccountForm utilityCompanies={utilityCompanies} fetchAuthorization={fetchAuthorization} authorization={authorization} />}
-          {authorization.accounts.length === 0 ? (
-            <Typography variant="body1">
-              No accounts found for this authorization.
+        </div>
+
+        {loading ? (
+          <CircularProgress />
+        ) : error ? (
+          <Typography color="error" variant="h6">
+            {error}
+          </Typography>
+        ) : authorization ? (
+          <>
+            <Card elevation={3} style={{ marginBottom: '20px', maxWidth: 600 }}>
+              <CardContent style={{textAlign: 'left'}}>
+                <Typography variant="body1">
+                  <strong>ID:</strong> {authorization.id}
+                </Typography>
+                {user.admin ? (
+                  <>
+                    <TextField
+                      label="Online Access URL"
+                      value={formData.online_access_url || ''}
+                      onChange={(e) =>
+                        setFormData({ ...formData, online_access_url: e.target.value })
+                      }
+                      fullWidth
+                      margin="normal"
+                    />
+                    <TextField
+                      label="Username"
+                      value={formData.online_access_username || ''}
+                      onChange={(e) =>
+                        setFormData({ ...formData, online_access_username: e.target.value })
+                      }
+                      fullWidth
+                      margin="normal"
+                    />
+                    <TextField
+                      label="Password"
+                      type="password"
+                      value={formData.online_access_password || ''}
+                      onChange={(e) =>
+                        setFormData({ ...formData, online_access_password: e.target.value })
+                      }
+                      fullWidth
+                      margin="normal"
+                    />
+                    <Select
+                      value={formData.status || ''}
+                      onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                      fullWidth
+                      variant="outlined"
+                      margin="normal"
+                    >
+                      <MenuItem value="Inventory Pending">Inventory Pending</MenuItem>
+                      <MenuItem value="Processing Inventory">Processing Inventory</MenuItem>
+                      <MenuItem value="Unable To Access">Unable To Access</MenuItem>
+                      <MenuItem value="Inventory Complete">Inventory Complete</MenuItem>
+                    </Select>
+                    <TextField
+                      multiline
+                      label="Errors"
+                      type="errors"
+                      value={formData.errors || ''}
+                      onChange={(e) =>
+                        setFormData({ ...formData, errors: e.target.value })
+                      }
+                      fullWidth
+                      margin="normal"
+                    />
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      onClick={handleSave}
+                      disabled={saving}
+                      style={{ marginTop: '20px' }}
+                    >
+                      {saving ? 'Saving...' : 'Save'}
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Typography variant="body1">
+                      <strong>Online Access URL:</strong>{' '}
+                      <a
+                        href={formatUrl(authorization.online_access_url)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {authorization.online_access_url}
+                      </a>
+                    </Typography>
+                    <Typography variant="body1">
+                      <strong>Username:</strong> {authorization.online_access_username}
+                    </Typography>
+                    <Typography variant="body1">
+                      <strong>Status:</strong>{' '}
+                      <AuthorizationStatusChip status={authorization.status} />
+                    </Typography>
+                  </>
+                )}
+                {authorization.errors && (
+                  <Typography variant="body1">
+                    <strong>Errors:</strong>
+                    <Alert severity="error">{authorization.errors}</Alert>
+                  </Typography>
+                )}
+              </CardContent>
+            </Card>
+
+            <Typography variant="h6" gutterBottom>
+              Accounts
             </Typography>
-          ) : (
-            <TableContainer component={Paper} elevation={2}>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>
-                      <strong>Account Number</strong>
-                    </TableCell>
-                    <TableCell>
-                      <strong>Utility Company</strong>
-                    </TableCell>
-                    <TableCell>
-                      <strong>Status</strong>
-                    </TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {authorization.accounts.map((account) => (
-                    <TableRow key={account.id}>
-                      <TableCell>{account.acct_num}</TableCell>
-                      <TableCell>{account.utility_company.name}</TableCell>
+            {user.admin && (
+              <AuthorizationCreateAccountForm
+                utilityCompanies={utilityCompanies}
+                fetchAuthorization={fetchAuthorization}
+                authorization={authorization}
+              />
+            )}
+            {authorization.accounts.length === 0 ? (
+              <Typography variant="body1">No accounts found for this authorization.</Typography>
+            ) : (
+              <TableContainer component={Paper} elevation={2}>
+                <Table>
+                  <TableHead>
+                    <TableRow>
                       <TableCell>
-                        <Select
-                          value={account.status}
-                          onChange={(e) => handleStatusChange(account.id, e.target.value)}
-                          variant="outlined"
-                          size="small"
-                          style={{ minWidth: '120px' }}
-                        >
-                          <MenuItem value="Active">Active</MenuItem>
-                          <MenuItem value="Inactive">Inactive</MenuItem>
-                        </Select>
+                        <strong>Account Number</strong>
+                      </TableCell>
+                      <TableCell>
+                        <strong>Utility Company</strong>
+                      </TableCell>
+                      <TableCell>
+                        <strong>Data Start Date</strong>
+                      </TableCell>
+                      <TableCell>
+                        <strong>Status</strong>
                       </TableCell>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          )}
-        </>
-      ) : null}
-    </div>
+                  </TableHead>
+                  <TableBody>
+                    {authorization.accounts.map((account) => (
+                      <TableRow key={account.id}>
+                        <TableCell>{account.acct_num}</TableCell>
+                        <TableCell>{account.utility_company.name}</TableCell>
+                        <TableCell>
+                          <TextField
+                            name="data_start_date"
+                            type="date"
+                            value={account.data_start_date ? account.data_start_date.split("T")[0] : ''} // Use account-specific data_start_date
+                            onChange={(e) => handleDataStartDateChange(account.id, e.target.value)}
+                            InputLabelProps={{
+                              shrink: true,
+                            }}
+                            inputProps={{
+                              style: { padding: '8px' },
+                            }}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <Select
+                            value={account.status}
+                            onChange={(e) => handleStatusChange(account.id, e.target.value)}
+                            variant="outlined"
+                            size="small"
+                            style={{ minWidth: '120px' }}
+                          >
+                            <MenuItem value="Active">Active</MenuItem>
+                            <MenuItem value="Inactive">Inactive</MenuItem>
+                          </Select>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            )}
+          </>
+        ) : null}
+      </div>
+    </>
   );
 }

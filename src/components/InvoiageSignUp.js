@@ -79,7 +79,7 @@ export default function SignUp({history}) {
         window.gtag('event', 'conversion', {
           'send_to': 'AW-652173935/UMvYCNLbrZcZEO_E_bYC'
         });
-        history.push("/confirm")
+        history.push("/documents")
       })
       .catch(err => {
         if (err.response && err.response.status === 400) {

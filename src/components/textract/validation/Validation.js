@@ -9,9 +9,11 @@ import ValidationSourceSelector from "./ValidationSourceSelector";
 import ValidationCreatedBySelector from "./ValidationCreatedBySelector";
 import { TextField, Slider, Typography, Grid} from "@material-ui/core";
 import { debounce } from 'lodash';
+import { useUser } from "../../../contexts/UserContext";
 
 export default function Validation() {
   const INITIAL_DATE = new Date(Date.now() - 86400000).toISOString().split("T")[0]
+  const {user} = useUser();
   const [chartData, setChartData] = useState([]);
   const [selectedUam, setSelectedUam] = useState(null);
   const [source, setSource] = useState("all")
@@ -19,7 +21,7 @@ export default function Validation() {
   const [selectedUamId, setSelectedUamId] = useState(null);
   const [uams, setUams] = useState([]);
   const [loading, setLoading] = useState(true)
-  const [validationTabIndex, setValidationTabIndex] = useState(0)
+  const [validationTabIndex, setValidationTabIndex] = useState(!user.admin ? 1 : 0)
   const [date, setDate] = useState(
     INITIAL_DATE
   );
@@ -27,9 +29,8 @@ export default function Validation() {
   const fetchData = (date, createdBy, source) => {
     setLoading(true)
     axiosAuth()
-    .post(`/admin/textract_bills/validation/uams/`, {date, createdBy, source})
+    .post(`${user.admin ? "/admin/textract_bills" : "/documents"}/validation/uams/`, {date, createdBy, source})
     .then((res) => {
-      console.log("Res from /admin/textract_bills/validation/billdata/uams", res);
       setUams(res.data.uams);
       if (res.data.uams && res.data.uams.length > 0) {
         setSelectedUamId(res.data.uams[0].id);
@@ -59,7 +60,7 @@ export default function Validation() {
       }
 
       axiosAuth()
-        .get(`/admin/textract_bills/validation/billdata/${id}`)
+        .get(`${user.admin ? "/admin/textract_bills" : "/documents"}/validation/billdata/${id}`)
         .then((res) => {
           console.log(
             `Res from /admin/textract_bills/validation/billdata/${id}`,

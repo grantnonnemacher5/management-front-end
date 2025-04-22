@@ -14,6 +14,9 @@ const CLIENTS = [{
   name: "EnergyPrint, Inc.",
   id: 11
 },{
+  name: "Trane – Chesapeake, VA",
+  id: 445
+},{
   name: "Highland Fleets",
   id: 2781
 }]
@@ -28,15 +31,6 @@ export default function Index() {
   const [selectedUploaderUtility, setSelectedUploaderUtility] = useState(NULL_COMPANY_SELECTOR)
   
   const [selectedClient, setSelectedClient] = useState(CLIENTS.find(c => c.id == user.company_id))
-  const handleImportS3Directory = e => {
-    const dirName = prompt("Please provide the s3 directory name")
-
-    axiosAuth().post("/admin/textract_bills/s3dir", {dirName})
-      .then(r => {
-        console.log(r)
-        setSnackbar({message: `Started bulk processing ${r.data.fileCount} files from ${dirName}...`, severity: "success"})
-      }).catch(err => console.log(err))
-  }
 
   const onFileLoad = (e, utility_company_id, inferAccountNum) => {
     const {files} = e.target;
@@ -58,7 +52,7 @@ export default function Index() {
       formData.append("inferAccountNum", inferAccountNum)
        
       setSnackbar({message: "Extracting Data...", severity: "info",  loader: <SnackbarLoader /> })
-      axiosAuth().post("admin/textract_bills/upload", formData, {headers: {"Content-Type": "multipart/form-data"}})
+      axiosAuth().post(`${user.admin ? "/admin/textract_bills" : "/documents"}/upload`, formData, {headers: {"Content-Type": "multipart/form-data"}})
       .then(r => {
         console.log(r)
         setSnackbar({message: r.data.message || "Upload complete", severity: "success"})

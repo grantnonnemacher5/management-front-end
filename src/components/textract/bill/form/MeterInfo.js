@@ -53,7 +53,7 @@ export default function MeterInfo({uam, width}) {
         <Typography variant="h6">Property: {linkTo(`properties/${uam.property_id}/edit`, uam.property_name)}</Typography>
         <Divider style={{margin: 20}} />
         <Typography variant="h6">Delivery Method: {uam.delivery_method}</Typography>
-        {!user.os && <DeliveryDetails uam={uam} />}
+        {!user.os && user.admin && <DeliveryDetails uam={uam} />}
       </Box>
       {setSelectedUam && <MeterCalendar uam={uam} />}
     </Paper>

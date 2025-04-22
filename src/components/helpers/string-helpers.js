@@ -36,3 +36,13 @@ export function copyToClipboard(str) {
   document.execCommand('copy');
   document.body.removeChild(el);
 };
+
+export const formatUrl = (url) => {
+  if (!url) return '#'; // Fallback for empty URLs
+  // Check if the URL already has a protocol (http:// or https://)
+  if (/^https?:\/\//i.test(url)) {
+    return url;
+  }
+  // Prepend https:// to URLs without a protocol
+  return `https://${url}`;
+};

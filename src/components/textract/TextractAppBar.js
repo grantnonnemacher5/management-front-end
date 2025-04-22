@@ -40,6 +40,7 @@ export default function TextractAppBar() {
       width: 48
     }
   }))
+  
   const styles=useStyles()
   return (
     <AppBar position="static" color="default" style={{boxShadow}}>

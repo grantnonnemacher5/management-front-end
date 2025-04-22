@@ -16,6 +16,8 @@ import {
   Tooltip
 } from "@material-ui/core";
 import {Link as RouterLink} from 'react-router-dom'
+import AuthorizationAppBar from "./AuthorizationAppBar"
+import AuthorizationStatusChip from "./AuthorizationStatusChip"
 
 export default function AuthorizationIndex() {
   const [authorizations, setAuthorizations] = useState([]);
@@ -39,18 +41,21 @@ export default function AuthorizationIndex() {
 
   return (
     <div>
-      <div>
+      <AuthorizationAppBar />
+      <div style={{padding: 24}}>
+      <div style={{display: 'flex', justifyContent: "space-between", alignItems: 'center'}}>
 
-      <Typography variant="h6" gutterBottom>
+      <Typography variant="h3" gutterBottom>
         Authorizations
       </Typography>
       {companyUuid ? 
       <Tooltip title="Share and complete this form to create authorizations and activate your utility accounts for intake and tracking.">
         <div style={{display: 'flex'}}>
-          <Typography>Create New Authorization:</Typography>
-          <Link href={`https://app.invoiage.ai/credentials-transfer/${companyUuid}`} target="_blank" rel="noopener noreferrer">
-            {`https://app.invoiage.ai/credentials-transfer/${companyUuid}`}
+          <Typography variant="subtitle1" style={{ fontWeight: 'bold' }}>Create New Authorization:&nbsp;
+          <Link href={`${process.env.REACT_APP_URL}/credentials-transfer/${companyUuid}`} target="_blank" rel="noopener noreferrer">
+            {`${process.env.REACT_APP_URL}/credentials-transfer/${companyUuid}`}
           </Link>
+          </Typography>
         </div>
       </Tooltip>
       : <span>Loading...</span>}
@@ -60,13 +65,13 @@ export default function AuthorizationIndex() {
       ) : authorizations.length === 0 ? (
         <Typography>No authorizations found.</Typography>
       ) : (
-        <TableContainer component={Paper}>
+        <TableContainer component={Paper} elevation={4}>
           <Table>
             <TableHead>
               <TableRow>
                 <TableCell align="right">ID</TableCell>
                 <TableCell>Online Access URL</TableCell>
-                <TableCell>Online Access Username</TableCell>
+                <TableCell>Username</TableCell>
                 <TableCell>Status</TableCell>
                 <TableCell>Actions</TableCell>
               </TableRow>
@@ -86,7 +91,7 @@ export default function AuthorizationIndex() {
                   </TableCell>
                   <TableCell>{auth.online_access_username}</TableCell>
                   <TableCell>
-                    <Chip label={auth.status} size="small" />
+                    <AuthorizationStatusChip status={auth.status}/>
                   </TableCell>
                   <TableCell>
                     <RouterLink to={`/${process.env.REACT_APP_MODE == "invoiage" ? "documents" : "invoiage"}/authorizations/${auth.id}`}>
@@ -99,6 +104,7 @@ export default function AuthorizationIndex() {
           </Table>
         </TableContainer>
       )}
+      </div>
     </div>
   );
 }

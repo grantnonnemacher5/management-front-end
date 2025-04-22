@@ -65,7 +65,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
 
   const fetchTextractBills = () => {
     if (fetchNew) setFetchNew(false);
-    axiosAuth().post(`/admin/textract_bills/search`, filters)
+    axiosAuth().post(`${user.admin ? "admin/textract_bills" : "/documents"}/search`, filters)
       .then(response => {
         const {textractBills, totalCount, delivery_ids} = response.data;
         setDeliveryIds(delivery_ids);
@@ -89,7 +89,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
   };
 
   useEffect(_ => {
-    axiosAuth().get("/admin/textract_bills/mappings/utilities")
+    axiosAuth().get(`${user.admin ? "admin/" : ""}/textract_bills/mappings/utilities`)
       .then(r => setUtilities(r.data.utilities))
       .catch(err => console.log(err.response))
   },[])
@@ -169,7 +169,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
             </IconButton>
           </div>
           <div className="index-filters" style={{display: "flex", justifyContent: "flex-end", alignItems: "center"}}>
-            <FormControl variant="outlined" style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}>
+            {user.admin && <FormControl variant="outlined" style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}>
               <InputLabel id="company-id-label" htmlFor="company-id-select">Client</InputLabel>
               <Select
                 label="Client"
@@ -178,15 +178,13 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 variant="outlined"
                 value={filters.company_id}
                 onChange={handleFilterChange}
-                
                 name="company_id"
-                >
-                  <MenuItem key="11" value="11">EnergyPrint, Inc.</MenuItem>
-                  <MenuItem key="2781" value="2781">Highland Fleets</MenuItem>
-
-
+              >
+                <MenuItem key="11" value="11">EnergyPrint, Inc.</MenuItem>
+                <MenuItem key="445" value="445">Trane – Chesapeake, VA</MenuItem>
+                <MenuItem key="2781" value="2781">Highland Fleets</MenuItem>
               </Select>
-            </FormControl>
+            </FormControl>}
             <FormControl variant="outlined" style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}>
               <InputLabel id="delivery-id-label" htmlFor="delivery-id-select">Delivery</InputLabel>
               <Select
@@ -220,9 +218,9 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 name="processed_by_user_id"
               >
                 <MenuItem key={"all-option-created-by"} value={"all"}>All</MenuItem>
-                {epDataUsers.map(user => (
-                  <MenuItem key={user.key} value={user.value}>
-                    {user.label}
+                {epDataUsers.map(dataUser => (
+                  <MenuItem key={dataUser.key} value={dataUser.value}>
+                    {dataUser.label}
                   </MenuItem>
                 ))}
               </Select>
