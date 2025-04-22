@@ -58,7 +58,7 @@ export default function TextractContainer() {
   const [groupedConfigurations, setGroupedConfigurations] = useState([<ListSubheader>Loading...</ListSubheader>])
   const [currentScaffold, setCurrentScaffold] = useState(null)
   const [dateRange, setDateRange] = useState({})
-  const [modeTabIndex, setModeTabIndex] = useState(user.admin ? 0 : 1)
+  const [modeTabIndex, setModeTabIndex] = useState(user.admin ? 2 : 1)
   const [snackbar, setSnackbar] = useState({
     message: "",
     severity: "success"
