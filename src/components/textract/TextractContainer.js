@@ -245,7 +245,13 @@ export default function TextractContainer() {
     if (modeTabIndex > maxIndex) {
       setModeTabIndex(0); // Reset to "Authorizations" if index is out of bounds
     }
-  }, [user.admin, modeTabIndex, setModeTabIndex]);
+  }, [modeTabIndex, setModeTabIndex]);
+
+  useEffect(_ => {
+    if (user.admin) {
+      setModeTabIndex(2)
+    }
+  }, [user.admin])
 
   
   return (
