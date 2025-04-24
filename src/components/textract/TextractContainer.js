@@ -31,7 +31,7 @@ export default function TextractContainer() {
   const CONFIGURATION_BASE = {
     name: "Loading...",
     queries: [],
-    ai_model: "o3-mini-2025-01-31",
+    ai_model: "o3-mini-high",
     use_forms: false,
     use_tables: false,
     use_queries: true,
@@ -81,11 +81,11 @@ export default function TextractContainer() {
   const deselectBill = _ => {
     setSelectedTextractBillId(null)
     setSelectedTextractBill(null)
-    history.push("/Invoiage")
+    history.push(process.env.REACT_APP_MODE != "invoiage" ? "/invoiage" : "/documents")
   }
   
   useEffect(() => {
-    const basePath = location.pathname.split("/authorizations")[0]; // Get the base path (e.g., /invoiage or /documents)
+    const basePath = location.pathname.split("/authorizations")[0].replace(/\/+$/, ''); // Get the base path (e.g., /invoiage or /documents)
 
     if (modeTabIndex === 0) {
       // If modeTabIndex is 3, append /authorizations to the current path
@@ -213,10 +213,12 @@ export default function TextractContainer() {
       component: (
         <>
           <TextractAppBar />
-          <TabPanel value={tabIndex} index={0}>
-            <Configuration />
-          </TabPanel>
-          <TabPanel value={tabIndex} index={1}>
+          {user.admin && (
+            <TabPanel value={tabIndex} index={0}>
+              <Configuration />
+            </TabPanel>
+          )}
+          <TabPanel value={tabIndex} index={user.admin ? 1 : 0}>
             <Switch>
               <Route exact path="/invoiage" component={Index} />
               <Route path="/invoiage/:id" component={ShowBill} />
@@ -224,14 +226,14 @@ export default function TextractContainer() {
               <Route path="/documents/:id" component={ShowBill} />
             </Switch>
           </TabPanel>
-          <TabPanel value={tabIndex} index={2}>
+          <TabPanel value={tabIndex} index={user.admin ? 2 : 1}>
             <Mappings />
           </TabPanel>
-          <TabPanel value={tabIndex} index={3}>
+          <TabPanel value={tabIndex} index={user.admin ? 3 : 2}>
             <PromptNotes />
           </TabPanel>
         </>
-      ),
+          ),
     },
     {
       index: user.admin ? 3 : 2,
@@ -250,6 +252,9 @@ export default function TextractContainer() {
   useEffect(_ => {
     if (user.admin) {
       setModeTabIndex(2)
+      setTabIndex(1)
+      } else {
+      setTabIndex(0)
     }
   }, [user.admin])
 

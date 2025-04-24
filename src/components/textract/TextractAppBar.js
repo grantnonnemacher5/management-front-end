@@ -17,6 +17,8 @@ export default function TextractAppBar() {
       setSelectedConfiguration(r.data.configuration)
     })
   }
+
+
   const useStyles= makeStyles(theme => ({
     paper: {
         position: 'absolute',
@@ -45,7 +47,7 @@ export default function TextractAppBar() {
   return (
     <AppBar position="static" color="default" style={{boxShadow}}>
     <Typography variant="h2">Invoiage <InvoiageLogo /> Processing</Typography>
-    {!user.os && <div className="select-container">
+    {!user.os && user.admin && <div className="select-container">
 
         <InputLabel style={{marginLeft: 20}}  htmlFor="request-list-select">Selected Configuration:</InputLabel>
 
@@ -61,16 +63,19 @@ export default function TextractAppBar() {
           })}
         </Select>
     </div>}
-        {!user.os && <Tabs   
-            centered 
-            indicatorColor="primary" 
-            value={tabIndex} 
-            onChange={(e, val) => setTabIndex(val)}>
-            {!user.os && <Tab label="Extract Config" {...a11yProps(0)} />}
-            <Tab label="Bills" {...a11yProps(1)} />
-            {!user.os && <Tab label="Line Item Mappings" {...a11yProps(2)} />}
-            {!user.os && <Tab label="AI Instructions" {...a11yProps(3)} /> }
-        </Tabs>}
+    {!user.os && (
+      <Tabs
+        centered
+        indicatorColor="primary"
+        value={tabIndex}
+        onChange={(e, val) => setTabIndex(val)}
+      >
+        {user.admin && <Tab label="Extract Config" {...a11yProps(0)} />}
+        <Tab label={`${user.admin ? "Bills" : "Documents"}`} {...a11yProps(user.admin ? 1 : 0)} />
+        <Tab label="Line Item Mappings" {...a11yProps(user.admin ? 2 : 1)} />
+        <Tab label="AI Instructions" {...a11yProps(user.admin ? 3 : 2)} />
+      </Tabs>
+    )}
     </AppBar>
   )
 }

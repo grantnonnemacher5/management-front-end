@@ -30,7 +30,7 @@ export default function ShowBill(props) {
     }
     const body = {textract_bill_id: selectedTextractBill.id}
     setSnackbar({message: `Parsing with ${selectedConfiguration.ai_model}...`, severity: "info", loader: <SnackbarLoader />, timeout: 120000})
-    axiosAuth().post(`/admin/openai/${url}`, body)
+    axiosAuth().post(`/${user.admin ? "admin/openai/${url}" : `documents/${url}`}`, body)
       .then(r => {
         setSnackbar({message: "Parsing complete!", severity: "success" })
         setSelectedTextractBill(r.data.bill)
@@ -54,7 +54,7 @@ export default function ShowBill(props) {
     const apiCallId = Date.now()
     console.log("Runnign the id useeffect", apiCallId, id)
     setLoadingQueue(true)
-    axiosAuth().get(`/admin/textract_bills/${id}`)
+    axiosAuth().get(`/${user.admin ? "admin/textract_bills" : "documents"}/${id}`)
     .then(r => {
       console.log(r.data, apiCallId)
       setSelectedTextractBill(r.data)
@@ -105,11 +105,11 @@ export default function ShowBill(props) {
               <Tab label="Tables" {...a11yProps(1)} />
               {/* <Tab label="Expenses" {...a11yProps(3)} /> */}
               <Tab label="Process" {...a11yProps(2)} />
-              {!user.os && <Tab label="Onboard" {...a11yProps(3)} />}
-              <Tab label="HTML" {...a11yProps(4)} />
-              <Tab label="Decoded PDF" {...a11yProps(5)} />
+              {!user.os && user.admin && <Tab label="Onboard" {...a11yProps(3)} />}
+              <Tab label="Decoded PDF" {...a11yProps(user.admin ? 4 : 3)} />
+              {selectedTextractBill.gpt_html && <Tab label="HTML" {...a11yProps(user.admin ? 5 : 4)} />}
           </Tabs>
-          <TemplateList />
+          {user.admin && <TemplateList />}
         </div>
         
 
@@ -128,15 +128,15 @@ export default function ShowBill(props) {
         <TabPanel style={{width: "100%"}} value={subTabIndex} index={2}>
           {!loadingQueue && <GPTBill bill={selectedTextractBill} setBill={setSelectedTextractBill} />}
         </TabPanel>
-        <TabPanel style={{width: "100%"}} value={subTabIndex} index={3}>
+        {user.admin && <TabPanel style={{width: "100%"}} value={subTabIndex} index={3}>
           <Onboard bill={selectedTextractBill} setBill={setSelectedTextractBill} />
-        </TabPanel>
-        <TabPanel style={{width: "100%"}} value={subTabIndex} index={4}>
-          <GPTHtml bill={selectedTextractBill} />
-        </TabPanel>
-        <TabPanel style={{width: "100%"}} value={subTabIndex} index={5}>
+        </TabPanel>}
+        <TabPanel style={{width: "100%"}} value={subTabIndex} index={user.admin ? 4 : 3}>
           <PDFText bill={selectedTextractBill} />
         </TabPanel>
+        {selectedTextractBill.gpt_html && <TabPanel style={{width: "100%"}} value={subTabIndex} index={user.admin ?  5 : 4}>
+          <GPTHtml bill={selectedTextractBill} />
+        </TabPanel>}
       </div>
 
       

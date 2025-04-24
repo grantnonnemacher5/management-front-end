@@ -6,6 +6,7 @@ import TextractContext from "../../../contexts/TextractContext";
 import {HelpOutline} from '@material-ui/icons';
 import InvoyageTooltip from "../bill/InvoyageTooltip";
 import TemplateStringsList from "./TemplateStringsList";
+import { useUser } from "../../../contexts/UserContext";
 
 export default ({}) => {
   const [promptNotes, setPromptNotes] = useState([])
@@ -13,14 +14,17 @@ export default ({}) => {
   const [selectedNote, setSelectedNote] = useState(null)
   const [selectedCompany, setSelectedCompany] = useState(null)
   const [selectedTab, setSelectedTab] = useState(0)
+  const {user} = useUser();
   const handleChange = e => setSelectedNote({...selectedNote, [e.target.name]: e.target.value})
+
+
   useEffect(_ => {
     if (!selectedNote) return
     setSelectedCompany(utilityCompanies.find(company => company.id === selectedNote.attachable_id))
 
   }, [selectedNote, utilityCompanies])
   useEffect(_ => {
-    axiosAuth().get("/admin/textract_bills/prompts")
+    axiosAuth().get(`/${user.admin ? "admin/textract_bills" : "documents"}/prompts`)
       .then(r => {
         setPromptNotes(r.data)
         const foundNote = r.data.find(note => note.attachable_type == "utility_company" && note.attachable_id == selectedTextractBill.utility_company_id)
@@ -30,10 +34,10 @@ export default ({}) => {
   }, [])
 
   const handleSave = _ => {
-    axiosAuth().put("/admin/textract_bills/prompts", selectedNote)
+    axiosAuth().put(`/${user.admin ? "admin/textract_bills" : "documents"}/prompts`, selectedNote)
       .then(r => {
         setPromptNotes(r.data)
-        setSnackbar({message: "Saved Prompt", severity: "success" })
+        setSnackbar({message: "Saved Prompts", severity: "success" })
       })
       .catch(console.error)
   }
@@ -45,7 +49,7 @@ export default ({}) => {
   }, [selectedNote])
 
   const handleNewNote = _ => {
-    axiosAuth().post("/admin/textract_bills/prompts/new")
+    axiosAuth().post(`/${user.admin ? "admin/textract_bills" : "documents"}/prompts/new`)
     .then(r => {
       setPromptNotes([...promptNotes, r.data])
       setSelectedNote(r.data)

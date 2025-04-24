@@ -164,7 +164,7 @@ export default function Validation() {
 
       <div style={{ display: "flex", justifyContent: "center" }}>
         <div>
-          <ValidationChart dataRows={chartData} uam={selectedUam} />
+          <ValidationChart dataRows={chartData} uam={selectedUam} user={user} />
         </div>
         {selectedUam && <MeterInfo uam={selectedUam} />}
       </div>

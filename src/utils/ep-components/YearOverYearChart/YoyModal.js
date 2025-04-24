@@ -56,6 +56,7 @@ export default function YoyModal(props) {
   });
 
   const [shareableToken, setShareableToken] = useState(null)
+  const [shareableCode, setShareableCode] = useState(null)
   const [snackbarMessage, setSnackbarMessage] = useState("")
   const [openColorPicker, setOpenColorPicker] = useState(false)
 
@@ -73,8 +74,8 @@ export default function YoyModal(props) {
   const generateShareables = form => {
     axiosAuth().post("/properties/generate_shareables", form)
       .then(r => {
-        console.log(r.data.token)
         setShareableToken(r.data.token)
+        setShareableCode(r.data.code)
         // build link and iframe here
         setSnackbarMessage("Generated new links")
       })

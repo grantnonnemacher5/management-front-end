@@ -39,7 +39,7 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
 
     setDateRange({start_date: rangeStartDate, end_date: rangeEndDate})
 
-    axiosAuth().get(`/admin/utility_companies/${selectedTextractBill.utility_company_id || utilityCompanies[0].id}/accounts`)
+    axiosAuth().get(`${user.admin ? "/admin" : ""}/utility_companies/${selectedTextractBill.utility_company_id || utilityCompanies[0].id}/accounts`)
       .then(accounts => {
         setAccounts(accounts.data)
       })
@@ -53,7 +53,7 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
     }
     if (accounts.length && accounts[0].utility_company_id != selectedUtilityCompany.id) {
 
-      axiosAuth().get(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts`)
+      axiosAuth().get(`${user.admin ? "/admin" : ""}/utility_companies/${selectedUtilityCompany.id}/accounts`)
       .then(accounts => {
         setAccounts(accounts.data)
         
@@ -85,7 +85,7 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
   useEffect(() => {
     const fetchUams = debounce(() => {
       if (selectedAccount && selectedUtilityCompany) {
-        axiosAuth().post(`/admin/utility_companies/${selectedUtilityCompany.id}/accounts/${selectedAccount.id}/uams`, dateRange)
+        axiosAuth().post(`${user.admin ? "/admin" : ""}/utility_companies/${selectedUtilityCompany.id}/accounts/${selectedAccount.id}/uams`, dateRange)
           .then(r => {
             setUams(r.data.uams || []);
             setCurrentScaffold(r.data.scaffold);
@@ -134,25 +134,25 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
               {!!selectedTextractBill.tables && selectedTextractBill.utility_company_id && !selectedTextractBill.status.includes("PROCESSED_") && 
                 <>
                   <Button disabled={snackbar && snackbar.message && snackbar.message.includes("Parsing with")} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>
-                    {!selectedTextractBill.gpt_bill ? "Parse bill with GPT" : "Redo Bill Parsing"} ⚛ 
+                    {!selectedTextractBill.gpt_bill ? "Parse bill with AI" : "Redo Initial Parsing"}
                   </Button>
                   &nbsp;
                   {selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message  && snackbar.message.includes("Parsing with")} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill, "do_second_pass")}>
-                    Do Second Pass ⚛ 
+                    Do Corrective Pass
                   </Button>}
                   &nbsp;
                   {selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message && snackbar.message == "Doing Supplementary Pass..."} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill, "do_supplementary_pass")}>
-                    Do Supplemental Pass ⚛ 
+                    Do Supplemental Pass
                   </Button>}
-                  {selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message && snackbar.message.includes("Parsing with")} variant="contained"  onClick={_ => reparseAccount(selectedTextractBill.utility_account_id)}>
-                    Redo Account Parsing ⚛ 
+                  {false && selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message && snackbar.message.includes("Parsing with")} variant="contained"  onClick={_ => reparseAccount(selectedTextractBill.utility_account_id)}>
+                    Redo Account Parsing
                   </Button>}
                 </>
               }
               &nbsp;
             </>
             : <Button disabled={snackbar && snackbar.message && snackbar.message.includes("Parsing with")} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>
-            {!selectedTextractBill.gpt_bill ? "Parse bill with GPT" : "Redo Bill Parsing"} ⚛ 
+            {!selectedTextractBill.gpt_bill ? "Parse bill with AI" : "Redo Bill Parsing"}
           </Button>
           }
           <InvoyageTooltip title={selectedTextractBill.s3_key && selectedTextractBill.s3_key.split("/").pop()} arrow>

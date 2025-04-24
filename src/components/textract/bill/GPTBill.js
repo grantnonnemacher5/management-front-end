@@ -17,6 +17,7 @@ import ServerErrors from "./ServerErrors"
 import { debounce } from 'lodash';
 import ViewBillSwitch from "./ViewBillSwitch"
 import axios from 'axios'; 
+import { useUser } from "../../../contexts/UserContext"
 
 const getBaseGptBill = tb => ({
   start_date: null,
@@ -40,6 +41,7 @@ const getBaseGptBill = tb => ({
 export default function GPTBill({bill, setBill}) {
   const {uams, setUams, setSnackbar, selectedTextractBill, setSelectedTextractBill} = useContext(TextractContext)
   const history = useHistory()
+  const {user} = useUser();
   const [selectedUam, setSelectedUam] = useState(null)
   const [lineItemGroups, setLineItemGroups] = useState([])
   const [errors, setErrors] = useState([])
@@ -391,7 +393,7 @@ export default function GPTBill({bill, setBill}) {
           </div>
           <div style={{display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-start'}}>
             {serverErrors && <ServerErrors />}
-            <BillControls
+            {user.admin && <BillControls
               loading={loading}
               handleReprocess={handleReprocess}
               gptBill={gptBill}
@@ -400,7 +402,7 @@ export default function GPTBill({bill, setBill}) {
               handleSave={handleSave}
               handleSkip={handleSkip}
               handleUpdate={handleUpdate}
-            />
+            />}
           </div>
           <ErrorMessages errors={errors} />
           <UamNotesModal 

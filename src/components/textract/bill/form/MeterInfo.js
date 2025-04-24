@@ -7,7 +7,7 @@ import MeterCalendar from "./MeterCalendar";
 import { useUser } from "../../../../contexts/UserContext";
 import InvoyageTooltip from "../InvoyageTooltip";
 
-const linkTo = (url, text) => <Link tabIndex="-1" target="_blank" href={`${process.env.REACT_APP_EP_BASE_URL}/admin/${url}`}>{text}</Link>
+const linkTo = (url, text, isClient=false) => <Link tabIndex="-1" target="_blank" href={ isClient ? `${process.env.REACT_APP_EP_BASE_URL}/${url.replace("/edit", "")}` : `${process.env.REACT_APP_EP_BASE_URL}/admin/${url}`}>{text}</Link>
 
 const DeliveryDetails = ({uam}) => uam.delivery_email 
 ? 
@@ -40,17 +40,17 @@ export default function MeterInfo({uam, width}) {
           </div> 
         </div>
         <Typography variant="h6">Status: <MeterStatus uam={uam} /></Typography>
-        <Typography variant="h6">Utility Company: {linkTo(`utility_companies/${uam.utility_company_id}/edit`, uam.utility_company_name)}</Typography>
+        <Typography variant="h6">Utility Company: {user.admin ? linkTo(`utility_companies/${uam.utility_company_id}/edit`, uam.utility_company_name) : uam.utility_company_name}</Typography>
         <Typography variant="h6">
-          Account: {linkTo(`utility_accounts/${uam.utility_account_id}/edit`, uam.acct_num)} 
+          Account: {user.admin ? linkTo(`utility_accounts/${uam.utility_account_id}/edit`, uam.acct_num) : uam.acct_num} 
           <InvoyageTooltip title="This is a tricky account! Check the notes and proceed with caution.">
             <span>{!uam.third_party_eligible && "❗❗"}</span>
           </InvoyageTooltip></Typography>
-        <Typography variant="h6">Connection Type: {linkTo(`utility_meters/${uam.utility_meter_id}/utility_account_meters/${uam.id}/edit`, uam.association_type)}</Typography>
-        <Typography variant="h6">Meter #: {linkTo(`utility_meters/${uam.utility_meter_id}/edit`, uam.meter_num || "No Meter #")}</Typography>
+        <Typography variant="h6">Connection Type: {user.admin ? linkTo(`utility_meters/${uam.utility_meter_id}/utility_account_meters/${uam.id}/edit`, uam.association_type) : uam.association_type}</Typography>
+        <Typography variant="h6">Meter #: {user.admin ? linkTo(`utility_meters/${uam.utility_meter_id}/edit`, uam.meter_num || "No Meter #") : (uam.meter_num || "No Meter #")}</Typography>
         <Typography variant="h6">Measurement Unit: {uam.measurement_unit_name}</Typography>
         {!!uam.premise_num && <Typography variant="h6">Premise #: {uam.premise_num}</Typography>}
-        <Typography variant="h6">Property: {linkTo(`properties/${uam.property_id}/edit`, uam.property_name)}</Typography>
+        <Typography variant="h6">Property: {linkTo(`properties/${uam.property_id}/edit`, uam.property_name, !user.admin)}</Typography>
         <Divider style={{margin: 20}} />
         <Typography variant="h6">Delivery Method: {uam.delivery_method}</Typography>
         {!user.os && user.admin && <DeliveryDetails uam={uam} />}

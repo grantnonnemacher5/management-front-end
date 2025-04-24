@@ -155,9 +155,6 @@ export default function Authorization() {
           <>
             <Card elevation={3} style={{ marginBottom: '20px', maxWidth: 600 }}>
               <CardContent style={{textAlign: 'left'}}>
-                <Typography variant="body1">
-                  <strong>ID:</strong> {authorization.id}
-                </Typography>
                 {user.admin ? (
                   <>
                     <TextField

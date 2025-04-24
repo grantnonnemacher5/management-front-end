@@ -89,7 +89,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
   };
 
   useEffect(_ => {
-    axiosAuth().get(`${user.admin ? "admin/" : ""}/textract_bills/mappings/utilities`)
+    axiosAuth().get(`${user.admin ? "admin/textract_bills" : "/documents"}/mappings/utilities`)
       .then(r => setUtilities(r.data.utilities))
       .catch(err => console.log(err.response))
   },[])
@@ -147,7 +147,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
     setSelectedTextractBillId(id)
   }
   const handlePdfClick = tb => {
-    axiosAuth().post(`/admin/textract_bills/file`, {bill: tb})
+    axiosAuth().post(`/${user.admin ? "admin/textract_bills" : "documents"}/file`, {bill: tb})
     .then(r=> {
       console.log(r)
       window.open(r.data.link)
@@ -162,7 +162,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
         <div style={{display: 'flex', justifyContent: "space-between", alignItems: 'center', padding: 10, border: `1px solid ${activeTheme.palette.mode == "dark" ? "#555" : "#ccc"}`, borderWidth: "1px 1px 0px 1px", borderRadius: "15px 15px 0px 0px"}}>
           <div style={{display: 'flex'}}>
             <Typography variant='h3' style={{marginLeft: 16, paddingLeft: 50}}>
-              Invoiage Bills
+              {user.admin ? "Invoiage Bills" : "Documents"}
             </Typography>
             <IconButton onClick={fetchTextractBills}>
               <RefreshIcon />
@@ -205,7 +205,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
               </Select>
             </FormControl>
 
-            <FormControl variant="outlined" style={{marginLeft: 10, textAlign: 'left'}}>
+            {user.admin && <FormControl variant="outlined" style={{marginLeft: 10, textAlign: 'left'}}>
               <InputLabel id="processed-by-label" htmlFor="processed-by-select">Processed By</InputLabel>
               <Select
                 label="Processed By"
@@ -224,7 +224,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                   </MenuItem>
                 ))}
               </Select>
-            </FormControl>
+            </FormControl>}
             <FormControl variant="outlined" style={{marginLeft: 10, textAlign: 'left'}}>
               <FilterCompanySelect
                 filters={filters} 
@@ -380,7 +380,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                     component={RouterLink}
                     style={{cursor: "pointer"}} 
                     onClick={onClick}
-                    to={`/Invoiage/${bill.id}`}>
+                    to={`/${user.admin ? "invoiage" : "documents"}/${bill.id}`}>
                       {bill.id}
                       {bill.os_can_process && !bill.exclude_from_t1_processing ? <b>&nbsp;T1</b> : ""}
                     </Link>
@@ -448,7 +448,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                   <TableCell className={classes.tableCell}>
                     <Link style={{cursor: "pointer"}} onClick={onClick}>
                       
-                      <RouterLink to={`/Invoiage/${bill.id}`} >
+                      <RouterLink to={`/${process.env.REACT_APP_MODE == "invoiage" ? "documents" : "invoiage"}/${bill.id}`} >
                         <Button variant='outlined'>
                           Edit <EditIcon />
                         </Button>

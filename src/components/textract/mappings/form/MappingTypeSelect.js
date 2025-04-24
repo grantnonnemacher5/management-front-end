@@ -8,8 +8,6 @@ export default ({role, mapping, setMappings, saveUpdate}) => {
       const newMappingsKey = `${role}Mappings`
       const newMappings = prevState[newMappingsKey]
       const idx = newMappings.findIndex(m => m.id == e.target.name)
-      console.log(idx)
-      console.log(newMappings[idx][`utility_${role}_type_id`])
       newMappings[idx][`utility_${role}_type_id`] = e.target.value
       newMappings[idx].ack = true
       return {
@@ -25,7 +23,7 @@ export default ({role, mapping, setMappings, saveUpdate}) => {
     onChange={handleMappingTypeChange}
     color="primary"
   >
-    <MenuItem key={'none'} value={'blank'}>Select {titleize(role)} Type</MenuItem>
+    <MenuItem key={'none'} value={'blank'}>Unmapped {titleize(role)} Type</MenuItem>
     { role == "charge"
     ? UTILITY_CHARGE_TYPES.map(ct => <MenuItem key={ct.id} value={ct.id}>{ct.name}</MenuItem>)
     : UTILITY_USAGE_TYPES.map(ct => <MenuItem key={ct.id} value={ct.id}>{ct.name}</MenuItem>)

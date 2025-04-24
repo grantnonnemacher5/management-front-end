@@ -1,4 +1,4 @@
-import React, { useContext, useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import {
   Typography,
   Table,
@@ -14,14 +14,14 @@ import {
 import ApplicableCheckbox from "./form/ApplicableCheckbox";
 import MappingTypeSelect from "./form/MappingTypeSelect";
 import axiosAuth from "../../../utils/axiosWithAuth";
-import UserContext from "../../../contexts/UserContext";
+import { useUser } from "../../../contexts/UserContext";
 import {
   HIGHLIGHTED_ROW_STYLES,
   DARK_HIGHLIGHTED_ROW_STYLES,
 } from "../../helpers/constants";
 
 export default function MappingsEditor({ mappings, setMappings }) {
-  const { activeTheme } = useContext(UserContext);
+  const {user, activeTheme} = useUser()
 
   // Sort states for Charges
   const [chargeSortBy, setChargeSortBy] = useState("created_at");
@@ -99,7 +99,7 @@ export default function MappingsEditor({ mappings, setMappings }) {
   // Save handler
   const saveUpdate = (mapping, params, role) => {
     axiosAuth()
-      .put(`/admin/textract_bills/mappings/${role}/${mapping.id}`, params)
+      .put(`/${user.admin ? "admin/textract_bills" : "documents"}/mappings/${role}/${mapping.id}`, params)
       .then(console.log)
       .catch((e) => console.log(e));
   };

@@ -20,7 +20,7 @@ const getDateRange= row => {
   return `${startDate}-${endDate}`;
 }
 
-export default function ValidationChart({ dataRows = [], uam }) {
+export default function ValidationChart({ dataRows = [], uam, user }) {
   const classes = useStyles();
 
   // We gon pick out all the relevant cost columns (plus usage_amount + demand_amount).
@@ -183,6 +183,7 @@ const chartOptions = {
     }
   },
   onClick: (event, elements, chart) => {
+    if (!user.admin) return
     if (elements.length > 0) {
       const elementIndex = elements[0].index;
       const row = dataRows[elementIndex];
