@@ -30,7 +30,7 @@ export default function ShowBill(props) {
     }
     const body = {textract_bill_id: selectedTextractBill.id}
     setSnackbar({message: `Parsing with ${user.admin ? selectedConfiguration.ai_model : "AI"}...`, severity: "info", loader: <SnackbarLoader />, timeout: 120000})
-    axiosAuth().post(`/${user.admin ? "admin/openai/${url}" : `documents/${url}`}`, body)
+    axiosAuth().post(`/${user.admin ? `admin/openai/${url}` : `documents/${url}`}`, body)
       .then(r => {
         setSnackbar({message: "Parsing complete!", severity: "success" })
         setSelectedTextractBill(r.data.bill)
