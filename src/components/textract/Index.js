@@ -85,7 +85,7 @@ export default function Index() {
           handleChange={(e, newValue)=> setSelectedUploaderUtility(newValue || NULL_COMPANY_SELECTOR)}
           style={{ width: 400, marginRight: 20}}
         />
-        <FormControlLabel
+        {user.admin && <FormControlLabel
           control={
             <Checkbox
               checked={inferAccountNum}
@@ -101,7 +101,7 @@ export default function Index() {
           style={{
             marginLeft: 8
           }}
-        />
+        />}
         <TextField
           fillWidth
           inputProps={{

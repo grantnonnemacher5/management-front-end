@@ -43,10 +43,10 @@ export default function AuthorizationIndex() {
     <div>
       <AuthorizationAppBar />
       <div style={{padding: 24}}>
-      <div style={{display: 'flex', justifyContent: "space-between", alignItems: 'center'}}>
+      <div style={{display: 'flex', justifyContent: "space-between", alignItems: 'center', marginBottom: 24}}>
 
-      <Typography variant="h3" gutterBottom>
-        Authorizations
+      <Typography variant="h3">
+        Manage Authorizations
       </Typography>
       {companyUuid ? 
       <Tooltip title="Share and complete this form to create authorizations and activate your utility accounts for intake and tracking.">

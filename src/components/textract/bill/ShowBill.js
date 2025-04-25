@@ -29,7 +29,7 @@ export default function ShowBill(props) {
       return
     }
     const body = {textract_bill_id: selectedTextractBill.id}
-    setSnackbar({message: `Parsing with ${selectedConfiguration.ai_model}...`, severity: "info", loader: <SnackbarLoader />, timeout: 120000})
+    setSnackbar({message: `Parsing with ${user.admin ? selectedConfiguration.ai_model : "AI"}...`, severity: "info", loader: <SnackbarLoader />, timeout: 120000})
     axiosAuth().post(`/${user.admin ? "admin/openai/${url}" : `documents/${url}`}`, body)
       .then(r => {
         setSnackbar({message: "Parsing complete!", severity: "success" })
@@ -42,7 +42,7 @@ export default function ShowBill(props) {
       return
     }
     const body = { utility_account_id }
-    setSnackbar({message: `Parsing with ${selectedConfiguration.ai_model}...`, severity: "info", loader: <SnackbarLoader />, timeout: 120000})
+    setSnackbar({message: `Parsing with ${user.admin ? selectedConfiguration.ai_model : "AI"}...`, severity: "info", loader: <SnackbarLoader />, timeout: 120000})
     axiosAuth().post(`/admin/openai/reparse_account`, body)
       .then(r => {
         setSnackbar({message: r.data.message, severity: "info", loader: <SnackbarLoader />, timeout: 10000})
@@ -69,7 +69,7 @@ export default function ShowBill(props) {
 
   const extractBill = (selectedTextractBill, config) => {
     setSnackbar({message: "Beginning extract...", severity: "info", loader: <SnackbarLoader />})
-    axiosAuth().post(`/admin/textract_bills/${selectedTextractBill.id}/extract`, {s3Key: selectedTextractBill.s3_key, config})
+    axiosAuth().post(`/${user.admin ? "admin/textract_bills" : "documents"}/${selectedTextractBill.id}/extract`, {s3Key: selectedTextractBill.s3_key, config})
     .then(r => {
       setSelectedTextractBill(r.data)
       

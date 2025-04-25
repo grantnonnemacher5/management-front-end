@@ -6,10 +6,11 @@ import Queries from "./Queries"
 import {HelpOutline} from '@material-ui/icons';
 import InvoyageTooltip from "../bill/InvoyageTooltip";
 import SplitRules from "./SplitRules";
+import { useUser } from "../../../contexts/UserContext";
 
 export default function Configuration() {
   const {CONFIGURATION_BASE, snackbar, setSnackbar, selectedConfiguration, setSelectedConfiguration, configurations, setConfigurations, groupedConfigurations, utilityCompanies} = useContext(TextractContext)
-
+  const {user} = useUser();
 
   const handleQueryChange = e => {
     const { name, value } = e.target;
@@ -50,7 +51,7 @@ export default function Configuration() {
     })
   }
   const handleSave = config => {
-    axiosAuth().post(`/admin/textract_configurations/${config.id}/save`, config)
+    axiosAuth().post(`${user.admin ? "/admin/textract_" : "documents/"}configurations/${config.id}/save`, config)
     .then(r => {
       setSnackbar({message: "Saved configuration", severity: "success" })
       setConfigurations(prevState => [
@@ -70,7 +71,7 @@ export default function Configuration() {
   }
 
   const handleNewQuery = config => {
-    axiosAuth().post(`/admin/textract_configurations/${config.id}/queries/new`)
+    axiosAuth().post(`${user.admin ? "/admin/textract_" : "documents/"}configurations/${config.id}/queries/new`)
       .then(r => {
         setSelectedConfiguration(prevState => ({
           ...prevState,
@@ -80,7 +81,7 @@ export default function Configuration() {
   }
 
   const handleDeleteQuery = (query) => {
-    axiosAuth().delete(`/admin/textract_configurations/queries/${query.id}`)
+    axiosAuth().delete(`${user.admin ? "/admin/textract_" : "documents/"}configurations/queries/${query.id}`)
       .then(r => {
         setSelectedConfiguration(prevState => ({
           ...prevState,
@@ -90,7 +91,7 @@ export default function Configuration() {
   }
 
   const handleDeleteSplitRule = (rule) => {
-    axiosAuth().delete(`/admin/textract_configurations/split_rules/${rule.id}`)
+    axiosAuth().delete(`${user.admin ? "/admin/textract_" : "documents/"}configurations/split_rules/${rule.id}`)
       .then(r => {
         setSelectedConfiguration(prevState => ({
           ...prevState,
@@ -121,13 +122,13 @@ export default function Configuration() {
     }))
   }
   const handleConfigSelect = (e) => {
-    axiosAuth().get("/admin/textract_configurations/" + e.target.value).then(r => {
+    axiosAuth().get(`${user.admin ? "/admin/textract_" : "documents/"}configurations/` + e.target.value).then(r => {
       setSelectedConfiguration(r.data.configuration)
     })
   }
   const handleNewConfiguration = _ => {
 
-    axiosAuth().post(`/admin/textract_configurations/new`, CONFIGURATION_BASE)
+    axiosAuth().post(`${user.admin ? "/admin/textract_" : "documents/"}configurations/new`, CONFIGURATION_BASE)
       .then(r => {
         setConfigurations(prevState => [...prevState, r.data.configuration])
         setSelectedConfiguration({...r.data.configuration, queries: [], splitRules: [] } )
@@ -137,7 +138,11 @@ export default function Configuration() {
   return (
     <div>
       <Typography variant="h4">Manage Configuration&nbsp;
-      <InvoyageTooltip title="Update a query configuration to extract any data that's not captured in the provided Tables. For example, usage or demand that aren't correctly parsed in tables." arrow>
+      <InvoyageTooltip title={
+        user.admin 
+          ? "Update a query configuration to extract any data that's not captured in the provided Tables. For example, usage or demand that aren't correctly parsed in tables." 
+          : "Create a configuration in order to configure specific bill behaviors, switch off default validations, or retrieve additional queried data for a given utility. All configurations must be bound to a Utility Company. Run the Selected Configuration's queries by clicking the 'Extract' button on a given bill." 
+      } arrow>
         <IconButton color='primary'>
           <HelpOutline />
         </IconButton>
@@ -177,7 +182,7 @@ export default function Configuration() {
             {utilityCompanies.sort((a,b) => a.name.localeCompare(b.name)).map(uc => <MenuItem key={uc.id} value={uc.id}>{uc.name}</MenuItem>)}
           </Select>
         }
-        <FormGroup>
+        {user.admin && <FormGroup>
           <FormControlLabel control={<Switch
             name="use_forms"
             checked={selectedConfiguration.use_forms}
@@ -198,7 +203,7 @@ export default function Configuration() {
             checked={selectedConfiguration.use_queries}
             onChange={handleSwitchToggle}
             />} label="Queries" />
-        </FormGroup>
+        </FormGroup>}
       </div>
       {/* /* gets_usage_from_queries: false,
        provides_sewer_usage: false, 
@@ -245,35 +250,53 @@ export default function Configuration() {
             </Grid>
           </Grid>
           <Divider style={{margin: 20}} />
-          <Grid container justify="center" spacing={1}>
-            <Grid item xs={2}>
-              <FormControlLabel control={<Switch
-                name="no_lighting_usage"
-                checked={selectedConfiguration.no_lighting_usage}
-                onChange={handleSwitchToggle}
-                />} label="No Lighting Usage" />
+          <Typography variant="h6" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+            Bill Building Controls
+            <Tooltip
+              title="Bill building controls adjust the server-side logic for constructing bills from AI-parsed unstructured data. Examples include options like 'Get invoice date from AI' or 'Force single date range' to customize parsing behavior."
+              arrow
+            >
+              <HelpOutline style={{ marginLeft: '8px', cursor: 'pointer', fontSize: '20px' }} />
+            </Tooltip>
+          </Typography>
+          <Grid container justifyContent="center" spacing={1}>
+            {user.admin && <>
+              <Grid item xs={2}>
+                <FormControlLabel control={<Switch
+                  name="no_lighting_usage"
+                  checked={selectedConfiguration.no_lighting_usage}
+                  onChange={handleSwitchToggle}
+                  />} label="No Lighting Usage" />
+              </Grid>
+              <Grid item xs={2}>
+                <FormControlLabel control={<Switch 
+                  name="storm_water_always_one_esu"
+                  checked={selectedConfiguration.storm_water_always_one_esu}
+                  onChange={handleSwitchToggle}
+                  />} label="Default Storm Water to one ESU" />
+              </Grid>
+              <Grid item xs={2}>
+                <FormControlLabel control={<Switch 
+                  name="provides_sewer_usage"
+                  checked={selectedConfiguration.provides_sewer_usage}
+                  onChange={handleSwitchToggle}
+                />} label="Provides Sewer Usage" />
+              </Grid>
+              <Grid item xs={2}>
+                <FormControlLabel control={<Switch
+                  name="gets_usage_from_queries"
+                  checked={selectedConfiguration.gets_usage_from_queries}
+                  onChange={handleSwitchToggle}
+                  />} label="Gets Usage From Queries" />
+              </Grid>
+              <Grid item xs={2}>
+                <FormControlLabel control={<Switch
+                  name="skip_ocr"
+                  checked={selectedConfiguration.skip_ocr}
+                  onChange={handleSwitchToggle}
+                />} label="Skip OCR" />
             </Grid>
-            <Grid item xs={2}>
-              <FormControlLabel control={<Switch 
-                name="storm_water_always_one_esu"
-                checked={selectedConfiguration.storm_water_always_one_esu}
-                onChange={handleSwitchToggle}
-                />} label="Default Storm Water to one ESU" />
-            </Grid>
-            <Grid item xs={2}>
-              <FormControlLabel control={<Switch 
-                name="provides_sewer_usage"
-                checked={selectedConfiguration.provides_sewer_usage}
-                onChange={handleSwitchToggle}
-              />} label="Provides Sewer Usage" />
-            </Grid>
-            <Grid item xs={2}>
-              <FormControlLabel control={<Switch
-                name="gets_usage_from_queries"
-                checked={selectedConfiguration.gets_usage_from_queries}
-                onChange={handleSwitchToggle}
-                />} label="Gets Usage From Queries" />
-            </Grid>
+            </>}
             <Grid item xs={2}>
               <FormControlLabel control={<Switch
                 name="force_single_date_range"
@@ -295,18 +318,19 @@ export default function Configuration() {
                 onChange={handleSwitchToggle}
                 />} label="Get Total Charges from AI" />
             </Grid>
-            <Grid item xs={2}>
-              <FormControlLabel control={<Switch
-                name="skip_ocr"
-                checked={selectedConfiguration.skip_ocr}
-                onChange={handleSwitchToggle}
-                />} label="Skip OCR" />
-            </Grid>
+            
           </Grid>
 
           <Divider style={{ margin: 16 }} />
-          <Typography variant="h6">Validations</Typography>
-
+          <Typography variant="h6" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            Validations
+            <Tooltip
+              title="Validations check for errors or issues in the data before finalization. If any validations are active, they trigger warnings to alert users, preventing auto-processing until the issues are resolved."
+              arrow
+            >
+              <HelpOutline style={{ marginLeft: '8px', cursor: 'pointer', fontSize: '20px' }} />
+            </Tooltip>
+          </Typography>
           <Grid container style={{textAlign: 'left'}} spacing={1}>
             <Grid item xs={2} justifyContent='flex-start'>
               <FormControlLabel
@@ -468,7 +492,7 @@ export default function Configuration() {
         </>
       }
       <Queries handleNewQuery={handleNewQuery} handleQueryChange={handleQueryChange} handleDeleteQuery={handleDeleteQuery} queries={selectedConfiguration.queries} />
-      <SplitRules handleNewSplitRule={handleNewSplitRule} handleSplitRuleChange={handleSplitRuleChange}  handleDeleteSplitRule={handleDeleteSplitRule} splitRules={selectedConfiguration.splitRules} />
+      {user.admin && <SplitRules handleNewSplitRule={handleNewSplitRule} handleSplitRuleChange={handleSplitRuleChange}  handleDeleteSplitRule={handleDeleteSplitRule} splitRules={selectedConfiguration.splitRules} />}
       {/* basic config form */}
 
       <Button variant="contained" onClick={_ => handleSave(selectedConfiguration)}>Save Configuration</Button>

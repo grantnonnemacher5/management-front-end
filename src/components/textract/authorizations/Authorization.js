@@ -74,12 +74,11 @@ export default function Authorization() {
     }
   }, [authorization]);
 
-  // Handle save action for admins
   const handleSave = async () => {
     setSaving(true);
     try {
       await axiosAuth().put(`/authorizations/${id}`, formData);
-      await fetchAuthorization(); // Refresh data after save
+      await fetchAuthorization();
     } catch (err) {
       console.error('Failed to update authorization:', err);
       setError('Failed to update authorization');
@@ -88,7 +87,6 @@ export default function Authorization() {
     }
   };
 
-  // Handle status change for accounts (unchanged from original)
   const handleStatusChange = (accountId, newStatus) => {
     setAuthorization((prev) => ({
       ...prev,

@@ -119,8 +119,8 @@ export default ({}) => {
               <Tabs value={selectedTab} onChange={(event, newValue) => setSelectedTab(newValue)} aria-label="note tabs">
                 <Tab label="Table Parsing Notes" />
                 <Tab label="Corrective Pass Notes" />
-                <Tab label="HTML Parsing Notes" />
                 <Tab label="Supplementary OCR Instructions" />
+                {user.admin && <Tab label="HTML Parsing Notes" />}
               </Tabs>
               <TabPanel value={selectedTab} index={0} boxPadding={0}>
                 <TextField
@@ -144,9 +144,9 @@ export default ({}) => {
               </TabPanel>
               <TabPanel value={selectedTab} index={2} boxPadding={0}>
                 <TextField
-                  value={selectedNote.html_notes}
+                  value={selectedNote.supplementary_ocr_instructions}
                   onChange={handleChange}
-                  name="html_notes"
+                  name="supplementary_ocr_instructions"
                   multiline
                   rows={15}
                   style={{ width: '100%', padding: 0 }}
@@ -154,9 +154,9 @@ export default ({}) => {
               </TabPanel>
               <TabPanel value={selectedTab} index={3} boxPadding={0}>
                 <TextField
-                  value={selectedNote.supplementary_ocr_instructions}
+                  value={selectedNote.html_notes}
                   onChange={handleChange}
-                  name="supplementary_ocr_instructions"
+                  name="html_notes"
                   multiline
                   rows={15}
                   style={{ width: '100%', padding: 0 }}

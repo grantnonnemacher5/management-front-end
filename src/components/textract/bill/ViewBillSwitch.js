@@ -14,7 +14,7 @@ export default ({showSavedBill, setShowSavedBill}) =>
         onChange={() => setShowSavedBill(prev => !prev)}
         />
       }
-      label={<Typography variant="body1">EP Bill</Typography>}
+      label={<Typography variant="body1">Saved Bill</Typography>}
       labelPlacement="end"
       style={{ marginRight: 0 }} 
       />

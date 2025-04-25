@@ -24,6 +24,26 @@ import Validation from "./validation/Validation"
 import AuthorizationIndex from "./authorizations/AuthorizationIndex";
 import Authorization from "./authorizations/Authorization";
 
+const getInitialTabIndex = (pathname, user) => {
+  
+  if (pathname.includes("/authorizations")) {
+    return 0
+  } 
+
+  if (pathname.includes("/review")) {
+    if (user.admin) {
+      return 3
+    }
+    return 2
+  } 
+
+  if (user.admin) {
+    return 2
+  } 
+  
+  return 1
+}
+
 
 export default function TextractContainer() {
   const history = useHistory()
@@ -58,7 +78,7 @@ export default function TextractContainer() {
   const [groupedConfigurations, setGroupedConfigurations] = useState([<ListSubheader>Loading...</ListSubheader>])
   const [currentScaffold, setCurrentScaffold] = useState(null)
   const [dateRange, setDateRange] = useState({})
-  const [modeTabIndex, setModeTabIndex] = useState(user.admin ? 2 : 1)
+  const [modeTabIndex, setModeTabIndex] = useState(getInitialTabIndex(location.pathname, user))
   const [snackbar, setSnackbar] = useState({
     message: "",
     severity: "success"
@@ -85,16 +105,28 @@ export default function TextractContainer() {
   }
   
   useEffect(() => {
-    const basePath = location.pathname.split("/authorizations")[0].replace(/\/+$/, ''); // Get the base path (e.g., /invoiage or /documents)
-
+    if (!user) return
+    const subrouteRegex = /\/(authorizations|review)/
+    let [basePath, id] = location.pathname.split(subrouteRegex).map(str => str.replace(/\/+$/, '')); // Get the base path (e.g., /invoiage or /documents)
+    if (!basePath || basePath === '/') {
+      basePath = '/documents';
+    } else {
+      // Remove any trailing ID (e.g., /documents/8600 -> /documents)
+      basePath = basePath.replace(/\/\d+$/, '');
+    }
+  
+    console.log('basePath:', basePath, 'id:', id);
+  
     if (modeTabIndex === 0) {
-      // If modeTabIndex is 3, append /authorizations to the current path
-      if (!location.pathname.includes("/authorizations")) {
-        history.push(`${basePath}/authorizations`);
+      if (!location.pathname.includes('/authorizations')) {
+        history.push(`${basePath}/authorizations${id ? '/' + id : ''}`);
+      }
+    } else if (modeTabIndex === 2 && !user.admin) {
+      if (!location.pathname.includes('/review')) {
+        history.push(`${basePath}/review${id ? '/' + id : ''}`);
       }
     } else {
-      // If modeTabIndex is not 3, remove /authorizations from the path
-      if (location.pathname.includes("/authorizations")) {
+      if (subrouteRegex.test(location.pathname)) {
         history.push(basePath);
       }
     }
@@ -102,7 +134,7 @@ export default function TextractContainer() {
 
 
   const fetchConfigurationById = (configId) => {
-    axiosAuth().get(`${user.admin ? "admin/" : ""}/textract_configurations/${configId}`).then(response => {
+    axiosAuth().get(`${user.admin ? "admin/textract_configurations" : "documents/configurations"}/${configId}`).then(response => {
       setSelectedConfiguration(response.data.configuration)
     })
   }
@@ -115,7 +147,7 @@ export default function TextractContainer() {
     })
 
 
-    axiosAuth().get(`${user.admin ? "admin/" : ""}/textract_configurations`)
+    axiosAuth().get(`${user.admin ? "admin/textract_configurations" : "documents/configurations"}`)
     .then(r => {
       setConfigurations(r.data.configurations)
 
@@ -128,7 +160,7 @@ export default function TextractContainer() {
     })
     .catch(err => console.error(err.response))
 
-    axiosAuth().get(user.admin ? "/admin/textract_bills" : "/documents")
+    axiosAuth().get(user.admin ? "/admin/textract_bills" : "/documents/search")
     .then(r => {
       setTextractBills(r.data.textractBills)
     })
@@ -213,12 +245,11 @@ export default function TextractContainer() {
       component: (
         <>
           <TextractAppBar />
-          {user.admin && (
-            <TabPanel value={tabIndex} index={0}>
-              <Configuration />
-            </TabPanel>
-          )}
-          <TabPanel value={tabIndex} index={user.admin ? 1 : 0}>
+          <TabPanel value={tabIndex} index={0}>
+            <Configuration />
+          </TabPanel>
+
+          <TabPanel value={tabIndex} index={1}>
             <Switch>
               <Route exact path="/invoiage" component={Index} />
               <Route path="/invoiage/:id" component={ShowBill} />
@@ -226,10 +257,10 @@ export default function TextractContainer() {
               <Route path="/documents/:id" component={ShowBill} />
             </Switch>
           </TabPanel>
-          <TabPanel value={tabIndex} index={user.admin ? 2 : 1}>
+          <TabPanel value={tabIndex} index={2}>
             <Mappings />
           </TabPanel>
-          <TabPanel value={tabIndex} index={user.admin ? 3 : 2}>
+          <TabPanel value={tabIndex} index={3}>
             <PromptNotes />
           </TabPanel>
         </>
@@ -251,10 +282,10 @@ export default function TextractContainer() {
 
   useEffect(_ => {
     if (user.admin) {
-      setModeTabIndex(2)
+      if (modeTabIndex == 1) setModeTabIndex(getInitialTabIndex(location.pathname, user))
       setTabIndex(1)
-      } else {
-      setTabIndex(0)
+    } else {
+      setTabIndex(1)
     }
   }, [user.admin])
 
