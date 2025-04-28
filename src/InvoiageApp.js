@@ -5,7 +5,7 @@ import SignIn from "./components/InvoiageSignIn";
 import SignUp from "./components/InvoiageSignUp";
 import InvoiageNavigation from "./components/InvoiageNavigation";
 import InvoiageCopyright from "./components/InvoiageCopyright";
-import {theme, darkTheme, invoiageTheme, buildTheme} from "./themes/eptheme";
+import { invoiageTheme } from "./themes/eptheme";
 import Confetti from "./utils/Confetti"
 import { Route, BrowserRouter, useHistory, Switch } from "react-router-dom";
 
@@ -25,7 +25,7 @@ import Authorization from "./components/textract/authorizations/Authorization";
 function App() {
   const [user, setUser] = useState({loggedIn: !!localStorage.getItem("jwt")})
   const [properties, setProperties] = useState([])
-  const [activeTheme, setActiveTheme] = useState(theme)
+  const [activeTheme, setActiveTheme] = useState(invoiageTheme)
   const [selectedTemplate, setSelectedTemplate] = useState({name: "", subject: "", body: ""})
   const [widgetOptions, setWidgetOptions] = useState({})
   const prefersDarkMode = useMediaQuery('(prefers-color-scheme: dark)');
