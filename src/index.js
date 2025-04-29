@@ -16,7 +16,7 @@ ReactDOM.render(
 
 // Dynamically set favicon and related icons
 const isInvoiage = process.env.REACT_APP_MODE === 'invoiage';
-const basePath = isInvoiage ? '/invoiage' : '';
+const basePath = isInvoiage ? '/invoiage_assets' : '';
 
 // Update favicon
 const favicon = document.querySelector("link[rel*='icon'][href*='favicon.ico']") || document.createElement('link');
