@@ -400,6 +400,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                       epName={bill.ep_utility_company_name }
                       resourceText={bill.utility_company_name}
                       resourceId={bill.utility_company_id}
+                      user={user}
                     />
                     {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && !user.os && user.admin && bill.auto_process_in_invoyage &&
                     <InvoyageTooltip title={`Auto-Process ${bill.ep_utility_company_name}`} arrow>
@@ -413,6 +414,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                       epName={bill.ep_acct_num}
                       resourceText={bill.acct_num}
                       resourceId={bill.utility_account_id}
+                      user={user}
                     />
                     {["GPT_PARSED", "ERROR"].includes(bill.status) && bill.utility_account_id && !user.os && user.admin && bill.auto_process_in_invoyage &&
                     <InvoyageTooltip title={`Auto-Process ${bill.ep_acct_num}`} arrow>
@@ -426,6 +428,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                       epName={bill.ep_meter_num }
                       resourceText={bill.meter_num}
                       resourceId={bill.utility_meter_id}
+                      user={user}
                     />
                   </TableCell>
                   <TableCell className={classes.tableCell}>{getFormattedDateTZ(bill.gpt_start_date)}</TableCell>
