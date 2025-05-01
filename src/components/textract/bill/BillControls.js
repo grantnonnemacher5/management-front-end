@@ -35,13 +35,14 @@ export default ({handleSave, gptBill, textractBill, handleReprocess, handleSkip,
           onClick={_ => handleReprocess(textractBill)} 
           className="control-button reprocess-button" 
           variant="outlined">Reprocess</Button>}
+      {user.admin && 
       <Tooltip title="Report a data parsing issue">
         <Link href="https://forms.hive.com/?formId=q48dyQNLhYQSdvzSy" target="_blank" rel="noopener noreferrer">
           <IconButton>
             <img src={hiveLogo} alt="Hive Logo" style={{ height: '36px' }} />
           </IconButton>
         </Link>
-      </Tooltip>
+      </Tooltip>}
     </div>
   )
 }

@@ -37,6 +37,21 @@ export default function ShowBill(props) {
       })
       .catch(err => setSnackbar({message: "GPT parsing failed", severity: "error" }))
   }
+
+  const rebuildFromScratch = (selectedTextractBill) => {
+    if (!window.confirm("Are you sure you want to delete and rebuild this bill from scratch?")) {
+      return
+    }
+    const body = {textract_bill_id: selectedTextractBill.id}
+    setSnackbar({message: `Rebuilding bill...`, severity: "info", loader: <SnackbarLoader />, timeout: 120000})
+    axiosAuth().post(`/${user.admin ? `admin/textract_bills` : `documents`}/${selectedTextractBill.id}/rebuild_metadata`, body)
+      .then(r => {
+        setSnackbar({message: "Parsing complete!", severity: "success" })
+        setSelectedTextractBill(r.data.bill)
+      })
+      .catch(err => setSnackbar({message: "GPT parsing failed", severity: "error" }))
+  }
+
   const reparseAccount = (utility_account_id) => {
     if (!window.confirm("You are about to attempt to reparse this ENTIRE ACCOUNT and all its unprocessed bills. Are you sure you wish to continue?")) {
       return
@@ -90,6 +105,7 @@ export default function ShowBill(props) {
         parseWithGPT={parseWithGPT}
         reparseAccount={reparseAccount}
         deselectBill={deselectBill}
+        rebuildFromScratch={rebuildFromScratch}
       />
       <div style={{display: 'flex'}}>
         <div style={{display: 'flex', flexDirection: "column"}}>

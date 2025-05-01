@@ -8,10 +8,11 @@ import axiosAuth from "../../../utils/axiosWithAuth";
 import AccountSelect from "./form/AccountSelect";
 import CompanySelect from "./form/CompanySelect";
 import InvoyageTooltip from "./InvoyageTooltip";
-import { PictureAsPdf } from "@material-ui/icons";
+
 import { useUser } from "../../../contexts/UserContext";
 import Loader from "react-loader-spinner";
 import { debounce } from 'lodash';
+import BillNavControls from "./BillNavControls"
 
 const BillNavLoader = _ => {
   const {activeTheme} = useUser() 
@@ -25,7 +26,7 @@ const BillNavLoader = _ => {
   /> 
 }
 
-export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill,extractBill,selectedConfiguration}) => {
+export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill,extractBill,selectedConfiguration, rebuildFromScratch}) => {
   const {dateRange, setDateRange, currentScaffold, setCurrentScaffold, loadingQueue, snackbar, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany } = useContext(TextractContext)
   const {user} = useUser()
   useEffect(_ => {
@@ -127,38 +128,14 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
           isDisabled={selectedTextractBill.status.includes("PROCESSED_")}
         />
         &nbsp;&nbsp;
-        <div className="invoyage-bill-controls">
-        {!user.os ? 
-            <>
-              <Button variant="contained" disabled={!selectedConfiguration || !selectedTextractBill} onClick={_ => extractBill(selectedTextractBill, selectedConfiguration)}>Extract Bill</Button>&nbsp;
-              {!!selectedTextractBill.tables && selectedTextractBill.utility_company_id && !selectedTextractBill.status.includes("PROCESSED_") && 
-                <>
-                  <Button disabled={snackbar && snackbar.message && snackbar.message.includes("Parsing with")} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>
-                    {!selectedTextractBill.gpt_bill ? "Parse bill with AI" : "Redo Initial Parsing"}
-                  </Button>
-                  &nbsp;
-                  {selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message  && snackbar.message.includes("Parsing with")} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill, "do_second_pass")}>
-                    Do Corrective Pass
-                  </Button>}
-                  &nbsp;
-                  {selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message && snackbar.message.includes("Parsing with")} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill, "do_supplementary_pass")}>
-                    Do Supplemental Pass
-                  </Button>}
-                  {false && selectedTextractBill.gpt_bill && <Button disabled={snackbar && snackbar.message && snackbar.message.includes("Parsing with")} variant="contained"  onClick={_ => reparseAccount(selectedTextractBill.utility_account_id)}>
-                    Redo Account Parsing
-                  </Button>}
-                </>
-              }
-              &nbsp;
-            </>
-            : <Button disabled={snackbar && snackbar.message && snackbar.message.includes("Parsing with")} variant="contained"  onClick={_ => parseWithGPT(selectedTextractBill)}>
-            {!selectedTextractBill.gpt_bill ? "Parse bill with AI" : "Redo Bill Parsing"}
-          </Button>
-          }
-          <InvoyageTooltip title={selectedTextractBill.s3_key && selectedTextractBill.s3_key.split("/").pop()} arrow>
-            <Link href={selectedTextractBill.download_url} target="_blank"><IconButton color='primary'><PictureAsPdf /></IconButton></Link>
-          </InvoyageTooltip>
-        </div>
+        <BillNavControls
+        selectedConfiguration={selectedConfiguration}
+        selectedTextractBill={selectedTextractBill}
+        snackbar={snackbar}
+        extractBill={extractBill}
+        rebuildFromScratch={rebuildFromScratch}
+        parseWithGPT={parseWithGPT}
+      />
       </div>
       <div>
         <Button variant='outlined' onClick={_ => deselectBill()}>Close X</Button>

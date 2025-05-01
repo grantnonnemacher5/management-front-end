@@ -192,14 +192,14 @@ export default function GPTBill({bill, setBill}) {
 
   const handleReprocess = tb => {
     setLoading(true)
-    axiosAuth().post("/admin/openai/revert", {textract_bill_id: tb.id})
+    axiosAuth().post(`/${user.admin ? "admin/openai" : "documents"}/revert`, {textract_bill_id: tb.id})
     .then(r => {
       setLoading(false)
       console.log(r);
       if (r.data.success) {
         setSnackbar({message: `Reverted Invoiage #${bill.id}`, severity: "info",  loader: null })
         setBill(prevState => ({...prevState, status: "GPT_PARSED"}))
-        axiosAuth().get(`/admin/textract_bills/${ tb.id}`)
+        axiosAuth().get(`/${user.admin ? "admin/textract_bills" : "documents"}/${tb.id}`)
         .then(r => {
           setSelectedTextractBill(r.data)
         })
@@ -213,13 +213,13 @@ export default function GPTBill({bill, setBill}) {
   
   const handleSkip = (tb) => {
     setLoading(true)
-    axiosAuth().post("/admin/openai/skip", {textract_bill_id: tb.id})
+    axiosAuth().post(`/${user.admin ? "admin/openai" : "documents"}/skip`, {textract_bill_id: tb.id})
     .then(r => {
       setLoading(false)
       console.log(r);
       r.data.success && setBill(prevState => ({...prevState, status: "PROCESSED_FORCE"}))
       setSnackbar({message: `Skipped Invoiage #${bill.id}`, severity: "info",  loader: null })
-      history.push(`/Invoiage/${tb.queue.next || tb.queue.prev || ""}`)
+      history.push(`/invoiage/${tb.queue.next || tb.queue.prev || ""}`)
     })
     .catch(e => {
       setSnackbar({message: `Could not skip Invoiage #${bill.id}`, severity: "error",  loader: null })
@@ -232,7 +232,7 @@ export default function GPTBill({bill, setBill}) {
     setErrors([])
     console.log("Bill from handleSave", b)
     setSnackbar({message: `Saving #${bill.id}...`, severity: "info",  loader: <SnackbarLoader /> })
-    axiosAuth().post("/admin/openai/create_bill", {bill: b})
+    axiosAuth().post(`/${user.admin ? "admin/openai" : "documents"}/create_bill`, {bill: b})
     .then(r => {
       console.log(r)
       setLoading(false)
@@ -241,11 +241,11 @@ export default function GPTBill({bill, setBill}) {
         setSnackbar({message: `Could not save Invoiage #${bill.id}`, severity: "error",  loader: null })
       } else if (r.data.success) {
         setBill(prevState => ({...prevState, status: "PROCESSED_MANUAL"}))
-        axiosAuth().get(`/admin/textract_bills/${b.textract_bill_id}`)
+        axiosAuth().get(`/${user.admin ? "admin/textract_bills" : "documents"}/${b.textract_bill_id}`)
         .then(r => {
           setSnackbar({message: `Saved Invoiage #${bill.id}`, severity: "success",  loader: null })
           setSelectedTextractBill(r.data)
-          history.push(`/Invoiage/${tb.queue.next || tb.queue.prev || ""}`)
+          history.push(`/invoiage/${tb.queue.next || tb.queue.prev || ""}`)
           
         })
           
@@ -393,7 +393,7 @@ export default function GPTBill({bill, setBill}) {
           </div>
           <div style={{display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-start'}}>
             {serverErrors && <ServerErrors />}
-            {user.admin && <BillControls
+            <BillControls
               loading={loading}
               handleReprocess={handleReprocess}
               gptBill={gptBill}
@@ -402,7 +402,7 @@ export default function GPTBill({bill, setBill}) {
               handleSave={handleSave}
               handleSkip={handleSkip}
               handleUpdate={handleUpdate}
-            />}
+            />
           </div>
           <ErrorMessages errors={errors} />
           <UamNotesModal 
