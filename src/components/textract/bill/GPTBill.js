@@ -109,7 +109,7 @@ export default function GPTBill({bill, setBill}) {
       const source = axios.CancelToken.source();
       const axiosInstance = axiosAuth();
       activeRequest.current = axiosInstance.post(
-        "/admin/openai/get_validation_errors",
+        `/${user.admin ? "admin/openai" : "documents"}/get_validation_errors`,
         { bill: gptBill },
         { cancelToken: source.token }
       );
@@ -126,7 +126,7 @@ export default function GPTBill({bill, setBill}) {
         console.log("Request canceled:", error.message);
       }
     }
-  }, []); 
+  }, [user]); 
 
   const debouncedFetchValidations = useMemo(
     () => debounce(fetchValidations, 1500, { leading: false, trailing: true }),
