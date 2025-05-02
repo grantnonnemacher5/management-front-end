@@ -364,7 +364,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                     direction={filters.order}
                     onClick={() => handleSortChange('tb.processed_at')}
                   >
-                    Processed Date
+                    Processed At
                   </TableSortLabel>
                 </TableCell>
                 <TableCell className={classes.tableCell}>  
@@ -382,7 +382,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                     onClick={onClick}
                     to={`/${user.admin ? "invoiage" : "documents"}/${bill.id}`}>
                       {bill.id}
-                      {bill.os_can_process && !bill.exclude_from_t1_processing ? <b>&nbsp;T1</b> : ""}
+                      {bill.os_can_process && !bill.exclude_from_t1_processing && user.admin ? <b>&nbsp;T1</b> : ""}
                     </Link>
                   </TableCell>
                   {/* <TableCell className={classes.tableCell}>
@@ -438,7 +438,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                     {bill.delivery_id && parseYYYYMMDDToLocaleString(bill.delivery_id) }
                   </TableCell>
                   <TableCell className={classes.tableCell}>
-                    <InvoyageStatus key={`${bill.id}-${bill.status}`} status={bill.status} title={bill.last_error_cause} />
+                    <InvoyageStatus key={`${bill.id}-${bill.status}`} status={bill.status} title={bill.last_error_cause} user={user} />
                   </TableCell>
                   <TableCell className={classes.tableCell}>
                     {bill.processed && bill.processed_at ?
