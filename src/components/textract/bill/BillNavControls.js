@@ -50,20 +50,6 @@ const BillControls = ({
         selectedTextractBill.utility_company_id &&
         !selectedTextractBill.status.includes('PROCESSED_') && (
           <>
-            {!selectedTextractBill.processed &&
-              selectedTextractBill.status !== 'UNPROCESSED' && (
-                <InvoyageTooltip title={TOOLTIP_TEXTS.rebuildMetadata} arrow>
-                  <span>
-                    <Button
-                      disabled={parsingInProgress}
-                      variant="contained"
-                      onClick={() => rebuildFromScratch(selectedTextractBill)}
-                    >
-                      Reset All Metadata and Rebuild
-                    </Button>
-                  </span>
-                </InvoyageTooltip>
-              )}
             <InvoyageTooltip title={TOOLTIP_TEXTS.parseWithAI} arrow>
               <span>
                 <Button
@@ -107,6 +93,20 @@ const BillControls = ({
                 </span>
               </InvoyageTooltip>
             )}
+            {!selectedTextractBill.processed &&
+              selectedTextractBill.status !== 'UNPROCESSED' && (
+                <InvoyageTooltip title={TOOLTIP_TEXTS.rebuildMetadata} arrow>
+                  <span>
+                    <Button
+                      disabled={parsingInProgress}
+                      variant="contained"
+                      onClick={() => rebuildFromScratch(selectedTextractBill)}
+                    >
+                      Reset All Metadata and Rebuild
+                    </Button>
+                  </span>
+                </InvoyageTooltip>
+              )}
           </>
         )}
       <InvoyageTooltip

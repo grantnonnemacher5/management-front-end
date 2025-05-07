@@ -48,7 +48,7 @@ export default ({table, status, title, user}) => {
           }}
           >
           <Typography variant="body1" color="white" style={{fontWeight: 'bold'}}>
-            {(user.admin ? TEXT_MAP[status] : CLIENT_USER_TEXT_MAP[status]) || "Unprocessed"}
+            {(user && user.admin ? TEXT_MAP[status] : CLIENT_USER_TEXT_MAP[status]) || "Unprocessed"}
           </Typography>
         </Box>
       </div>

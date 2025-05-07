@@ -18,6 +18,7 @@ import { debounce } from 'lodash';
 import ViewBillSwitch from "./ViewBillSwitch"
 import axios from 'axios'; 
 import { useUser } from "../../../contexts/UserContext"
+import ReasoningAccordion from "./ReasoningAccordion"
 
 const getBaseGptBill = tb => ({
   start_date: null,
@@ -390,6 +391,7 @@ export default function GPTBill({bill, setBill}) {
               />
             </>}
             <GPTResponse response={gptBill.response} confidence={gptBill.confidence} />
+            <ReasoningAccordion reasoning={bill.reasoning} />
           </div>
           <div style={{display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-start'}}>
             {serverErrors && <ServerErrors />}
