@@ -108,8 +108,8 @@ export default ({selectedTextractBill,parseWithGPT, reparseAccount, deselectBill
     
     <div className="bill-nav">
       <div className='nav-controls'>
-        {<RouterLink className='nav-link' to={!!selectedTextractBill.queue.prev ? `/Invoiage/${selectedTextractBill.queue.prev}` : "#"}><Button disabled={!selectedTextractBill.queue.prev}><ArrowBackOutlined />&nbsp;Prev</Button></RouterLink>}
-        {<RouterLink className='nav-link'to={!!selectedTextractBill.queue.next ? `/Invoiage/${selectedTextractBill.queue.next}` : "#"}><Button disabled={!selectedTextractBill.queue.next}>Next <ArrowForwardOutlined /></Button></RouterLink>}
+        {<RouterLink className='nav-link' to={!!selectedTextractBill.queue.prev ? `/documents/${selectedTextractBill.queue.prev}` : "#"}><Button disabled={!selectedTextractBill.queue.prev}><ArrowBackOutlined />&nbsp;Prev</Button></RouterLink>}
+        {<RouterLink className='nav-link'to={!!selectedTextractBill.queue.next ? `/documents/${selectedTextractBill.queue.next}` : "#"}><Button disabled={!selectedTextractBill.queue.next}>Next <ArrowForwardOutlined /></Button></RouterLink>}
         {loadingQueue && <BillNavLoader /> }
       </div>
       <div className='textract-bill-header'>
