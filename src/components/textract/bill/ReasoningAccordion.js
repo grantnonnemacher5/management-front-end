@@ -4,7 +4,7 @@ import { Button, Collapse, Box, TextField } from '@material-ui/core'
 export default function ReasoningAccordion({ reasoning }) {
   const [expanded, setExpanded] = useState(false)
 
-  if (!reasoning) {
+  if (!reasoning || reasoning === "undefined") {
     // Nothing to show if there's no reasoning text
     return null
   }
