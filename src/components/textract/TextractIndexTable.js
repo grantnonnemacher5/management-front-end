@@ -380,7 +380,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                     component={RouterLink}
                     style={{cursor: "pointer"}} 
                     onClick={onClick}
-                    to={`/${user.admin ? "invoiage" : "documents"}/${bill.id}`}>
+                    to={`/${process.env.REACT_APP_MODE != 'invoiage' ? "invoiage" : "documents"}/${bill.id}`}>
                       {bill.id}
                       {bill.os_can_process && !bill.exclude_from_t1_processing && user.admin ? <b>&nbsp;T1</b> : ""}
                     </Link>

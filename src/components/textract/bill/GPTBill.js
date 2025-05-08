@@ -308,8 +308,8 @@ export default function GPTBill({bill, setBill}) {
           }
           {!bill.gpt_bill && <Typography variant="h4">
             {bill.tables
-              ? `Click "Parse with GPT" to analyze line items`
-              : `You must extract tables to parse with GPT`
+              ? `Click "Parse with AI" to analyze line items`
+              : `You must extract tables to parse with AI`
             }
           </Typography>}
           { false && !!processingNotes.length && 
