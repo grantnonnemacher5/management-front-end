@@ -7,6 +7,7 @@ import ValidationSelector from "./ValidationSelector";
 import TabPanel from "../../request-emails/TabPanel";
 import ValidationSourceSelector from "./ValidationSourceSelector";
 import ValidationCreatedBySelector from "./ValidationCreatedBySelector";
+import Olive from "./Olive";
 import { TextField, Slider, Typography, Grid} from "@material-ui/core";
 import { debounce } from 'lodash';
 import { useUser } from "../../../contexts/UserContext";
@@ -160,14 +161,28 @@ export default function Validation() {
           </Grid>
         </Grid>
       </TabPanel>
+      <TabPanel value={validationTabIndex} index={2} >
+        <Grid container spacing={2} alignItems="center" justifyContent='space-around' style={{ marginBottom: 20, marginLeft: 20 }}>
+          <Grid item>
+            <ValidationSelector
+              uams={uams}
+              selectedUamId={selectedUamId}
+              setSelectedUamId={setSelectedUamId}
+              loading={loading}
+            />
+          </Grid>
+        </Grid>
+      </TabPanel>
      
 
-      <div style={{ display: "flex", justifyContent: "center" }}>
-        <div>
-          <ValidationChart dataRows={chartData} uam={selectedUam} user={user} />
-        </div>
-        {selectedUam && <MeterInfo uam={selectedUam} />}
-      </div>
+      {validationTabIndex == 2 
+        ? <Olive />
+        : <div style={{ display: "flex", justifyContent: "center" }}>
+          <div>
+            <ValidationChart dataRows={chartData} uam={selectedUam} user={user} />
+          </div>
+          {selectedUam && <MeterInfo uam={selectedUam} />}
+        </div>}
     </div>
   );
 }

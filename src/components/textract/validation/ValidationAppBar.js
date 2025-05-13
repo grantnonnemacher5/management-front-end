@@ -18,6 +18,7 @@ export default function ValidationAppBar({validationTabIndex, setValidationTabIn
           onChange={(e, val) => setValidationTabIndex(val)}>
           <Tab label="Daily" {...a11yProps(0)} />
           <Tab label="Browse All" {...a11yProps(1)} />
+          <Tab label="Olive 🤖" {...a11yProps(2)} />
       </Tabs>}
     </AppBar>
   )
