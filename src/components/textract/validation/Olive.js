@@ -8,7 +8,7 @@ export default function Olive() {
   const {user} = useUser();
 
   useEffect(_ => {
-    axiosAuth().get(`/${user.admin ? 'admin/textract_bills' : 'documents'}/validations?page=${page}`)
+    axiosAuth().get(`/${user.admin ? 'admin/textract_bills' : 'documents'}/ai_validations?page=${page}`)
       .then(r => {
         console.log(r.data)
         setValidations(r.data.validations)
