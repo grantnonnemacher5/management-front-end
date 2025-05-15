@@ -161,18 +161,6 @@ export default function Validation() {
           </Grid>
         </Grid>
       </TabPanel>
-      <TabPanel value={validationTabIndex} index={2} >
-        <Grid container spacing={2} alignItems="center" justifyContent='space-around' style={{ marginBottom: 20, marginLeft: 20 }}>
-          <Grid item>
-            <ValidationSelector
-              uams={uams}
-              selectedUamId={selectedUamId}
-              setSelectedUamId={setSelectedUamId}
-              loading={loading}
-            />
-          </Grid>
-        </Grid>
-      </TabPanel>
      
 
       {validationTabIndex == 2 
