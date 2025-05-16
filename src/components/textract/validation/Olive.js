@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Slider, Typography, TextField, Box } from '@material-ui/core'
 import axiosAuth from '../../../utils/axiosWithAuth'
 import OliveTable from "./OliveTable"
