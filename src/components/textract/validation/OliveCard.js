@@ -13,6 +13,7 @@ import {
 import { makeStyles } from '@material-ui/core/styles';
 import { getFormattedDateUTC } from '../../helpers/date-helpers';
 import { useUser } from '../../../contexts/UserContext';
+import Markdown from 'markdown-to-jsx'
 
 // Define styles using makeStyles for MUI v4
 const useStyles = makeStyles((theme) => ({
@@ -146,13 +147,10 @@ export default function ValidationCard({
               <Typography variant="h6" style={{ marginTop: 16 }}>
                 Validation Response:
               </Typography>
-              <Typography
-                variant="body2"
-                className={classes.responseBox}
-                style={{ whiteSpace: 'pre-line' }}
+              <Markdown
               >
                 {validation.response}
-              </Typography>
+              </Markdown>
             </>
           )}
           {validation.next_steps && (

@@ -3,6 +3,8 @@ import { Slider, Typography, TextField, Box } from '@material-ui/core'
 import axiosAuth from '../../../utils/axiosWithAuth'
 import OliveTable from "./OliveTable"
 import { useUser } from '../../../contexts/UserContext'
+import './Olive.scss'
+import {debounce} from 'lodash';
 
 /**
  * A panel that contains the confidence slider and date range pickers,
@@ -117,9 +119,23 @@ export default function Olive() {
       .catch(err => console.error(err))
   }, [filters, order, sort, page, confidenceRange, dateRange, user])
 
+  // Immediately fetch on mount/update
   useEffect(() => {
     fetchValidations()
   }, [fetchValidations])
+
+  // Debounce the fetchValidations for filter panel
+  const debouncedFetchValidations = useMemo(
+    () => debounce(fetchValidations, 250),
+    [fetchValidations]
+  )
+
+  // Cleanup debounce on unmount
+  useEffect(() => {
+    return () => {
+      debouncedFetchValidations.cancel()
+    }
+  }, [debouncedFetchValidations])
 
   const handleConfidenceChange = (e, newVal) => setConfidenceRange(newVal)
   const handleStartDateChange = newDate => setDateRange([newDate, dateRange[1]])
@@ -135,7 +151,7 @@ export default function Olive() {
         onConfidenceChange={handleConfidenceChange}
         onStartDateChange={handleStartDateChange}
         onEndDateChange={handleEndDateChange}
-        onApplyFilters={fetchValidations}
+        onApplyFilters={debouncedFetchValidations}
         formatDate={formatDate}
       />
       <OliveTable

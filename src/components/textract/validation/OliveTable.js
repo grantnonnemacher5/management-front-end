@@ -147,6 +147,10 @@ export default function OliveTable({ validations, fetchValidations, filters, ord
 
   };
 
+  const getRowClassName = (params) => {
+    return `${params.row.human_validation_status.toLowerCase()}-row`;
+  };
+
   return (
     <div className="validation-queue-table">
       {validations.length ? (
@@ -171,6 +175,7 @@ export default function OliveTable({ validations, fetchValidations, filters, ord
             onColumnVisibilityChange={handleColumnVisibilityChange}
             pageSizeOptions={[20, 50, 100]}
             components={{ Toolbar: GridToolbar }}
+            getRowClassName={getRowClassName}
           />
         </>
       ) : loadingValidations ? (
