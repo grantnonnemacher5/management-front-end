@@ -94,6 +94,10 @@ export default function ValidationCard({
             </Link>
           </Typography>
           <Typography variant="body1">
+            <strong>Bill Entered By:</strong>{' '}
+            {validation.created_by_user || 'System 🤖'}
+          </Typography>
+          <Typography variant="body1">
             <strong>Textract Bill ID:</strong>{' '}
             <Link
               href={`/${process.env.REACT_APP_MODE == 'invoiage' ? 'documents' : 'invoiage'}/${validation.textract_bill_id}`}
@@ -130,14 +134,12 @@ export default function ValidationCard({
           </Typography>
           <Typography variant="body1">
             <strong>Validated At:</strong>{' '}
-            {getFormattedDateUTC(validation.updated_at)}
+            <span>{new Date(validation.updated_at).toLocaleDateString()} </span>
+            <span style={{ whiteSpace: 'nowrap' }}>{new Date(validation.updated_at).toLocaleTimeString()}</span>
           </Typography>
           <Typography variant="body1">
             <strong>Validated By:</strong>{' '}
-            {validation.validated_by_user_id || 'N/A'}
-          </Typography>
-          <Typography variant="body1">
-            <strong>Archived:</strong> {validation.archived ? 'Yes' : 'No'}
+            {validation.validated_by_user || 'N/A'}
           </Typography>
           {validation.response && (
             <>
