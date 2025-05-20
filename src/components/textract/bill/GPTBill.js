@@ -220,7 +220,7 @@ export default function GPTBill({bill, setBill}) {
       console.log(r);
       r.data.success && setBill(prevState => ({...prevState, status: "PROCESSED_FORCE"}))
       setSnackbar({message: `Skipped Invoiage #${bill.id}`, severity: "info",  loader: null })
-      history.push(`/${user.admin ? "invoiage" : "documents"}/${tb.queue.next || tb.queue.prev || ""}`)
+      history.push(`/${process.env.REACT_APP_MODE != "invoiage" ? "invoiage" : "documents"}/${tb.queue.next || tb.queue.prev || ""}`)
     })
     .catch(e => {
       setSnackbar({message: `Could not skip Invoiage #${bill.id}`, severity: "error",  loader: null })
@@ -246,7 +246,7 @@ export default function GPTBill({bill, setBill}) {
         .then(r => {
           setSnackbar({message: `Saved Invoiage #${bill.id}`, severity: "success",  loader: null })
           setSelectedTextractBill(r.data)
-          history.push(`/${user.admin ? "invoiage" : "documents"}/${tb.queue.next || tb.queue.prev || ""}`)
+          history.push(`/${process.env.REACT_APP_MODE != "invoiage" ? "invoiage" : "documents"}/${tb.queue.next || tb.queue.prev || ""}`)
           
         })
           
