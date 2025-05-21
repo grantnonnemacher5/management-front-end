@@ -23,6 +23,7 @@ import UserContext from "../../contexts/UserContext";
 import Validation from "./validation/Validation"
 import AuthorizationIndex from "./authorizations/AuthorizationIndex";
 import Authorization from "./authorizations/Authorization";
+import SchemaEditor from "./schemas/SchemaEditor";
 
 const getInitialTabIndex = (pathname, user) => {
   
@@ -59,7 +60,8 @@ export default function TextractContainer() {
     no_lighting_usage: false,
     storm_water_always_one_esu: true,
     provides_sewer_usage: false,
-    gets_usage_from_queries: false
+    gets_usage_from_queries: false,
+    schema_id: null
   }
   const {user} = useContext(UserContext)
   const [fetchNew, setFetchNew] = useState(false)
@@ -262,6 +264,9 @@ export default function TextractContainer() {
           </TabPanel>
           <TabPanel value={tabIndex} index={3}>
             <PromptNotes />
+          </TabPanel>
+          <TabPanel value={tabIndex} index={4}>
+            <SchemaEditor />
           </TabPanel>
         </>
           ),

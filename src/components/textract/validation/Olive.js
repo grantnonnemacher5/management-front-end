@@ -126,7 +126,7 @@ export default function Olive() {
 
   // Debounce the fetchValidations for filter panel
   const debouncedFetchValidations = useMemo(
-    () => debounce(fetchValidations, 250),
+    () => debounce(fetchValidations, 500),
     [fetchValidations]
   )
 

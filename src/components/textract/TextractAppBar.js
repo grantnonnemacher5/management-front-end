@@ -74,6 +74,7 @@ export default function TextractAppBar() {
         <Tab label={`${user.admin ? "Bills" : "Documents"}`} {...a11yProps(1)} />
         <Tab label="Line Item Mappings" {...a11yProps(2)} />
         <Tab label="AI Instructions" {...a11yProps(3)} />
+        <Tab label="Schema Editor" {...a11yProps(4)} />
       </Tabs>
     )}
     </AppBar>
