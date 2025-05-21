@@ -19,6 +19,9 @@ const CLIENTS = [{
 },{
   name: "Highland Fleets",
   id: 2781
+},{
+  name: "Demo Company",
+  id: 2351
 }]
 
 const NULL_COMPANY_SELECTOR = {id: null, name: "No Company Selected"}

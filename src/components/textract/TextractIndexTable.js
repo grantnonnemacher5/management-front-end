@@ -183,6 +183,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 <MenuItem key="11" value="11">EnergyPrint, Inc.</MenuItem>
                 <MenuItem key="445" value="445">Trane – Chesapeake, VA</MenuItem>
                 <MenuItem key="2781" value="2781">Highland Fleets</MenuItem>
+                <MenuItem key="2351" value="2351">Demo Company</MenuItem>
               </Select>
             </FormControl>}
             <FormControl variant="outlined" style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}>
