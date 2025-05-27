@@ -4,9 +4,11 @@ import OnboardMeter from "./OnboardMeter"
 import axiosAuth from "../../../../utils/axiosWithAuth"
 import {useEffect} from "react"
 import {useState} from "react"
+import { useUser } from "../../../../contexts/UserContext"
 
 
 export default ({bill, setBill}) => {
+  const {user} = useUser()
   const [formData, setFormData] = useState({
     properties: [],
     energyTypes: [],
@@ -14,7 +16,7 @@ export default ({bill, setBill}) => {
     dmuMap: {}
   })
   useEffect(_ => {
-    axiosAuth().get('/admin/textract_bills/onboarding/formData')
+    axiosAuth().get(`/${ user.admin ? `admin/textract_bills` : `documents`}/onboarding/formData`)
     .then(r => {console.log(r.data); setFormData(r.data)})
     .catch(e => console.log(e))
 

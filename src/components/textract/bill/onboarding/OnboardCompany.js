@@ -4,15 +4,17 @@ import {Add} from "@material-ui/icons"
 import { titleize } from "../../../helpers/string-helpers"
 import {useState, useContext} from "react";
 import TextractContext from "../../../../contexts/TextractContext";
+import { useUser } from "../../../../contexts/UserContext";
 
 
 export default ({bill, setBill}) => {
   const [companyName, setCompanyName] = useState(titleize(bill.utility_company_name || ""))
+  const {user} = useUser();
   const {utilityCompanies, setUtilityCompanies, setSelectedTextractBill} = useContext(TextractContext)
   const handleAdd = _ => {
     console.log("adding...")
     const newCompany = {name: titleize(bill.utility_company_name)}
-    axiosAuth().post(`/admin/textract_bills/onboarding/utility_company`, {textract_bill_id: bill.id, newCompany})
+    axiosAuth().post(`/${ user.admin ? `admin/textract_bills` : `documents`}/onboarding/utility_company`, {textract_bill_id: bill.id, newCompany})
       .then(createResponse => {
         console.log("createResponse", createResponse)
         axiosAuth().get(`/admin/utility_companies`)

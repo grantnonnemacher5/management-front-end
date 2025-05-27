@@ -4,11 +4,13 @@ import InvoyageTooltip from "../InvoyageTooltip";
 import TextractContext from "../../../../contexts/TextractContext";
 import LaunchIcon from '@material-ui/icons/Launch';
 import axiosAuth from "../../../../utils/axiosWithAuth";
+import { useUser } from "../../../../contexts/UserContext";
 
 
 
 const CompanySelect = ({isDisabled}) => {
     const {selectedUtilityCompany, utilityCompanies, setSelectedAccount, setSelectedUtilityCompany, selectedTextractBill, setSelectedTextractBill} = useContext(TextractContext)
+    const {user} = useUser()
     const handleChange = (e, newValue) => {
         const paramsToUpdate = {utility_company_id: newValue ? newValue.id : null}
         if (!newValue || !newValue.id) paramsToUpdate.utility_account_id = null
@@ -17,7 +19,7 @@ const CompanySelect = ({isDisabled}) => {
             setSelectedAccount(null)
         }
     
-        axiosAuth().put(`/admin/textract_bills/${selectedTextractBill.id}`, paramsToUpdate)
+        axiosAuth().put(`/${user.admin ? `admin/textract_bills` : `documents`}/${selectedTextractBill.id}`, paramsToUpdate)
             .then(r => {
                 setSelectedTextractBill(r.data.textractBill)
             })
@@ -52,7 +54,7 @@ const CompanySelect = ({isDisabled}) => {
                     ...params.InputProps,
                     endAdornment: (
                         <>
-                            {selectedUtilityCompany && 
+                            {selectedUtilityCompany && user.admin &&
                               <InvoyageTooltip title="View Utility Company in EP" arrow>
                                 <IconButton color='primary'>
                                     <LaunchIcon style={{ cursor: 'pointer' }} onClick={() => navigateToResource(selectedUtilityCompany)} />

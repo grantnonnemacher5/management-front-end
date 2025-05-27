@@ -5,8 +5,10 @@ import {Add, Launch} from "@material-ui/icons"
 import {useState, useContext, useEffect} from "react";
 import TextractContext from "../../../../contexts/TextractContext";
 import UamTable from "./UamTable";
+import { useUser } from "../../../../contexts/UserContext";
 
 export default ({bill, setBill, formData, }) => {
+  const {user} = useUser();
   const [form, setForm] = useState({
     meter_num: bill.meter_num || "",
     property_id: null,
@@ -45,10 +47,10 @@ export default ({bill, setBill, formData, }) => {
       ...form,
       utility_account_id: bill.utility_account_id
     }
-    axiosAuth().post(`/admin/textract_bills/onboarding/utility_meter`, {textract_bill_id: bill.id, newMeter})
+    axiosAuth().post(`/${ user.admin ? `admin/textract_bills` : `documents`}/onboarding/utility_meter`, {textract_bill_id: bill.id, newMeter})
       .then(createResponse => {
         console.log("createResponse", createResponse)
-        axiosAuth().post(`/admin/utility_companies/${bill.utility_company_id}/accounts/${bill.utility_account_id}/uams`)
+        axiosAuth().post(`${ user.admin ? "/admin" : ""}/utility_companies/${bill.utility_company_id}/accounts/${bill.utility_account_id}/uams`)
         .then(uams => {
           console.log("list", uams)
           setUams(uams.data.uams)
@@ -170,7 +172,7 @@ export default ({bill, setBill, formData, }) => {
           </div>
           
           <br/>
-          <Button onClick={handleAdd} variant="contained" disabled={!form.property_id || !bill.utility_company_id || !bill.utility_account_id} color='primary'> Create Meter & Account Meter +</Button>
+          <Button onClick={handleAdd} variant="contained" disabled={!form.property_id || !bill.utility_company_id || !bill.utility_account_id} color='primary'> Create Meter +</Button>
         </div>
       </>
       

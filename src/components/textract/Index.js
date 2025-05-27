@@ -20,6 +20,9 @@ const CLIENTS = [{
   name: "Highland Fleets",
   id: 2781
 },{
+  name: "Tango Analytics",
+  id: 2780
+},{
   name: "Demo Company",
   id: 2351
 }]

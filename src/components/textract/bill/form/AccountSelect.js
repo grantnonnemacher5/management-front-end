@@ -4,11 +4,13 @@ import TextractContext from "../../../../contexts/TextractContext";
 import LaunchIcon from "@material-ui/icons/Launch"
 import axiosAuth from "../../../../utils/axiosWithAuth";
 import InvoyageTooltip from "../InvoyageTooltip";
+import { useUser } from "../../../../contexts/UserContext";
 
 const AccountSelect = ({isDisabled}) => {
     const {selectedAccount, accounts, setSelectedAccount, selectedTextractBill, setSelectedTextractBill} = useContext(TextractContext)
+    const {user} = useUser();
     const handleChange = (e, newValue) => {
-        axiosAuth().put(`/admin/textract_bills/${selectedTextractBill.id}`, {utility_account_id: newValue ? newValue.id : null})
+        axiosAuth().put(`/${user.admin ? `admin/textract_bills` : `documents`}/${selectedTextractBill.id}`, {utility_account_id: newValue ? newValue.id : null})
             .then(console.log)
             .catch(console.error)
         setSelectedAccount(newValue ? accounts.find(ua => ua.id == newValue.id) : null)
@@ -37,7 +39,7 @@ const AccountSelect = ({isDisabled}) => {
                         ...params.InputProps,
                         endAdornment: (
                             <>
-                                {selectedAccount && 
+                                {selectedAccount && user.admin && 
                                     <InvoyageTooltip title="View Account in EP" arrow>
                                         <IconButton color='primary'>
                                             <LaunchIcon style={{ cursor: 'pointer' }} onClick={() => navigateToResource(selectedAccount)} />

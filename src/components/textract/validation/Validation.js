@@ -11,6 +11,7 @@ import Olive from "./Olive";
 import { TextField, Slider, Typography, Grid} from "@material-ui/core";
 import { debounce } from 'lodash';
 import { useUser } from "../../../contexts/UserContext";
+import MeterOnlyCalendar from "../bill/form/MeterOnlyCalendar";
 
 export default function Validation() {
   const INITIAL_DATE = new Date(Date.now() - 86400000).toISOString().split("T")[0]
@@ -165,12 +166,19 @@ export default function Validation() {
 
       {validationTabIndex == 2 
         ? <Olive />
-        : <div style={{ display: "flex", justifyContent: "center" }}>
-          <div>
-            <ValidationChart dataRows={chartData} uam={selectedUam} user={user} />
+        : 
+        <>
+          <div style={{ display: "flex", justifyContent: "center" }}>
+            <div>
+              <ValidationChart dataRows={chartData} uam={selectedUam} user={user} />
+            </div>
+            {selectedUam && <MeterInfo uam={selectedUam} />}
+            
           </div>
-          {selectedUam && <MeterInfo uam={selectedUam} />}
-        </div>}
+          <div style={{ display: "flex", justifyContent: "center" }}>
+            {selectedUam && <MeterOnlyCalendar uam={selectedUam} />}
+          </div>
+        </>}
     </div>
   );
 }

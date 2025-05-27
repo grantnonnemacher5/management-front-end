@@ -121,9 +121,9 @@ export default function ShowBill(props) {
               <Tab label="Tables" {...a11yProps(1)} />
               {/* <Tab label="Expenses" {...a11yProps(3)} /> */}
               <Tab label="Process" {...a11yProps(2)} />
-              {!user.os && user.admin && <Tab label="Onboard" {...a11yProps(3)} />}
-              <Tab label="Decoded PDF" {...a11yProps(user.admin ? 4 : 3)} />
-              {selectedTextractBill.gpt_html && <Tab label="HTML" {...a11yProps(user.admin ? 5 : 4)} />}
+              <Tab label="Onboard" {...a11yProps(3)} />
+              <Tab label="Decoded PDF" {...a11yProps(4)} />
+              {selectedTextractBill.gpt_html && <Tab label="HTML" {...a11yProps(5)} />}
           </Tabs>
           {user.admin && <TemplateList />}
         </div>
@@ -144,13 +144,13 @@ export default function ShowBill(props) {
         <TabPanel style={{width: "100%"}} value={subTabIndex} index={2}>
           {!loadingQueue && <GPTBill bill={selectedTextractBill} setBill={setSelectedTextractBill} />}
         </TabPanel>
-        {user.admin && <TabPanel style={{width: "100%"}} value={subTabIndex} index={3}>
+        {<TabPanel style={{width: "100%"}} value={subTabIndex} index={3}>
           <Onboard bill={selectedTextractBill} setBill={setSelectedTextractBill} />
         </TabPanel>}
-        <TabPanel style={{width: "100%"}} value={subTabIndex} index={user.admin ? 4 : 3}>
+        <TabPanel style={{width: "100%"}} value={subTabIndex} index={4}>
           <PDFText bill={selectedTextractBill} />
         </TabPanel>
-        {selectedTextractBill.gpt_html && <TabPanel style={{width: "100%"}} value={subTabIndex} index={user.admin ?  5 : 4}>
+        {selectedTextractBill.gpt_html && <TabPanel style={{width: "100%"}} value={subTabIndex} index={5}>
           <GPTHtml bill={selectedTextractBill} />
         </TabPanel>}
       </div>

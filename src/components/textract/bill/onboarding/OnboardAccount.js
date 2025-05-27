@@ -4,17 +4,19 @@ import {Add} from "@material-ui/icons"
 import { titleize } from "../../../helpers/string-helpers"
 import {useState, useContext} from "react";
 import TextractContext from "../../../../contexts/TextractContext";
+import { useUser } from "../../../../contexts/UserContext";
 
 
 export default ({bill, setBill}) => {
   const [acctNum, setAcctNum] = useState(bill.acct_num || "")
+  const {user} = useUser();
   const {setSelectedTextractBill, setAccounts} = useContext(TextractContext)
   const handleAdd = _ => {
     const newAccount = {acct_num: acctNum, utility_company_id: bill.utility_company_id}
-    axiosAuth().post(`/admin/textract_bills/onboarding/utility_account`, {textract_bill_id: bill.id, newAccount})
+    axiosAuth().post(`/${ user.admin ? `admin/textract_bills` : `documents`}/onboarding/utility_account`, {textract_bill_id: bill.id, newAccount})
       .then(createResponse => {
         console.log("createResponse", createResponse)
-        axiosAuth().get(`/admin/utility_companies/${bill.utility_company_id}/accounts`)
+        axiosAuth().get(`${ user.admin ? "/admin" : ""}/utility_companies/${bill.utility_company_id}/accounts`)
         .then(accounts => {
           console.log("list", accounts)
           setAccounts(accounts.data)
