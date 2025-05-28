@@ -11,6 +11,7 @@ import axios from "axios";
 import UserContext from "../contexts/UserContext";
 import LoggedIn from "./LoggedIn";
 import "./AuthForm.scss"
+import decodeJwt from 'jwt-decode'
 
 const baseUrl = process.env.REACT_APP_EP_API_URL;
 // TODO: move these to another file - LOCALIZATION MATTERS
@@ -67,7 +68,8 @@ export default function SignIn() {
     .then(r => {
         setErrors([])
         localStorage.setItem("jwt", r.data.token)
-        setUser({...user, loggedIn: true})
+        let decodedJwt = decodeJwt(r.data.token)
+        setUser({...user, loggedIn: true, admin: decodedJwt.admin, os: decodedJwt.os, id: decodedJwt.user_id, company_id: decodedJwt.company_id})
         // will this need a confirmatoin message?
         redirectToRails();
         // history.push("/properties")

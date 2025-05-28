@@ -47,8 +47,9 @@ export default function CheckToken() {
                 history.push("/source_bill_files")
             } else if (url.includes("invoyage")) {
                 history.push(`/invoiage/${tbId}`)
-            } 
-            else if (url.includes("quickbooks")) {    
+            } else if (url.includes("invoiage.ai")) {
+                history.push(`/documents/${tbId}`)
+            } else if (url.includes("quickbooks")) {    
                 qboId ? history.push("/quickbooks?qbo_id=" + qboId) : history.push("/quickbooks")
             } else if (url.includes("widgets")) {
                 const newUrl = new URL(url);

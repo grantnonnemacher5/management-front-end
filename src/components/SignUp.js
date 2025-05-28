@@ -6,6 +6,7 @@ import axios from "axios";
 import UserContext from "../contexts/UserContext";
 import {passwordValidationRegex, emailValidationRegex} from "../helpers/formatters";
 import AttachUsers from './AttachUsers';
+import decodeJwt from 'jwt-decode'
 
 const baseUrl = process.env.REACT_APP_EP_API_URL;
 
@@ -76,7 +77,8 @@ export default function SignUp({history}) {
     axios.post(`${baseUrl}/auth/signup`, {...creds, attached_users: attachedUsers} )
       .then(r => {
         localStorage.setItem("jwt", r.data.token)
-        setUser({...user, loggedIn: true})
+        let decodedJwt = decodeJwt(r.data.token)
+        setUser({...user, loggedIn: true, admin: decodedJwt.admin, os: decodedJwt.os, id: decodedJwt.user_id, company_id: decodedJwt.company_id})
         window.gtag('event', 'conversion', {
           'send_to': 'AW-652173935/UMvYCNLbrZcZEO_E_bYC'
         });
