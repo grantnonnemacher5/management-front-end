@@ -10,29 +10,12 @@ import CompanySelector from "./CompanySelector";
 import { useUser } from "../../contexts/UserContext";
 import ClientSelector from "./ClientSelector";
 
-const CLIENTS = [{
-  name: "EnergyPrint, Inc.",
-  id: 11
-},{
-  name: "Trane – Chesapeake, VA",
-  id: 445
-},{
-  name: "Highland Fleets",
-  id: 2781
-},{
-  name: "Tango Analytics",
-  id: 2780
-},{
-  name: "Demo Company",
-  id: 2351
-}]
-
 const NULL_COMPANY_SELECTOR = {id: null, name: "No Company Selected"}
 export default function Index() {
   const [loading, setLoading] = useState(false)
   const {user} = useUser()
   const [inferAccountNum, setInferAccountNum] = useState(false)
-  const {setFetchNew, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, setSelectedTextractBillId, setSnackbar, utilityCompanies} = useContext(TextractContext)
+  const {setFetchNew, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, setSelectedTextractBillId, setSnackbar, utilityCompanies, CLIENTS} = useContext(TextractContext)
 
   const [selectedUploaderUtility, setSelectedUploaderUtility] = useState(NULL_COMPANY_SELECTOR)
   

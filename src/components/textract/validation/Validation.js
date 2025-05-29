@@ -11,6 +11,7 @@ import Olive from "./Olive";
 import { TextField, Slider, Typography, Grid} from "@material-ui/core";
 import { debounce } from 'lodash';
 import { useUser } from "../../../contexts/UserContext";
+import ValidationClientSelector from "./ValidationClientSelector";
 import MeterOnlyCalendar from "../bill/form/MeterOnlyCalendar";
 
 export default function Validation() {
@@ -23,16 +24,18 @@ export default function Validation() {
   const [selectedUamId, setSelectedUamId] = useState(null);
   const [uams, setUams] = useState([]);
   const [loading, setLoading] = useState(true)
+  const [client, setClient] = useState("all")
   const [validationTabIndex, setValidationTabIndex] = useState(!user.admin ? 1 : 0)
   const [date, setDate] = useState(
     INITIAL_DATE
   );
 
-  const fetchData = (date, createdBy, source) => {
+  const fetchData = (date, createdBy, source, client) => {
     setLoading(true)
     axiosAuth()
-    .post(`${user.admin ? "/admin/textract_bills" : "/documents"}/validation/uams/`, {date, createdBy, source})
+    .post(`${user.admin ? "/admin/textract_bills" : "/documents"}/validation/uams/`, {date, createdBy, source, client})
     .then((res) => {
+      console.log("uams", uams)
       setUams(res.data.uams);
       if (res.data.uams && res.data.uams.length > 0) {
         setSelectedUamId(res.data.uams[0].id);
@@ -47,10 +50,11 @@ export default function Validation() {
   // Fetch list of UAMs based on selected date
   useEffect(() => {
     const effectiveDate = validationTabIndex === 1 ? "all" : date;
+    const effectiveClient = validationTabIndex === 1 ? "all" : client;
     const effectiveCreatedBy = validationTabIndex === 1 ? "all" : createdBy;
     const effectiveSource = validationTabIndex === 1 ? null : source == "all" ? null : source;
-    fetchData(effectiveDate, effectiveCreatedBy, effectiveSource);
-  }, [date, validationTabIndex, createdBy, source]);
+    fetchData(effectiveDate, effectiveCreatedBy, effectiveSource, effectiveClient);
+  }, [date, validationTabIndex, createdBy, source, client]);
 
   // Fetch chart data & selected UAM details
   const fetchBillData = useCallback(
@@ -113,6 +117,12 @@ export default function Validation() {
               InputLabelProps={{
                 shrink: true,
               }}
+            />
+          </Grid>
+          <Grid item>
+            <ValidationClientSelector
+              client={client}
+              setClient={setClient}
             />
           </Grid>
           <Grid item>

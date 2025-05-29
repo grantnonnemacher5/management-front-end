@@ -12,14 +12,15 @@ export default function MeterOnlyCalendar({ uam }) {
   const theme = useTheme();
   const dataStart = uam.calendar_data[0] && new Date(uam.calendar_data[0].date)
   const dataEnd = uam.calendar_data[uam.calendar_data.length - 1] && new Date(uam.calendar_data[uam.calendar_data.length - 1].date)
+
+  console.log("dataStart", dataStart)
+  console.log("dataEnd", dataEnd)
   const dates = useMemo(() => ({
     startDate: dataStart || new Date(`${year}-01-01`),
-    endDate: dataEnd || new Date(`${year}-12-31`),
+    endDate: dataEnd ? new Date(dataEnd.getTime() + 7 * 24 * 60 * 60 * 1000) : new Date(`${year}-12-31`),
   }), [year]);
 
   const calendarData = useMemo(() => {
-    console.log("Uam:", uam.calendar_data)
-    console.log("Calendar data:", uam.calendar_data)
     const uamData = uam.calendar_data || [];
     const eventsByDate = {};
     const noDataEvents = uamData.filter(datum => datum.class === "no-data");
@@ -38,7 +39,7 @@ export default function MeterOnlyCalendar({ uam }) {
   }, [uam.calendar_data]);
 
   return (
-    <div style={{ width: "96%", padding: "0px 20px 10px 10px", fill: theme.palette.mode === 'light' ? 'black' : 'white', overflow: 'visible' }}>
+    <div style={{ width: "80%", padding: "0px 20px 10px 10px", fill: theme.palette.mode === 'light' ? 'black' : 'white', overflow: 'visible' }}>
       <Typography gutterBottom variant='h2'>Bill Data Coverage</Typography>
       <CalendarHeatmap
         style={{ overflow: 'visible' }}

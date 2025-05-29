@@ -25,6 +25,23 @@ import AuthorizationIndex from "./authorizations/AuthorizationIndex";
 import Authorization from "./authorizations/Authorization";
 import SchemaEditor from "./schemas/SchemaEditor";
 
+const CLIENTS = [{
+  name: "EnergyPrint, Inc.",
+  id: 11
+},{
+  name: "Trane – Chesapeake, VA",
+  id: 445
+},{
+  name: "Highland Fleets",
+  id: 2781
+},{
+  name: "Tango Analytics",
+  id: 2780
+},{
+  name: "Demo Company",
+  id: 2351
+}]
+
 const getInitialTabIndex = (pathname, user) => {
   
   if (pathname.includes("/authorizations")) {
@@ -296,7 +313,7 @@ export default function TextractContainer() {
 
   
   return (
-    <TextractContext.Provider value={{dateRange, setDateRange, currentScaffold, setCurrentScaffold, loadingQueue, setLoadingQueue, groupedConfigurations, fetchNew, setFetchNew, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany, filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
+    <TextractContext.Provider value={{CLIENTS, dateRange, setDateRange, currentScaffold, setCurrentScaffold, loadingQueue, setLoadingQueue, groupedConfigurations, fetchNew, setFetchNew, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany, filters, setFilters, deselectBill, CONFIGURATION_BASE, configurations, setConfigurations, tabIndex, setTabIndex, selectedConfiguration, setSelectedConfiguration, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, selectedTextractBillId, setSelectedTextractBillId, snackbar, setSnackbar}}>
       <>
         <ModeTabs index={modeTabIndex} setIndex={setModeTabIndex} />
         {tabContent.map((tab) => (
