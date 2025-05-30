@@ -51,7 +51,7 @@ function PaginatedTable({setSelectedTextractBillId}) {
   });
   
   const classes = useStyles();
-  const {filters, setFilters, fetchNew, setFetchNew, setSnackbar } = useContext(TextractContext)
+  const {CLIENTS, filters, setFilters, fetchNew, setFetchNew, setSnackbar } = useContext(TextractContext)
   const [bills, setBills] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [utilities, setUtilities] = useState([])
@@ -180,11 +180,9 @@ function PaginatedTable({setSelectedTextractBillId}) {
                 onChange={handleFilterChange}
                 name="company_id"
               >
-                <MenuItem key="11" value="11">EnergyPrint, Inc.</MenuItem>
-                <MenuItem key="445" value="445">Trane – Chesapeake, VA</MenuItem>
-                <MenuItem key="2781" value="2781">Highland Fleets</MenuItem>
-                <MenuItem key="2780" value="2780">Tango Analytics</MenuItem>
-                <MenuItem key="2351" value="2351">Demo Company</MenuItem>
+                {CLIENTS.map(c => {
+                  return <MenuItem value={c.id}>{c.name}</MenuItem>
+                })}
               </Select>
             </FormControl>}
             <FormControl variant="outlined" style={{marginLeft: 10, width: 150, height: 56, textAlign: 'left'}}>
