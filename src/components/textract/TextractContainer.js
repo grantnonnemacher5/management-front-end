@@ -41,6 +41,9 @@ const CLIENTS = [{
   name: "Enertiv",
   id: 2802
 },{
+  name: "Ruyle Corporation",
+  id: 2805
+},{
   name: "Demo Company",
   id: 2351
 }]
