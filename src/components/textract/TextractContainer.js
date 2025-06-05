@@ -29,9 +29,6 @@ const CLIENTS = [{
   name: "EnergyPrint, Inc.",
   id: 11
 },{
-  name: "Trane – Chesapeake, VA",
-  id: 445
-},{
   name: "Highland Fleets",
   id: 2781
 },{
@@ -43,6 +40,9 @@ const CLIENTS = [{
 },{
   name: "Ruyle Corporation",
   id: 2805
+},{
+  name: "Alpha ACS",
+  id: 2806
 },{
   name: "Demo Company",
   id: 2351
