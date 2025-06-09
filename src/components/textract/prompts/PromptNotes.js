@@ -165,15 +165,15 @@ export default ({}) => {
             </div>
             <TemplateStringsList />
           </div>
-          <Autocomplete
+          {selectedNote.addressable_type == "utility_company" && <Autocomplete
             options={utilityCompanies}
             value={selectedCompany}
             onChange={handleCompanyChange}
             getOptionLabel={(option) => {console.log(option); return option.name}}
             style={{ width: 300 }}
             renderInput={(params) => <TextField {...params} label="Utility" variant="outlined" />}
-          /> 
-          <Button disabled={!selectedCompany} variant="contained" onClick={handleSave}>Save</Button>
+          /> }
+          <Button disabled={selectedNote.addressable_type == "utility_company" && selectedCompany} variant="contained" onClick={handleSave}>Save</Button>
         </div>
       }
     </div>
