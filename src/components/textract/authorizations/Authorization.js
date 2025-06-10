@@ -175,7 +175,6 @@ export default function Authorization() {
                     />
                     <TextField
                       label="Password"
-                      type="password"
                       value={formData.online_access_password || ''}
                       onChange={(e) =>
                         setFormData({ ...formData, online_access_password: e.target.value })
