@@ -173,7 +173,7 @@ export default ({}) => {
             style={{ width: 300 }}
             renderInput={(params) => <TextField {...params} label="Utility" variant="outlined" />}
           /> }
-          <Button disabled={selectedNote.attachable_type == "utility_company" && selectedCompany} variant="contained" onClick={handleSave}>Save</Button>
+          <Button disabled={selectedNote.attachable_type == "utility_company" && !selectedCompany} variant="contained" onClick={handleSave}>Save</Button>
         </div>
       }
     </div>
