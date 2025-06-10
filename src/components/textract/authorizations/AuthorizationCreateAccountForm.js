@@ -11,7 +11,11 @@ export default function AuthorizationCreateAccountForm({ authorization, setAutho
   const handleAdd = () => {
     const newAccount = {
       account_number: accountNumber,
-      utility_company_id: utilityCompanyId
+      utility_company_id: utilityCompanyId,
+      online_access_url: authorization.online_access_url,
+      online_access_username: authorization.online_access_username,
+      online_access_password: authorization.online_access_password
+
     };
     axiosAuth()
       .post(`/authorizations/${authorization.id}/accounts`, {
