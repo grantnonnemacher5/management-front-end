@@ -69,7 +69,9 @@ export default function Authorization() {
         online_access_username: authorization.online_access_username,
         online_access_password: authorization.online_access_password,
         status: authorization.status,
-        errors: authorization.errors
+        errors: authorization.errors,
+        other_details: authorization.other_details,
+        two_fa_instructions: authorization.two_fa_instructions
       });
     }
   }, [authorization]);
@@ -182,6 +184,18 @@ export default function Authorization() {
                       fullWidth
                       margin="normal"
                     />
+                    {formData.two_fa_instructions && 
+                      <>
+                        <Typography>2FA Instructions:</Typography>
+                        <Typography>{formData.two_fa_instructions}</Typography>
+                      </>
+                    }
+                    {formData.other_details && 
+                      <>
+                        <Typography>Other Details:</Typography>
+                        <Typography>{formData.other_details}</Typography>
+                      </>
+                    }
                     <Select
                       value={formData.status || ''}
                       onChange={(e) => setFormData({ ...formData, status: e.target.value })}
