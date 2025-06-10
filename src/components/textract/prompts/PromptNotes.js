@@ -165,7 +165,7 @@ export default ({}) => {
             </div>
             <TemplateStringsList />
           </div>
-          {selectedNote.addressable_type == "utility_company" && <Autocomplete
+          {selectedNote.attachable_type == "utility_company" && <Autocomplete
             options={utilityCompanies}
             value={selectedCompany}
             onChange={handleCompanyChange}
@@ -173,7 +173,7 @@ export default ({}) => {
             style={{ width: 300 }}
             renderInput={(params) => <TextField {...params} label="Utility" variant="outlined" />}
           /> }
-          <Button disabled={selectedNote.addressable_type == "utility_company" && selectedCompany} variant="contained" onClick={handleSave}>Save</Button>
+          <Button disabled={selectedNote.attachable_type == "utility_company" && selectedCompany} variant="contained" onClick={handleSave}>Save</Button>
         </div>
       }
     </div>
