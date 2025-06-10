@@ -32,17 +32,17 @@ const CLIENTS = [{
   name: "Highland Fleets",
   id: 2781
 },{
-  name: "Tango Analytics",
-  id: 2780
-},{
+//   name: "Tango Analytics",
+//   id: 2780
+// },{
   name: "Enertiv",
   id: 2802
 },{
-  name: "Ruyle Corporation",
-  id: 2805
-},{
   name: "Alpha ACS",
   id: 2806
+},{
+  name: "Ruyle Corporation",
+  id: 2805
 },{
   name: "Demo Company",
   id: 2351
