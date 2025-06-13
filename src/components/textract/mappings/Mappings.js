@@ -1,12 +1,16 @@
-import {useState, useEffect} from "react"
+import {useState, useEffect, useContext} from "react"
 import UtilitySelect from "./UtilitySelect"
+import ClientSelect from "./ClientSelect"
 import MappingsEditor from "./MappingsEditor"
 import axiosAuth from "../../../utils/axiosWithAuth"
 import { useUser } from "../../../contexts/UserContext"
+import TextractContext from "../../../contexts/TextractContext"
 
 export default ({}) => {
+  const {CLIENTS} = useContext(TextractContext)
   const [utilities, setUtilities] = useState([])
   const [selectedUtility, setSelectedUtility] = useState(null)
+  const [selectedClient, setSelectedClient] = useState(null)
   const {user} = useUser()
   const [mappings, setMappings] = useState({
     chargeMappings: [],
@@ -30,18 +34,23 @@ export default ({}) => {
 
   useEffect(_ => {
     if (selectedUtility) {
-      axiosAuth().get(`${user.admin ? "/admin/textract_bills" : "/documents"}/mappings/utility/${selectedUtility.id}`)
+      axiosAuth().get(`${user.admin ? "/admin/textract_bills" : "/documents"}/mappings/utility/${selectedUtility.id}${selectedClient ? `?company_id=${selectedClient.id}` : ``}`)
         .then(r => setMappings(r.data.line_items))
         .catch(err => console.log(err.response))
     }
-  }, [selectedUtility])
+  }, [selectedUtility,selectedClient])
   return (
     <div className="mappings-pane">
       <UtilitySelect 
         utilities={utilities}
         selectedUtility={selectedUtility}
         setSelectedUtility={setSelectedUtility}
-      />
+        />
+      {user.admin && <ClientSelect 
+        clients={CLIENTS}
+        selectedClient={selectedClient}
+        setSelectedClient={setSelectedClient}
+      />}
       <MappingsEditor
         mappings={mappings}
         setMappings={setMappings}
