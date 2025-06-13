@@ -88,8 +88,8 @@ export default ({bill, setBill, formData, }) => {
               options={[{name: "None", id: null}, ...formData.properties]}
               value={formData.property_id}
               onChange={handlePropertyChange}
-              getOptionLabel={(option) => option.name}
-              style={{ width: 300 }}
+              getOptionLabel={(option) => `${option.name} (${option.street1})`}
+              style={{ width: 500 }}
               filterOptions={(options, { inputValue }) =>{
               console.log(inputValue)
               console.log(options.filter(option =>
