@@ -110,7 +110,7 @@ const CredentialForm = () => {
   };
 
   const urlIsValid = (onlineAccessUrl) =>
-    /^(https?:\/\/)?([\w.-]+)\.([a-z]{2,})(\/[\w\/.-]*)?$/i.test(onlineAccessUrl);
+    /^(https?:\/\/)?([\w.-]+)\.([a-z]{2,})(:[\d]{1,5})?(\/[\w\/.-]*(\?[\w=&%+.-]*)?(#[\w\/.-]*)?)?$/i.test(onlineAccessUrl);
 
   useEffect(() => {
     setValid(username && password && onlineAccessUrl && urlIsValid(onlineAccessUrl));
