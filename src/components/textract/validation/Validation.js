@@ -13,6 +13,13 @@ import { debounce } from 'lodash';
 import { useUser } from "../../../contexts/UserContext";
 import ValidationClientSelector from "./ValidationClientSelector";
 import MeterOnlyCalendar from "../bill/form/MeterOnlyCalendar";
+import ResourceTypeSelect from "./ResourceTypeToggle";
+import ValidationMeterChart from "./ValidationMeterChart";
+
+const RESOURCE_TO_ROUTE_MAPPINGS = {
+  accountMeter: "uams",
+  meter: "meters"
+}
 
 export default function Validation() {
   const INITIAL_DATE = new Date(Date.now() - 86400000).toISOString().split("T")[0]
@@ -26,6 +33,7 @@ export default function Validation() {
   const [loading, setLoading] = useState(true)
   const [client, setClient] = useState("all")
   const [validationTabIndex, setValidationTabIndex] = useState(!user.admin ? 1 : 0)
+  const [resourceType, setResourceType] = useState("accountMeter")
   const [date, setDate] = useState(
     INITIAL_DATE
   );
@@ -33,9 +41,8 @@ export default function Validation() {
   const fetchData = (date, createdBy, source, client) => {
     setLoading(true)
     axiosAuth()
-    .post(`${user.admin ? "/admin/textract_bills" : "/documents"}/validation/uams/`, {date, createdBy, source, client})
+    .post(`${user.admin ? "/admin/textract_bills" : "/documents"}/validation/${RESOURCE_TO_ROUTE_MAPPINGS[resourceType]}/`, {date, createdBy, source, client})
     .then((res) => {
-      console.log("uams", uams)
       setUams(res.data.uams);
       if (res.data.uams && res.data.uams.length > 0) {
         setSelectedUamId(res.data.uams[0].id);
@@ -54,7 +61,7 @@ export default function Validation() {
     const effectiveCreatedBy = validationTabIndex === 1 ? "all" : createdBy;
     const effectiveSource = validationTabIndex === 1 ? null : source == "all" ? null : source;
     fetchData(effectiveDate, effectiveCreatedBy, effectiveSource, effectiveClient);
-  }, [date, validationTabIndex, createdBy, source, client]);
+  }, [date, validationTabIndex, createdBy, source, client, resourceType]);
 
   // Fetch chart data & selected UAM details
   const fetchBillData = useCallback(
@@ -66,10 +73,10 @@ export default function Validation() {
       }
 
       axiosAuth()
-        .get(`${user.admin ? "/admin/textract_bills" : "/documents"}/validation/billdata/${id}`)
+        .get(`${user.admin ? "/admin/textract_bills" : "/documents"}/validation/billdata/${resourceType}/${id}`)
         .then((res) => {
           console.log(
-            `Res from /admin/textract_bills/validation/billdata/${id}`,
+            `Res from /admin/textract_bills/validation/billdata/${resourceType}/${id}`,
             res
           );
           setChartData(res.data.billData);
@@ -77,7 +84,7 @@ export default function Validation() {
         })
         .catch((err) => console.log(err));
     },
-    [setChartData, setSelectedUam]
+    [setChartData, setSelectedUam, resourceType]
   );
 
   const debouncedFetchBillData = useMemo(() => {
@@ -90,7 +97,7 @@ export default function Validation() {
     return () => {
       debouncedFetchBillData.cancel();
     };
-  }, [selectedUamId, debouncedFetchBillData]);
+  }, [selectedUamId, debouncedFetchBillData], resourceType);
 
   // Current index in the uams array
   const currentIndex = uams.findIndex((uam) => uam.id === selectedUamId);
@@ -103,7 +110,12 @@ export default function Validation() {
 
   return (
     <div className="validation-container">
+      
       <ValidationAppBar validationTabIndex={validationTabIndex} setValidationTabIndex={setValidationTabIndex} />
+      <ResourceTypeSelect 
+        resourceType={resourceType}
+        setResourceType={setResourceType}
+      />
       <br />
       <TabPanel value={validationTabIndex} index={0} >
         <Grid container spacing={2} alignItems="center" justifyContent='center' style={{ marginBottom: 20, marginLeft: 20 }}>
@@ -180,13 +192,16 @@ export default function Validation() {
         <>
           <div style={{ display: "flex", justifyContent: "center" }}>
             <div>
-              <ValidationChart dataRows={chartData} uam={selectedUam} user={user} />
+              {resourceType == "accountMeter" 
+                ? <ValidationChart  dataRows={chartData} uam={selectedUam} user={user} />
+                : <ValidationMeterChart dataRows={chartData} uam={selectedUam} user={user} />
+              }
             </div>
             {selectedUam && <MeterInfo uam={selectedUam} />}
             
           </div>
           <div style={{ display: "flex", justifyContent: "center" }}>
-            {selectedUam && <MeterOnlyCalendar uam={selectedUam} />}
+            {selectedUam && selectedUam.calendar_data && resourceType == "accountMeter" && <MeterOnlyCalendar uam={selectedUam} />}
           </div>
         </>}
     </div>
