@@ -179,6 +179,12 @@ const INITIAL_COLUMNS = [
     width: 200,
     hide: true
   },
+  { 
+    field: 'data_start_date', 
+    headerName: 'Data Through Date', 
+    width: 200,
+    hide: filter == 'history' ? false : true
+  },
 ]
 
   const getRowClassName = params => `super-app-theme--${params.getValue(params.id, 'property_name')}`

@@ -34,18 +34,21 @@ export default function Intake(props) {
           <IntakeTable sources={["EP Manual"]} filter="open" order="online_access_url, online_access_username, Utility" />
         </TabPanel>
         <TabPanel value={queueTabIndex} index={2} >
-          <IntakeTable sources={["EP Manual"]} filter="closed" />
+          <IntakeTable sources={["EP Manual, EP Scraped"]} filter="history" order="online_access_url, online_access_username, Utility" />
         </TabPanel>
         <TabPanel value={queueTabIndex} index={3} >
-          <IntakeTable sources={["EP Scraped"]} filter="open"/>
+          <IntakeTable sources={["EP Manual"]} filter="closed" />
         </TabPanel>
         <TabPanel value={queueTabIndex} index={4} >
-          <IntakeTable sources={["ARDEM"]}/>
+          <IntakeTable sources={["EP Scraped"]} filter="open"/>
         </TabPanel>
         <TabPanel value={queueTabIndex} index={5} >
-          <ScraperMonitor />
+          <IntakeTable sources={["ARDEM"]}/>
         </TabPanel>
         <TabPanel value={queueTabIndex} index={6} >
+          <ScraperMonitor />
+        </TabPanel>
+        <TabPanel value={queueTabIndex} index={7} >
           <Leaderboard />
         </TabPanel>
       </div>

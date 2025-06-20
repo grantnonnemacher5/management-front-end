@@ -69,6 +69,7 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
                 )}
                 {cardData["Locating Instructions"] && <Typography variant='h6' style={{marginTop: 20}}>Locating Instructions: {cardData["Locating Instructions"]}</Typography>}
                 {cardData["2-Factor Notes"] && <Typography variant='h6' style={{marginTop: 20}}>2-Factor Notes: {cardData["2-Factor Notes"]}</Typography>}
+                {fetchParams && fetchParams.filter == 'history' && <Typography style={{marginTop: 20}} variant='h4'>This account requires Historical Onboarding 📅. Download all available invoice files covering service from <strong>{cardData.data_start_date} to today</strong>, and drag all downloaded files here, uploading all at once.</Typography>}
               </div>
             
               <div style={{marginTop: -7}}>

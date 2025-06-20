@@ -18,11 +18,12 @@ export default function IntakeAppBar({queueTabIndex, setQueueTabIndex}) {
             onChange={(e, val) => setQueueTabIndex(val)}>
             <Tab label="All Manual" {...a11yProps(0)} />
             <Tab label="Open" {...a11yProps(1)} />
-            <Tab label="Checked/Follow Up" {...a11yProps(2)} />
-            <Tab label="Scraped" {...a11yProps(3)} />
-            <Tab label="ARDEM" {...a11yProps(4)} />
-            <Tab label="Scraper Monitoring" {...a11yProps(5)} />
-            <Tab label="Leaderboard" {...a11yProps(6)} />
+            <Tab label="Histories" {...a11yProps(2)} />
+            <Tab label="Checked/Follow Up" {...a11yProps(3)} />
+            <Tab label="Scraped" {...a11yProps(4)} />
+            <Tab label="ARDEM" {...a11yProps(5)} />
+            <Tab label="Scraper Monitoring" {...a11yProps(6)} />
+            <Tab label="Leaderboard" {...a11yProps(7)} />
         </Tabs>
     </AppBar>
   
