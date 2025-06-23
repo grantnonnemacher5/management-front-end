@@ -278,7 +278,7 @@ const CredentialForm = () => {
                   rows={3}
                   InputProps={{
                     endAdornment: (
-                      <Tooltip title="Any extra info to help us access your account successfully.">
+                      <Tooltip title="Tell us which accounts should be tracked, how far back should history be fetched (date), and any extra info to help us access your account successfully.">
                         <IconButton tabIndex={-1}>
                           <InfoIcon />
                         </IconButton>
