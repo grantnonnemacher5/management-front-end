@@ -242,8 +242,9 @@ export default function Configuration() {
                 >
                   <MenuItem value="grok-3-mini-latest-high">Grok 3 Mini</MenuItem>
                   <MenuItem value="grok-3-latest-high">Grok 3</MenuItem>
-                  <MenuItem value="grok-2-latest">Grok 2</MenuItem>
-                  <MenuItem value="gpt-4-turbo">GPT-4 Turbo (most used)</MenuItem>
+                  <MenuItem value="grok-3-mini-latest-high">Grok 3 Mini</MenuItem>
+                  <MenuItem value="o4-mini-high">o4-mini-high</MenuItem>
+                  <MenuItem value="gpt-4.1">GPT 4.1</MenuItem>
                   <MenuItem value="o3-mini-high">o3-mini-high</MenuItem>
                   <MenuItem value="o3-mini-medium">o3-mini-medium</MenuItem>
                   <MenuItem value="o3-mini-low">o3-mini-low</MenuItem>

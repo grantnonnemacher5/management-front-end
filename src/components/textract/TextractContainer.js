@@ -288,9 +288,9 @@ export default function TextractContainer() {
           <TabPanel value={tabIndex} index={3}>
             <PromptNotes />
           </TabPanel>
-          <TabPanel value={tabIndex} index={4}>
+          {/* <TabPanel value={tabIndex} index={4}>
             <SchemaEditor />
-          </TabPanel>
+          </TabPanel> */}
         </>
           ),
     },
