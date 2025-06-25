@@ -104,7 +104,7 @@ export default function UamNotesModal({setOpenSnackbar, openModal, request, hand
                                     ?   <TextField
                                     style={{margin: 0}}
                                     multiline
-                                    rows={1}
+                                    rows={5}
                                     variant="outlined"
                                     margin="normal"
                                     fullWidth
