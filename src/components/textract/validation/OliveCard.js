@@ -87,11 +87,21 @@ export default function ValidationCard({
           <Typography variant="body1">
             <strong>Utility Bill ID:</strong>{' '}
             <Link
-              href={`https://live.energyprint.com/admin/utility_bills/${validation.utility_bill_id}/edit`}
+              href={`https://live.energyprint.com/admin/utility_accounts/${validation.utility_account_id}/utility_bills/new?edit_bill_id=${validation.utility_bill_id}`}
               target="_blank"
               rel="noopener noreferrer"
             >
               {validation.utility_bill_id}
+            </Link>
+          </Typography>
+          <Typography variant="body1">
+            <strong>Utility Account:</strong>{' '}
+            <Link
+              href={`https://live.energyprint.com/admin/utility_accounts/${validation.utility_account_id}/edit`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {validation.acct_num}
             </Link>
           </Typography>
           <Typography variant="body1">
