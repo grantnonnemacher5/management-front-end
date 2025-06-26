@@ -87,7 +87,7 @@ export default function ValidationCard({
           <Typography variant="body1">
             <strong>Utility Bill ID:</strong>{' '}
             <Link
-              href={`/admin/utility_bills/${validation.utility_bill_id}/edit`}
+              href={`https://live.energyprint.com/admin/utility_bills/${validation.utility_bill_id}/edit`}
               target="_blank"
               rel="noopener noreferrer"
             >
