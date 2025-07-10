@@ -240,14 +240,10 @@ export default function Configuration() {
                   name="ai_model"
                   label="AI Model"
                 >
-                  <MenuItem value="grok-3-mini-latest-high">Grok 3 Mini</MenuItem>
-                  <MenuItem value="grok-3-latest-high">Grok 3</MenuItem>
-                  <MenuItem value="grok-3-mini-latest-high">Grok 3 Mini</MenuItem>
-                  <MenuItem value="o4-mini-high">o4-mini-high</MenuItem>
+                  <MenuItem value="grok-3-mini-latest-high">Grok 3 Mini (B-tier intelligence, ~$.002/parsing)</MenuItem>
+                  <MenuItem value="grok-4">Grok 4 (Untested, ~$.05/parsing)</MenuItem>
+                  <MenuItem value="o4-mini-high">o4-mini-high (Smartest, ~$.10/parsing)</MenuItem>
                   <MenuItem value="gpt-4.1">GPT 4.1</MenuItem>
-                  <MenuItem value="o3-mini-high">o3-mini-high</MenuItem>
-                  <MenuItem value="o3-mini-medium">o3-mini-medium</MenuItem>
-                  <MenuItem value="o3-mini-low">o3-mini-low</MenuItem>
                 </Select>
               </FormControl>
             </Grid>
