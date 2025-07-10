@@ -243,7 +243,7 @@ export default function Configuration() {
                   <MenuItem value="grok-3-mini-latest-high">Grok 3 Mini (B-tier intelligence, ~$.002/parsing)</MenuItem>
                   <MenuItem value="grok-4">Grok 4 (Untested, ~$.05/parsing)</MenuItem>
                   <MenuItem value="o4-mini-high">o4-mini-high (Smartest, ~$.10/parsing)</MenuItem>
-                  <MenuItem value="gpt-4.1">GPT 4.1</MenuItem>
+                  <MenuItem value="gpt-4.1">GPT 4.1 (Untested, ~$.20/parsing</MenuItem>
                 </Select>
               </FormControl>
             </Grid>
