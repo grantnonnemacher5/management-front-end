@@ -104,7 +104,7 @@ const FileUploadForm = () => {
   const customTheme = createMuiTheme({
     palette: {
       primary: {
-        main: process.env.REACT_APP_MODE == 'invoiage' ? '#001357' : orange[600], // Change this to your desired primary color
+        main: isInvoiage ? '#001357' : orange[600], // Change this to your desired primary color
       },
     },
   });

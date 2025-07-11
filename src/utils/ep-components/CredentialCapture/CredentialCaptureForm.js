@@ -13,9 +13,13 @@ import {
 import RefreshIcon from '@material-ui/icons/Refresh';
 import { Info as InfoIcon, Lock as LockIcon } from '@material-ui/icons';
 import { useParams } from 'react-router-dom';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles, createMuiTheme, ThemeProvider } from '@material-ui/core/styles';
 import axiosAuth from '../../../utils/axiosWithAuth';
 import invoiageLogo from "../../../images/branding/invoiage/invoiage-transparent-logo-small.png";
+import EPLogo from "../../../images/branding/logo.png"
+import orange from '@material-ui/core/colors/orange';
+
+const isInvoiage = process.env.REACT_APP_MODE == 'invoiage'
 
 // Define custom styles using makeStyles
 const useStyles = makeStyles((theme) => ({
@@ -49,7 +53,7 @@ const useStyles = makeStyles((theme) => ({
   header: {
     '&.MuiTypography-root': {
       marginTop: theme.spacing(1),
-      color: '#1a237e', // Deep blue for trust
+      color: isInvoiage ? '#1a237e' : 'black',
       marginBottom: theme.spacing(1),
     }
   },
@@ -72,9 +76,9 @@ const useStyles = makeStyles((theme) => ({
       padding: theme.spacing(1.5),
       fontWeight: 500,
       textTransform: 'none', // Less aggressive button text
-      backgroundColor: '#001357', // Brand blue
+      backgroundColor: isInvoiage ? '#001357' : orange[700], // Brand blue
       '&:hover': {
-        backgroundColor: '#001045', // Darker blue on hover
+        backgroundColor: isInvoiage ? '#001045' : orange[900], // Darker blue on hover
       },
     }
   },
@@ -85,6 +89,15 @@ const useStyles = makeStyles((theme) => ({
 
 const CredentialForm = () => {
   const classes = useStyles();
+
+  const customTheme = createMuiTheme({
+    palette: {
+      primary: {
+        main: isInvoiage ? '#001357' : orange[600], // Change this to your desired primary color
+      },
+    },
+  });
+
   const { uuid } = useParams();
 
   // State for form fields and submission status
@@ -159,190 +172,193 @@ const CredentialForm = () => {
   };
 
   return (
-    <div className={classes.root}>
-      <Container maxWidth="sm" className={classes.container}>
-        <Paper className={classes.paper}>
-          {/* Company Logo */}
-          <img src={invoiageLogo} alt="Invoiage Logo" className={classes.logo} />
-          <Divider className={classes.divider} />
-          <form onSubmit={handleSubmit} autoComplete="off">
-            <Grid container spacing={3}>
-              {/* Form Header */}
-              <Grid item xs={12}>
-                <Typography variant="h5" align="center" className={classes.header}>
-                  Utility Account Credential Submission
-                </Typography>
-                <Typography variant="body2" align="center" className={classes.subheader}>
-                  Help us retrieve your utility bills by providing your account credentials below.
-                  Your information is encrypted and stored securely.
-                </Typography>
-              </Grid>
-
-              {/* Online Access URL */}
-              <Grid item xs={12}>
-                <TextField
-                  label="Utility Website URL"
-                  value={onlineAccessUrl}
-                  onChange={(e) => setOnlineAccessUrl(e.target.value)}
-                  onBlur={validateUrl}
-                  fullWidth
-                  autoComplete="nope"
-                  name="online_access_123_url"
-                  required
-                  InputProps={{
-                    endAdornment: (
-                      <Tooltip title="The website address where you log in to your utility account.">
-                        <IconButton tabIndex={-1}>
-                          <InfoIcon />
-                        </IconButton>
-                      </Tooltip>
-                    ),
-                  }}
-                />
-              </Grid>
-
-              {/* Username */}
-              <Grid item xs={12}>
-                <TextField
-                  label="Username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  fullWidth
-                  required
-                  autoComplete="off"
-                  name="userfadsfsdaname_123"
-                  InputProps={{
-                    endAdornment: (
-                      <Tooltip title="The username or email you use to log in to your utility account.">
-                        <IconButton tabIndex={-1}>
-                          <InfoIcon />
-                        </IconButton>
-                      </Tooltip>
-                    ),
-                  }}
-                />
-              </Grid>
-
-              {/* Password */}
-              <Grid item xs={12}>
-                <TextField
-                  label="Password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  fullWidth
-                  required
-                  autoComplete="nope"
-                  name="password_123"
-                  InputProps={{
-                    endAdornment: (
-                      <Tooltip title="Your utility account password. It’s masked and encrypted for your security.">
-                        <IconButton tabIndex={-1}>
-                          <InfoIcon />
-                        </IconButton>
-                      </Tooltip>
-                    ),
-                  }}
-                />
-              </Grid>
-
-              {/* 2FA Instructions */}
-              <Grid item xs={12}>
-                <TextField
-                  label="Two-Factor Authentication (2FA) Instructions"
-                  value={twoFaInstructions}
-                  onChange={(e) => setTwoFaInstructions(e.target.value)}
-                  fullWidth
-                  multiline
-                  rows={3}
-                  InputProps={{
-                    endAdornment: (
-                      <Tooltip title="Provide any 2FA details, like security question answers or app instructions.">
-                        <IconButton tabIndex={-1}>
-                          <InfoIcon />
-                        </IconButton>
-                      </Tooltip>
-                    ),
-                  }}
-                />
-              </Grid>
-
-              {/* Other Details */}
-              <Grid item xs={12}>
-                <TextField
-                  label="Additional Notes"
-                  value={otherDetails}
-                  onChange={(e) => setOtherDetails(e.target.value)}
-                  fullWidth
-                  multiline
-                  rows={3}
-                  InputProps={{
-                    endAdornment: (
-                      <Tooltip title="Tell us which accounts should be tracked, how far back should history be fetched (date), and any extra info to help us access your account successfully.">
-                        <IconButton tabIndex={-1}>
-                          <InfoIcon />
-                        </IconButton>
-                      </Tooltip>
-                    ),
-                  }}
-                />
-              </Grid>
-
-              {/* Submit Button */}
-              <Grid item xs={12}>
-                <Button
-                  type="submit"
-                  variant="contained"
-                  color="primary"
-                  disabled={!valid || loading || success}
-                  fullWidth
-                  className={classes.button}
-                >
-                  {loading ? 'Submitting...' : success ? 'Submitted' : 'Submit Credentials'}
-                </Button>
-              </Grid>
-
-              {/* Feedback Messages */}
-              {error && (
+    <ThemeProvider theme={customTheme}>
+      <div className={classes.root}>
+        <Container maxWidth="sm" className={classes.container}>
+          <Paper className={classes.paper}>
+        
+            {/* Company Logo */}
+            <img src={isInvoiage ? invoiageLogo : EPLogo} alt="Invoiage Logo" className={classes.logo} />
+            <Divider className={classes.divider} />
+            <form onSubmit={handleSubmit} autoComplete="off">
+              <Grid container spacing={3}>
+                {/* Form Header */}
                 <Grid item xs={12}>
-                  <Typography color="error" variant="body2">
-                    {error}
+                  <Typography variant="h5" align="center" className={classes.header}>
+                    Utility Account Credential Submission
+                  </Typography>
+                  <Typography variant="body2" align="center" className={classes.subheader}>
+                    Help us retrieve your utility bills by providing your account credentials below.
+                    Your information is encrypted and stored securely.
                   </Typography>
                 </Grid>
-              )}
-              {success && (
+
+                {/* Online Access URL */}
                 <Grid item xs={12}>
-                  <Typography
+                  <TextField
+                    label="Utility Website URL"
+                    value={onlineAccessUrl}
+                    onChange={(e) => setOnlineAccessUrl(e.target.value)}
+                    onBlur={validateUrl}
+                    fullWidth
+                    autoComplete="nope"
+                    name="online_access_123_url"
+                    required
+                    InputProps={{
+                      endAdornment: (
+                        <Tooltip title="The website address where you log in to your utility account.">
+                          <IconButton tabIndex={-1}>
+                            <InfoIcon />
+                          </IconButton>
+                        </Tooltip>
+                      ),
+                    }}
+                  />
+                </Grid>
+
+                {/* Username */}
+                <Grid item xs={12}>
+                  <TextField
+                    label="Username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    fullWidth
+                    required
+                    autoComplete="off"
+                    name="userfadsfsdaname_123"
+                    InputProps={{
+                      endAdornment: (
+                        <Tooltip title="The username or email you use to log in to your utility account.">
+                          <IconButton tabIndex={-1}>
+                            <InfoIcon />
+                          </IconButton>
+                        </Tooltip>
+                      ),
+                    }}
+                  />
+                </Grid>
+
+                {/* Password */}
+                <Grid item xs={12}>
+                  <TextField
+                    label="Password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    fullWidth
+                    required
+                    autoComplete="nope"
+                    name="password_123"
+                    InputProps={{
+                      endAdornment: (
+                        <Tooltip title="Your utility account password. It’s masked and encrypted for your security.">
+                          <IconButton tabIndex={-1}>
+                            <InfoIcon />
+                          </IconButton>
+                        </Tooltip>
+                      ),
+                    }}
+                  />
+                </Grid>
+
+                {/* 2FA Instructions */}
+                <Grid item xs={12}>
+                  <TextField
+                    label="Two-Factor Authentication (2FA) Instructions"
+                    value={twoFaInstructions}
+                    onChange={(e) => setTwoFaInstructions(e.target.value)}
+                    fullWidth
+                    multiline
+                    rows={3}
+                    InputProps={{
+                      endAdornment: (
+                        <Tooltip title="Provide any 2FA details, like security question answers or app instructions.">
+                          <IconButton tabIndex={-1}>
+                            <InfoIcon />
+                          </IconButton>
+                        </Tooltip>
+                      ),
+                    }}
+                  />
+                </Grid>
+
+                {/* Other Details */}
+                <Grid item xs={12}>
+                  <TextField
+                    label="Additional Notes"
+                    value={otherDetails}
+                    onChange={(e) => setOtherDetails(e.target.value)}
+                    fullWidth
+                    multiline
+                    rows={3}
+                    InputProps={{
+                      endAdornment: (
+                        <Tooltip title="Tell us which accounts should be tracked, how far back should history be fetched (date), and any extra info to help us access your account successfully.">
+                          <IconButton tabIndex={-1}>
+                            <InfoIcon />
+                          </IconButton>
+                        </Tooltip>
+                      ),
+                    }}
+                  />
+                </Grid>
+
+                {/* Submit Button */}
+                <Grid item xs={12}>
+                  <Button
+                    type="submit"
+                    variant="contained"
                     color="primary"
-                    variant="body2"
-                    style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center' }}
+                    disabled={!valid || loading || success}
+                    fullWidth
+                    className={classes.button}
                   >
-                    Success! Your credentials have been submitted.
-                    <Button variant="contained" onClick={resetForm}>
-                      Reset Form <RefreshIcon />
-                    </Button>
-                  </Typography>
+                    {loading ? 'Submitting...' : success ? 'Submitted' : 'Submit Credentials'}
+                  </Button>
                 </Grid>
-              )}
-            </Grid>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
-              <Tooltip title="Learn how Invoiage keeps your data secure">
-                <a
-                  href="https://www.invoiage.ai/security"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={classes.lockIcon}
-                >
-                  <IconButton>
-                    <LockIcon color="primary" />
-                  </IconButton>
-                </a>
-              </Tooltip>
-            </div>
-          </form>
-        </Paper>
-      </Container>
-    </div>
+
+                {/* Feedback Messages */}
+                {error && (
+                  <Grid item xs={12}>
+                    <Typography color="error" variant="body2">
+                      {error}
+                    </Typography>
+                  </Grid>
+                )}
+                {success && (
+                  <Grid item xs={12}>
+                    <Typography
+                      color="primary"
+                      variant="body2"
+                      style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center' }}
+                    >
+                      Success! Your credentials have been submitted.
+                      <Button variant="contained" onClick={resetForm}>
+                        Reset Form <RefreshIcon />
+                      </Button>
+                    </Typography>
+                  </Grid>
+                )}
+              </Grid>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
+                <Tooltip title="Learn how Invoiage keeps your data secure">
+                  <a
+                    href="https://www.invoiage.ai/security"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={classes.lockIcon}
+                  >
+                    <IconButton>
+                      <LockIcon color="primary" />
+                    </IconButton>
+                  </a>
+                </Tooltip>
+              </div>
+            </form>
+          </Paper>
+        </Container>
+      </div>
+    </ThemeProvider>
   );
 };
 
