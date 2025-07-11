@@ -16,9 +16,13 @@ import {
 import RefreshIcon from '@material-ui/icons/Refresh';
 import { Info as InfoIcon, Lock as LockIcon, CloudUpload as UploadIcon } from '@material-ui/icons';
 import { useParams } from 'react-router-dom';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles, createMuiTheme, ThemeProvider } from '@material-ui/core/styles';
 import axios from 'axios'; // Switched to plain axios since no auth needed
 import invoiageLogo from "../../../images/branding/invoiage/invoiage-transparent-logo-small.png";
+import EPLogo from "../../../images/branding/logo.png"
+import orange from '@material-ui/core/colors/orange';
+
+const isInvoiage = process.env.REACT_APP_MODE == 'invoiage'
 
 // Define custom styles using makeStyles
 const useStyles = makeStyles((theme) => ({
@@ -52,7 +56,7 @@ const useStyles = makeStyles((theme) => ({
   header: {
     '&.MuiTypography-root': {
       marginTop: theme.spacing(1),
-      color: '#1a237e', // Deep blue for trust
+      color: isInvoiage ? '#1a237e' : 'black',
       marginBottom: theme.spacing(1),
     }
   },
@@ -74,10 +78,11 @@ const useStyles = makeStyles((theme) => ({
     '&.MuiButton-root': {
       padding: theme.spacing(1.5),
       fontWeight: 500,
+      color: 'white',
       textTransform: 'none', // Less aggressive button text
-      backgroundColor: '#001357', // Brand blue
+      backgroundColor: isInvoiage ? '#001357' : orange[700], // Brand blue
       '&:hover': {
-        backgroundColor: '#001045', // Darker blue on hover
+        backgroundColor: isInvoiage ? '#001045' : orange[900], // Darker blue on hover
       },
     }
   },
@@ -95,6 +100,15 @@ const useStyles = makeStyles((theme) => ({
 
 const FileUploadForm = () => {
   const classes = useStyles();
+
+  const customTheme = createMuiTheme({
+    palette: {
+      primary: {
+        main: process.env.REACT_APP_MODE == 'invoiage' ? '#001357' : orange[600], // Change this to your desired primary color
+      },
+    },
+  });
+
   const { uuid } = useParams();
 
   // State for files and submission status
@@ -168,115 +182,120 @@ const FileUploadForm = () => {
   };
 
   return (
-    <div className={classes.root}>
-      <h1>HI</h1>
-      <Container maxWidth="sm" className={classes.container}>
-        <Paper className={classes.paper}>
-          {/* Company Logo */}
-          <img src={invoiageLogo} alt="Invoiage Logo" className={classes.logo} />
-          <Divider className={classes.divider} />
-          <form onSubmit={handleSubmit}>
-            <Grid container spacing={3}>
-              {/* Form Header */}
-              <Grid item xs={12}>
-                <Typography variant="h5" align="center" className={classes.header}>
-                  Utility Bill File Upload
-                </Typography>
-                <Typography variant="body2" align="center" className={classes.subheader}>
-                  Help us process your utility bills by uploading them below.
-                  Your files are handled securely.
-                </Typography>
-              </Grid>
-
-              {/* File Uploader */}
-              <Grid item xs={12}>
-                <input
-                  type="file"
-                  multiple
-                  ref={fileInputRef}
-                  style={{ display: 'none' }}
-                  onChange={handleFileChange}
-                />
-                <Button
-                  variant="outlined"
-                  color="primary"
-                  onClick={handleChooseFiles}
-                  fullWidth
-                  startIcon={<UploadIcon />}
-                >
-                  Choose Files to Upload
-                </Button>
-                {files.length > 0 && (
-                  <List className={classes.fileList}>
-                    {files.map((file, index) => (
-                      <ListItem key={index}>
-                        <ListItemText primary={file.name} secondary={`${(file.size / 1024).toFixed(2)} KB`} />
-                      </ListItem>
-                    ))}
-                  </List>
-                )}
-                <Tooltip title="Upload your utility bill files (e.g., PDFs, images). Multiple files allowed.">
-                  <IconButton tabIndex={-1}>
-                    <InfoIcon />
-                  </IconButton>
-                </Tooltip>
-              </Grid>
-
-              {/* Submit Button */}
-              <Grid item xs={12}>
-                <Button
-                  type="submit"
-                  variant="contained"
-                  color="primary"
-                  disabled={!valid || loading || success}
-                  fullWidth
-                  className={classes.button}
-                >
-                  {loading ? 'Uploading...' : success ? 'Uploaded' : 'Upload Files'}
-                </Button>
-              </Grid>
-
-              {/* Feedback Messages */}
-              {error && (
+    <ThemeProvider theme={customTheme}>
+      <div className={classes.root}>
+        <Container maxWidth="sm" className={classes.container}>
+          <Paper className={classes.paper}>
+            {/* Company Logo */}
+            <img src={isInvoiage ? invoiageLogo : EPLogo} alt="Invoiage Logo" className={classes.logo} />
+            <Divider className={classes.divider} />
+            <form onSubmit={handleSubmit}>
+              <Grid container spacing={3}>
+                {/* Form Header */}
                 <Grid item xs={12}>
-                  <Typography color="error" variant="body2">
-                    {error}
+                  <Typography variant="h5" align="center" className={classes.header}>
+                    Utility Bill File Upload
+                  </Typography>
+                  <Typography variant="body2" align="center" className={classes.subheader}>
+                    Help us process your utility bills by uploading them below.
+                    Your files are handled securely.
                   </Typography>
                 </Grid>
-              )}
-              {success && (
+
+                {/* File Uploader */}
                 <Grid item xs={12}>
-                  <Typography
-                    color="primary"
-                    variant="body2"
-                    style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center' }}
-                  >
-                    Success! Your files have been uploaded.
-                    <Button variant="contained" onClick={resetForm}>
-                      Reset Form <RefreshIcon />
+                  <div style={{display: 'flex'}}>
+                    <input
+                      type="file"
+                      multiple
+                      ref={fileInputRef}
+                      style={{ display: 'none' }}
+                      onChange={handleFileChange}
+                    />
+                    <Button
+                      variant="outlined"
+                      color="primary"
+                      onClick={handleChooseFiles}
+                      fullWidth
+                      startIcon={<UploadIcon />}
+                    >
+                      Choose Files to Upload
                     </Button>
-                  </Typography>
+                    <Tooltip title="Upload your utility bill files (e.g., PDFs, images). Multiple files allowed. Recommended naming convention: UtilityCompany_AcctNum_InvoiceDate.pdf">
+                      <IconButton tabIndex={-1}>
+                        <InfoIcon />
+                      </IconButton>
+                    </Tooltip>
+                  </div>
+
+                  {files.length > 0 && (
+                    <List className={classes.fileList}>
+                      {files.map((file, index) => (
+                        <ListItem key={index}>
+                          <ListItemText primary={file.name} secondary={`${(file.size / 1024).toFixed(2)} KB`} />
+                        </ListItem>
+                      ))}
+                    </List>
+                  )}
+
                 </Grid>
-              )}
-            </Grid>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
-              <Tooltip title="Learn how Invoiage keeps your data secure">
-                <a
-                  href="https://www.invoiage.ai/security"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={classes.lockIcon}
-                >
-                  <IconButton>
-                    <LockIcon color="primary" />
-                  </IconButton>
-                </a>
-              </Tooltip>
-            </div>
-          </form>
-        </Paper>
-      </Container>
-    </div>
+
+                {/* Submit Button */}
+                <Grid item xs={12}>
+                  <Button
+                    type="submit"
+                    variant="contained"
+                    color="primary"
+                    disabled={!valid || loading || success}
+                    fullWidth
+                    className={classes.button}
+                  >
+                    {loading ? 'Uploading...' : success ? 'Uploaded' : 'Upload Files'}
+                  </Button>
+                </Grid>
+
+                {/* Feedback Messages */}
+                {error && (
+                  <Grid item xs={12}>
+                    <Typography color="error" variant="body2">
+                      {error}
+                    </Typography>
+                  </Grid>
+                )}
+                {success && (
+                  <Grid item xs={12}>
+                    <Typography
+                      color="primary"
+                      variant="body2"
+                      style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center' }}
+                    >
+                      Success! Your files have been uploaded.
+                      <Button variant="contained" onClick={resetForm}>
+                        Reset Form <RefreshIcon />
+                      </Button>
+                    </Typography>
+                  </Grid>
+                )}
+              </Grid>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
+                <Tooltip title="Learn how Invoiage keeps your data secure">
+                  <a
+                    href="https://www.invoiage.ai/security"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={classes.lockIcon}
+                  >
+                    <IconButton>
+                      <LockIcon color="primary" />
+                    </IconButton>
+                  </a>
+                </Tooltip>
+              </div>
+            </form>
+          </Paper>
+        </Container>
+      </div>
+    </ThemeProvider>
   );
 };
 

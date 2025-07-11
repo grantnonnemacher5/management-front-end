@@ -23,6 +23,7 @@ import useMediaQuery from '@material-ui/core/useMediaQuery';
 import EnergyPrint from "./utils/ep-components/EnergyPrint"
 import SourceBillFiles from "./components/SourceBillFiles"
 import TextractContainer from "./components/textract/TextractContainer";
+import InvoiageWidgets from "./components/widgets/InvoiageWidgets"
 
 import Widgets from "./components/widgets/Widgets"
 
@@ -48,6 +49,12 @@ function App() {
             <Switch>
               <Route path="/widgets">
                 <Widgets />
+              </Route>
+              <Route path="/credentials-transfer">
+                <InvoiageWidgets />
+              </Route>
+              <Route path="/file-upload">
+                <InvoiageWidgets />
               </Route>
               <Route>
                 <div className="App">
