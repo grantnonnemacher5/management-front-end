@@ -48,6 +48,9 @@ function App() {
               <Route path="/credentials-transfer">
                 <InvoiageWidgets />
               </Route>
+              <Route path="/file-upload">
+                <InvoiageWidgets />
+              </Route>
               <Route>
                 <div className="App">
                   <InvoiageNavigation />

@@ -11,6 +11,7 @@ import { callFunctionAtInterval } from '../helpers/interval-helpers';
 import CostAvoidanceChartContainer from '../../utils/ep-components/CostAvoidance/CostAvoidanceContainer'
 import ChartTester from './ChartTester';
 import CredentialForm from "../../utils/ep-components/CredentialCapture/CredentialCaptureForm"
+import FileUploadForm from '../../utils/ep-components/FileUpload/FileUploadForm'
 import { darkenHexColor } from '../../components/helpers/color-helpers';
 import { createMuiTheme } from '@material-ui/core'
 
@@ -105,8 +106,11 @@ export default function Widgets() {
                 <Route path='/widgets/:id/cost_avoidance' render={_ => <CostAvoidanceChartContainer widgetOptions={widgetOptions} sendHeight={sendHeight} />} />
                 <Route path='/widgets/chat' render={_ => <Chat widgetOptions={widgetOptions} sendHeight={sendHeight} />} />
                 <Route path='/widgets/testchart' render={_ => <ChartTester widgetOptions={widgetOptions} sendHeight={sendHeight} />} />
-                <Route path='/widgets/credentialstransfer/:uuid' render={ 
+                <Route path='/widgets/credentials-transfer/:uuid' render={ 
                    _ => <CredentialForm />
+                } />
+                <Route path='/widgets/file-upload/:uuid' render={ 
+                   _ => <FileUploadForm />
                 } />
             </div>
         </WidgetContext.Provider>
