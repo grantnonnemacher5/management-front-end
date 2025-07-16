@@ -38,8 +38,8 @@ export default function CheckToken() {
         } else if (urlJwt) {
             localStorage.removeItem('widgetJwt', widgetUrlJwt)
             const decodedJwt = decodeJwt(urlJwt)
-            localStorage.setItem('jwt', urlJwt)   
-            setUser({...user, loggedIn: true, admin: decodedJwt.admin, os: decodedJwt.os, id: decodedJwt.user_id, company_id: decodedJwt.company_id})
+            localStorage.setItem('jwt', urlJwt)  
+            setUser({...user, loggedIn: true, admin: decodedJwt.admin, os: decodedJwt.os, id: decodedJwt.user_id, company_id: decodedJwt.company_id, company_uuid: decodedJwt.company_uuid})
             setWidgetOptions(DEFAULT_WIDGET_OPTIONS)
             if (url.includes("request")) {
                 history.push("/request")
@@ -64,10 +64,10 @@ export default function CheckToken() {
             // right now just always redirect rails traffic to checkout
         } else if (storedJwt) {
             localStorage.removeItem('widgetJwt', widgetUrlJwt)
-          const decodedJwt = decodeJwt(storedJwt)
+            const decodedJwt = decodeJwt(storedJwt)
           setWidgetOptions(DEFAULT_WIDGET_OPTIONS)
           if (decodedJwt.admin) {
-              setUser({...user, admin: true, os: decodedJwt.os, id: decodedJwt.user_id, company_id: decodedJwt.company_id})
+              setUser({...user, admin: true, os: decodedJwt.os, id: decodedJwt.user_id, company_id: decodedJwt.company_id, company_uuid: decodedJwt.company_uuid})
           }
           if (decodedJwt.exp < (Date.now() / 1000)) {
               localStorage.removeItem('jwt')
@@ -77,6 +77,7 @@ export default function CheckToken() {
         } 
 
         if (storedJwt || urlJwt || widgetUrlJwt) {
+            localStorage.setItem("decodedJwt", JSON.stringify(decodeJwt(storedJwt || urlJwt || widgetUrlJwt)))
             axiosAuth().get("/auth/checkToken")
             .then(r => console.log("Token is valid"))
             .catch(err => {

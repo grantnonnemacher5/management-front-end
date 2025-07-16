@@ -204,29 +204,35 @@ const FileUploadForm = () => {
 
                 {/* File Uploader */}
                 <Grid item xs={12}>
-                  <div style={{display: 'flex'}}>
-                    <input
-                      type="file"
-                      multiple
-                      ref={fileInputRef}
-                      style={{ display: 'none' }}
-                      onChange={handleFileChange}
-                    />
-                    <Button
-                      variant="outlined"
-                      color="primary"
-                      onClick={handleChooseFiles}
-                      fullWidth
-                      startIcon={<UploadIcon />}
-                    >
-                      Choose Files to Upload
-                    </Button>
-                    <Tooltip title="Upload your utility bill files (e.g., PDFs, images). Multiple files allowed. Recommended naming convention: UtilityCompany_AcctNum_InvoiceDate.pdf">
-                      <IconButton tabIndex={-1}>
-                        <InfoIcon />
-                      </IconButton>
-                    </Tooltip>
-                  </div>
+                  
+                  <Grid container spacing={1} alignItems="center">
+                    <Grid item xs={11}>
+                      <input
+                        type="file"
+                        multiple
+                        ref={fileInputRef}
+                        style={{ display: 'none' }}
+                        onChange={handleFileChange}
+                      />
+                      <Button
+                        variant="outlined"
+                        color="primary"
+                        onClick={handleChooseFiles}
+                        fullWidth
+                        startIcon={<UploadIcon />}
+                      >
+                        Choose Files to Upload
+                      </Button>
+                    </Grid>
+                    <Grid item xs={1}>
+                      <Tooltip title="Upload your utility bill files (e.g., PDFs, images). Multiple files allowed. Recommended naming convention: UtilityCompany_AcctNum_InvoiceDate.pdf">
+                        <IconButton tabIndex={-1}>
+                          <InfoIcon />
+                        </IconButton>
+                      </Tooltip>
+                    </Grid>
+                  </Grid>
+                  
 
                   {files.length > 0 && (
                     <List className={classes.fileList}>
@@ -242,16 +248,36 @@ const FileUploadForm = () => {
 
                 {/* Submit Button */}
                 <Grid item xs={12}>
-                  <Button
-                    type="submit"
-                    variant="contained"
-                    color="primary"
-                    disabled={!valid || loading || success}
-                    fullWidth
-                    className={classes.button}
-                  >
-                    {loading ? 'Uploading...' : success ? 'Uploaded' : 'Upload Files'}
-                  </Button>
+                  <Grid container spacing={1} alignItems="center">
+                    <Grid item xs={11}>
+                      <Button
+                        type="submit"
+                        variant="contained"
+                        color="primary"
+                        disabled={!valid || loading || success}
+                        fullWidth
+                        className={classes.button}
+                      >
+                        {loading ? 'Uploading...' : success ? 'Uploaded' : 'Upload Files'}
+                      </Button>
+                    </Grid>
+                    {process.env.REACT_APP_MODE == "invoiage" &&
+                      <Grid item xs={1}>
+                        <Tooltip title="Learn how Invoiage keeps your data secure">
+                          <a
+                            href="https://www.invoiage.ai/security"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={classes.lockIcon}
+                          >
+                            <IconButton>
+                              <LockIcon color="primary" />
+                            </IconButton>
+                          </a>
+                        </Tooltip>
+                      </Grid>
+                    }
+                  </Grid>
                 </Grid>
 
                 {/* Feedback Messages */}
@@ -277,20 +303,6 @@ const FileUploadForm = () => {
                   </Grid>
                 )}
               </Grid>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
-                <Tooltip title="Learn how Invoiage keeps your data secure">
-                  <a
-                    href="https://www.invoiage.ai/security"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={classes.lockIcon}
-                  >
-                    <IconButton>
-                      <LockIcon color="primary" />
-                    </IconButton>
-                  </a>
-                </Tooltip>
-              </div>
             </form>
           </Paper>
         </Container>

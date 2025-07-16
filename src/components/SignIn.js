@@ -69,7 +69,7 @@ export default function SignIn() {
         setErrors([])
         localStorage.setItem("jwt", r.data.token)
         let decodedJwt = decodeJwt(r.data.token)
-        setUser({...user, loggedIn: true, admin: decodedJwt.admin, os: decodedJwt.os, id: decodedJwt.user_id, company_id: decodedJwt.company_id})
+        setUser({...user, loggedIn: true, admin: decodedJwt.admin, os: decodedJwt.os, id: decodedJwt.user_id, company_id: decodedJwt.company_id, company_uuid: decodedJwt.company_uuid})
         // will this need a confirmatoin message?
         redirectToRails();
         // history.push("/properties")

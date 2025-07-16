@@ -1,4 +1,4 @@
-import {Button, Link, TextField, Typography, Select, MenuItem, Checkbox, FormControlLabel} from "@material-ui/core"
+import {Button, Link, TextField, Typography, Select, MenuItem, Checkbox, FormControlLabel, Tooltip} from "@material-ui/core"
 import {useState, useEffect, useContext} from "react";
 import TextractContext from "../../contexts/TextractContext";
 import InvoyageTooltip from "./bill/InvoyageTooltip";
@@ -9,10 +9,14 @@ import TextractIndexTable from "./TextractIndexTable"
 import CompanySelector from "./CompanySelector";
 import { useUser } from "../../contexts/UserContext";
 import ClientSelector from "./ClientSelector";
+import IconButton from '@material-ui/core/IconButton';
+import Snackbar from '@material-ui/core/Snackbar';
+import ShareIcon from '@material-ui/icons/Share';
 
 const NULL_COMPANY_SELECTOR = {id: null, name: "No Company Selected"}
 export default function Index() {
   const [loading, setLoading] = useState(false)
+  const [copySnackbarOpen, setCopySnackbarOpen] = useState(false)
   const {user} = useUser()
   const [inferAccountNum, setInferAccountNum] = useState(false)
   const {setFetchNew, textractBills, setTextractBills, selectedTextractBill, setSelectedTextractBill, setSelectedTextractBillId, setSnackbar, utilityCompanies, CLIENTS} = useContext(TextractContext)
@@ -100,6 +104,17 @@ export default function Index() {
           name='fileData[]'
           type='file' 
           onChange={e => onFileLoad(e, selectedUploaderUtility.id, inferAccountNum)} />
+        <Tooltip title="Copy a bill upload link that is shareable with other stakeholders (i.e., AP Department, Site Managers)">
+          <IconButton
+            onClick={() => {
+              navigator.clipboard.writeText(`${process.env.REACT_APP_URL}/file-upload/${user.company_uuid}`);
+              setCopySnackbarOpen(true);
+            }}
+            style={{ marginLeft: '8px' }}
+          >
+            <ShareIcon color='primary' />
+          </IconButton>
+        </Tooltip>
         <Loader
           style={{opacity: loading ? 1 : 0, marginLeft: "8px"}}
           type="Grid"
@@ -111,6 +126,12 @@ export default function Index() {
       <TextractIndexTable
         setTextractBills={setTextractBills}
         setSelectedTextractBillId={setSelectedTextractBillId}
+      />
+      <Snackbar
+        open={copySnackbarOpen}
+        autoHideDuration={3000}
+        onClose={() => setCopySnackbarOpen(false)}
+        message="Copied Link"
       />
     </div>
   )
