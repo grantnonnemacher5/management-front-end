@@ -296,7 +296,7 @@ const FileUploadForm = () => {
                       style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center' }}
                     >
                       Success! Your files have been uploaded.
-                      <Button variant="contained" onClick={resetForm}>
+                      <Button className={classes.button} variant="contained" onClick={resetForm}>
                         Reset Form <RefreshIcon />
                       </Button>
                     </Typography>
