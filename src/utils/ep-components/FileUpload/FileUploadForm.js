@@ -249,7 +249,7 @@ const FileUploadForm = () => {
                 {/* Submit Button */}
                 <Grid item xs={12}>
                   <Grid container spacing={1} alignItems="center">
-                    <Grid item xs={11}>
+                    <Grid item xs={isInvoiage ? 11 : 12}>
                       <Button
                         type="submit"
                         variant="contained"
@@ -261,7 +261,7 @@ const FileUploadForm = () => {
                         {loading ? 'Uploading...' : success ? 'Uploaded' : 'Upload Files'}
                       </Button>
                     </Grid>
-                    {process.env.REACT_APP_MODE == "invoiage" &&
+                    {isInvoiage &&
                       <Grid item xs={1}>
                         <Tooltip title="Learn how Invoiage keeps your data secure">
                           <a
