@@ -3,7 +3,6 @@ import {
   TextField,
   Button,
   Grid,
-  Typography,
   Tooltip,
   IconButton,
   Container,
@@ -11,7 +10,8 @@ import {
   Divider,
   List,
   ListItem,
-  ListItemText
+  ListItemText,
+  Typography
 } from '@material-ui/core';
 import RefreshIcon from '@material-ui/icons/Refresh';
 import { Info as InfoIcon, Lock as LockIcon, CloudUpload as UploadIcon } from '@material-ui/icons';
@@ -96,6 +96,18 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: 4,
     marginTop: theme.spacing(1),
   },
+  dropZone: {
+    border: '2px dashed #bbbbbb',
+    borderRadius: '8px',
+    padding: theme.spacing(3),
+    textAlign: 'center',
+    transition: 'border-color 0.3s ease, background-color 0.3s ease',
+    backgroundColor: '#fafafa',
+    '&.dragging': {
+      borderColor: theme.palette.primary.main,
+      backgroundColor: '#e3f2fd', // Light blue tint for feedback
+    },
+  },
 }));
 
 const FileUploadForm = () => {
@@ -117,6 +129,7 @@ const FileUploadForm = () => {
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
   const [valid, setValid] = useState(false);
+  const [isDragging, setIsDragging] = useState(false); // Added for drag feedback
 
   // Ref for hidden file input
   const fileInputRef = React.useRef(null);
@@ -135,7 +148,7 @@ const FileUploadForm = () => {
     setValid(files.length > 0);
   }, [files]);
 
-  // Handle file selection
+  // Handle file selection from click
   const handleFileChange = (e) => {
     const selectedFiles = Array.from(e.target.files);
     setFiles(selectedFiles);
@@ -187,7 +200,7 @@ const FileUploadForm = () => {
         <Container maxWidth="sm" className={classes.container}>
           <Paper className={classes.paper}>
             {/* Company Logo */}
-            <img src={isInvoiage ? invoiageLogo : EPLogo} alt="Invoiage Logo" className={classes.logo} />
+            <img src={isInvoiage ? invoiageLogo : EPLogo} alt="Logo" className={classes.logo} />
             <Divider className={classes.divider} />
             <form onSubmit={handleSubmit}>
               <Grid container spacing={3}>
@@ -202,48 +215,70 @@ const FileUploadForm = () => {
                   </Typography>
                 </Grid>
 
-                {/* File Uploader */}
+                {/* File Uploader with Drop Zone */}
                 <Grid item xs={12}>
-                  
-                  <Grid container spacing={1} alignItems="center">
-                    <Grid item xs={11}>
-                      <input
-                        type="file"
-                        multiple
-                        ref={fileInputRef}
-                        style={{ display: 'none' }}
-                        onChange={handleFileChange}
-                      />
-                      <Button
-                        variant="outlined"
-                        color="primary"
-                        onClick={handleChooseFiles}
-                        fullWidth
-                        startIcon={<UploadIcon />}
-                      >
-                        Choose Files to Upload
-                      </Button>
+                  <div 
+                    className={`${classes.dropZone}${isDragging ? ' dragging' : ''}`}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setIsDragging(true);
+                    }}
+                    onDragLeave={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setIsDragging(false);
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setIsDragging(false);
+                      const droppedFiles = Array.from(e.dataTransfer.files);
+                      if (droppedFiles.length > 0) {
+                        setFiles(droppedFiles);
+                        setError(null);
+                      }
+                    }}
+                  >
+                    <input
+                      type="file"
+                      multiple
+                      ref={fileInputRef}
+                      style={{ display: 'none' }}
+                      onChange={handleFileChange}
+                    />
+                    <Grid container spacing={1} alignItems="center" justifyContent="center">
+                      <Grid item xs={11}>
+                        <Button
+                          variant="outlined"
+                          color="primary"
+                          onClick={handleChooseFiles}
+                          disabled={success || loading}
+                          fullWidth
+                          startIcon={<UploadIcon />}
+                        >
+                          Choose Files to Upload
+                        </Button>
+                      </Grid>
+                      <Grid item xs={1}>
+                        <Tooltip title="Upload your utility bill files (e.g., PDFs, images). Multiple files allowed. Recommended naming convention: UtilityCompany_AcctNum_InvoiceDate.pdf">
+                          <IconButton tabIndex={-1}>
+                            <InfoIcon />
+                          </IconButton>
+                        </Tooltip>
+                      </Grid>
                     </Grid>
-                    <Grid item xs={1}>
-                      <Tooltip title="Upload your utility bill files (e.g., PDFs, images). Multiple files allowed. Recommended naming convention: UtilityCompany_AcctNum_InvoiceDate.pdf">
-                        <IconButton tabIndex={-1}>
-                          <InfoIcon />
-                        </IconButton>
-                      </Tooltip>
-                    </Grid>
-                  </Grid>
-                  
 
-                  {files.length > 0 && (
-                    <List className={classes.fileList}>
-                      {files.map((file, index) => (
-                        <ListItem key={index}>
-                          <ListItemText primary={file.name} secondary={`${(file.size / 1024).toFixed(2)} KB`} />
-                        </ListItem>
-                      ))}
-                    </List>
-                  )}
-
+                    {files.length > 0 && (
+                      <List className={classes.fileList}>
+                        {files.map((file, index) => (
+                          <ListItem key={index}>
+                            <ListItemText primary={file.name} secondary={`${(file.size / 1024).toFixed(2)} KB`} />
+                          </ListItem>
+                        ))}
+                      </List>
+                    )}
+                  </div>
                 </Grid>
 
                 {/* Submit Button */}
@@ -297,7 +332,7 @@ const FileUploadForm = () => {
                     >
                       Success! Your files have been uploaded.
                       <Button className={classes.button} variant="contained" onClick={resetForm}>
-                        <span style={{color: 'white'}}></span>Reset Form <RefreshIcon />
+                        <span style={{color: 'white'}}>Reset Form</span> Reset Form <RefreshIcon />
                       </Button>
                     </Typography>
                   </Grid>
