@@ -332,7 +332,7 @@ const FileUploadForm = () => {
                     >
                       Success! Your files have been uploaded.
                       <Button className={classes.button} variant="contained" onClick={resetForm}>
-                        <span style={{color: 'white'}}>Reset Form</span> Reset Form <RefreshIcon />
+                        <span style={{color: 'white'}}>Reset Form</span><RefreshIcon />
                       </Button>
                     </Typography>
                   </Grid>
