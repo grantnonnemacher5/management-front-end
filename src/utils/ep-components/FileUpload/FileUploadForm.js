@@ -22,6 +22,8 @@ import invoiageLogo from "../../../images/branding/invoiage/invoiage-transparent
 import EPLogo from "../../../images/branding/logo.png"
 import orange from '@material-ui/core/colors/orange';
 
+
+
 const isInvoiage = process.env.REACT_APP_MODE == 'invoiage'
 
 // Define custom styles using makeStyles
@@ -130,6 +132,16 @@ const FileUploadForm = () => {
   const [success, setSuccess] = useState(false);
   const [valid, setValid] = useState(false);
   const [isDragging, setIsDragging] = useState(false); // Added for drag feedback
+  const [requestId, setRequestId] = useState(null)
+
+  const location = useLocation()
+
+  useEffect(_ => {
+      const searchParams = new URLSearchParams(location.search)
+      if (searchParams.get('rid')) {
+        setRequestId(searchParams.get('rid'))
+      }
+  }, [])
 
   // Ref for hidden file input
   const fileInputRef = React.useRef(null);
@@ -177,6 +189,11 @@ const FileUploadForm = () => {
     // Prepare FormData for multipart upload
     const formData = new FormData();
     formData.append('personalizedCode', uuid);
+
+    if (requestId) {
+      formData.append('requestId', requestId);
+    }
+    
     files.forEach((file) => {
       formData.append('files', file); // Append each file; server can handle multiple under 'files'
     });
