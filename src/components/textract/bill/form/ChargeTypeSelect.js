@@ -28,7 +28,13 @@ export default function ChargeTypeSelect({charge, liIndex, setGptBill, disabled,
             {...UNFOCUSABLE_PROPS}
         >
             <MenuItem key={'none'} value={'blank'}>Select Charge Type</MenuItem>
-            {UTILITY_CHARGE_TYPES.filter(ct => ct.id != 8).map(ct => { console.log("user", user); console.log("Buildling charge type select for", ct.name, "for company", user.company_id) ; return <MenuItem key={ct.id} value={ct.id}>{titleize(getMappedCompanyText(ct.name, user.company_id))}</MenuItem>})}
+            {UTILITY_CHARGE_TYPES.filter(ct => ct.id != 8).map(
+                ct => <MenuItem key={ct.id} value={ct.id}>
+                    {
+                        titleize(getMappedCompanyText(ct.name, user.company_id))
+                    }
+                </MenuItem>
+            )}
         </Select>
     )
 }
