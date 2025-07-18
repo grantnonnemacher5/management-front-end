@@ -135,7 +135,6 @@ export default function GPTBill({bill, setBill}) {
   );
 
   useEffect(() => {
-    console.log('Effect triggered at', Date.now(), 'gptBill:', JSON.stringify(gptBill));
     if (gptBill && !bill.processed) {
       debouncedFetchValidations(gptBill);
     }
