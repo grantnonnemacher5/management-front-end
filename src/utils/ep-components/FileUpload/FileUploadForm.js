@@ -20,6 +20,7 @@ import { makeStyles, createMuiTheme, ThemeProvider } from '@material-ui/core/sty
 import axios from 'axios'; // Switched to plain axios since no auth needed
 import invoiageLogo from "../../../images/branding/invoiage/invoiage-transparent-logo-small.png";
 import EPLogo from "../../../images/branding/logo.png"
+import {useLocation} from "react-router-dom"
 import orange from '@material-ui/core/colors/orange';
 
 
@@ -191,9 +192,10 @@ const FileUploadForm = () => {
     formData.append('personalizedCode', uuid);
 
     if (requestId) {
+      console.log("Appending requestId...")
       formData.append('requestId', requestId);
     }
-    
+
     files.forEach((file) => {
       formData.append('files', file); // Append each file; server can handle multiple under 'files'
     });
