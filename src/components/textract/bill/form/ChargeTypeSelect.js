@@ -4,7 +4,7 @@ import GPTBillContext from "../../../../contexts/GPTBillContext"
 import {titleize} from "../../../helpers/string-helpers"
 import { UTILITY_CHARGE_TYPES, UNFOCUSABLE_PROPS } from "../../../helpers/constants"
 import { useUser } from "../../../../contexts/UserContext"
-import { getMappedCompanyText } from "../../../shared/clientLineItems";
+// import { getMappedCompanyText } from "../../../shared/clientLineItems";
 
 export default function ChargeTypeSelect({charge, liIndex, setGptBill, disabled, li}) {
 
@@ -28,7 +28,7 @@ export default function ChargeTypeSelect({charge, liIndex, setGptBill, disabled,
             {...UNFOCUSABLE_PROPS}
         >
             <MenuItem key={'none'} value={'blank'}>Select Charge Type</MenuItem>
-            {UTILITY_CHARGE_TYPES.filter(ct => ct.id != 8).map(ct => <MenuItem key={ct.id} value={ct.id}>{titleize(getMappedCompanyText(ct.name, user.company_id))}</MenuItem>)}
+            {UTILITY_CHARGE_TYPES.filter(ct => ct.id != 8).map(ct => <MenuItem key={ct.id} value={ct.id}>{titleize(ct.name)}</MenuItem>)}
         </Select>
     )
 }
