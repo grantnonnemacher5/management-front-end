@@ -65,15 +65,15 @@ export default function CheckToken() {
         } else if (storedJwt) {
             localStorage.removeItem('widgetJwt', widgetUrlJwt)
             const decodedJwt = decodeJwt(storedJwt)
-          setWidgetOptions(DEFAULT_WIDGET_OPTIONS)
-          if (decodedJwt.admin) {
-              setUser({...user, admin: true, os: decodedJwt.os, id: decodedJwt.user_id, company_id: decodedJwt.company_id, company_uuid: decodedJwt.company_uuid})
-          }
-          if (decodedJwt.exp < (Date.now() / 1000)) {
-              localStorage.removeItem('jwt')
-              setUser({...user, loggedIn: false})
-              history.push('/login?expired=true')
-          }
+            setWidgetOptions(DEFAULT_WIDGET_OPTIONS)
+
+            setUser({...user, admin: !!decodedJwt.admin, os: decodedJwt.os, id: decodedJwt.user_id, company_id: decodedJwt.company_id, company_uuid: decodedJwt.company_uuid})
+          
+            if (decodedJwt.exp < (Date.now() / 1000)) {
+                localStorage.removeItem('jwt')
+                setUser({...user, loggedIn: false})
+                history.push('/login?expired=true')
+            }
         } 
 
         if (storedJwt || urlJwt || widgetUrlJwt) {
