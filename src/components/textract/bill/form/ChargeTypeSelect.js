@@ -4,7 +4,7 @@ import GPTBillContext from "../../../../contexts/GPTBillContext"
 import {titleize} from "../../../helpers/string-helpers"
 import { UTILITY_CHARGE_TYPES, UNFOCUSABLE_PROPS } from "../../../helpers/constants"
 import { useUser } from "../../../../contexts/UserContext"
-import { getMappedCompanyText } from "../../../shared/client-line-items";
+import { getMappedCompanyText } from "../../../shared/clientLineItems";
 
 export default function ChargeTypeSelect({charge, liIndex, setGptBill, disabled, li}) {
 

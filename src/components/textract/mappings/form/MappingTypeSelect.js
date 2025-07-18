@@ -1,7 +1,7 @@
 import { Select, MenuItem } from "@material-ui/core"
 import { UTILITY_CHARGE_TYPES, UTILITY_USAGE_TYPES } from "../../../helpers/constants"
 import { titleize } from "../../../helpers/string-helpers"
-import { getMappedCompanyText } from "../../../../shared/client-line-items";
+import { getMappedCompanyText } from "../../../../shared/clientLineItems";
 import { useUser } from "../../../../contexts/UserContext";
 
 export default ({role, mapping, setMappings, saveUpdate}) => {
