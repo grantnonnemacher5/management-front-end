@@ -3,8 +3,12 @@ import {useContext, useState, useEffect} from "react"
 import GPTBillContext from "../../../../contexts/GPTBillContext"
 import {titleize} from "../../../helpers/string-helpers"
 import { UTILITY_CHARGE_TYPES, UNFOCUSABLE_PROPS } from "../../../helpers/constants"
+import { useUser } from "../../../../contexts/UserContext"
+import { getMappedCompanyText } from "../../../shared/client-line-items";
 
 export default function ChargeTypeSelect({charge, liIndex, setGptBill, disabled, li}) {
+
+    const {user} = useUser()
 
     const handleChargeTypeChange = e => {
         const chargeTypeId = e.target.value;
@@ -24,7 +28,7 @@ export default function ChargeTypeSelect({charge, liIndex, setGptBill, disabled,
             {...UNFOCUSABLE_PROPS}
         >
             <MenuItem key={'none'} value={'blank'}>Select Charge Type</MenuItem>
-            {UTILITY_CHARGE_TYPES.filter(ct => ct.id != 8).map(ct => <MenuItem key={ct.id} value={ct.id}>{titleize(ct.name)}</MenuItem>)}
+            {UTILITY_CHARGE_TYPES.filter(ct => ct.id != 8).map(ct => <MenuItem key={ct.id} value={ct.id}>{titleize(getMappedCompanyText(ct.name, user.company_id))}</MenuItem>)}
         </Select>
     )
 }
