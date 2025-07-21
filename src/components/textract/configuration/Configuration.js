@@ -243,7 +243,7 @@ export default function Configuration() {
                   <MenuItem value="grok-3-mini-latest-high">Grok 3 Mini (Mid-tier intelligence w/ reasoning)</MenuItem>
                   <MenuItem value="grok-4">Grok 4 (Giant context window + reasoning)</MenuItem>
                   <MenuItem value="o4-mini-high">o4-mini-high (Thorough,)</MenuItem>
-                  <MenuItem value="o3">GPT-o3 (Untested)</MenuItem>
+                  <MenuItem value="o3-high">GPT-o3 High Reasoning (Untested)</MenuItem>
                   <MenuItem value="gpt-4.1">GPT 4.1 (Great foundational knowledge)</MenuItem>
                 </Select>
               </FormControl>
