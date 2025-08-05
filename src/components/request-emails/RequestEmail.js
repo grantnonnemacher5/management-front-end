@@ -162,7 +162,7 @@ export default function RequestEmail() {
         setFollowUpList(completeList.filter(r => r.follow_up_date))
         setRequestList(fullRequestList.filter(r => !OPEN_TAB_OMITTED_DELIVERY_METHODS.includes(r.delivery_method) && ((!r.last_sent_date 
                                                     && !r.last_received_date 
-                                                    && !r.not_emailed
+                                                    && !r.do_not_email
                                                     && !r.follow_up_date) 
                                                 || ( r.follow_up_date 
                                                     && new Date(r.follow_up_date) <= new Date() ) 
