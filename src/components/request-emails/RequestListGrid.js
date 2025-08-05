@@ -264,7 +264,7 @@ export default function RequestListGrid({requests, issue}) {
         {
             field: "billing_status",
             headerName: "Billing Status",
-            hide: true,
+            hide: issue ? false : true,
             width: 200
         },
         {
