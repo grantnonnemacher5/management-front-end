@@ -9,6 +9,7 @@ import { getFormattedDateUTC } from "../../helpers/date-helpers";
 import { Launch } from "@material-ui/icons";
 import { copyToClipboard } from "../../helpers/string-helpers"
 import FileCopyIcon from '@material-ui/icons/FileCopy';
+import axiosAuth from "../../../utils/axiosWithAuth";
 
 
 export default function IntakeCard({account, setAccount, getNextRowId, selectRow, open, fetchParams}) {
@@ -17,6 +18,17 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
   const {setSnackbar} = useContext(TextractContext)
   const prevAccountId = usePrevious(account?.id);
   const { accounts, markAsChecked, handleFollowUp } = useIntakeAccounts();
+
+  const markHistoryComplete = (account, history_complete) => {
+
+    axiosAuth().post("/admin/scraped_bill_queue/mark_history_complete", {account, history_complete}) 
+    .then(res => {
+      setAccount(prevState => ({...prevState, history_complete}))
+    }).catch(err => {
+      console.log(err)
+    })
+
+  }
 
   useEffect(() => {
     if ((account || prevAccountId) && (account && account.id) !== prevAccountId) {
@@ -121,8 +133,22 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
                 </Typography>
               </div>
               <div>
-              Bottom Right Corner
-
+                {(fetchParams && fetchParams.filter == 'history' && !account.history_complete) 
+                ? <Button 
+                      style={{marginTop: 4}}
+                      variant='outlined'  
+                      onClick={_ => markHistoryComplete(account, true)}
+                    >
+                        Mark History Complete
+                  </Button>
+                : (fetchParams && fetchParams.filter == 'history' && <Button 
+                    style={{marginTop: 4}}
+                    variant='outlined'  
+                    onClick={_ => markHistoryComplete(account, false)}
+                  >
+                      Mark History Incomplete
+                </Button>)
+                }
               </div>
             </div>
           </div>
