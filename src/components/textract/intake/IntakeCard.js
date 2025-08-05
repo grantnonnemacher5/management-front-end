@@ -132,24 +132,29 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
                   Billing Status: {cardData.billing_status}
                 </Typography>
               </div>
-              <div>
-                {(fetchParams && fetchParams.filter == 'history' && !account.history_complete) 
-                ? <Button 
-                      style={{marginTop: 4}}
-                      variant='outlined'  
-                      onClick={_ => markHistoryComplete(account, true)}
-                    >
-                        Mark History Complete
-                  </Button>
-                : (fetchParams && fetchParams.filter == 'history' && <Button 
-                    style={{marginTop: 4}}
-                    variant='outlined'  
-                    onClick={_ => markHistoryComplete(account, false)}
-                  >
-                      Mark History Incomplete
-                </Button>)
-                }
-              </div>
+              {fetchParams && fetchParams.filter == 'history' && 
+                <div>
+                  { !account.history_complete
+                    ? <Button 
+                          style={{marginTop: 4}}
+                          variant='outlined'  
+                          onClick={_ => markHistoryComplete(account, true)}
+                        >
+                            Mark History Complete
+                      </Button>
+                    : <>
+                        <Typography variant='span'>Complete ✔️</Typography>
+                        <Button 
+                            style={{marginTop: 4}}
+                            variant='outlined'  
+                            onClick={_ => markHistoryComplete(account, false)}
+                          >
+                              Mark History Incomplete
+                        </Button>
+                      </>
+                  }
+                </div>
+              }
             </div>
           </div>
         : <Typography variant='h1' style={{paddingTop: 140}}>Select an account</Typography>}
