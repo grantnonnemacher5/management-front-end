@@ -515,7 +515,7 @@ export default function RequestListGrid({requests, issue}) {
           field: "request_on_week",
           headerName: "Request On Week",
           width: 200,
-          hide: true
+          hide: issue ? true : false
         },
         {
             field: "notes",
