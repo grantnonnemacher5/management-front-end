@@ -49,7 +49,11 @@ const CLIENTS = [{
 },{
   name: "Demo Company",
   id: 2351
-}]
+},{
+  name: "Utility Management Services",
+  id: 2822
+}
+]
 
 const getInitialTabIndex = (pathname, user) => {
   
