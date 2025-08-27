@@ -51,6 +51,9 @@ export default function Intake(props) {
         <TabPanel value={queueTabIndex} index={7} >
           <Leaderboard />
         </TabPanel>
+        <TabPanel value={queueTabIndex} index={8} >
+          <IntakeTable sources={["EP Manual, EP Scraped"]} filter="request" order="delivery_email, Utility" />
+        </TabPanel>
       </div>
     </IntakeContext.Provider>
   )
