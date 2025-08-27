@@ -49,10 +49,10 @@ export default function Intake(props) {
           <ScraperMonitor />
         </TabPanel>
         <TabPanel value={queueTabIndex} index={7} >
-          <Leaderboard />
+          <IntakeTable sources={["EP Manual, EP Scraped"]} filter="request" />
         </TabPanel>
         <TabPanel value={queueTabIndex} index={8} >
-          <IntakeTable sources={["EP Manual, EP Scraped"]} filter="request" order="delivery_email, Utility" />
+          <Leaderboard />
         </TabPanel>
       </div>
     </IntakeContext.Provider>
