@@ -104,7 +104,7 @@ export default function Index() {
           name='fileData[]'
           type='file' 
           onChange={e => onFileLoad(e, selectedUploaderUtility.id, inferAccountNum)} />
-        <Tooltip title="Copy a bill upload link that is shareable with other stakeholders (i.e., AP Department, Site Managers)">
+        {user.company_uuid && <Tooltip title="Copy a bill upload link that is shareable with other stakeholders (i.e., AP Department, Site Managers)">
           <IconButton
             onClick={() => {
               navigator.clipboard.writeText(`${process.env.REACT_APP_URL}/file-upload/${user.company_uuid}`);
@@ -114,7 +114,7 @@ export default function Index() {
           >
             <ShareIcon color='primary' />
           </IconButton>
-        </Tooltip>
+        </Tooltip>}
         <Loader
           style={{opacity: loading ? 1 : 0, marginLeft: "8px"}}
           type="Grid"
