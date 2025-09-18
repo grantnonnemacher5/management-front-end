@@ -146,7 +146,15 @@ export default ({bill, setBill, formData, }) => {
             <InputLabel>ETMU Map</InputLabel>
             <Select
               value={form.energy_type_measurement_unit_id}
-              onChange={(e) => setForm({ ...form, energy_type_measurement_unit_id: e.target.value })}
+              onChange={(e) => {
+                const energyType = formData.energyTypes.find(et => et.id == form.energy_type_id)
+                const newFormState = { ...form, energy_type_measurement_unit_id: e.target.value }
+                if(["WASTE", "RECYCLING", "ORGANICS"].includes(energyType.name)) {
+                  newFormState.meter_num = formData.etmuMap[form.energy_type_id].find(etmu => etmu.id == e.target.value).name
+                }
+
+                setForm(newFormState)
+              }}
             >
               {(formData.etmuMap[form.energy_type_id] || []).map((item, index) => (
                 <MenuItem value={item.id} key={index}>
