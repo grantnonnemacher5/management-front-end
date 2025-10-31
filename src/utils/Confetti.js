@@ -41,7 +41,7 @@ function ConfettiOnClick() {
             today.getMonth() === halloween.getMonth()
           );
         },
-        colors: ["#000000", "#FFA500"] // black & orange
+        colors: ["#000000", "#F07223"] // black & orange
       },
       {
         name: "Valentine's Day",
