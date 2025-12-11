@@ -55,8 +55,13 @@ export default function IntakeCard({account, setAccount, getNextRowId, selectRow
             <div className="intake-card-title-bar">
               <div style={{textAlign: "left"}}>
                 <Typography variant='h3' style={{marginTop: 0}}>
-                  {cardData.Utility} - #{cardData.acct_num}<IconButton color='primary' onClick={() => {setSnackbarCopyMessage("Account #") ; copyToClipboard(cardData.acct_num || "")}}>
+                  {cardData.Utility} - #{cardData.acct_num}
+                  <IconButton color='primary' onClick={() => {setSnackbarCopyMessage("Account #") ; copyToClipboard(cardData.acct_num || "")}}>
                     <FileCopyIcon color='primary' />
+                  </IconButton>
+                  &nbsp;
+                  <IconButton color='#888888' onClick={() => {setSnackbarCopyMessage("Clean Account #") ; copyToClipboard(cardData.acct_num.replace(/[^\w]/g,"") || "")}}>
+                    <FileCopyIcon color='#888888' />
                   </IconButton>
                   {cardData.invoice_requires_manual_processing && <span title="This invoice requires manual processing. See the most recent bill for reference.">&nbsp;🛠️</span>}
                 </Typography>
