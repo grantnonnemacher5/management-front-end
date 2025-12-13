@@ -55,7 +55,10 @@ const CLIENTS = [{
 // },{
   name: "Marvin Windows (Disposal)",
   id: 2286
-}
+}, {
+  name: "Forefront Power",
+  id: 2866
+},
 ]
 
 const getInitialTabIndex = (pathname, user) => {
