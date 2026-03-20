@@ -153,8 +153,14 @@ const INITIAL_COLUMNS = [
     width: 200
   },
   { 
-    field: 'locating_instructions', 
+    field: 'Locating Instructions', 
     headerName: 'Locating Instructions', 
+    width: 200,
+    hide: true
+  },
+  { 
+    field: '2-Factor Notes', 
+    headerName: '2-Factor Notes', 
     width: 200,
     hide: true
   },
