@@ -113,6 +113,11 @@ const INITIAL_COLUMNS = [
     width: 200,
   },
   { 
+    field: 'online_access_password', 
+    headerName: 'Password', 
+    width: 200,
+  },
+  { 
     field: 'last_online_check_at', 
     headerName: 'Last Checked', 
     width: 200,
@@ -146,6 +151,12 @@ const INITIAL_COLUMNS = [
     field: 'delivery_method', 
     headerName: 'Delivery Method', 
     width: 200
+  },
+  { 
+    field: 'locating_instructions', 
+    headerName: 'Locating Instructions', 
+    width: 200,
+    hide: true
   },
   { 
     field: 'auto_process_in_invoyage', 
