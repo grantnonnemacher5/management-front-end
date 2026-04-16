@@ -43,7 +43,7 @@ export default function Intake(props) {
           <IntakeTable sources={["EP Scraped"]} filter="open"/>
         </TabPanel>
         <TabPanel value={queueTabIndex} index={5} >
-          <IntakeTable sources={["EP Olive"]}/>
+          <IntakeTable sources={["EP Olive"]} filter="all"/>
         </TabPanel>
         <TabPanel value={queueTabIndex} index={6} >
           <ScraperMonitor />
