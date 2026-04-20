@@ -44,7 +44,7 @@ export default function GPTBill({bill, setBill}) {
   const history = useHistory()
   const {user} = useUser();
   const [selectedUam, setSelectedUam] = useState(null)
-  const [lineItemGroups, setLineItemGroups] = useState([])
+  // NOTE(perf): lineItemGroups used to be state + effect; now it's a useMemo below.
   const [errors, setErrors] = useState([])
   const [loading, setLoading] = useState(false)
   const [gptBill, setGptBill] = useState(bill.gpt_bill)
@@ -55,7 +55,7 @@ export default function GPTBill({bill, setBill}) {
   const [timeoutDone, setTimeoutDone] = useState(false)
   const [loadDelayOn, setLoadDelayOn] = useState(true)
   const [serverErrors, setServerErrors] = useState(null)
-  const [savedBillLineItemGroups, setSavedBillLineItemGroups] = useState([])
+  // NOTE(perf): savedBillLineItemGroups is now a useMemo below.
   const [savedBillAsGptBill, setSavedBillAsGptBill] = useState(null)
   const [showSavedBill, setShowSavedBill] = useState(false)
   const [processingNotes, setProcessingNotes] = useState([])
@@ -87,9 +87,9 @@ export default function GPTBill({bill, setBill}) {
       console.log(bill.gpt_bill)
     } else {
       setGptBill(getBaseGptBill(bill))
-      
+
     }
-    setLineItemGroups([])
+    // NOTE(perf): no longer need to manually clear lineItemGroups; useMemo recomputes
     setTimeout(_ => setTimeoutDone(true), 700)
     setTimeout(_ => setLoadDelayOn(false), 300)
   },[bill])
@@ -143,35 +143,42 @@ export default function GPTBill({bill, setBill}) {
     };
   }, [gptBill, bill, debouncedFetchValidations]);
 
-  useEffect(_ => {
-    if (!gptBill) {
-      setLineItemGroups([])
-      return
-    }
-    if (!loadDelayOn) {
-      setLineItemGroups(
-        buildLineItemGroups(gptBill, uams || []), 
-      )
-    }
-  }, [gptBill, uams, loadDelayOn])
+  // NOTE(perf): lineItemGroups is now derived directly via useMemo.
+  // During loadDelayOn we return [] so the UI stays in the "transition" branch
+  // (same behavior as the previous effect which only populated once loadDelayOn was false).
+  const lineItemGroups = useMemo(
+    () => (!gptBill || loadDelayOn) ? [] : buildLineItemGroups(gptBill, uams || []),
+    [gptBill, uams, loadDelayOn]
+  )
 
+  // NOTE(perf): savedBillAsGptBill is memoized from selectedTextractBill.
   useEffect(_ => {
-    const newSavedBillAsGptBill = buildGptBillFromUtilityBill(selectedTextractBill)
     if (selectedTextractBill.ep_bill) {
       setShowSavedBill(true)
     } else {
       setShowSavedBill(false)
     }
-    if (newSavedBillAsGptBill) {
-      setSavedBillAsGptBill(newSavedBillAsGptBill)
+  }, [selectedTextractBill])
 
-      setSavedBillLineItemGroups(
-        buildLineItemGroups(newSavedBillAsGptBill, uams || [])
-      )
-    }
-  }, [selectedTextractBill, uams])
+  const memoSavedBillAsGptBill = useMemo(
+    () => buildGptBillFromUtilityBill(selectedTextractBill),
+    [selectedTextractBill]
+  )
+  // Keep setSavedBillAsGptBill state in sync (it's passed as setGptBill to the saved LineItemGroup tree).
+  useEffect(() => {
+    setSavedBillAsGptBill(memoSavedBillAsGptBill)
+  }, [memoSavedBillAsGptBill])
 
-  const handleChargeChange = (li, event) => {
+  const savedBillLineItemGroups = useMemo(
+    () => memoSavedBillAsGptBill
+      ? buildLineItemGroups(memoSavedBillAsGptBill, uams || [])
+      : [],
+    [memoSavedBillAsGptBill, uams]
+  )
+
+  // NOTE(perf): handlers wrapped in useCallback so descendants with React.memo
+  // actually short-circuit when only unrelated state changes.
+  const handleChargeChange = useCallback((li, event) => {
     const { name, value } = event.target;
     setGptBill(prevState => {
       const newCharges = [...prevState.charges];
@@ -179,8 +186,8 @@ export default function GPTBill({bill, setBill}) {
       newCharges[index][name] = value;
       return { ...prevState, charges: newCharges };
     });
-  };
-  const handleUsageChange = (li, event) => {
+  }, []);
+  const handleUsageChange = useCallback((li, event) => {
     const { name, value } = event.target;
     setGptBill(prevState => {
       const newUsages = [...prevState.usages];
@@ -188,7 +195,7 @@ export default function GPTBill({bill, setBill}) {
       newUsages[index][name] = value;
       return { ...prevState, usages: newUsages };
     });
-  };
+  }, []);
 
   const handleReprocess = tb => {
     setLoading(true)
@@ -273,31 +280,59 @@ export default function GPTBill({bill, setBill}) {
     .catch(err => console.log(err))
   }
 
-  const handleNewLineItem = (lineItemType, uamId=null) => {
-    const typeKey = `utility_${lineItemType.replace(/s$/,"")}_type_id` 
+  const handleNewLineItem = useCallback((lineItemType, uamId=null) => {
+    const typeKey = `utility_${lineItemType.replace(/s$/,"")}_type_id`
     setGptBill(prevState => ({
       ...prevState,
-      [lineItemType]: [...prevState[lineItemType], {start_date: gptBill.start_date, end_date: gptBill.end_date, amount: 0, [typeKey]: null, applicable: true, utility_account_meter_id: uamId, id: Date.now()}]
+      [lineItemType]: [...prevState[lineItemType], {start_date: prevState.start_date, end_date: prevState.end_date, amount: 0, [typeKey]: null, applicable: true, utility_account_meter_id: uamId, id: Date.now()}]
     }))
-  }
-  const lineItemIsValid = li => (!li.applicable || (li.applicable && (li.utility_charge_type_id || li.utility_usage_type_id)))
-  && li.utility_charge_type_id != "blank"
-  && li.utility_usage_type_id != "blank"
-  && li.start_date && li.end_date
-  && new Date(li.start_date) <= new Date(li.end_date)
+  }, [])
+  // NOTE(perf): lineItemIsValid and billIsValid are pure; useCallback with []
+  // gives them a stable identity across renders so context consumers don't churn.
+  const lineItemIsValid = useCallback(li => (!li.applicable || (li.applicable && (li.utility_charge_type_id || li.utility_usage_type_id)))
+    && li.utility_charge_type_id != "blank"
+    && li.utility_usage_type_id != "blank"
+    && li.start_date && li.end_date
+    && new Date(li.start_date) <= new Date(li.end_date), [])
 
-  const billIsValid = gptBill => {
+  const billIsValid = useCallback(gptBill => {
     const isValid = !!(gptBill.charges.filter(c => c.applicable).every(c => lineItemIsValid(c)) &&
     gptBill.usages.filter(u => u.applicable).every(u => lineItemIsValid(u)) &&
     gptBill.invoice_date)
-    return isValid 
-  }
+    return isValid
+  }, [lineItemIsValid])
+
+  // NOTE(perf): memoized context value. Prior version built a new object every
+  // render which forced every GPTBillContext consumer to re-render on every
+  // parent render. Now it's stable when its dependencies haven't changed.
+  const gptBillContextValue = useMemo(() => ({
+    processingNotes, showSavedBill, savedBillLineItemGroups,
+    gptBill, setGptBill,
+    serverErrors, setServerErrors,
+    setSelectedUam,
+    lineItemIsValid, billIsValid, handleNewLineItem,
+    uams, setUams,
+    utilityCompanies, setUtilityCompanies,
+    accounts, setAccounts,
+    selectedAccount, setSelectedAccount,
+    selectedUtilityCompany, setSelectedUtilityCompany,
+  }), [
+    processingNotes, showSavedBill, savedBillLineItemGroups,
+    gptBill,
+    serverErrors,
+    lineItemIsValid, billIsValid, handleNewLineItem,
+    uams,
+    utilityCompanies,
+    accounts,
+    selectedAccount,
+    selectedUtilityCompany,
+  ])
 
   return (
     !!gptBill
-      ? 
+      ?
       <div>
-        <GPTBillContext.Provider value={{processingNotes, showSavedBill, savedBillLineItemGroups, gptBill, setGptBill, serverErrors, setServerErrors, setSelectedUam, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
+        <GPTBillContext.Provider value={gptBillContextValue}>
           {
           !!bill.ep_bill &&     
             <ViewBillSwitch 

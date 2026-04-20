@@ -5,7 +5,7 @@ import UsageTypeSelect from "../UsageTypeSelect"
 import TableHeader from "./TableHeader"
 import UamSelect from "../UamSelect"
 import GPTBillContext from "../../../../../contexts/GPTBillContext"
-import { useContext, useCallback, useState } from "react"
+import React, { useContext, useCallback, useState } from "react"
 import UserContext from "../../../../../contexts/UserContext"
 import AmountInput from "./AmountInput";
 import { UNFOCUSABLE_PROPS } from "../../../../helpers/constants"
@@ -18,7 +18,10 @@ const useStyles = makeStyles({
   },
 });
 
-export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handleNewLineItem, isDisabled, uam, groupIndex }) => {
+// NOTE(perf): wrapped in React.memo so sibling groups/rows don't re-render
+// when unrelated state changes higher up. Parent passes stable useCallback
+// handlers, so shallow prop equality holds for typical typing/editing flows.
+const LineItemTable = ({role, lineItems, handleChange,gptBill, setGptBill, uams, handleNewLineItem, isDisabled, uam, groupIndex }) => {
   const {lineItemIsValid } = useContext(GPTBillContext)
   const {activeTheme} = useContext(UserContext)
 
@@ -123,3 +126,5 @@ export default ({role, lineItems, handleChange,gptBill, setGptBill, uams, handle
     </>
   )
 }
+
+export default React.memo(LineItemTable);
