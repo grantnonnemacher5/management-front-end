@@ -176,6 +176,23 @@ export default function GPTBill({bill, setBill}) {
     [memoSavedBillAsGptBill, uams]
   )
 
+  // NOTE(bugfix): groups whose utility_account_meter didn't resolve against
+  // `uams` (e.g. because uams is briefly stale after a bill swap) are hidden
+  // inside LineItemGroup via `display: 'none'`. Previously we entered the
+  // grouped branch as soon as `lineItemGroups.length > 0`, which meant that
+  // when ALL groups were unresolved the UI went fully blank — no grouped
+  // cards *and* no flat fallback. Filter to "renderable" groups here so the
+  // grouped branch only activates if at least one group can actually show,
+  // and the flat fallback kicks in otherwise (e.g. during a uams race).
+  const renderableLineItemGroups = useMemo(
+    () => lineItemGroups.filter(lig => lig.utility_account_meter),
+    [lineItemGroups]
+  )
+  const renderableSavedBillLineItemGroups = useMemo(
+    () => savedBillLineItemGroups.filter(lig => lig.utility_account_meter),
+    [savedBillLineItemGroups]
+  )
+
   // NOTE(perf): handlers wrapped in useCallback so descendants with React.memo
   // actually short-circuit when only unrelated state changes.
   const handleChargeChange = useCallback((li, event) => {
@@ -364,14 +381,14 @@ export default function GPTBill({bill, setBill}) {
 
 
 
-            {uams.length && lineItemGroups.length ? 
+            {uams.length && renderableLineItemGroups.length ?
             <>
               <div class='gpt-bill-container' style={{display: showSavedBill ? "none" : "block"}}>
-                {lineItemGroups.map(
-                  (lig, idx) => 
-                  <LineItemGroup 
+                {renderableLineItemGroups.map(
+                  (lig, idx) =>
+                  <LineItemGroup
                   idx={idx}
-                  key={`${bill.id}-line-item-group-${idx}-${lig.name}`}
+                  key={`${bill.id}-line-item-group-${lig.utility_account_meter.id}`}
                   group={lig}
                   handleChargeChange={handleChargeChange}
                   handleUsageChange={handleUsageChange}
@@ -382,14 +399,14 @@ export default function GPTBill({bill, setBill}) {
                   bill={bill}
                   handleNewLineItem={handleNewLineItem}
                   />
-                )} 
+                )}
               </div>
               <div class='ep-bill-container' style={{display: showSavedBill ? "block" : "none"}}>
-                {!!bill && !!bill.ep_bill && savedBillLineItemGroups.map(
-                  (lig, idx) => 
-                    <LineItemGroup 
+                {!!bill && !!bill.ep_bill && renderableSavedBillLineItemGroups.map(
+                  (lig, idx) =>
+                    <LineItemGroup
                       idx={idx}
-                      key={`${bill.id}-line-item-group-${idx}-${lig.name}`}
+                      key={`${bill.id}-saved-line-item-group-${lig.utility_account_meter.id}`}
                       group={lig}
                       handleChargeChange={handleChargeChange}
                       handleUsageChange={handleUsageChange}
