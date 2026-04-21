@@ -1,6 +1,6 @@
 import { Typography, Paper, makeStyles, Divider, Alert} from "@material-ui/core"
 import LineItemTable from "./LineItemTable"
-import React, { useState, useContext } from "react"
+import { useState, useContext } from "react"
 import MeterInfo from "../MeterInfo"
 import { IANAZone } from "luxon"
 import LineItemGroupTitle from "./LineItemGroupTitle"
@@ -21,10 +21,7 @@ const useStyles= makeStyles(theme => ({
   }
 }))
 
-// NOTE(perf): wrapped in React.memo so we only re-render when props change.
-// Parent (GPTBill) now passes stable useCallback handlers, so this will
-// short-circuit when only unrelated state changes.
-function LineItemGroup({uam, idx, group, bill, handleChargeChange, handleUsageChange, handleNewLineItem, uams, gptBill, setGptBill}) {
+export default function LineItemGroup({uam, idx, group, bill, handleChargeChange, handleUsageChange, handleNewLineItem, uams, gptBill, setGptBill}) {
   const styles = useStyles()
   const {processingNotes} = useContext(GPTBillContext)
 
@@ -75,5 +72,3 @@ function LineItemGroup({uam, idx, group, bill, handleChargeChange, handleUsageCh
     </>
   )
 }
-
-export default React.memo(LineItemGroup);

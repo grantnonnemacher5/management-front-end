@@ -230,19 +230,6 @@ export default function TextractContainer() {
 
   }, [selectedTextractBillId])
 
-  // NOTE(bugfix): `uams` is fetched by BillNav via a ~500ms-2s chain
-  // (selectedTextractBill → accounts → selectedAccount → debounced POST to
-  // /uams). Until that chain completes for a new bill, the context still
-  // holds the *previous* bill's uams. GPTBill would then try to match new
-  // line items against those stale uams, produce groups with null
-  // `utility_account_meter`, and render a blank screen (groups are
-  // `display: 'none'` in LineItemGroup). Clearing uams synchronously when
-  // the selected bill changes means downstream consumers see an empty
-  // list (a true "loading" state) instead of stale data.
-  useEffect(() => {
-    setUams([])
-  }, [selectedTextractBillId])
-
   useEffect(_ => {
     if (selectedTextractBill && selectedTextractBill.utility_company_id) {
       const foundConfig = configurations.find(config => config.utility_company_id == selectedTextractBill.utility_company_id)

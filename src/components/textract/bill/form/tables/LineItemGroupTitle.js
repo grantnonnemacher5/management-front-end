@@ -1,6 +1,6 @@
 import { Paper,MenuItem, Select, TextField, Typography, FormControl, InputLabel, IconButton, makeStyles  } from "@material-ui/core";
 import InvoyageTooltip from "../../InvoyageTooltip";
-import React, { useContext, useState, useEffect } from "react";
+import { useContext, useState, useEffect } from "react";
 import TextractContext from "../../../../../contexts/TextractContext";
 import GPTBillContext from "../../../../../contexts/GPTBillContext";
 import CheckBox from '@material-ui/icons/CheckBox';
@@ -27,9 +27,7 @@ const useStyles = makeStyles((theme) => ({
 
 
 
-// NOTE(perf): wrapped in React.memo — title only depends on uam + group,
-// so it shouldn't re-render when sibling groups or bill-level state changes.
-const LineItemGroupTitle = ({uam, group}) => {
+export default ({uam, group}) => {
   const {uams,selectedTextractBill} = useContext(TextractContext)
   const {gptBill, setGptBill} = useContext(GPTBillContext)
   const classes = useStyles();
@@ -194,5 +192,3 @@ const LineItemGroupTitle = ({uam, group}) => {
 </div>
   )
 }
-
-export default React.memo(LineItemGroupTitle);

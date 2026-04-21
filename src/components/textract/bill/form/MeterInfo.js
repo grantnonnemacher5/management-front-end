@@ -1,6 +1,6 @@
 import { Box, Typography, Paper, Divider, Link, Button } from "@material-ui/core";
 import MeterStatus from "./MeterStatus";
-import React, { useContext } from "react";
+import { useContext } from "react";
 import GPTBillContext from "../../../../contexts/GPTBillContext";
 import Comment from "@material-ui/icons/Comment";
 import MeterCalendar from "./MeterCalendar";
@@ -24,9 +24,7 @@ const DeliveryDetails = ({uam}) => uam.delivery_email
   <Typography variant="h6">Password: {uam.online_access_password}</Typography>
 </> 
 
-// NOTE(perf): wrapped in React.memo — this panel only depends on uam +
-// width, so it shouldn't re-render when unrelated bill state changes.
-function MeterInfo({uam, width}) {
+export default function MeterInfo({uam, width}) {
   // const {setSelectedUam} = useContext(GPTBillContext)
   const context = useContext(GPTBillContext);
   const setSelectedUam = context ? context.setSelectedUam : null
@@ -61,5 +59,3 @@ function MeterInfo({uam, width}) {
     </Paper>
   )
 }
-
-export default React.memo(MeterInfo);

@@ -1,21 +1,52 @@
 import { groupBy } from "../../../../../helpers/arrayHelpers";
 
-// NOTE(perf): the old implementation cached the result in module-level `let`
-// bindings keyed by a stringified signature of gptBill+uams. In practice that
-// cache thrashed because GPTBill.js calls this twice (for gptBill and
-// savedBillAsGptBill) and each call evicted the other. It also walked every
-// line item to compute the signature on every call, so even cache hits were
-// O(n). Upstream now wraps this in useMemo per-instance, which gives correct
-// per-component caching with free React-lifecycle invalidation.
+let cachedGroups = null;
+let lastGptBillSignature = null;
+let lastUamsSignature = null;
+
+const getGptBillSignature = (gptBill) => {
+  if (!gptBill) return "null";
+  const chargeIds = gptBill.charges.map(c => `${c.id}-${c.utility_account_meter_id}-${c.utility_charge_type_id}-${c.start_date}-${c.end_date}-${c.amount}-${c.applicable}`).join("|");
+  const usageIds = gptBill.usages.map(u => `${u.id}-${u.utility_account_meter_id}-${u.utility_usage_type_id}-${u.start_date}-${u.end_date}-${u.amount}-${u.applicable}`).join("|");
+  return `${gptBill.id || "0"}-${chargeIds}-${usageIds}`;
+};
+
+const getUamsSignature = (uams) => {
+  if (!uams || !uams.length) return "empty";
+  return uams.map(uam => `${uam.id}-${uam.energy_type_id}`).join("|");
+};
+
+const buildUamLookup = (uams) => {
+  const lookup = new Map();
+  for (const uam of uams) {
+    lookup.set(uam.id, uam);
+  }
+  return lookup;
+};
+
 export const buildLineItemGroups = function (gptBill, uams) {
-  if (!gptBill || !uams?.length) {
-    return [];
+
+
+  const gptBillSignature = getGptBillSignature(gptBill);
+  const uamsSignature = getUamsSignature(uams);
+
+  if (
+    cachedGroups !== null &&
+    gptBillSignature === lastGptBillSignature &&
+    uamsSignature === lastUamsSignature
+  ) {
+    console.log("Returning cached groups");
+    return cachedGroups;
   }
 
-  const uamLookup = new Map();
-  for (const uam of uams) {
-    uamLookup.set(uam.id, uam);
+  if (!gptBill || !uams?.length) {
+    cachedGroups = [];
+    lastGptBillSignature = gptBillSignature;
+    lastUamsSignature = uamsSignature;
+    return cachedGroups;
   }
+
+  const uamLookup = buildUamLookup(uams);
 
   const groupedCharges = groupBy(gptBill.charges, (c) => c.utility_account_meter_id);
   const groupedUsages = groupBy(gptBill.usages, (u) => u.utility_account_meter_id);
@@ -41,7 +72,13 @@ export const buildLineItemGroups = function (gptBill, uams) {
     };
   });
 
-  return groups.sort((a, b) => (a.energy_type_id || 0) - (b.energy_type_id || 0));
+  const sortedGroups = groups.sort((a, b) => (a.energy_type_id || 0) - (b.energy_type_id || 0));
+
+  cachedGroups = sortedGroups;
+  lastGptBillSignature = gptBillSignature;
+  lastUamsSignature = uamsSignature;
+
+  return sortedGroups;
 };
 
 

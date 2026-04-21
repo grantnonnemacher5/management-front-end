@@ -1,16 +1,13 @@
 import CalendarHeatmap from 'react-calendar-heatmap';
 import ReactTooltip from 'react-tooltip';
-import React, { useMemo, useContext, useState } from 'react';
+import { useMemo, useContext, useState } from 'react';
 import { Select, MenuItem, useTheme } from '@material-ui/core';
 import GPTBillContext from '../../../../contexts/GPTBillContext';
 import TextractContext from '../../../../contexts/TextractContext';
 
 const { getDaysArray } = require("../../../helpers/date-helpers");
 
-// NOTE(perf): wrapped in React.memo — this heatmap only needs to re-render
-// when the uam (which carries calendar_data) changes, or when the contexts
-// it reads change via the usual React subscription.
-function MeterCalendar({ uam }) {
+export default function MeterCalendar({ uam }) {
   const [year, setYear] = useState(2024);
   const { gptBill, uams } = useContext(GPTBillContext);
   const { dateRange, selectedTextractBill } = useContext(TextractContext);
@@ -104,5 +101,3 @@ function MeterCalendar({ uam }) {
     </div>
   );
 }
-
-export default React.memo(MeterCalendar);

@@ -44,7 +44,7 @@ export default function GPTBill({bill, setBill}) {
   const history = useHistory()
   const {user} = useUser();
   const [selectedUam, setSelectedUam] = useState(null)
-  // NOTE(perf): lineItemGroups used to be state + effect; now it's a useMemo below.
+  const [lineItemGroups, setLineItemGroups] = useState([])
   const [errors, setErrors] = useState([])
   const [loading, setLoading] = useState(false)
   const [gptBill, setGptBill] = useState(bill.gpt_bill)
@@ -55,7 +55,7 @@ export default function GPTBill({bill, setBill}) {
   const [timeoutDone, setTimeoutDone] = useState(false)
   const [loadDelayOn, setLoadDelayOn] = useState(true)
   const [serverErrors, setServerErrors] = useState(null)
-  // NOTE(perf): savedBillLineItemGroups is now a useMemo below.
+  const [savedBillLineItemGroups, setSavedBillLineItemGroups] = useState([])
   const [savedBillAsGptBill, setSavedBillAsGptBill] = useState(null)
   const [showSavedBill, setShowSavedBill] = useState(false)
   const [processingNotes, setProcessingNotes] = useState([])
@@ -87,9 +87,9 @@ export default function GPTBill({bill, setBill}) {
       console.log(bill.gpt_bill)
     } else {
       setGptBill(getBaseGptBill(bill))
-
+      
     }
-    // NOTE(perf): no longer need to manually clear lineItemGroups; useMemo recomputes
+    setLineItemGroups([])
     setTimeout(_ => setTimeoutDone(true), 700)
     setTimeout(_ => setLoadDelayOn(false), 300)
   },[bill])
@@ -143,70 +143,35 @@ export default function GPTBill({bill, setBill}) {
     };
   }, [gptBill, bill, debouncedFetchValidations]);
 
-  // NOTE(perf): lineItemGroups is now derived directly via useMemo.
-  // During loadDelayOn we return [] so the UI stays in the "transition" branch
-  // (same behavior as the previous effect which only populated once loadDelayOn was false).
-  const lineItemGroups = useMemo(
-    () => (!gptBill || loadDelayOn) ? [] : buildLineItemGroups(gptBill, uams || []),
-    [gptBill, uams, loadDelayOn]
-  )
-
-  // NOTE(perf): savedBillAsGptBill is memoized from selectedTextractBill.
   useEffect(_ => {
+    if (!gptBill) {
+      setLineItemGroups([])
+      return
+    }
+    if (!loadDelayOn) {
+      setLineItemGroups(
+        buildLineItemGroups(gptBill, uams || []), 
+      )
+    }
+  }, [gptBill, uams, loadDelayOn])
+
+  useEffect(_ => {
+    const newSavedBillAsGptBill = buildGptBillFromUtilityBill(selectedTextractBill)
     if (selectedTextractBill.ep_bill) {
       setShowSavedBill(true)
     } else {
       setShowSavedBill(false)
     }
-  }, [selectedTextractBill])
+    if (newSavedBillAsGptBill) {
+      setSavedBillAsGptBill(newSavedBillAsGptBill)
 
-  const memoSavedBillAsGptBill = useMemo(
-    () => buildGptBillFromUtilityBill(selectedTextractBill),
-    [selectedTextractBill]
-  )
-  // Keep setSavedBillAsGptBill state in sync (it's passed as setGptBill to the saved LineItemGroup tree).
-  useEffect(() => {
-    setSavedBillAsGptBill(memoSavedBillAsGptBill)
-  }, [memoSavedBillAsGptBill])
+      setSavedBillLineItemGroups(
+        buildLineItemGroups(newSavedBillAsGptBill, uams || [])
+      )
+    }
+  }, [selectedTextractBill, uams])
 
-  const savedBillLineItemGroups = useMemo(
-    () => memoSavedBillAsGptBill
-      ? buildLineItemGroups(memoSavedBillAsGptBill, uams || [])
-      : [],
-    [memoSavedBillAsGptBill, uams]
-  )
-
-  // NOTE(bugfix): groups whose utility_account_meter didn't resolve against
-  // `uams` (e.g. because uams is briefly stale after a bill swap, or the
-  // BillNav fetch chain hasn't completed yet) are hidden inside LineItemGroup
-  // via `display: 'none'`. If *all* groups are unresolved the UI would go
-  // fully blank. Filter to "renderable" groups here so the grouped branch
-  // only activates if at least one group can actually show.
-  const renderableLineItemGroups = useMemo(
-    () => lineItemGroups.filter(lig => lig.utility_account_meter),
-    [lineItemGroups]
-  )
-  const renderableSavedBillLineItemGroups = useMemo(
-    () => savedBillLineItemGroups.filter(lig => lig.utility_account_meter),
-    [savedBillLineItemGroups]
-  )
-
-  // NOTE(bugfix): signal for "this bill expects grouped rendering but uams
-  // aren't ready yet". Used to show a loading state instead of the bare
-  // LineItemTable fallback, which doesn't render a useful UAM binding
-  // (UamSelect has no options, etc).
-  const hasUamBoundLineItems = useMemo(() => {
-    if (!gptBill) return false
-    const charges = gptBill.charges || []
-    const usages = gptBill.usages || []
-    return charges.some(c => c.utility_account_meter_id)
-        || usages.some(u => u.utility_account_meter_id)
-  }, [gptBill])
-  const uamsAreLoading = hasUamBoundLineItems && !renderableLineItemGroups.length
-
-  // NOTE(perf): handlers wrapped in useCallback so descendants with React.memo
-  // actually short-circuit when only unrelated state changes.
-  const handleChargeChange = useCallback((li, event) => {
+  const handleChargeChange = (li, event) => {
     const { name, value } = event.target;
     setGptBill(prevState => {
       const newCharges = [...prevState.charges];
@@ -214,8 +179,8 @@ export default function GPTBill({bill, setBill}) {
       newCharges[index][name] = value;
       return { ...prevState, charges: newCharges };
     });
-  }, []);
-  const handleUsageChange = useCallback((li, event) => {
+  };
+  const handleUsageChange = (li, event) => {
     const { name, value } = event.target;
     setGptBill(prevState => {
       const newUsages = [...prevState.usages];
@@ -223,7 +188,7 @@ export default function GPTBill({bill, setBill}) {
       newUsages[index][name] = value;
       return { ...prevState, usages: newUsages };
     });
-  }, []);
+  };
 
   const handleReprocess = tb => {
     setLoading(true)
@@ -308,59 +273,31 @@ export default function GPTBill({bill, setBill}) {
     .catch(err => console.log(err))
   }
 
-  const handleNewLineItem = useCallback((lineItemType, uamId=null) => {
-    const typeKey = `utility_${lineItemType.replace(/s$/,"")}_type_id`
+  const handleNewLineItem = (lineItemType, uamId=null) => {
+    const typeKey = `utility_${lineItemType.replace(/s$/,"")}_type_id` 
     setGptBill(prevState => ({
       ...prevState,
-      [lineItemType]: [...prevState[lineItemType], {start_date: prevState.start_date, end_date: prevState.end_date, amount: 0, [typeKey]: null, applicable: true, utility_account_meter_id: uamId, id: Date.now()}]
+      [lineItemType]: [...prevState[lineItemType], {start_date: gptBill.start_date, end_date: gptBill.end_date, amount: 0, [typeKey]: null, applicable: true, utility_account_meter_id: uamId, id: Date.now()}]
     }))
-  }, [])
-  // NOTE(perf): lineItemIsValid and billIsValid are pure; useCallback with []
-  // gives them a stable identity across renders so context consumers don't churn.
-  const lineItemIsValid = useCallback(li => (!li.applicable || (li.applicable && (li.utility_charge_type_id || li.utility_usage_type_id)))
-    && li.utility_charge_type_id != "blank"
-    && li.utility_usage_type_id != "blank"
-    && li.start_date && li.end_date
-    && new Date(li.start_date) <= new Date(li.end_date), [])
+  }
+  const lineItemIsValid = li => (!li.applicable || (li.applicable && (li.utility_charge_type_id || li.utility_usage_type_id)))
+  && li.utility_charge_type_id != "blank"
+  && li.utility_usage_type_id != "blank"
+  && li.start_date && li.end_date
+  && new Date(li.start_date) <= new Date(li.end_date)
 
-  const billIsValid = useCallback(gptBill => {
+  const billIsValid = gptBill => {
     const isValid = !!(gptBill.charges.filter(c => c.applicable).every(c => lineItemIsValid(c)) &&
     gptBill.usages.filter(u => u.applicable).every(u => lineItemIsValid(u)) &&
     gptBill.invoice_date)
-    return isValid
-  }, [lineItemIsValid])
-
-  // NOTE(perf): memoized context value. Prior version built a new object every
-  // render which forced every GPTBillContext consumer to re-render on every
-  // parent render. Now it's stable when its dependencies haven't changed.
-  const gptBillContextValue = useMemo(() => ({
-    processingNotes, showSavedBill, savedBillLineItemGroups,
-    gptBill, setGptBill,
-    serverErrors, setServerErrors,
-    setSelectedUam,
-    lineItemIsValid, billIsValid, handleNewLineItem,
-    uams, setUams,
-    utilityCompanies, setUtilityCompanies,
-    accounts, setAccounts,
-    selectedAccount, setSelectedAccount,
-    selectedUtilityCompany, setSelectedUtilityCompany,
-  }), [
-    processingNotes, showSavedBill, savedBillLineItemGroups,
-    gptBill,
-    serverErrors,
-    lineItemIsValid, billIsValid, handleNewLineItem,
-    uams,
-    utilityCompanies,
-    accounts,
-    selectedAccount,
-    selectedUtilityCompany,
-  ])
+    return isValid 
+  }
 
   return (
     !!gptBill
-      ?
+      ? 
       <div>
-        <GPTBillContext.Provider value={gptBillContextValue}>
+        <GPTBillContext.Provider value={{processingNotes, showSavedBill, savedBillLineItemGroups, gptBill, setGptBill, serverErrors, setServerErrors, setSelectedUam, lineItemIsValid, billIsValid, handleNewLineItem, setGptBill, uams, setUams, utilityCompanies, setUtilityCompanies, accounts, setAccounts, selectedAccount, setSelectedAccount, selectedUtilityCompany, setSelectedUtilityCompany}}>
           {
           !!bill.ep_bill &&     
             <ViewBillSwitch 
@@ -392,14 +329,14 @@ export default function GPTBill({bill, setBill}) {
 
 
 
-            {uams.length && renderableLineItemGroups.length ?
+            {uams.length && lineItemGroups.length ? 
             <>
               <div class='gpt-bill-container' style={{display: showSavedBill ? "none" : "block"}}>
-                {renderableLineItemGroups.map(
-                  (lig, idx) =>
-                  <LineItemGroup
+                {lineItemGroups.map(
+                  (lig, idx) => 
+                  <LineItemGroup 
                   idx={idx}
-                  key={`${bill.id}-line-item-group-${lig.utility_account_meter.id}`}
+                  key={`${bill.id}-line-item-group-${idx}-${lig.name}`}
                   group={lig}
                   handleChargeChange={handleChargeChange}
                   handleUsageChange={handleUsageChange}
@@ -410,14 +347,14 @@ export default function GPTBill({bill, setBill}) {
                   bill={bill}
                   handleNewLineItem={handleNewLineItem}
                   />
-                )}
+                )} 
               </div>
               <div class='ep-bill-container' style={{display: showSavedBill ? "block" : "none"}}>
-                {!!bill && !!bill.ep_bill && renderableSavedBillLineItemGroups.map(
-                  (lig, idx) =>
-                    <LineItemGroup
+                {!!bill && !!bill.ep_bill && savedBillLineItemGroups.map(
+                  (lig, idx) => 
+                    <LineItemGroup 
                       idx={idx}
-                      key={`${bill.id}-saved-line-item-group-${lig.utility_account_meter.id}`}
+                      key={`${bill.id}-line-item-group-${idx}-${lig.name}`}
                       group={lig}
                       handleChargeChange={handleChargeChange}
                       handleUsageChange={handleUsageChange}
@@ -432,12 +369,6 @@ export default function GPTBill({bill, setBill}) {
                 )} 
               </div>
             </>
-            : uamsAreLoading
-            ? <div style={{padding: '64px 16px', textAlign: 'center'}}>
-                <Typography variant="body1" color="textSecondary">
-                  Loading meters for this bill…
-                </Typography>
-              </div>
             : <>
               <LineItemTable
                 isDisabled={bill.status.includes("PROCESSED_")}
