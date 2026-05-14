@@ -36,7 +36,7 @@ export default function MeterInfo({uam, width}) {
         <div style={{display: 'flex', justifyContent: 'space-between'}}>
           <Typography variant="h5">{uam.display_name}</Typography>
           <div>
-            {setSelectedUam && <Button tabIndex={-1} onClick={e => setSelectedUam({utility_account_meter_id: uam.id})}>Notes</Button> }
+            {setSelectedUam && <Button variant="contained" tabIndex={-1} onClick={e => setSelectedUam({utility_account_meter_id: uam.id})}>Notes</Button> }
           </div> 
         </div>
         <Typography variant="h6">Status: <MeterStatus uam={uam} /></Typography>
