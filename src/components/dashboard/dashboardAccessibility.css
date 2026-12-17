@@ -1,0 +1,63 @@
+/* dashboard focus / hover / reduced-motion (scoped to .dashboard-poc). */
+
+.dashboard-poc a:focus-visible,
+.dashboard-poc button:focus-visible,
+.dashboard-poc .MuiIconButton-root:focus-visible {
+  outline: 2px solid #e36b1a;
+  outline-offset: 2px;
+}
+
+.dashboard-poc a.dashboard-property-link {
+  cursor: pointer;
+}
+
+.dashboard-poc a.dashboard-property-link:hover,
+.dashboard-poc a.dashboard-property-link:focus-visible {
+  text-decoration: underline;
+}
+
+.dashboard-poc .dashboard-property-row:hover {
+  background: #fafafa;
+}
+
+.dashboard-poc a.dashboard-chrome-link:hover,
+.dashboard-poc a.dashboard-chrome-link:focus-visible {
+  color: #424242;
+  text-decoration: underline;
+}
+
+.dashboard-poc .dashboard-tile-handle:focus-visible {
+  outline: 2px solid #e36b1a;
+  outline-offset: -2px;
+}
+
+/* §16.15 — RGL resize handles quiet until card hover / focus-within. */
+.dashboard-poc .react-resizable-handle {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.dashboard-poc .react-grid-item:hover .react-resizable-handle,
+.dashboard-poc .react-grid-item:focus-within .react-resizable-handle,
+.dashboard-poc .react-resizable-handle:hover {
+  opacity: 1;
+}
+
+.dashboard-account-trigger:focus-visible {
+  outline: 2px solid #e36b1a;
+  outline-offset: 2px;
+}
+
+.dashboard-account-trigger:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-poc,
+  .dashboard-poc * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

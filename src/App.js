@@ -24,6 +24,7 @@ import EnergyPrint from "./utils/ep-components/EnergyPrint"
 import SourceBillFiles from "./components/SourceBillFiles"
 import TextractContainer from "./components/textract/TextractContainer";
 import InvoiageWidgets from "./components/widgets/InvoiageWidgets"
+import Dashboard from "./components/dashboard/Dashboard"
 
 import Widgets from "./components/widgets/Widgets"
 
@@ -36,12 +37,13 @@ function App() {
   const [activeTheme, setActiveTheme] = useState(theme)
   const [selectedTemplate, setSelectedTemplate] = useState({name: "", subject: "", body: ""})
   const [widgetOptions, setWidgetOptions] = useState({})
+  const [dashboardIdentity, setDashboardIdentity] = useState(null)
   const prefersDarkMode = useMediaQuery('(prefers-color-scheme: dark)');
   const darkMode = false;
   useEffect(_ => setActiveTheme(user && user.loggedIn && (true || user.admin) ? buildTheme({prefersDarkMode}) : theme), [user]) // TODO: Make this dynamic on embeds
   return (
     <ThemeProvider theme={activeTheme}>
-      <UserContext.Provider value={{widgetOptions, setWidgetOptions, activeTheme, setActiveTheme, user, setUser, properties, setProperties, selectedTemplate, setSelectedTemplate }}>
+      <UserContext.Provider value={{widgetOptions, setWidgetOptions, activeTheme, setActiveTheme, user, setUser, properties, setProperties, selectedTemplate, setSelectedTemplate, dashboardIdentity, setDashboardIdentity }}>
         <div key={`${activeTheme.palette.mode}-mode`} className={`${activeTheme.palette.mode}-mode`}>
           <Confetti />
           <BrowserRouter>
@@ -64,6 +66,7 @@ function App() {
                   <PrivateRoute exact path="/source_bill_files" component={SourceBillFiles} />
                   <PrivateRoute exact path="/quickbooks" component={Quickbooks} />
                   <PrivateRoute path="/invoiage" component={TextractContainer} />
+                  <PrivateRoute exact path="/dashboard" component={Dashboard} />
                   <Route exact path="/confirm" component={ConfirmEmail} />
                   <Route exact path="/billing_portfolios" render={props => <BillableCompaniesList {...props} />} />
                   <Route exact path="/billing_portfolios/:id" render={props => <BillingPortfolios {...props} />} />

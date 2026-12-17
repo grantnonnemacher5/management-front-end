@@ -12,7 +12,8 @@ export default function Navigation() {
     const location = useLocation()
     const {activeTheme, user, setUser} = React.useContext(UserContext)
     const history = useHistory();
-    
+    const isDashboard = location.pathname.includes("dashboard")
+
     const getActiveTab = pathname => {
         if (pathname.includes("confirm")) {
             return 1
@@ -39,7 +40,10 @@ export default function Navigation() {
     const pushTo = path => history.push(path)
 
     const invoyageTab = <Tab style={{color: 'white'}} onClick={_ => pushTo("/Invoiage")} className="nav-tab" label="Invoiage" />
-
+    // dashboard chrome (sidebar + header) lives in DashboardChrome; skip AppBar.
+    if (isDashboard && user.loggedIn) {
+        return null
+    }
     
     return(
         <AppBar style={{background: activeTheme.palette.mode == "dark" ? darkenHexColor(activeTheme.palette.primary.main, 30) : activeTheme.palette.primary.main}} position="static">
